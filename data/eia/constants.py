@@ -3,7 +3,7 @@
 Single source of truth for PUDL upstream version, S3 paths, and state code
 validation.  Imported by ``fetch_electric_utility_stat_parquets.py``,
 ``fetch_service_territory.py``, ``utils.py``, and downstream consumers like
-``data.resstock.utility.assign_utility_md`` and the ResStock gas scaler.
+``data.resstock.utility_assignment.assign_utility_md`` and the ResStock gas scaler.
 """
 
 from __future__ import annotations

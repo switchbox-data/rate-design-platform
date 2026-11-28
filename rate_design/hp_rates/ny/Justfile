@@ -349,7 +349,7 @@ download-ny-gas-utility-polygons:
 # Polygon filenames default from state_configs.yaml; pass overrides if needed.
 resstock-assign-utility electric_poly="" gas_poly="":
     just download-ny-utility-polygons
-    uv run python "{{ path_repo }}/data/resstock/utility/assign_utility_ny.py" \
+    uv run python "{{ path_repo }}/data/resstock/utility_assignment/assign_utility_ny.py" \
         --input_metadata_dir "{{ _rs_s3 }}/{{ _rs_release }}/metadata/state=NY/upgrade=00/" \
         --input_metadata_filename "metadata-sb.parquet" \
         --output_metadata_dir "{{ _rs_s3 }}/{{ _rs_release }}/metadata_utility/state=NY/" \

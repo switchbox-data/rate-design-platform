@@ -119,7 +119,7 @@ NY:
   state_fips: "36"
   add_vulnerability_columns: true
   utility_assignment:
-    module: data.resstock.utility.assign_utility_ny
+    module: data.resstock.utility_assignment.assign_utility_ny
     kwargs:
       state_crs: 2260
       puma_year: 2019
@@ -130,7 +130,7 @@ RI:
   state_fips: "44"
   add_vulnerability_columns: false
   utility_assignment:
-    module: data.resstock.utility.assign_utility_ri
+    module: data.resstock.utility_assignment.assign_utility_ri
 ```
 
 **`SUPPORTED_UTILITY_STATES` is derived from this file:** Any state whose config entry contains a `utility_assignment` key is automatically included in `SUPPORTED_UTILITY_STATES`. Adding `utility_assignment:` with a `module` is sufficient — no hardcoded set or `if`-branch needs updating.
@@ -296,7 +296,7 @@ Runs only when `--assign-utility True` and `metadata` is in `--file-types`.
 Logic is in `_assign_utility()`. For each state:
 
 1. Reads upgrade-00 `metadata-sb.parquet` from `path_sb` (utility assignment is per-state, not per-upgrade).
-2. Calls `assign_utility(state, metadata, ...)` from `data/resstock/utility/assign_utility.py`, which:
+2. Calls `assign_utility(state, metadata, ...)` from `data/resstock/utility_assignment/assign_utility.py`, which:
    - Reads the state's `utility_assignment.module` and `utility_assignment.kwargs` from `state_configs.yaml`.
    - Merges CLI overrides (`--electric-poly-filename`, `--gas-poly-filename`, `--path-s3-gis-dir`) into kwargs.
    - Dynamically imports the module and calls `mod.assign_utility(metadata, **kwargs)`.
@@ -477,30 +477,30 @@ When `--sample N` is passed (N > 0):
 
 ## Supporting modules
 
-| Module                                                 | Purpose                                                                                                                 |
-| ------------------------------------------------------ | ----------------------------------------------------------------------------------------------------------------------- |
-| `data/resstock/config.yaml`                            | Pipeline defaults (release, paths, file types, PUMS)                                                                    |
-| `data/resstock/constants.py`                           | Path constants, column-name constants, CLI for Justfile config access                                                   |
-| `data/resstock/manifest.py`                            | Provenance: run records, YAML I/O, crash recording (`mark_crashed_runs`), status CLI (`--mark-crashed`)                 |
-| `data/resstock/validations/preflight.py`               | Pre-flight and post-step validation that halts the run (local files, S3 objects, metadata schema, utility assignment)   |
-| `data/resstock/notify.py`                              | Slack notifications for completed, failed, and crashed runs (`SLACK_WEBHOOK_URL`)                                       |
-| `data/resstock/validations/real_world_checks.py`       | Step 4: advisory comparison to EIA-861, EIA-176, ACS PUMS; also `check-real-world` CLI                                  |
-| `data/resstock/nrel/fetch_resstock_data.py`            | bsf wrapper                                                                                                             |
-| `data/resstock/nrel/copy_resstock_data.py`             | Directory copy utility (`copy_dir`)                                                                                     |
-| `data/resstock/metadata/identify_hp_customers.py`      | Adds `postprocess_group.has_hp`                                                                                         |
-| `data/resstock/metadata/identify_heating_type.py`      | Adds heating-type and fuel-flag columns                                                                                 |
-| `data/resstock/metadata/identify_natgas_connection.py` | Adds `has_natgas_connection` from `load_curve_annual`                                                                   |
-| `data/resstock/metadata/add_vulnerability_columns.py`  | Adds LMI vulnerability columns from PUMS                                                                                |
-| `data/resstock/load_curve/approximate_non_hp_load.py`  | Re-exports from `utils/pre/approximate_non_hp_load.py`                                                                  |
-| `utils/pre/approximate_non_hp_load.py`                 | Core approximation: neighbor search, HVAC replacement, metadata update                                                  |
-| `data/resstock/load_curve/adjust_mf_electricity.py`    | Re-exports from `utils/pre/adjust_mf_electricity.py`                                                                    |
-| `utils/pre/adjust_mf_electricity.py`                   | MF non-HVAC electricity scaling, per-building hourly adjustment                                                         |
-| `data/resstock/state_configs.yaml`                     | Per-state config: FIPS, flags; `utility_assignment` sub-key with CRS, polygon filenames, excluded gas utilities         |
-| `data/resstock/utility/utils.py`                       | State-generic GIS helpers: PUMA overlap, probability tables, sampling, diagnostics                                      |
-| `data/resstock/utility/assign_utility.py`              | Dynamic dispatch facade; imports state module from `state_configs.yaml` via `importlib`                                 |
-| `data/resstock/utility/assign_utility_ny.py`           | NY-specific thin wrapper: builds name map, passes excluded gas utilities to generic `create_hh_utilities` in `utils.py` |
-| `data/resstock/utility/assign_utility_ri.py`           | Deterministic utility assignment for RI (single utility)                                                                |
-| `data/resstock/load_curve/aggregate_loads.py`          | Hourly-to-monthly/annual aggregation; called by `_add_aggregate_loads` (step 2d)                                        |
+| Module                                                  | Purpose                                                                                                                 |
+| ------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------- |
+| `data/resstock/config.yaml`                             | Pipeline defaults (release, paths, file types, PUMS)                                                                    |
+| `data/resstock/constants.py`                            | Path constants, column-name constants, CLI for Justfile config access                                                   |
+| `data/resstock/manifest.py`                             | Provenance: run records, YAML I/O, crash recording (`mark_crashed_runs`), status CLI (`--mark-crashed`)                 |
+| `data/resstock/validations/preflight.py`                | Pre-flight and post-step validation that halts the run (local files, S3 objects, metadata schema, utility assignment)   |
+| `data/resstock/notify.py`                               | Slack notifications for completed, failed, and crashed runs (`SLACK_WEBHOOK_URL`)                                       |
+| `data/resstock/validations/real_world_checks.py`        | Step 4: advisory comparison to EIA-861, EIA-176, ACS PUMS; also `check-real-world` CLI                                  |
+| `data/resstock/nrel/fetch_resstock_data.py`             | bsf wrapper                                                                                                             |
+| `data/resstock/nrel/copy_resstock_data.py`              | Directory copy utility (`copy_dir`)                                                                                     |
+| `data/resstock/metadata/identify_hp_customers.py`       | Adds `postprocess_group.has_hp`                                                                                         |
+| `data/resstock/metadata/identify_heating_type.py`       | Adds heating-type and fuel-flag columns                                                                                 |
+| `data/resstock/metadata/identify_natgas_connection.py`  | Adds `has_natgas_connection` from `load_curve_annual`                                                                   |
+| `data/resstock/metadata/add_vulnerability_columns.py`   | Adds LMI vulnerability columns from PUMS                                                                                |
+| `data/resstock/load_curve/approximate_non_hp_load.py`   | Re-exports from `utils/pre/approximate_non_hp_load.py`                                                                  |
+| `utils/pre/approximate_non_hp_load.py`                  | Core approximation: neighbor search, HVAC replacement, metadata update                                                  |
+| `data/resstock/load_curve/adjust_mf_electricity.py`     | Re-exports from `utils/pre/adjust_mf_electricity.py`                                                                    |
+| `utils/pre/adjust_mf_electricity.py`                    | MF non-HVAC electricity scaling, per-building hourly adjustment                                                         |
+| `data/resstock/state_configs.yaml`                      | Per-state config: FIPS, flags; `utility_assignment` sub-key with CRS, polygon filenames, excluded gas utilities         |
+| `utils/data_prep/resstock/utility_assignment/utils.py`  | State-generic GIS helpers: PUMA overlap, probability tables, sampling, diagnostics                                      |
+| `data/resstock/utility_assignment/assign_utility.py`    | Dynamic dispatch facade; imports state module from `state_configs.yaml` via `importlib`                                 |
+| `data/resstock/utility_assignment/assign_utility_ny.py` | NY-specific thin wrapper: builds name map, passes excluded gas utilities to generic `create_hh_utilities` in `utils.py` |
+| `data/resstock/utility_assignment/assign_utility_ri.py` | Deterministic utility assignment for RI (single utility)                                                                |
+| `data/resstock/load_curve/aggregate_loads.py`           | Hourly-to-monthly/annual aggregation; called by `_add_aggregate_loads` (step 2d)                                        |
 
 ---
 

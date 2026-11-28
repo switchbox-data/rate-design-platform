@@ -61,7 +61,7 @@ resstock-prepare-metadata:
 # Assign electric utilities to RI ResStock buildings (upgrade 00 only).
 # RI uses a rule-based (non-GIS) assignment; no polygon files needed.
 resstock-assign-utility:
-    uv run python "{{ path_repo }}/data/resstock/utility/assign_utility_ri.py" \
+    uv run python "{{ path_repo }}/data/resstock/utility_assignment/assign_utility_ri.py" \
         --input_metadata_dir "{{ _rs_s3 }}/{{ _rs_release }}/metadata/state=RI/upgrade=00/" \
         --input_metadata_filename "metadata-sb.parquet" \
         --output_metadata_dir "{{ _rs_s3 }}/{{ _rs_release }}/metadata_utility/state=RI/" \

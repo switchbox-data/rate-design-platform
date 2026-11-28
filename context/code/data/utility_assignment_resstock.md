@@ -8,12 +8,12 @@ How electric and gas utilities are assigned to ResStock buildings — generic ar
 
 ## Overview
 
-- **Dispatcher:** `data/resstock/utility/assign_utility.py` — reads `state_configs.yaml`, dynamically imports the state-specific module, and calls its `assign_utility(metadata, **kwargs)` entry point. No `if state == "XX":` branches; adding a config entry and a module is enough.
+- **Dispatcher:** `data/resstock/utility_assignment/assign_utility.py` — reads `state_configs.yaml`, dynamically imports the state-specific module, and calls its `assign_utility(metadata, **kwargs)` entry point. No `if state == "XX":` branches; adding a config entry and a module is enough.
 - **State modules:** `assign_utility_ny.py` (GIS-based, HIFLD electric + gas, name crosswalk, excluded utilities), `assign_utility_md.py` (GIS-based, EIA-861 county polygons for electric + HIFLD for gas, nearest-neighbor PUMA fill for gas), `assign_utility_ri.py` (rule-based, no GIS).
 - **Inputs:** ResStock metadata (with `in.puma`, `in.heating_fuel`, `has_natgas_connection`), electric and gas utility service-territory polygons (CSV with WKT), Census PUMAs (pygris).
 - **Outputs:** Same metadata with `sb.electric_utility` and `sb.gas_utility` added (or overwritten).
 - **Logic:** PUMA–utility overlap → PUMA-level probability tables → per-building sampling (deterministic seed). Electric: every building gets an electric utility. Gas: only buildings with `has_natgas_connection` get a gas utility; others get null.
-- **Generic functions:** `create_hh_utilities()`, `zero_excluded_gas_utilities_and_renormalize()`, `fill_missing_puma_probabilities()`, `calculate_puma_utility_overlap()`, `calculate_utility_probabilities()`, `calculate_prior_distributions()`, `sample_utility_per_building()`, `print_comparison_summary()`, `puma_id_series_for_join()`, `read_csv_to_gdf_from_s3()` all live in `data/resstock/utility/utils.py` and are state-generic.
+- **Generic functions:** `create_hh_utilities()`, `zero_excluded_gas_utilities_and_renormalize()`, `fill_missing_puma_probabilities()`, `calculate_puma_utility_overlap()`, `calculate_utility_probabilities()`, `calculate_prior_distributions()`, `sample_utility_per_building()`, `print_comparison_summary()`, `puma_id_series_for_join()`, `read_csv_to_gdf_from_s3()` all live in `utils/data_prep/resstock/utility_assignment/utils.py` and are state-generic.
 
 ---
 
@@ -24,7 +24,7 @@ A fixed set of **excluded gas utilities** are excluded from assignment: their pr
 - **Constant:** `EXCLUDED_GAS_UTILITIES` in `assign_utility_ny.py` (loaded from `data/resstock/state_configs.yaml` → `NY.utility_assignment.kwargs.excluded_gas_utilities`):
   - `bath`, `chautauqua`, `corning`, `fillmore`, `reserve`, `stlaw`
 - **Rationale:** These utilities have very few customers; we do not assign ResStock buildings to them for rate-design/BAT purposes.
-- **Implementation:** `zero_excluded_gas_utilities_and_renormalize()` (in `data/resstock/utility/utils.py`), called from `create_hh_utilities()` when `excluded_gas_utilities` is non-empty:
+- **Implementation:** `zero_excluded_gas_utilities_and_renormalize()` (in `utils/data_prep/resstock/utility_assignment/utils.py`), called from `create_hh_utilities()` when `excluded_gas_utilities` is non-empty:
   1. Set to 0 the probability columns whose name is in `excluded_utilities`.
   2. For each PUMA row, if the remaining (non-excluded) gas probabilities sum to zero, the PUMA is "bad" and must be handled (see below).
   3. Otherwise, renormalize each row so gas probabilities sum to 1.
@@ -48,7 +48,7 @@ If, for a given PUMA, **all** gas probability was in excluded utilities, then af
 
 PUMA identifiers can appear as integers or strings (e.g. `100` vs `"00100"`). For consistent matching between the gas-probability table and the PUMAs GeoDataFrame:
 
-- **`puma_id_series_for_join(pumas)`** (in `data/resstock/utility/utils.py`) returns a pandas Series of 5-character zero-padded PUMA ids derived from `pumas`:
+- **`puma_id_series_for_join(pumas)`** (in `utils/data_prep/resstock/utility_assignment/utils.py`) returns a pandas Series of 5-character zero-padded PUMA ids derived from `pumas`:
   - If `PUMACE10` exists: `pumas["PUMACE10"].astype(str).str.zfill(5)`.
   - Else if `GEOID` exists: last 5 characters of `GEOID`.
   - Else `None`.
@@ -64,7 +64,7 @@ After zeroing excluded gas utilities (and optionally replacing bad-PUMA rows wit
 
 ## Invocation and data flow
 
-**Recommended (via main.py):** Utility assignment runs as step 2b inside `data/resstock/main.py` (`_assign_utility` function), immediately after metadata transforms (step 2a) and before load curve modifications. It operates directly on the `_sb` release — reads `metadata-sb.parquet` from the `_sb` tree (after all metadata transforms have been applied), routes to `assign_utility()` in `data/resstock/utility/assign_utility.py` which loads state configuration from `state_configs.yaml` internally, and writes `metadata_utility/state=<XX>/utility_assignment.parquet` into the `_sb` tree on local EBS, then uploads immediately to S3 via `aws s3 cp`. No separate copy step is needed. See `context/code/data/resstock_sb_release_pipeline_main_py.md` for details.
+**Recommended (via main.py):** Utility assignment runs as step 2b inside `data/resstock/main.py` (`_assign_utility` function), immediately after metadata transforms (step 2a) and before load curve modifications. It operates directly on the `_sb` release — reads `metadata-sb.parquet` from the `_sb` tree (after all metadata transforms have been applied), routes to `assign_utility()` in `data/resstock/utility_assignment/assign_utility.py` which loads state configuration from `state_configs.yaml` internally, and writes `metadata_utility/state=<XX>/utility_assignment.parquet` into the `_sb` tree on local EBS, then uploads immediately to S3 via `aws s3 cp`. No separate copy step is needed. See `context/code/data/resstock_sb_release_pipeline_main_py.md` for details.
 
 **State support:** A state is included in `SUPPORTED_UTILITY_STATES` when its entry in `data/resstock/state_configs.yaml` contains a `utility_assignment` key. The `utility_assignment` section specifies a `module` (dotted Python module path) and optional `kwargs` (passed to the module's `assign_utility()` function). GIS-based states store polygon filenames, CRS, and PUMA year under `kwargs`; CLI flags `--electric-poly-filename` / `--gas-poly-filename` / `--path-s3-gis-dir` override or supplement these at runtime. Pre-flight validation (`validate_utility_assignment_args`) checks that all requested states are in `SUPPORTED_UTILITY_STATES` before any data processing begins.
 
@@ -235,7 +235,7 @@ XX:
   state_fips: "00"
   add_vulnerability_columns: false
   utility_assignment:
-    module: data.resstock.utility.assign_utility_xx
+    module: data.resstock.utility_assignment.assign_utility_xx
 ```
 
 **GIS-based state (e.g. NY):**
@@ -245,7 +245,7 @@ XX:
   state_fips: "00"
   add_vulnerability_columns: true
   utility_assignment:
-    module: data.resstock.utility.assign_utility_xx
+    module: data.resstock.utility_assignment.assign_utility_xx
     kwargs:
       state_crs: 0000            # EPSG code for area calculations
       puma_year: 2019            # Census PUMA vintage (used by pygris)
@@ -259,7 +259,7 @@ XX:
 
 **How kwargs are dispatched:** `assign_utility.py` merges the YAML `kwargs` with any CLI overrides (`path_s3_gis_dir`, `electric_poly_filename`, `gas_poly_filename`) before calling the state module's `assign_utility()`. CLI values replace the YAML defaults when provided.
 
-### Step 2 — `data/resstock/utility/assign_utility_{xx}.py`
+### Step 2 — `data/resstock/utility_assignment/assign_utility_{xx}.py`
 
 Create a new state-specific module that exposes an `assign_utility(metadata, **kwargs)` function. This is the entry point called by the dynamic dispatch.
 
@@ -267,7 +267,7 @@ Create a new state-specific module that exposes an `assign_utility(metadata, **k
 
 ```python
 from data.resstock.utils import load_state_configs, select_puma_and_heating_fuel_metadata
-from data.resstock.utility.utils import create_hh_utilities, read_csv_to_gdf_from_s3
+from utils.data_prep.resstock.utility_assignment.utils import create_hh_utilities, read_csv_to_gdf_from_s3
 
 EXCLUDED_GAS_UTILITIES: frozenset[str] = frozenset(
     (load_state_configs()["XX"]["utility_assignment"].get("kwargs") or {}).get("excluded_gas_utilities", [])
@@ -309,10 +309,10 @@ For GIS-based states, the generic helpers (`calculate_puma_utility_overlap`, `sa
 
 ### Checklist summary
 
-| Step | File                                           | Action                                                                    |
-| ---- | ---------------------------------------------- | ------------------------------------------------------------------------- |
-| 1    | `data/resstock/state_configs.yaml`             | Add state entry with `utility_assignment.module` (and `kwargs` for GIS)   |
-| 2    | `data/resstock/utility/assign_utility_{xx}.py` | Create state module with `assign_utility(metadata, **kwargs)` entry point |
-| 3    | `tests/test_assign_utility_{xx}.py`            | Add unit tests                                                            |
+| Step | File                                                      | Action                                                                    |
+| ---- | --------------------------------------------------------- | ------------------------------------------------------------------------- |
+| 1    | `data/resstock/state_configs.yaml`                        | Add state entry with `utility_assignment.module` (and `kwargs` for GIS)   |
+| 2    | `data/resstock/utility_assignment/assign_utility_{xx}.py` | Create state module with `assign_utility(metadata, **kwargs)` entry point |
+| 3    | `tests/test_assign_utility_{xx}.py`                       | Add unit tests                                                            |
 
-No changes to `data/resstock/utility/assign_utility.py` are needed — it dynamically imports the module specified in `state_configs.yaml`.
+No changes to `data/resstock/utility_assignment/assign_utility.py` are needed — it dynamically imports the module specified in `state_configs.yaml`.

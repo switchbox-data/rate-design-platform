@@ -9,8 +9,8 @@ import polars as pl
 import pytest
 from shapely.geometry import box
 
-from data.resstock.utility.assign_utility_ny import EXCLUDED_GAS_UTILITIES
-from data.resstock.utility.utils import (
+from data.resstock.utility_assignment.assign_utility_ny import EXCLUDED_GAS_UTILITIES
+from utils.data_prep.resstock.utility_assignment.utils import (
     calculate_prior_distributions,
     calculate_utility_probabilities,
     puma_id_series_for_join,
@@ -21,7 +21,7 @@ from utils.utility_codes import get_ny_open_data_to_std_name
 
 
 def _utility_name_map_lazy() -> pl.LazyFrame:
-    """Build utility_name_map from central crosswalk (matches data.resstock.utility.assign_utility_ny)."""
+    """Build utility_name_map from central crosswalk (matches data.resstock.utility_assignment.assign_utility_ny)."""
     return pl.DataFrame([{"state_name": k, "std_name": v} for k, v in get_ny_open_data_to_std_name().items()]).lazy()
 
 
@@ -392,7 +392,7 @@ def test_get_excluded_gas_utilities_union_and_per_state(tmp_path: Path):
                 "    kwargs: {}",
                 "RI:",
                 "  utility_assignment:",
-                "    module: data.resstock.utility.assign_utility_ri",
+                "    module: data.resstock.utility_assignment.assign_utility_ri",
             ]
         )
         + "\n"
@@ -408,7 +408,7 @@ def test_assign_utility_empty_excluded_gas_does_not_revert_to_defaults():
     An empty list means "exclude nothing" — it must propagate as an empty
     frozenset, not be replaced by EXCLUDED_GAS_UTILITIES.
     """
-    _mod = "data.resstock.utility.assign_utility_ny"
+    _mod = "data.resstock.utility_assignment.assign_utility_ny"
     metadata = pl.LazyFrame(
         {
             "bldg_id": [1],
@@ -426,7 +426,7 @@ def test_assign_utility_empty_excluded_gas_does_not_revert_to_defaults():
         patch(f"{_mod}.assign_utility_ny") as mock_inner,
     ):
         mock_inner.return_value = metadata
-        from data.resstock.utility.assign_utility_ny import assign_utility
+        from data.resstock.utility_assignment.assign_utility_ny import assign_utility
 
         assign_utility(
             metadata,
@@ -446,7 +446,7 @@ def test_assign_utility_empty_excluded_gas_does_not_revert_to_defaults():
 
 def test_assign_utility_none_excluded_gas_uses_defaults():
     """Passing excluded_gas_utilities=None must fall back to the module default."""
-    _mod = "data.resstock.utility.assign_utility_ny"
+    _mod = "data.resstock.utility_assignment.assign_utility_ny"
     metadata = pl.LazyFrame(
         {
             "bldg_id": [1],
@@ -464,7 +464,7 @@ def test_assign_utility_none_excluded_gas_uses_defaults():
         patch(f"{_mod}.assign_utility_ny") as mock_inner,
     ):
         mock_inner.return_value = metadata
-        from data.resstock.utility.assign_utility_ny import assign_utility
+        from data.resstock.utility_assignment.assign_utility_ny import assign_utility
 
         assign_utility(
             metadata,

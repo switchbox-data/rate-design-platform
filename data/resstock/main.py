@@ -84,7 +84,7 @@ from data.resstock.metadata.identify_natgas_connection import identify_natgas_co
 from data.resstock.notify import notify_completed, notify_crashed, notify_failed
 from data.resstock.nrel import fetch_resstock_data
 from data.resstock.nrel.copy_resstock_data import clone_release
-from data.resstock.utility.assign_utility import (
+from data.resstock.utility_assignment.assign_utility import (
     SUPPORTED_UTILITY_STATES,
     assign_utility,
 )
@@ -475,7 +475,7 @@ def _assign_utility(
 
     Supported states are those in ``SUPPORTED_UTILITY_STATES``; any other state
     is skipped with an ERROR message.  State-specific logic (polygon loading,
-    pygris, etc.) lives in ``data/resstock/utility/assign_utility.py``.
+    pygris, etc.) lives in ``data/resstock/utility_assignment/assign_utility.py``.
 
     The output is uploaded to S3 via ``aws s3 cp`` immediately after each state
     is processed.

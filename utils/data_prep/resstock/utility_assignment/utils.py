@@ -1233,7 +1233,9 @@ HIFLD_GAS_URLS: list[str] = [
 HIFLD_GAS_DATALUMOS_URL: str = "https://www.datalumos.org/datalumos/project/240245/version/V1/view"
 HIFLD_GAS_ZIP_SHP: str = "NG_Service_Terr.shp"
 # Expected local path for the manually downloaded DataLumos ZIP.
-HIFLD_GAS_DATALUMOS_ZIP: Path = Path("data/resstock/utility/zips/natural-gas-service-territories-shapefile.zip")
+HIFLD_GAS_DATALUMOS_ZIP: Path = Path(
+    "data/resstock/utility_assignment/zips/natural-gas-service-territories-shapefile.zip"
+)
 
 
 # ---------------------------------------------------------------------------

@@ -13,7 +13,7 @@
 #
 # Currently used by:
 #   - data/resstock/main.py (per-state defaults: add_vulnerability_columns, utility assignment)
-#   - data/resstock/utility/assign_utility.py (SUPPORTED_UTILITY_STATES derived from
+#   - data/resstock/utility_assignment/assign_utility.py (SUPPORTED_UTILITY_STATES derived from
 #     presence of the "utility_assignment" key; dynamic module import via "module")
 NY:
   state_fips: "36"
@@ -33,7 +33,7 @@ NY:
   # (after merging in CLI overrides for electric_poly_filename,
   # gas_poly_filename, and path_s3_gis_dir when provided).
   utility_assignment:
-    module: data.resstock.utility.assign_utility_ny
+    module: data.resstock.utility_assignment.assign_utility_ny
     kwargs:
       # NY State Plane (meters); used for accurate area calculations in
       # PUMA <-> utility-polygon overlap.
@@ -67,13 +67,13 @@ RI:
   add_vulnerability_columns: false
   # RI uses rule-based (non-GIS) utility assignment; no kwargs needed.
   utility_assignment:
-    module: data.resstock.utility.assign_utility_ri
+    module: data.resstock.utility_assignment.assign_utility_ri
 MD:
   state_fips: "24"
   # upgrade_ids omitted: run-pipeline uses resstock.upgrade_ids in config.yaml.
   add_vulnerability_columns: false
   utility_assignment:
-    module: data.resstock.utility.assign_utility_md
+    module: data.resstock.utility_assignment.assign_utility_md
     kwargs:
       # NAD83 / Maryland State Plane (feet); used for PUMA overlap area calculations.
       state_crs: 2248
@@ -89,7 +89,7 @@ CT:
   # upgrade_ids omitted: run-pipeline uses resstock.upgrade_ids in config.yaml.
   add_vulnerability_columns: false
   utility_assignment:
-    module: data.resstock.utility.assign_utility_ct
+    module: data.resstock.utility_assignment.assign_utility_ct
     kwargs:
       # NAD83 / Connecticut State Plane (feet); used for PUMA overlap area calculations.
       state_crs: 2234
