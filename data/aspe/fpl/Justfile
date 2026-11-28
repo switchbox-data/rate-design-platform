@@ -1,7 +1,8 @@
 # ASPE Federal Poverty Guidelines (FPL) pipeline
 #
 # Fetch HHS FPL from ASPE API and write to utils/post/data/fpl_guidelines.yaml.
-# Used by LMI discount logic (e.g. apply_ny_lmi_discounts_to_bills, apply_ri_lmi_discounts_to_bills).
+# Used by LMI discount logic via utils/post/lmi_common.load_fpl_guidelines (apply_ny_lmi_to_master_bills,
+# apply_ri_lmi_discounts_to_bills, apply_md_ohep_to_master_bills, apply_ct_lidr_to_master_bills).
 #
 # Usage (from project root):
 #   just -f data/aspe/fpl/Justfile fetch

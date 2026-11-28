@@ -1,94 +1,142 @@
-# Seasonal Discount Rate Workflow (RI)
+# Seasonal Discount Rate Workflow
 
 ## Purpose
 
-Build a seasonal electric tariff for HP customers using:
+Build the HP seasonal electric tariff used in runs 5–8: a flat 2-period rate
+(summer + winter) whose winter discount eliminates the HP subclass
+cross-subsidy measured in runs 1–2. Inputs:
 
-- CAIRO run outputs (`run_dir`)
+- CAIRO run outputs from run 1 (delivery) or run 2 (delivery + supply)
 - ResStock hourly electric loads
 - BAT cross-subsidy metric (default: `BAT_percustomer`)
+- The calibrated base tariff JSON (`<utility>_<base_tariff_pattern>_calibrated.json`
+  or `..._supply_calibrated.json`), for the fixed charge
 
-The workflow computes a winter HP rate and then creates a tariff JSON that keeps
-summer at the default rate.
+Runs 1–4 use the utility's actual rate structure (tiered, seasonal, TOU) so the
+cross-subsidy is measured under realistic rates. The HP seasonal rate then
+deliberately flattens that structure: it is a "simple flat rate with a winter
+discount", not a structure-preserving variant of the default tariff.
 
 ## Winter Definition
 
-Winter is defined explicitly as **October 1 through March 31**.
+Winter months come from `winter_months` in
+`rate_design/hp_rates/<state>/config/periods/<utility>.yaml`. If the file is
+missing, the default is `DEFAULT_SEASONAL_DISCOUNT_WINTER_MONTHS` in
+`utils/pre/season_config.py` (October through March).
 
-## Core Formula (HP only)
+## Core Formula (HP subclass only)
 
-`winter_rate_hp = default_rate - (total_cross_subsidy_hp / winter_kwh_hp)`
+Implemented in `compute_subclass_seasonal_discount_inputs`
+(`utils/mid/compute_subclass_rr.py`). All sums are weighted by
+`customer_metadata.weight` over HP buildings.
+
+$$
+Rev_{energy} = \sum_{i \in HP} w_i \left( Bill^{annual}_i - 12 \cdot FC \right)
+$$
+
+$$
+\overline{r} = \frac{Rev_{energy}}{kWh_{summer} + kWh_{winter}}
+\qquad
+d_{winter} = \frac{CS^{HP}}{kWh_{winter}}
+$$
+
+$$
+r_{summer} = \overline{r}
+\qquad
+r_{winter} = \overline{r} - d_{winter}
+$$
 
 Where:
 
-- `default_rate` comes from `<run_dir>/tariff_final_config.json` first period/tier
-  buy-rate in CAIRO internal `ur_ec_tou_mat` (period 1, tier 1).
-- `total_cross_subsidy_hp` comes from
-  `cross_subsidization/cross_subsidization_BAT_values.csv` for `has_hp=true`.
-- `winter_kwh_hp` is the weighted sum of
-  `out.electricity.total.energy_consumption` across HP customers and winter months
-  from ResStock hourly loads.
+- $Bill^{annual}_i$ is the `Annual` row of the run's electric bills, the same
+  bills that produced the subclass revenue requirement.
+- $FC$ is `fixedchargefirstmeter` from the calibrated base tariff JSON. CAIRO
+  calibration only scales volumetric rates, so the calibrated and pre-calibrated
+  fixed charges are identical.
+- $CS^{HP}$ is the HP total of the chosen BAT column from
+  `cross_subsidization/cross_subsidization_BAT_values.csv`.
+- $kWh$ is weighted grid consumption from ResStock loads
+  (`grid_consumption_expr`, i.e. total load net of PV, floored at zero), split by
+  winter months. Summer kWh is annual minus winter.
+
+The function raises if winter or summer kWh is zero or if $r_{winter} < 0$.
+
+For a flat base tariff, $\overline{r}$ equals the flat rate, so this reduces to
+`winter_rate = flat_rate - CS / winter_kwh`. For a structured base tariff it
+produces a flat starting point, which is why the default tariff's own rates are
+not read directly: picking one period/tier entry from a multi-rate tariff would
+give an arbitrary rate.
+
+### Revenue neutrality
+
+Under the seasonal tariff, aggregate weighted HP revenue is
+
+$$
+\begin{aligned}
+Rev_{HP} &= 12 \cdot FC \cdot N + r_{summer} \cdot kWh_{summer} + r_{winter} \cdot kWh_{winter} \\
+&= 12 \cdot FC \cdot N + \overline{r} \cdot (kWh_{summer} + kWh_{winter}) - CS^{HP} \\
+&= 12 \cdot FC \cdot N + Rev_{energy} - CS^{HP} \\
+&= TotalBills_{HP} - CS^{HP} = RR_{HP}
+\end{aligned}
+$$
+
+where $N$ is the weighted HP customer count. So the pre-calibrated tariff is
+subclass revenue neutral by construction, and `rate_unity` for the HP key at
+CAIRO precalc should be 1.0 up to floating-point precision. The non-HP key is
+calibrated independently to $RR_{total} - RR_{HP}$ and is not touched here.
+
+### Known caveats
+
+- **Fixed charge is a single scalar.** True for all current tariffs; seasonal
+  fixed charges would need per-month values.
+- **Fixed-charge cross-subsidy.** `BAT_percustomer` measures total-bill
+  cross-subsidy, but only energy rates are discounted. Any fixed-charge residual
+  is small and absorbed by CAIRO precalc.
+- **Minimum bills.** If `mincharge > 0` and an HP building hits the floor in
+  winter, its revenue stays at the floor. Low severity because HP customers have
+  high winter consumption.
+- **Policy presentation.** The HP key gets a flat seasonal rate while the non-HP
+  key may keep a structured default tariff. CAIRO calibrates each key
+  independently, so this is not a model inconsistency, but the HP rate looks
+  simpler than a real filing.
 
 ## CLI / Justfile Flow
 
-1. Compute seasonal discount inputs (writes `seasonal_discount_rate_inputs.csv`)
+`run-5` and `run-6` in `rate_design/hp_rates/Justfile` chain both steps, using
+run 1 and run 2 outputs respectively:
+
+1. Compute inputs (writes `seasonal_discount_rate_inputs_has_hp_true.csv` to the
+   run directory; script: `utils/mid/compute_seasonal_discount_inputs.py`):
 
 ```bash
-just compute-seasonal-discount-inputs <run_dir> <resstock_loads_path> BAT_percustomer
+just compute-seasonal-discount-inputs <run_dir> <resstock_base> <state> <upgrade> \
+  BAT_percustomer "" <path_tariffs_electric>/<utility>_<pattern>_calibrated.json has_hp true
 ```
 
-This command now uses a dedicated utility:
-`utils/post/compute_seasonal_discount_inputs.py`.
-It does **not** run subclass RR aggregation and does **not** write RI revenue
-requirement YAML outputs.
-
-2. (Optional, separate flow) Compute subclass RR + RI revenue requirement YAMLs
+2. Create the tariff JSON (script: `utils/mid/create_seasonal_discount_tariff.py`):
 
 ```bash
-just compute-subclass-rr <run_dir> 1 <scenario_config> has_hp BAT_percustomer
+just create-seasonal-discount-tariff \
+  <path_tariffs_electric>/<utility>_<pattern>_calibrated.json \
+  <run_dir>/seasonal_discount_rate_inputs_has_hp_true.csv \
+  <utility>_hp_seasonal \
+  <path_tariffs_electric>/<utility>_hp_seasonal.json
 ```
 
-3. Create seasonal tariff JSON (summer fixed at default rate)
+The calibrated base tariff is produced earlier by `copy-calibrated-tariff-from-run`
+(runs 3 and 4), which converts `<run_dir>/tariff_final_config.json` from CAIRO's
+internal format back to URDB `items[0]` format.
 
-```bash
-just create-rie-hp-seasonal-calibrated <seasonal_inputs_csv>
-just create-rie-hp-seasonal-calibrated-supply <seasonal_inputs_csv_from_run2>
-```
+## Seasonal Inputs CSV
 
-Output names are fixed to match RI config tariff naming:
+`seasonal_discount_rate_inputs_<group_col>_<subclass>.csv` columns:
 
-- Run 1 (delivery): `rate_design/hp_rates/ri/config/tariffs/electric/rie_hp_seasonal_calibrated.json`
-- Run 2 (delivery + supply): `rate_design/hp_rates/ri/config/tariffs/electric/rie_hp_seasonal_calibrated_supply.json`
+- `subclass`, `group_col`, `cross_subsidy_col`
+- `equivalent_flat_rate`, `winter_discount`
+- `summer_rate`, `winter_rate`, `winter_rate_raw`
+- `total_cross_subsidy`, `annual_energy_rev`
+- `winter_kwh`, `summer_kwh`, `annual_kwh`
+- `winter_months` (comma-separated)
 
-4. Generate tariff map using existing mapper support (`seasonal_discount`)
-
-```bash
-just map-electric-rie-seasonal-discount
-```
-
-5. Promote calibrated tariff from a run output back into config tariffs
-
-```bash
-just copy-calibrated-tariff-from-run <run_dir> <state>
-```
-
-This recipe reads `<run_dir>/tariff_final_config.json`, parses `tariff_key` from
-the run directory name, converts CAIRO-native tariff fields (`ur_ec_*`,
-`ur_ec_tou_mat`) into URDB `items[0]` format, and writes:
-
-- `rate_design/hp_rates/<state>/config/tariffs/electric/<tariff_key>_calibrated.json`
-
-## Expected Seasonal Inputs CSV
-
-`seasonal_discount_rate_inputs.csv` includes:
-
-- `subclass` (always `true` for this workflow)
-- `cross_subsidy_col`
-- `default_rate`
-- `total_cross_subsidy_hp`
-- `winter_kwh_hp`
-- `winter_rate_hp`
-- `winter_months` (always `10,11,12,1,2,3`)
-
-Both `total_cross_subsidy_hp` and `winter_kwh_hp` are weighted by
-`customer_metadata.weight`.
+`create_seasonal_discount_tariff.py` reads `summer_rate` and `winter_rate`
+(falling back to the legacy `winter_rate_hp` column).

@@ -100,14 +100,13 @@ Allocation formulas and the state files that choose their inputs. The catalog is
 
 ### methods/ (root)
 
-ResStock load-curve methodology: infiltration correction, MF adjustment, non-HP approximation, customer weighting.
+ResStock load-curve methodology: infiltration correction, MF adjustment, non-HP approximation. Customer count reweighting is in `utils/pre/rev_requirement/README.md`.
 
 | File                             | Purpose                                                                                                                                                                                                                                                                                                                                                           |
 | -------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | ach50_infiltration_correction.md | ACH50 infiltration correction: why ResStock overestimates infiltration, Chan et al. (2013) benchmark regression, within-ResStock WLS fit, two correction methods (voucher and fitted-ratio), formulas, empirical comparison (MD BGE), hourly application mechanics, what is and isn't corrected. Releases `_sb_ach` (voucher) and `_sb_ach_ratio` (fitted-ratio). |
 | adjust_mf_electricity_loads.md   | MF non-HVAC electricity adjustment methodology and implementation                                                                                                                                                                                                                                                                                                 |
 | approximate_non_hp_loads.md      | Non-HP load approximation: nearest-neighbour replacement of HVAC columns for MF highrise buildings                                                                                                                                                                                                                                                                |
-| reweight_customer_counts.md      | Customer count reweighting methodology                                                                                                                                                                                                                                                                                                                            |
 
 ## code/
 
@@ -123,7 +122,7 @@ Run ordering, Justfile dependency chain, and multi-step workflows. The current b
 | prefect_pipeline.md                     | Architecture reference for `run-hp-rates`: quartet kinds, concurrency, YAML fields, path templates. The run procedure is the skill.                                                                         |
 | multi_rate_fixed_candidate_tariff.md    | `single_rate_uncalibrated` + `multi_rate_fixed`: two default runs (posted candidate tariff), candidate-tariff subclass RR, copy_from vs manual JSON/RR paths; BGE HP-on-RD flow and how to read precalc BAT |
 | lmi_master_bills_workflow.md            | MD/NY LMI master-bill workflows: MD OHEP profile and matrix lookups, proportional grant allocation, Prefect invocation/output location, columns and validation; NY EAP/EEAP tier and credit pipeline        |
-| seasonal_discount_rate_workflow.md      | RI seasonal discount workflow from subclass BAT outputs + winter kWh to tariff/map generation                                                                                                               |
+| seasonal_discount_rate_workflow.md      | HP seasonal discount (runs 5–8): equivalent-flat-rate derivation from run bills, revenue-neutrality proof, caveats, and the run-5/run-6 recipe flow                                                         |
 | subclass_revenue_requirement_utility.md | `compute_subclass_rr.py` behavior, BAT metric options, required inputs, and CLI/Just usage                                                                                                                  |
 | revenue_requirement_yaml_and_sheet.md   | Runs sheet → scenario `utility_revenue_requirement`; runtime parsing; RR filename patterns; `resolve_rr_paths.py`; **`heating_type_breakdown`** (computed how/why, not CAIRO input)                         |
 

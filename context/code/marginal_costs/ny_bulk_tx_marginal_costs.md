@@ -49,6 +49,28 @@ Paying localities (disjoint):
 Mapping from nested-locality sets to paying-locality sets is implemented in
 `NESTED_TO_PAYING_LOCALITIES`.
 
+### Why benefits are assigned to receiving load, not the line
+
+The NYISO AC Transmission, Addendum, and LI Export studies report annual
+benefits at **interfaces** (e.g. UPNY-ConEd), i.e. corridor-level increments
+of transfer capability, not zone-level costs. We assign each project's value to
+the load whose customers benefit from that capability (`receiving_localities`),
+not to where the line physically sits. This is the same principle as ICAP: a
+locality capacity price reflects the value of serving load in that locality.
+A project that expands transfer across UPNY-ConEd lets downstate load reach
+cheaper upstate generation, so its value lands on the downstate localities.
+Multi-locality utilities (e.g. ConEd: NYC + LHV) blend locality values by the
+zone mapping's `capacity_weight`, exactly as for generation capacity.
+
+ROS is the exception. The NYISO export-oriented studies show net-negative
+incremental benefit for upstate zones (A–F), because those projects are built to
+move power downstate. So ROS-paying values come from NiMo's MCOS bulk
+transmission projects (≥230 kV, scenario `NiMo MCOS (Bulk TX)` →
+`nimo_mcos`), using undiluted `$/kW-yr` per project MW, the same treatment as
+generation capacity MC. ROS and the downstate localities therefore come from
+different sources (utility infrastructure LRMC vs NYISO interface benefits) and
+are not strictly ordered relative to each other.
+
 ## Derivation stages
 
 1. `prepare_projects_for_derivation`

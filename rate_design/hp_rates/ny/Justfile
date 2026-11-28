@@ -175,19 +175,8 @@ map-gas-all-utilities:
     just map-gas-rge
 
 # =============================================================================
-# NY-only: post-run LMI discounts
+# NY-only: LMI discounts in master bills
 # =============================================================================
-
-apply-ny-lmi-discounts run_dir utility_arg fpl_year cpi_s3_path participation_rate="1.0" rider="false":
-    uv run python {{ path_repo }}/utils/post/apply_ny_lmi_discounts_to_bills.py \
-      --run-dir "{{ run_dir }}" \
-      --state {{ state_upper }} \
-      --utility {{ utility_arg }} \
-      --fpl-year {{ fpl_year }} \
-      --cpi-s3-path "{{ cpi_s3_path }}" \
-      --participation-rate {{ participation_rate }} \
-      {{ if rider == "true" { "--rider" } else { "" } }} \
-      --upload
 
 # Build NY master bills with integrated LMI discount columns.
 
