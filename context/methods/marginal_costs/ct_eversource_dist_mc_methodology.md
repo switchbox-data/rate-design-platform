@@ -22,7 +22,7 @@ and the pipeline YAML declares the key it expects
    [top_n_load_share_allocation.md](top_n_load_share_allocation.md)) spreads it over
    the top 100 hours of OCC-863 Attachment 3 page 2, the distribution-substation load
    (`system_load.parquet`). Key `pop_occ863att3_100h_load2025_2026usd`. There is no CPI
-   adjustment: `--target-dollar-year 2026` matches the MCOS study's own 2026 dollar year, so the
+   adjustment: `target_dollar_year: 2026` matches the MCOS study's own 2026 dollar year, so the
    allocator keeps `$21.22` as filed (§2.3). That dollar year is neither the test year (calendar
    2025) nor rate year 1 (July 1, 2027 – June 30, 2028); keeping the filed value is a modeling
    choice. `dist_mc_method=pop_occ863` (§3.4).
@@ -147,8 +147,8 @@ ct_eversource,21.22,2026
 `ct_ui` (United Illuminating) is **not** covered by this MCOS — it needs its own source (see
 [Open questions](#4-open-questions--decisions-needed) below). `dollar_year=2026` records that
 `$21.22` is in the MCOS study's own 2026 dollars. That is not rate year 1, which runs July 1, 2027
-through June 30, 2028 (`context/sources/exhibit_clp_revreq_1.md`). The CT recipe passes
-`--target-dollar-year 2026`, which matches that column, so `run_allocation.py` allocates
+through June 30, 2028 (`context/sources/exhibit_clp_revreq_1.md`). CT's `allocation.yaml` sets
+`target_dollar_year: 2026`, which matches that column, so `run_allocation.py` allocates
 `$21.22` as provided. It does not CPI-adjust the scalar onto the load year. RI and MD still inflate
 from their `dollar_year` to the run year; this skip is CT-only.
 
@@ -225,8 +225,8 @@ substation series: OCC-863 says no forecasted hourly system loads are available.
    ISO-NE utility aggregation for 2025, uploaded to S3.
 4. **`$21.22` is used as filed, with no CPI adjustment.** An earlier run deflated the pre-loss
    Table 3 scalar from 2026$ to the 2025 load year (`$20.17 → $19.65`, CPI factor 0.9740). The
-   same factor on `$21.22` would be about `$20.67`. The recipe now passes
-   `--target-dollar-year 2026`, the MCOS study's own dollar year, and the allocator keeps
+   same factor on `$21.22` would be about `$20.67`. `allocation.yaml` now sets
+   `target_dollar_year: 2026`, the MCOS study's own dollar year, and the allocator keeps
    `$21.22`. 2026 is not rate year 1 (July 1, 2027 – June 30, 2028); keeping the filed value
    rather than adjusting it to the 2025 test year or to rate year 1 is a modeling choice. The
    earlier run's parquet keeps the deflated pre-loss scalar (point 7).
@@ -314,7 +314,7 @@ allocation or as a direct replacement. This is a nice-to-have, not a blocker for
   only the config-CSV row is missing.
 - **Locational sensitivity.** Confirm whether we want `$86.58/kW-yr` carried as a formal sensitivity
   run (§2.2 point 3) or just documented here. Not yet run.
-- **`--n-hours` parameter.** Platform default of `100`. On the 2025 OCC-863 substation series the
+- **`n_hours` input.** `100` in `allocation.yaml`. On the 2025 OCC-863 substation series the
   top 100 hours are 28 in June, 66 in July, and 6 in August (§3.3). That is close to, but not
   the same as, CL&P's normalized ~80% Jul–Aug / ~20% Jun–Sep testimony finding, which pools
   2022–2025. Not tuned further; revisit if a closer match to CL&P's own split matters for a given
@@ -397,15 +397,15 @@ The utility and year columns are added when the file is written. The method itse
 | ------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | Weekday table | `month_hour_marginal_costs_weekday_secondary.parquet` (288 rows: `month`, `hour`, `mc_total_per_kwh`)                                                       |
 | Weekend table | `month_hour_marginal_costs_weekend_holidays_secondary.parquet`, same shape, for Saturday, Sunday, and holidays                                              |
-| Annual cost   | `$21.22/kW-yr` from `ct_marginal_costs_<year>.csv`, 2026 dollars, as filed (`--target-dollar-year 2026`, §2.3). This is the scale target.                   |
+| Annual cost   | `$21.22/kW-yr` from `ct_marginal_costs_<year>.csv`, 2026 dollars, as filed (`target_dollar_year: 2026`, §2.3). This is the scale target.                    |
 | Year          | The recipe's `year_arg`, stamped on the timestamps and the Hive partition                                                                                   |
 | Calendar year | `month_hour_calendar_year`, default the same as `year_arg`. CT uses 2025 for both (§7.2)                                                                    |
 | Holidays      | `include_holidays` defaults to true. Federal holidays take the weekend table. `include_holidays=false` leaves a Monday–Friday holiday on the weekday table. |
 
 Both parquets live under
 `s3://data.sb/eversource/occ863/parquet/`. The recipe uses
-the **secondary** voltage pair. The voltage in the manifest key is read from the file names
-unless `--voltage` is passed. These inputs are `dist_and_sub_tx` in
+the **secondary** voltage pair. The voltage in the manifest key is read from the file names,
+which must both end in `_secondary` or both in `_primary`. These inputs are `dist_and_sub_tx` in
 `rate_design/hp_rates/ct/config/marginal_costs/allocation.yaml`. The day-type rule is the one in
 [month_hour_allocation.md](month_hour_allocation.md).
 
@@ -417,13 +417,13 @@ INCLUDE_HOLIDAYS=false just s ct create-dist-mc-data 2025 --upload
 
 ### 7.2 Day-type calendar vs. timestamp year
 
-Two years are involved. `--calendar-year` (the recipe's `month_hour_calendar_year`) is the
+Two years are involved. `calendar_year` (`"{year}"` in `allocation.yaml`; the recipe's
+`month_hour_calendar_year` overrides it with `--set`) is the
 calendar used to classify weekdays, weekends, and holidays. `--year` (the recipe's `year_arg`) is
 stamped on `timestamp`, on the `year` column, and on the Hive partition `year=YYYY`.
-`--calendar-year` defaults to `--year`. When they differ, hour _i_ of the calendar year's 8760
+By default the two are the same. When they differ, hour _i_ of the calendar year's 8760
 is restamped as hour _i_ of `--year`'s; the two must both be leap years or both not. Both are
-recorded in the manifest params (`calendar_year`, `timestamp_year`,
-`calendar_to_timestamp_mapping`), and the calendar year is in the key (`_cal2025`).
+recorded in the manifest params (`calendar_year`, `timestamp_year`), and the calendar year is in the key (`_cal2025`).
 
 CT uses **2025 for both**. CAIRO does not join this file to the run on the timestamp year. When
 both series have 8,760 hours, `utils/cairo.py`'s `_align_mc_to_index` copies the marginal-cost
@@ -449,9 +449,9 @@ come to `$21.3495/kW-yr` across 2,039 nonzero hours, against the `$21.22/kW-yr` 
 uniform factor for that pair is `0.993932`.
 
 The scalar is read by the same code as the load-share paths (`resolve_annual_mc`), including the
-dollar-year rule: `--target-dollar-year 2026` matches the CSV's 2026 dollars, so `$21.22` is used
-as filed with no CPI (§2.3). The manifest params record `mc_kw_yr_target`, `sum_before_scale`,
-and `scale_factor`. The scalar stays in those params and in the hashed CSV input, the same place
+dollar-year rule: `target_dollar_year: 2026` matches the CSV's 2026 dollars, so `$21.22` is used
+as filed with no CPI (§2.3). The manifest params record `mc_kw_yr_as_filed`, `cpi_factor`,
+and `mc_kw_yr_target`. The scalar stays in those params and in the hashed CSV input, the same place
 the load-share paths record `$21.22`.
 
 ### 7.4 Where it is written
@@ -465,7 +465,7 @@ s3://data.sb/switchbox/marginal_costs/ct/dist_and_sub_tx/utility=ct_eversource/y
 
 The month-hour key is `month_hour_occ863att2_secondary_holidays_cal2025` (or
 `..._noholidays_cal2025`). The
-voltage in the key is read from the table file names unless `--voltage` is passed. The two PoP
+voltage in the key is read from the table file names. The two PoP
 fallbacks (§3) write the same path with their own keys:
 
 ```bash

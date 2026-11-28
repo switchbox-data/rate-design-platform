@@ -193,7 +193,7 @@ just -f data/eversource/occ863/Justfile convert-probability-of-peak
 (CT Eversource only). The default is `pop_kde`. The month-hour expansion
 (`utils/data_prep/marginal_costs/methods/month_hour.py`, described in
 `context/methods/marginal_costs/month_hour_allocation.md`) sets each cell to the AESC `$/kW-yr`
-(69 in 2024 dollars, CPI-inflated to `--target-dollar-year`) times `probability_of_peak` divided by
+(69 in 2024 dollars, CPI-inflated to `target_dollar_year`, 2026 in `allocation.yaml`) times `probability_of_peak` divided by
 `num_days`, then expands weekday vs weekend-and-holiday onto the calendar year. The 8760 sums to
 that inflated annual total. `create-dist-mc-data` uses two of the cost outputs. Its default,
 `dist_mc_method=month_hour`, runs the same `month_hour` method on the secondary weekday and

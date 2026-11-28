@@ -72,7 +72,7 @@ def test_voltage_is_read_from_table_names() -> None:
         )
         == "secondary"
     )
-    with pytest.raises(ValueError, match="--voltage"):
+    with pytest.raises(ValueError, match="_secondary or _primary"):
         _voltage_from_table_paths(
             f"{base}_weekday_secondary.parquet",
             f"{base}_weekend_holidays_primary.parquet",

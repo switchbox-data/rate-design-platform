@@ -367,12 +367,12 @@ def _default_source(component: str, manifest_method: str, params: dict[str, Any]
         return (
             "AESC 2024 avoided PTF cost"
             if float(params["ptf_kw_year"]) == 69.0
-            else ("AESC avoided PTF cost, overridden via --aesc-ptf-kw-year")
+            else "AESC avoided PTF cost, overridden in allocation.yaml or via --set annual_cost_kw_year"
         )
     if manifest_method == "isone_aesc_ptf_pop_kde":
         if float(params["ptf_kw_year"]) == 69.0:
             return "AESC 2024 avoided PTF cost, CPI-adjusted to the analysis year"
-        return "AESC avoided PTF cost, overridden via --aesc-ptf-kw-year, CPI-adjusted to the analysis year"
+        return "AESC avoided PTF cost, overridden in allocation.yaml, CPI-adjusted to the analysis year"
     if (component, manifest_method) == ("bulk_tx", "month_hour"):
         return (
             f"AESC 2024 avoided PTF (${float(params['ptf_kw_year']):.2f}/kW-yr, "

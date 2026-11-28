@@ -1,6 +1,6 @@
 # CT bulk transmission marginal cost: how to construct it
 
-How to create a bulk transmission marginal cost signal for the BAT in Connecticut. CT uses the same AESC 2024 avoided PTF cost as Rhode Island. Three allocations are available through the ct Justfile's `bulk_tx_method` variable (the generator's `--method` flag). The default, `pop_kde`, spreads the CPI-adjusted cost by a month × day-type × hour probability of peak fit on 2022–2025 New England system load. `month_hour` uses OCC-863's published probability of peak instead of a load curve. `isone_aesc_ptf` is the top-100 exceedance method RI uses. For the two load-based methods, `--allocation-load` chooses whether the signal is fit on the NE system aggregate or on CT zone load alone.
+How to create a bulk transmission marginal cost signal for the BAT in Connecticut. CT uses the same AESC 2024 avoided PTF cost as Rhode Island. Three allocations are available through the ct Justfile's `bulk_tx_method` variable (passed to `run_allocation.py` as `--variant`). The default, `pop_kde`, spreads the CPI-adjusted cost by a month × day-type × hour probability of peak fit on 2022–2025 New England system load. `month_hour` uses OCC-863's published probability of peak instead of a load curve. `isone_aesc_ptf` is the top-100 exceedance method RI uses. For the two load-based methods, the `zones` list on the load input in `allocation.yaml` chooses whether the signal is fit on the NE system aggregate or on CT zone load alone.
 
 ---
 
@@ -12,7 +12,7 @@ How to create a bulk transmission marginal cost signal for the BAT in Connecticu
 | Value                     | $69/kW-year in 2024 dollars (same for all 6 NE states)                                                                                                                                    |
 | Default allocation method | `pop_kde`: KDE probability of peak on 2022–2025 NE system load; $69 CPI-adjusted to 2026 (the ct recipe's target dollar year)                                                             |
 | Alternative allocations   | `month_hour`: OCC-863 Attachment 2 probability of peak, $69 CPI-adjusted to 2026 (`ct_eversource` only). `isone_aesc_ptf`: top-100-hour exceedance on one load year, no CPI (RI's method) |
-| Allocation load           | NE system aggregate (all 8 ISO-NE load zones) by default; `--allocation-load utility_zone` for CT zone load (`pop_kde` and `isone_aesc_ptf`)                                              |
+| Allocation load           | NE system aggregate (all 8 ISO-NE load zones) by default; `zones: [CT]` in `allocation.yaml` for CT zone load (`pop_kde` and `isone_aesc_ptf`)                                            |
 | ISO                       | ISO-NE                                                                                                                                                                                    |
 | Utilities covered         | `ct_eversource`, `ct_ui` (`month_hour` is `ct_eversource` only)                                                                                                                           |
 | Output S3 path            | `s3://data.sb/switchbox/marginal_costs/ct/bulk_tx/`                                                                                                                                       |
@@ -39,16 +39,16 @@ The $69/kW-year value must be converted to an 8760 hourly signal for CAIRO. The 
 
 `bulk_tx_method=pop_kde` (the ct Justfile default) spreads the cost by a month × day-type × hour probability of peak ([probability_of_peak_kde.md](probability_of_peak_kde.md)). The CT inputs:
 
-| Input         | CT value                                                                                                                                                                                                                                         |
-| ------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| Load history  | 2022–2025 (`--pop-history-years`), stacked. Default is the sum of all 8 ISO-NE zones. `utility_zone` uses CT zone load alone. Four years, and these four, because that is the history Eversource used for its own PoP.                           |
-| Annual cost   | AESC `$69/kW-yr` in 2024 dollars, CPI-inflated to `--target-dollar-year`. The ct recipe passes 2026, the same dollar year as distribution. For 2026 the factor is 1.0560, so `$69` becomes `$72.87/kW-yr`. The exceedance path does not inflate. |
-| Year          | The output year, stamped on the timestamps.                                                                                                                                                                                                      |
-| Calendar year | `--calendar-year`, default the output year.                                                                                                                                                                                                      |
+| Input         | CT value                                                                                                                                                                                                                                       |
+| ------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Load history  | 2022–2025 (`inputs.load.history_years`), stacked. Default is the sum of all 8 ISO-NE zones. `utility_zone` uses CT zone load alone. Four years, and these four, because that is the history Eversource used for its own PoP.                   |
+| Annual cost   | AESC `$69/kW-yr` in 2024 dollars, CPI-inflated to `target_dollar_year`, 2026 in `allocation.yaml`, the same dollar year as distribution. For 2026 the factor is 1.0560, so `$69` becomes `$72.87/kW-yr`. The exceedance path does not inflate. |
+| Year          | The output year, stamped on the timestamps.                                                                                                                                                                                                    |
+| Calendar year | `inputs.calendar_year`, the output year; the ct recipe's `month_hour_calendar_year` overrides it.                                                                                                                                              |
 
 Each history year is read with the same `load_isone_zone_loads` as the exceedance method, so the time-zone treatment is identical (hour-beginning Eastern prevailing time kept as naive wall-clock time; the fall-back 1 AM averaged; the spring-forward 2 AM interpolated; December 31 dropped in a leap year). The 2025 system peak lands at 2025-06-24 18:00, hour ending 19, which matches ISO-NE's reported peak hour. On 2022–2025 NE system load the delimiter is 1.552 × the year mean, about 0.83 of the annual peak.
 
-The writer calls `pop_kde` and keeps the column name `bulk_tx_cost_enduse`. A flat 1 kW load pays the inflated `$/kW-yr`. This default covers `ct_eversource` and `ct_ui`. The inputs are recorded under `bulk_tx` in `rate_design/hp_rates/ct/config/marginal_costs/allocation.yaml`. `--allocation-load utility_zone` is the same method with `zones: [CT]`. `--pop-history-years 2021-2025` is the five-year sensitivity.
+The writer calls `pop_kde` and keeps the column name `bulk_tx_cost_enduse`. A flat 1 kW load pays the inflated `$/kW-yr`. This default covers `ct_eversource` and `ct_ui`. The inputs are recorded under `bulk_tx` in `rate_design/hp_rates/ct/config/marginal_costs/allocation.yaml`. Setting the load input's `zones: [CT]` there gives the `utility_zone` allocation load, and `history_years: [2021, 2022, 2023, 2024, 2025]` is the five-year sensitivity.
 
 On 2022–2025 NE system load, 121 of 576 cells are nonzero. June, July, August, and September carry 13%, 56%, 26%, and 5% of the probability; weekend-and-holiday cells carry 25%; February holds a trace (0.05%). The result is about 1,900 nonzero hours, and the maximum falls on the July weekday 17:00 cell. The level of every hour scales with the inflated `$/kW-yr`.
 
@@ -77,8 +77,8 @@ no loss factor.
 mismatch with the target calendar's day counts. When they match, the factor is 1. The parquets
 live under `s3://data.sb/eversource/occ863/parquet/`. These
 inputs are the `month_hour` alternative under `bulk_tx` in
-`rate_design/hp_rates/ct/config/marginal_costs/allocation.yaml`. `--aesc-ptf-kw-year` overrides
-the `$69` scalar before CPI.
+`rate_design/hp_rates/ct/config/marginal_costs/allocation.yaml`. Change the `$69` scalar there
+(`annual_cost_kw_year.value`); CPI applies to the new value.
 
 The manifest key is `month_hour_occ863att2_aesc_ptf69_holidays_cal2025_2026usd`. The ct
 recipe wires CL&P's OCC-863 probability files, so it runs for `ct_eversource` only. The generator
@@ -96,10 +96,10 @@ just -f ct/Justfile bulk_tx_method=month_hour include_holidays=false create-bulk
 | Input       | CT value                                                                                                                                      |
 | ----------- | --------------------------------------------------------------------------------------------------------------------------------------------- |
 | Load curve  | One year of the allocation load (`--load-year`). Default is the sum of all 8 ISO-NE zones. `utility_zone` uses CT zone load alone. See below. |
-| Annual cost | AESC `$69/kW-yr`, used as filed. This path does not apply CPI. `--aesc-ptf-kw-year` overrides the scalar.                                     |
+| Annual cost | AESC `$69/kW-yr`, used as filed. This path does not apply CPI. `--set annual_cost_kw_year=<value>` overrides the scalar.                      |
 | N           | 100                                                                                                                                           |
 
-The writer calls `top_n_exceedance` and keeps the column name `bulk_tx_cost_enduse`. A flat 1 kW load pays `$69/kW-yr`. This alternative covers `ct_eversource` and `ct_ui`. The inputs are recorded under `bulk_tx.alternatives.isone_aesc_ptf` in `rate_design/hp_rates/ct/config/marginal_costs/allocation.yaml`. `--allocation-load utility_zone` is the same alternative with `zones: [CT]`.
+The writer calls `top_n_exceedance` and keeps the column name `bulk_tx_cost_enduse`. A flat 1 kW load pays `$69/kW-yr`. This alternative covers `ct_eversource` and `ct_ui`. The inputs are recorded under `bulk_tx.alternatives.isone_aesc_ptf` in `rate_design/hp_rates/ct/config/marginal_costs/allocation.yaml`. Setting its load input's `zones: [CT]` gives the `utility_zone` allocation load.
 
 ---
 
@@ -107,7 +107,7 @@ The writer calls `top_n_exceedance` and keeps the column name `bulk_tx_cost_endu
 
 This applies to `pop_kde` and `isone_aesc_ptf`. `month_hour` does not use a load curve. The allocation load is the `zones` list on `isone_zone_load` in `allocation.yaml`:
 
-| Flag value     | Load used                           |
+| Key label      | Load used                           |
 | -------------- | ----------------------------------- |
 | `ne_system`    | All 8 ISO-NE zones summed (default) |
 | `utility_zone` | CT zone load only                   |
@@ -130,9 +130,9 @@ CT zone load is pulled from the ISO-NE hourly demand dataset on S3:
 s3://data.sb/isone/hourly_demand/zones/
 ```
 
-This dataset contains 8760 rows per year per zone, with columns `timestamp` and `load_mw`. CT-specific load is zone label `"CT"`. NE system aggregate is the sum across all 8 ISO-NE load zones: `CT`, `ME`, `NH`, `VT`, `RI`, `SEMASS`, `WCMASS`, `NEMASSBOST`.
+This dataset contains 8760 rows per year per zone, with columns `timestamp` and `load_mw`. CT-specific load is zone label `"CT"`. NE system aggregate is the sum across all 8 ISO-NE load zones: `CT`, `ME`, `NEMA`, `NH`, `RI`, `SEMA`, `VT`, `WCMA` (the `zone=` partitions).
 
-Loading is handled by `load_isone_zone_loads()` in `utils/data_prep/marginal_costs/supply/supply_capacity_isone.py`.
+Loading is handled by `load_isone_zone_loads()` in `utils/data_prep/marginal_costs/inputs/isone.py`.
 
 ---
 
@@ -163,15 +163,14 @@ just s ct create-bulk-tx-mc-data ct_eversource 2025
 just s ct create-bulk-tx-mc-data ct_eversource 2025 --upload
 just s ct create-bulk-tx-mc-data ct_ui 2025 --upload
 
-# Fit the PoP on CT zone load instead of the NE system
-just s ct create-bulk-tx-mc-data ct_eversource 2025 --allocation-load utility_zone --upload
+# CT zone load instead of the NE system (pop_kde or isone_aesc_ptf): first set
+# zones: [CT] on that method's load input in ct/config/marginal_costs/allocation.yaml
 
 # Month-hour from OCC-863's published PoP (ct_eversource only)
 just s ct bulk_tx_method=month_hour create-bulk-tx-mc-data ct_eversource 2025 --upload
 
-# Top-100 exceedance, uninflated $69/kW-yr, NE system or CT zone load
+# Top-100 exceedance, uninflated $69/kW-yr
 just s ct bulk_tx_method=isone_aesc_ptf create-bulk-tx-mc-data ct_eversource 2025 --upload
-just s ct bulk_tx_method=isone_aesc_ptf create-bulk-tx-mc-data ct_eversource 2025 --allocation-load utility_zone --upload
 ```
 
 The manifest keys are `aesc_ptf69_pop_kde_ne_system_hist2022to2025_cal2025_2026usd` (default), `month_hour_occ863att2_aesc_ptf69_holidays_cal2025_2026usd`, and `aesc_ptf69_ne_system_100h_load2025` ([mc_provenance_manifest.md](../../code/marginal_costs/mc_provenance_manifest.md)).
@@ -210,11 +209,11 @@ The manifest keys are `aesc_ptf69_pop_kde_ne_system_hist2022to2025_cal2025_2026u
 | Default allocation      | Top-100 exceedance        | KDE probability of peak on 2022–2025 load, CPI to 2026                                           |
 | Alternatives            | (the only method)         | `bulk_tx_method=month_hour` (OCC-863 PoP, CPI to 2026); `bulk_tx_method=isone_aesc_ptf` (no CPI) |
 | Default allocation load | NE system                 | NE system (`pop_kde`, `isone_aesc_ptf`); none for `month_hour`                                   |
-| Zone-load option        | Not used by the RI recipe | `--allocation-load utility_zone` on the two load-based methods                                   |
+| Zone-load option        | Not used by the RI recipe | `zones: [CT]` in `allocation.yaml` on the two load-based methods                                 |
 | Utilities               | `rie`                     | `ct_eversource`, `ct_ui` (`month_hour` is `ct_eversource` only)                                  |
 | ISO-NE zone label       | `RI`                      | `CT`                                                                                             |
 
-The shared CLI still defaults to top-100 exceedance, which is what RI runs. CT's Justfile passes `--method pop_kde` unless `bulk_tx_method` is set to `month_hour` or `isone_aesc_ptf`. `--allocation-load` is available for RI as well; the RI recipe does not pass it.
+Both states run `run_allocation.py` on their own `allocation.yaml`. RI's `bulk_tx` block is top-100 exceedance with no alternatives. CT's default block is `pop_kde`, and the ct Justfile passes `bulk_tx_method` as `--variant` to pick `month_hour` or `isone_aesc_ptf`. RI could fit on its own zone with `zones: [RI]`; its config uses all 8 zones.
 
 ---
 

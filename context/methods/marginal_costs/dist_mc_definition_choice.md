@@ -105,7 +105,7 @@ CT's default 8760 is the OCC-863 Attachment 2 month-hour expansion
 [ct_eversource_dist_mc_methodology.md](ct_eversource_dist_mc_methodology.md) §7). After the
 lookup, every hour is multiplied by one factor so the year sums to this same `$21.22/kW-yr`.
 The PoP paths (`dist_mc_method` of `pop_occ863` or `pop_isone_zone`) spread that scalar over
-their top hours instead. Neither path CPI-adjusts: `--target-dollar-year 2026` matches the
+their top hours instead. Neither path CPI-adjusts: `target_dollar_year: 2026` in `allocation.yaml` matches the
 MCOS study's own 2026 dollar year in the CSV, so `$21.22` is used as filed. 2026 is neither
 the 2025 test year nor rate year 1 (July 2027 – June 2028); keeping the filed value is a
 modeling choice. All three write the same `dist_and_sub_tx/` path, and its `manifest.yaml`

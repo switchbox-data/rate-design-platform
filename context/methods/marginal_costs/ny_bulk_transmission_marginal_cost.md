@@ -171,7 +171,7 @@ NY bulk transmission (`cenhud`, `coned`, `nimo`, `nyseg`, `or`, `psegli`, `rge`)
 | ------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | Load curve    | NYISO zone loads (`s3://data.sb/nyiso/hourly_demand/zones/`) summed to the ICAP row's nested locality (`NYCA`, `LHV`, `NYC`, or `LI`)                         |
 | Annual cost   | Mean `v_constraint_group_kw_yr` of the constraint groups that name the row's paying locality (`ROS`, `LHV`, `NYC`, `LI`), times that row's `capacity_weight`  |
-| N per season  | 40 (`--scr-hours-per-season`)                                                                                                                                 |
+| N per season  | 40 (`n_hours_per_season`)                                                                                                                                     |
 | Winter months | The utility periods YAML (`rate_design/hp_rates/ny/config/periods/<utility>.yaml`), or October–March (`10, 11, 12, 1, 2, 3`) when that file does not set them |
 
 Load year is `BULK_TX_LOAD_YEAR` (`--load-year`), defaulting to the output year. Output: `s3://data.sb/switchbox/marginal_costs/ny/bulk_tx/utility={utility}/year={year}/data.parquet`, column `bulk_tx_cost_enduse`. These inputs are recorded in `rate_design/hp_rates/ny/config/marginal_costs/allocation.yaml`.

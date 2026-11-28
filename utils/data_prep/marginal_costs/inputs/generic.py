@@ -327,7 +327,7 @@ def voltage_from_table_paths(path_weekday: str, path_weekend: str) -> str:
     }
     if len(found) != 1:
         raise ValueError(
-            f"Cannot tell the voltage from the month-hour table names ({path_weekday}, {path_weekend}); pass --voltage."
+            f"Cannot tell the voltage from the month-hour table names ({path_weekday}, {path_weekend}); both names must end in _secondary or _primary."
         )
     return found.pop()
 
