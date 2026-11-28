@@ -7,7 +7,7 @@ import polars as pl
 import pytest
 from shapely.geometry import Point, box
 
-from data.resstock.utility.utils import (
+from utils.data_prep.resstock.utility_assignment.utils import (
     add_block_gas_heated_homes,
     calculate_puma_utility_housing_overlap,
     calculate_utility_probabilities,

@@ -551,55 +551,6 @@ def prepare_component_output(
     return output
 
 
-def assemble_output(
-    energy_df: pl.DataFrame,
-    capacity_df: pl.DataFrame,
-    year: int,
-) -> pl.DataFrame:
-    """Assemble final combined output matching Cambium-compatible schema."""
-    ref_8760 = build_cairo_8760_timestamps(year)
-    energy_hourly = (
-        energy_df.with_columns(pl.col("timestamp").dt.truncate("1h").alias("timestamp"))
-        .group_by("timestamp")
-        .agg(pl.col("energy_cost_enduse").mean())
-        .sort("timestamp")
-    )
-    capacity_hourly = (
-        capacity_df.with_columns(pl.col("timestamp").dt.truncate("1h").alias("timestamp"))
-        .group_by("timestamp")
-        .agg(pl.col("capacity_cost_per_kw").mean())
-        .sort("timestamp")
-    )
-
-    output = (
-        ref_8760.join(energy_hourly, on="timestamp", how="left")
-        .join(capacity_hourly, on="timestamp", how="left")
-        .with_columns(
-            pl.col("energy_cost_enduse").fill_null(0.0).alias("energy_cost_enduse"),
-            (pl.col("capacity_cost_per_kw").fill_null(0.0) * 1000.0).alias("capacity_cost_enduse"),
-        )
-        .select("timestamp", "energy_cost_enduse", "capacity_cost_enduse")
-    )
-
-    if output.height != 8760:
-        raise ValueError(f"Output has {output.height} rows, expected 8760")
-
-    energy_nulls = output.filter(pl.col("energy_cost_enduse").is_null()).height
-    capacity_nulls = output.filter(pl.col("capacity_cost_enduse").is_null()).height
-    if energy_nulls > 0 or capacity_nulls > 0:
-        raise ValueError(f"Output has nulls: energy={energy_nulls}, capacity={capacity_nulls}")
-
-    avg_energy = output["energy_cost_enduse"].mean()
-    avg_capacity = output["capacity_cost_enduse"].mean()
-    max_capacity = output["capacity_cost_enduse"].max()
-    nonzero_cap = output.filter(pl.col("capacity_cost_enduse") > 0).height
-    print("\nOutput summary (8760 rows):")
-    print(f"  Energy:   avg=${avg_energy:.2f}/MWh")
-    print(f"  Capacity: avg=${avg_capacity:.2f}/MWh, max=${max_capacity:.2f}/MWh")
-    print(f"  Capacity: {nonzero_cap} non-zero hours out of 8760")
-    return output
-
-
 def generate_zero_energy_mc(year: int) -> pl.DataFrame:
     """Generate a zero-filled energy MC DataFrame with 8760 hours.
 

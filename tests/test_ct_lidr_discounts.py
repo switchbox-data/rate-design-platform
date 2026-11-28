@@ -2,9 +2,12 @@
 
 from __future__ import annotations
 
+from types import ModuleType
+
 import polars as pl
 import pytest
 
+from utils.post import build_master_bills, build_master_bills_prefect
 from utils.post.apply_ct_lidr_to_master_bills import (
     DEFAULT_PARTICIPATION_RATES,
     _apply_lidr_discount,
@@ -549,3 +552,57 @@ def test_sample_ct_participation_partial_uniform_takeup() -> None:
     # Non-participants keep tier 0 (no discount), participants keep tier 3.
     assert set(out.filter(~pl.col("participates"))["elec_lmi_tier"].unique().to_list()) <= {0}
     assert set(out.filter(pl.col("participates"))["elec_lmi_tier"].unique().to_list()) <= {3}
+
+
+def _dispatch_ct(builder: ModuleType, master: pl.DataFrame, utilities: list[str]) -> pl.DataFrame:
+    return builder._apply_lmi_discounts_to_master(
+        master,
+        state_upper="CT",
+        utilities=utilities,
+        upgrade="00",
+        path_resstock_release="/resstock",
+        lmi_fpl_year=2025,
+        lmi_cpi_s3_path="s3://cpi/",
+        lmi_participation_rates=[1.0, 0.4],
+        lmi_participation_mode="weighted",
+        lmi_seed=42,
+        lmi_calculation_type="budget",
+    )
+
+
+@pytest.mark.parametrize("builder", [build_master_bills, build_master_bills_prefect])
+def test_master_builder_dispatches_ct_lidr(
+    builder: ModuleType,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    master = pl.DataFrame({"bldg_id": [1]})
+    expected = pl.DataFrame({"bldg_id": [1], "ct_lidr_called": [True]})
+    captured: dict[str, object] = {}
+
+    def fake_apply(master_arg: pl.DataFrame, **kwargs: object) -> pl.DataFrame:
+        captured["master"] = master_arg
+        captured.update(kwargs)
+        return expected
+
+    monkeypatch.setattr(builder, "apply_ct_lidr_to_master", fake_apply)
+    monkeypatch.setattr(builder, "get_aws_storage_options", lambda: {"region": "x"})
+
+    result = _dispatch_ct(builder, master, ["eversource"])
+
+    assert result.equals(expected)
+    assert captured["master"] is master
+    assert captured["utility"] == "eversource"
+    assert captured["state_upper"] == "CT"
+    assert captured["upgrade"] == "00"
+    assert captured["participation_rates"] == [1.0, 0.4]
+    assert captured["opts"] == {"region": "x"}
+
+
+@pytest.mark.parametrize("builder", [build_master_bills, build_master_bills_prefect])
+def test_master_builder_ct_lidr_requires_one_utility(
+    builder: ModuleType,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    monkeypatch.setattr(builder, "get_aws_storage_options", lambda: {})
+    with pytest.raises(ValueError, match="exactly one utility"):
+        _dispatch_ct(builder, pl.DataFrame({"bldg_id": [1]}), ["eversource", "ui"])

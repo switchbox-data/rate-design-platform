@@ -12,7 +12,6 @@ See context/methods/marginal_costs/ct_eversource_dist_mc_methodology.md.
 from __future__ import annotations
 
 import argparse
-import tempfile
 from datetime import datetime
 from pathlib import Path
 
@@ -23,11 +22,7 @@ from data.isone.hourly_demand.aggregate_isone_utility_loads import (
     get_utility_zone_mapping,
 )
 from data.isone.zone_mapping.generate_zone_mapping_csv import build_zone_mapping
-from utils.data_prep.marginal_costs.inputs.generic import (
-    get_marginal_cost_for_utility,
-    load_utility_load_file,
-    resolve_utility_load,
-)
+from utils.data_prep.marginal_costs.inputs.generic import get_marginal_cost_for_utility
 from utils.data_prep.marginal_costs.methods.top_n_load_share import top_n_load_share
 from utils.data_prep.marginal_costs.supply_utils import normalize_load_to_cairo_8760
 
@@ -82,7 +77,7 @@ class TestCtMarginalCostTable:
         assert mc == pytest.approx(round(20.17 * _SECONDARY_LOSS_FACTOR, 2))
 
     def test_dollar_year_is_2026(self) -> None:
-        """MCOS study's 2026 dollars. The CT recipe sets --target-dollar-year 2026 so this is not CPI-adjusted."""
+        """MCOS study's 2026 dollars. CT's allocation.yaml sets target_dollar_year 2026 so this is not CPI-adjusted."""
         mc_df = pl.read_csv(CT_MC_TABLE_PATH)
         row = mc_df.filter(pl.col("utility") == "ct_eversource")
         assert int(row["dollar_year"][0]) == 2026
@@ -98,34 +93,6 @@ class TestCtMarginalCostTable:
 
 
 class TestCtSystemLoadSource:
-    def test_resolve_rejects_both_load_sources(self) -> None:
-        with pytest.raises(ValueError, match="not both"):
-            resolve_utility_load(
-                "system_load.parquet",
-                "s3://data.sb/isone/hourly_demand/utilities/",
-                2025,
-                "ct_eversource",
-                {},
-            )
-
-    def test_resolve_rejects_a_missing_load_source(self) -> None:
-        with pytest.raises(ValueError, match="path-utility-load"):
-            resolve_utility_load(None, None, 2025, "ct_eversource", {})
-
-    def test_load_file_reads_a_single_parquet(self) -> None:
-        df = pl.DataFrame(
-            {
-                "timestamp": ["2025-01-01 00:00:00", "2025-01-01 01:00:00"],
-                "load_mw": [10.0, 11.0],
-            }
-        ).with_columns(pl.col("timestamp").str.to_datetime())
-        with tempfile.TemporaryDirectory() as directory:
-            path = Path(directory) / "system_load.parquet"
-            df.write_parquet(path)
-            loaded = load_utility_load_file(str(path), {})
-        assert loaded.height == 2
-        assert set(loaded.columns) >= {"timestamp", "load_mw"}
-
     def test_millisecond_timestamps_normalize_to_8760(self) -> None:
         """A datetime[ms] load still normalizes; the 8760 index is datetime[us].
 

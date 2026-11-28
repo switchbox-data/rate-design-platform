@@ -225,14 +225,12 @@ Further meaningful speedup beyond ~1.5× would most likely require:
 
 ## Files changed
 
-| File                                            | Change                                 |
-| ----------------------------------------------- | -------------------------------------- |
-| `utils/mid/patches.py`                          | New — all three patch phases           |
-| `rate_design/hp_rates/run_scenario.py`          | Import patches; add per-stage timing   |
-| `tests/test_patches.py`                         | New — 3 unit tests                     |
-| `context/code/cairo/cairo_speedup_log.md`       | Benchmark log updated after each phase |
-| `docs/plans/2026-02-23-cairo-speedup-design.md` | Design doc                             |
-| `docs/plans/2026-02-23-cairo-speedup-plan.md`   | Implementation plan                    |
+| File                                      | Change                                 |
+| ----------------------------------------- | -------------------------------------- |
+| `utils/mid/patches.py`                    | New — all three patch phases           |
+| `rate_design/hp_rates/run_scenario.py`    | Import patches; add per-stage timing   |
+| `tests/test_patches.py`                   | New — 3 unit tests                     |
+| `context/code/cairo/cairo_speedup_log.md` | Benchmark log updated after each phase |
 
 ---
 
@@ -338,6 +336,17 @@ directly; it calls `_return_preaggregated_load` (line 469), which calls
 `process_building_demand_by_period` (line 714 of systemsimulator.py). There is
 no way to bypass `_adjust_gas_loads` without monkey-patching either
 `_return_preaggregated_load` or `_calculate_gas_bills` itself.
+
+**Upstream status and suggested fix.** The pinned CAIRO still converts
+unconditionally (`buildingload["load_data"] *= 0.0341214116` in
+`_adjust_gas_loads`), so the `patches.py` workaround is still required. The bug
+only triggers when a caller passes `customer_gas_load` to `simulate()` with a
+`load_data` column already in therms; callers that let CAIRO read gas parquet
+themselves are unaffected. The cleanest upstream fix is a flag on the call path
+(e.g. `gas_already_therms=True` on `_return_preaggregated_load`, passed down to
+`_load_worker`) that `_calculate_gas_bills` sets when its existing
+`"load_data" in raw_load.columns` check detects pre-loaded data. Once that
+lands, the gas monkey-patch can be removed.
 
 **Gas tariff JSON structure (`rate_design/hp_rates/ri/config/tariffs/gas/`):**
 

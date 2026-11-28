@@ -19,7 +19,7 @@ Usage (via Justfile)::
         --path-dist-and-sub-tx-mc s3://data.sb/switchbox/marginal_costs/ri/dist_and_sub_tx/utility=rie/year=2025/data.parquet \\
         --path-bulk-tx-mc s3://data.sb/switchbox/marginal_costs/ny/bulk_tx/utility=nyseg/year=2025/data.parquet \\
         --path-utility-assignment /data.sb/nrel/resstock/.../metadata_utility \\
-        --path-electric-utility-stats s3://data.sb/eia/861/electric_utility_stats/state=RI/data.parquet \\
+        --path-electric-utility-stats s3://data.sb/eia/861/electric_utility_stats/year=2024/state=RI/data.parquet \\
         --reference-tariff config/tariffs/electric/rie_flat_calibrated.json \\
         --tou-tariff-key rie_seasonal_tou_hp
 

@@ -131,6 +131,29 @@ This has two consequences for revenue requirement computation:
    uses `out.electricity.total.energy_consumption` without PV subtraction --
    this is a known gap for utilities with significant residential PV.
 
+### ResStock customer count reweighting
+
+ResStock's default `weight` column says how many real dwellings each sampled
+`bldg_id` represents, but its sum rarely matches the utility's actual
+residential customer count. If it is off, every weighted total downstream
+(bills, revenues, load aggregates) is off by the same ratio.
+
+`run_scenario.py` fixes this by passing a target count to CAIRO's
+`return_buildingstock(customer_count=...)`. The target is
+`customer_count_override` (from `test_year_customer_count`) when the YAML sets
+it, otherwise the EIA-861 residential customer count. CAIRO applies one uniform
+factor to every building:
+
+```
+scale_factor = target_customer_count / sum(weight)
+new_weight   = weight * scale_factor
+```
+
+Only the magnitude of the weights changes. The sampled buildings, their
+relative weights, characteristics, and load shapes are untouched, so the
+sample's mix of building types and end uses is preserved and only the total
+represented population is corrected.
+
 ### ResStock kWh scaling
 
 Track 2 computes a two-stage scaling that maps ResStock's simulated kWh to the

@@ -11,9 +11,9 @@ hierarchy, so there are no circular-import concerns.
 
 In addition to the probability/assignment helpers, this module provides
 state-generic *fetch and cache* utilities for GIS data (PUMA shapefiles,
-HIFLD utility boundaries).  State-specific fetch scripts (e.g.
-``fetch_utility_boundary_md.py``) import these and pass state-specific
-constants (state code, HIFLD URLs, CRS, etc.).
+national HIFLD utility boundaries).  State-specific modules (e.g.
+``assign_utility_md.py``) import these and pass state-specific constants
+(state code, CRS, PUMA year, etc.).
 """
 
 from __future__ import annotations
@@ -24,8 +24,6 @@ import os
 import subprocess
 import time
 import zipfile
-from collections.abc import Callable
-from datetime import date
 from pathlib import Path
 from typing import cast
 
@@ -38,12 +36,10 @@ import yaml
 from cloudpathlib import S3Path
 from dotenv import load_dotenv
 from pygris import blocks as pygris_blocks
-from pygris import counties as pygris_counties
 from pygris import pumas as pygris_pumas
-from ruamel.yaml import YAML
 
-from data.resstock.constants import CONFIG_PATH, STATE_CONFIGS_PATH
-from utils import get_aws_region, get_project_root
+from data.resstock.constants import CONFIG_PATH
+from utils import get_project_root
 from utils.utility_codes import get_hifld_to_std_name
 
 # ---------------------------------------------------------------------------
@@ -77,7 +73,7 @@ def read_csv_to_gdf_from_s3(
     df = pd.read_csv(str(s3_path), low_memory=False)
 
     # Both casings appear in practice: NY source CSVs use COMP_FULL (uppercase);
-    # HIFLD-fetched CSVs written by write_utilities_csv use comp_full (lowercase).
+    # older HIFLD-fetched CSVs on S3 use comp_full (lowercase).
     _GAS_NAME_COL = "COMP_FULL" if "COMP_FULL" in df.columns else "comp_full"
 
     if utility_type == "electric":
@@ -105,76 +101,6 @@ def read_csv_to_gdf_from_s3(
         gdf = cast(gpd.GeoDataFrame, gdf.rename(columns={_GAS_NAME_COL: "utility"}))
 
     return gdf
-
-
-def load_county_boundaries(state: str, year: int, state_crs: int) -> gpd.GeoDataFrame:
-    """Fetch Census county boundaries for ``state`` via pygris.
-
-    Args:
-        state: 2-letter state abbreviation (e.g. ``"MD"``).
-        year: TIGER/Line vintage year (e.g. ``2019``).
-        state_crs: EPSG code to project the result into.
-
-    Returns:
-        GeoDataFrame with a ``GEOID`` column (5-char county FIPS) projected
-        to ``state_crs``.
-    """
-    return cast(
-        gpd.GeoDataFrame,
-        pygris_counties(state=state, year=year).to_crs(epsg=state_crs),
-    )
-
-
-def load_county_utility_weights(
-    s3_path: str,
-    eia_id_to_std_name: dict[int, str],
-) -> pl.DataFrame:
-    """Load pre-computed county service territory weights from S3.
-
-    Applies an EIA utility ID -> standardised name mapping so downstream code
-    works with short names (e.g. ``"bge"``) instead of full EIA names.
-    Utilities not in the map fall back to their ``utility_name_eia``.
-
-    Args:
-        s3_path: Full S3 path to the service territory parquet
-            (e.g. ``s3://data.sb/eia/861/service_territory/state=MD/data.parquet``).
-        eia_id_to_std_name: Mapping from ``utility_id_eia`` (int) to
-            standardised short name (str).
-
-    Returns:
-        DataFrame with columns ``county_id_fips``, ``utility`` (std name),
-        and ``weight`` (float, sums to 1.0 per county).
-
-    Raises:
-        RuntimeError: If the S3 path cannot be read (likely the data hasn't
-            been fetched yet).
-    """
-    region = get_aws_region()
-    opts = {"region": region, "default_region": region}
-
-    try:
-        df = pl.read_parquet(s3_path, storage_options=opts)
-    except Exception as exc:
-        raise RuntimeError(
-            f"Failed to read county service territory from {s3_path!r}. "
-            "This data must be fetched before running utility assignment.\n"
-            "  Run:  just -f data/eia/861/Justfile fetch-service-territory <STATE>"
-        ) from exc
-
-    name_map = pl.DataFrame(
-        {
-            "utility_id_eia": pl.Series(list(eia_id_to_std_name.keys()), dtype=pl.Int32),
-            "utility": pl.Series(list(eia_id_to_std_name.values()), dtype=pl.Utf8),
-        }
-    )
-
-    df = (
-        df.join(name_map, on="utility_id_eia", how="left")
-        .with_columns(pl.col("utility").fill_null(pl.col("utility_name_eia")).alias("utility"))
-        .select(["county_id_fips", "utility", "weight"])
-    )
-
-    return df
 
 
 # ---------------------------------------------------------------------------
@@ -344,76 +270,6 @@ def calculate_puma_utility_housing_overlap(
         .sort("puma_id", "utility")
         .lazy()
     )
-
-
-def calculate_puma_county_utility_overlap(
-    pumas: gpd.GeoDataFrame,
-    county_gdf: gpd.GeoDataFrame,
-    county_utility_weights: pl.DataFrame,
-    state_crs: int,
-) -> pl.LazyFrame:
-    """Calculate PUMA-utility overlap using county polygons with utility weights.
-
-    An alternative to :func:`calculate_puma_utility_overlap` for states where
-    sub-county utility boundary shapefiles are unavailable.  County polygons
-    (Census TIGER/Line, e.g. from ``pygris.counties()``) are used as proxy
-    boundaries.  When a county is served by multiple utilities, the
-    PUMA–county intersection area is split proportionally using
-    ``county_utility_weights``.
-
-    The returned LazyFrame has the same columns as
-    :func:`calculate_puma_utility_overlap` — ``puma_id``, ``utility``, and
-    ``pct_overlap`` — so it plugs directly into
-    :func:`calculate_utility_probabilities`.
-
-    Args:
-        pumas: Census PUMA GeoDataFrame (must contain a ``PUMACE10`` column).
-        county_gdf: Census county GeoDataFrame (must contain a ``GEOID``
-            column with 5-char FIPS strings, e.g. from
-            ``pygris.counties(state="MD", year=2019)``).
-        county_utility_weights: DataFrame with columns ``county_id_fips``
-            (5-char FIPS string), ``utility`` (utility name), and ``weight``
-            (float, sums to 1.0 per county).
-        state_crs: EPSG code for the projected CRS used for area calculations.
-
-    Returns:
-        LazyFrame with columns ``puma_id`` (str), ``utility`` (str), and
-        ``pct_overlap`` (float).  Values reflect weighted intersections;
-        a PUMA whose area falls entirely within a single-utility county has
-        ``pct_overlap ≈ 100`` for that utility.
-    """
-    pumas_proj = pumas[["PUMACE10", "geometry"]].to_crs(epsg=state_crs).copy()
-    pumas_proj["puma_area"] = pumas_proj.geometry.area
-
-    counties_proj = county_gdf[["GEOID", "geometry"]].to_crs(epsg=state_crs)
-
-    # One row per (PUMA × county) intersection.
-    intersection = gpd.overlay(pumas_proj, counties_proj, how="intersection")
-    intersection["overlap_area"] = intersection.geometry.area
-
-    overlap_df = pl.from_pandas(
-        intersection[["PUMACE10", "GEOID", "puma_area", "overlap_area"]].rename(
-            columns={"PUMACE10": "puma_id", "GEOID": "county_id_fips"}
-        )
-    )
-
-    # Expand: each (PUMA, county) row fans out to one row per utility serving
-    # that county, weighted by the utility's share of the county.
-    weighted = overlap_df.join(
-        county_utility_weights.select(["county_id_fips", "utility", "weight"]),
-        on="county_id_fips",
-        how="left",
-    )
-
-    weighted = weighted.with_columns(
-        (pl.col("overlap_area") * pl.col("weight") / pl.col("puma_area") * 100).alias("pct_overlap")
-    )
-
-    # Sum across counties: a PUMA spanning multiple counties accumulates
-    # weighted overlap area from each.
-    result = weighted.group_by(["puma_id", "utility"]).agg(pl.col("pct_overlap").sum()).sort("puma_id")
-
-    return result.lazy()
 
 
 # ---------------------------------------------------------------------------
@@ -1233,7 +1089,9 @@ HIFLD_GAS_URLS: list[str] = [
 HIFLD_GAS_DATALUMOS_URL: str = "https://www.datalumos.org/datalumos/project/240245/version/V1/view"
 HIFLD_GAS_ZIP_SHP: str = "NG_Service_Terr.shp"
 # Expected local path for the manually downloaded DataLumos ZIP.
-HIFLD_GAS_DATALUMOS_ZIP: Path = Path("data/resstock/utility/zips/natural-gas-service-territories-shapefile.zip")
+HIFLD_GAS_DATALUMOS_ZIP: Path = Path(
+    "data/resstock/utility_assignment/zips/natural-gas-service-territories-shapefile.zip"
+)
 
 
 # ---------------------------------------------------------------------------
@@ -1385,9 +1243,9 @@ def fetch_and_sync_pumas(
     to ``cache_dir/pumas/<state>/<state_lower>_pumas.shp``, and syncs that
     directory to ``S3_PUMAS_DIR/state=<state>/``.
 
-    Call this once when setting up a new state (alongside
-    :func:`load_utility_boundaries`).  Subsequent runs should call
-    :func:`load_pumas`, which reads the cached file rather than hitting Census.
+    :func:`load_pumas` calls this when neither the local cache nor S3 has the
+    shapefile, so callers normally use :func:`load_pumas`.  Call this directly
+    only to force a fresh fetch from Census.
 
     Args:
         state: 2-letter state abbreviation (e.g. ``"MD"``).
@@ -1471,103 +1329,6 @@ def load_pumas(
     # 3. pygris fallback
     print("  S3 sync failed or empty; falling back to pygris ...", flush=True)
     return fetch_and_sync_pumas(state, puma_year, cache_dir)
-
-
-# ---------------------------------------------------------------------------
-# Utility boundary CSV loading (with HIFLD fetch + local cache)
-# ---------------------------------------------------------------------------
-
-
-def load_utility_boundaries(
-    state: str,
-    utility_type: str,
-    cache_dir: Path,
-    cached_filename: str,
-    hifld_urls: list[str],
-    hifld_fallback_fn: Callable[[], gpd.GeoDataFrame] | None = None,
-) -> gpd.GeoDataFrame:
-    """Load utility boundary polygons, fetching from HIFLD if not cached.
-
-    Checks ``cache_dir/<cached_filename>`` first.  If ``cached_filename`` is
-    empty or the file doesn't exist, fetches from HIFLD mirrors, writes a
-    dated WKT CSV, uploads to S3, and returns the GeoDataFrame.
-
-    Args:
-        state: 2-letter state abbreviation.
-        utility_type: ``"electric"`` or ``"gas"`` (used in log messages and
-            the generated filename).
-        cache_dir: Local directory for utility CSV files.
-        cached_filename: Filename from state_configs.yaml (may be empty).
-        hifld_urls: Ordered list of ArcGIS REST API URLs to try.
-        hifld_fallback_fn: Optional callable that returns a GeoDataFrame if
-            all HIFLD URLs fail (e.g. DataLumos ZIP reader for gas).
-
-    Returns:
-        GeoDataFrame with utility boundary polygons.
-    """
-    if cached_filename and (cache_dir / cached_filename).exists():
-        print(
-            f"  Re-using cached {state} {utility_type} utilities: {cached_filename}",
-            flush=True,
-        )
-        return load_csv_as_gdf(cache_dir / cached_filename)
-
-    if cached_filename:
-        print(
-            f"  Cached {state} {utility_type} filename {cached_filename!r} not found locally — fetching from HIFLD ...",
-            flush=True,
-        )
-    else:
-        print(
-            f"  Fetching {state} {utility_type} utility territories from HIFLD ...",
-            flush=True,
-        )
-
-    try:
-        gdf = fetch_geojson_with_fallback(hifld_urls, where=f"STATE='{state}'")
-    except RuntimeError:
-        if hifld_fallback_fn is not None:
-            gdf = hifld_fallback_fn()
-        else:
-            raise
-
-    today = date.today().strftime("%Y%m%d")
-    csv_name = f"{state.lower()}_{utility_type}_utilities_{today}.csv"
-    csv_path = cache_dir / csv_name
-    cache_dir.mkdir(parents=True, exist_ok=True)
-    write_utilities_csv(gdf, csv_path, label=f"{state} {utility_type} utilities")
-
-    s3_dest = f"{S3_GIS_DIR.rstrip('/')}/{csv_name}"
-    print(f"    Uploading → {s3_dest}", flush=True)
-    s3_cp(csv_path, s3_dest)
-
-    return gdf
-
-
-def load_csv_as_gdf(csv_path: Path) -> gpd.GeoDataFrame:
-    """Load a WKT-geometry CSV as a GeoDataFrame (EPSG:4326)."""
-    df = pd.read_csv(str(csv_path))
-    gdf = gpd.GeoDataFrame(
-        df,
-        geometry=gpd.GeoSeries.from_wkt(df["the_geom"]),
-        crs="EPSG:4326",
-    )
-    return cast(gpd.GeoDataFrame, gdf.drop(columns="the_geom"))
-
-
-def write_utilities_csv(utilities: gpd.GeoDataFrame, out_path: Path, label: str = "utilities") -> None:
-    """Write a utility GeoDataFrame as a WKT-geometry CSV.
-
-    Column layout matches what ``read_csv_to_gdf_from_s3`` expects:
-    ``comp_full`` (utility name) and ``the_geom`` (WKT in EPSG:4326).
-    """
-    df = utilities.copy().to_crs(epsg=4326)
-    df["the_geom"] = df.geometry.to_wkt()
-    df = df.drop(columns="geometry")
-    if "NAME" in df.columns and "comp_full" not in df.columns:
-        df = df.rename(columns={"NAME": "comp_full"})
-    df.to_csv(str(out_path), index=False)
-    print(f"    {label} CSV: {out_path} ({len(df)} rows).", flush=True)
 
 
 # ---------------------------------------------------------------------------
@@ -1783,51 +1544,3 @@ def filter_hifld_for_state(
         flush=True,
     )
     return cast(gpd.GeoDataFrame, filtered)
-
-
-# ---------------------------------------------------------------------------
-# State config write-back
-# ---------------------------------------------------------------------------
-
-
-def update_state_config_filenames(
-    state: str,
-    electric_filename: str | None = None,
-    gas_filename: str | None = None,
-) -> None:
-    """Write updated electric/gas polygon filenames into ``state_configs.yaml``.
-
-    Uses ``ruamel.yaml`` to preserve existing comments and formatting.
-    Only updates the fields that are provided (non-None).
-    """
-    ry = YAML()
-    ry.preserve_quotes = True
-    with STATE_CONFIGS_PATH.open() as f:
-        doc = ry.load(f)
-
-    kwargs = doc[state]["utility_assignment"]["kwargs"]
-    if electric_filename is not None:
-        kwargs["electric_poly_filename"] = electric_filename
-    if gas_filename is not None:
-        kwargs["gas_poly_filename"] = gas_filename
-
-    with STATE_CONFIGS_PATH.open("w") as f:
-        ry.dump(doc, f)
-
-    updates = []
-    if electric_filename is not None:
-        updates.append(f"electric={electric_filename!r}")
-    if gas_filename is not None:
-        updates.append(f"gas={gas_filename!r}")
-    print(f"  Updated state_configs.yaml [{state}]: {', '.join(updates)}", flush=True)
-
-
-def latest_utility_csv_name(cache_dir: Path, state: str, utility_type: str) -> str | None:
-    """Return the name of the most recently written utility CSV in ``cache_dir``.
-
-    Matches files of the form ``<state_lower>_<utility_type>_utilities_YYYYMMDD.csv``.
-    Returns ``None`` if no matching file exists.
-    """
-    prefix = f"{state.lower()}_{utility_type}_utilities_"
-    matches = sorted(cache_dir.glob(f"{prefix}*.csv"), reverse=True)
-    return matches[0].name if matches else None

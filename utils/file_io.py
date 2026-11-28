@@ -69,26 +69,6 @@ def read_parquet_from_s3(s3_path: str, **kwargs: Any) -> pl.DataFrame:
     return pl.read_parquet(io.BytesIO(raw), **kwargs)
 
 
-def write_parquet_to_s3(df: pl.DataFrame, s3_path: str, **kwargs: Any) -> None:
-    """Write a Polars DataFrame as a single Parquet file to S3.
-
-    Parameters
-    ----------
-    df:
-        DataFrame to write.
-    s3_path:
-        Full S3 URI, e.g. ``"s3://data.sb/pjm/lmp/real_time/zones/zone=BGE/year=2025/data.parquet"``.
-    **kwargs:
-        Forwarded verbatim to :func:`polars.DataFrame.write_parquet`.
-    """
-    path = s3_path.removeprefix("s3://")
-    bucket, key = path.split("/", 1)
-    buf = io.BytesIO()
-    df.write_parquet(buf, **kwargs)
-    buf.seek(0)
-    boto3.client("s3").put_object(Bucket=bucket, Key=key, Body=buf.getvalue())
-
-
 def write_hive_partitioned_parquet_to_s3(
     df: pl.DataFrame,
     s3_base: str,

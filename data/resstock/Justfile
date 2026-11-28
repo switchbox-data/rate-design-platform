@@ -259,7 +259,7 @@ add-vulnerability-columns-all-upgrades state:
 
 # Run the non-HP load approximation for a state.
 approximate-non-hp-load state upgrade_id input_release output_release k update_MF update_other_fuel_types:
-    uv run python "{{ path_local_repo }}/utils/pre/approximate_non_hp_load.py" \
+    uv run python "{{ path_local_repo }}/data/resstock/load_curve/approximate_non_hp_load.py" \
         --path_s3 "{{ path_s3_parquet }}" \
         --state "{{ state }}" \
         --upgrade_id "{{ upgrade_id }}" \
@@ -271,7 +271,7 @@ approximate-non-hp-load state upgrade_id input_release output_release k update_M
 
 # Apply MF non-HVAC electricity adjustment for a state.
 adjust-mf-electricity state input_release output_release upgrade_ids:
-    uv run python "{{ path_local_repo }}/utils/pre/adjust_mf_electricity.py" \
+    uv run python "{{ path_local_repo }}/data/resstock/load_curve/adjust_mf_electricity.py" \
         --path_s3 "{{ path_s3_parquet }}" \
         --state "{{ state }}" \
         --input_release "{{ input_release }}" \

@@ -1,11 +1,11 @@
 """Utility assignment for ResStock buildings (NY).
 
 Thin wrapper around generic utility assignment functions in
-``data.resstock.utility.utils``, providing NY-specific configuration
+``utils.data_prep.resstock.utility_assignment.utils``, providing NY-specific configuration
 (utility name crosswalk, excluded gas utilities).
 
 The public entry point is ``assign_utility()`` — called by the dynamic
-dispatch in ``data.resstock.utility.assign_utility`` with kwargs from
+dispatch in ``data.resstock.utility_assignment.assign_utility`` with kwargs from
 ``state_configs.yaml``.  The lower-level ``assign_utility_ny()`` takes
 pre-loaded GeoDataFrames and is used by the ``__main__`` block.
 """
@@ -20,16 +20,16 @@ import polars as pl
 from cloudpathlib import S3Path
 from pygris import pumas as get_pumas
 
-from data.resstock.utility.utils import (
-    create_hh_utilities,
-    read_csv_to_gdf_from_s3,
-)
 from data.resstock.utils import (
     get_excluded_gas_utilities,
     load_state_configs,
     select_puma_and_heating_fuel_metadata,
 )
 from utils import get_aws_region
+from utils.data_prep.resstock.utility_assignment.utils import (
+    create_hh_utilities,
+    read_csv_to_gdf_from_s3,
+)
 from utils.utility_codes import get_ny_open_data_to_std_name
 
 _STATE = "NY"

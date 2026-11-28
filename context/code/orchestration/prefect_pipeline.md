@@ -207,8 +207,8 @@ marginal_costs:
   # Key patterns: context/code/marginal_costs/mc_provenance_manifest.md.
   # The two below are what the current MD recipes record on a fresh run
   # (dist: hive load base s3://data.sb/pjm/..., so load_source is pjm_utility,
-  # UPSTREAM_HOURS=100, --target-dollar-year defaults to --year; bulk tx:
-  # --k-peak-hours defaults to 150).
+  # n_hours=100 in md allocation.yaml, target dollar year defaults to --year; bulk tx:
+  # n_hours=150 in md allocation.yaml).
   dist_and_sub_tx:
     path: s3://data.sb/switchbox/marginal_costs/md/dist_and_sub_tx/utility=bge/year=2025/data.parquet
     key: pop_pjm_utility_100h_load2025_2025usd

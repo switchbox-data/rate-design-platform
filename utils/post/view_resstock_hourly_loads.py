@@ -172,8 +172,8 @@ def _parse_args() -> argparse.Namespace:
     parser.add_argument(
         "--output-dir",
         type=str,
-        default="/ebs/home/alex_switch_box/rate-design-platform/dev_plots",
-        help="Directory for PNG output.",
+        default=str(Path(__file__).resolve().parents[2] / "dev_plots"),
+        help="Directory for PNG output (default: dev_plots/).",
     )
     return parser.parse_args()
 

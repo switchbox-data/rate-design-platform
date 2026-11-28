@@ -4,7 +4,7 @@ RI has a single electric and gas utility (RIE), so assignment is
 deterministic and requires no GIS data.
 
 The public entry point is ``assign_utility()`` — called by the dynamic
-dispatch in ``data.resstock.utility.assign_utility`` with kwargs from
+dispatch in ``data.resstock.utility_assignment.assign_utility`` with kwargs from
 ``state_configs.yaml``.
 """
 

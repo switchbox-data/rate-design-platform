@@ -25,6 +25,7 @@ from plotnine import (
     theme_minimal,
 )
 
+from data.eia.constants import utility_stats_s3_path
 from utils.file_io import get_aws_storage_options
 from utils.scenario_config import get_residential_customer_count_from_utility_stats
 
@@ -299,13 +300,13 @@ def _parse_args() -> argparse.Namespace:
     parser.add_argument(
         "--path-ny-stats",
         type=str,
-        default="s3://data.sb/eia/861/electric_utility_stats/year=2024/state=NY/data.parquet",
+        default=utility_stats_s3_path(2024, "NY"),
         help="Path to NY utility stats parquet file.",
     )
     parser.add_argument(
         "--path-ri-stats",
         type=str,
-        default="s3://data.sb/eia/861/electric_utility_stats/year=2024/state=RI/data.parquet",
+        default=utility_stats_s3_path(2024, "RI"),
         help="Path to RI utility stats parquet file.",
     )
     parser.add_argument(

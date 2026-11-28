@@ -50,7 +50,6 @@ dependencies = [
     "gridstatus>=0.34.0",
     "pytz>=2025.2",
     "scikit-learn>=1.8.0",
-    "ruamel-yaml>=0.19.1",
     "prefect>=3.7.8",
     "tzdata>=2026.3",
 ]
@@ -117,6 +116,9 @@ ignore = [
 
 [tool.ruff.lint.per-file-ignores]
 "tests/*" = ["S101"]
+
+[tool.typos.default.extend-words]
+TOU = "TOU"
 
 [tool.uv.sources]
 cairo = { git = "https://github.com/natlabrockies/cairo", rev = "09a4d7f" }

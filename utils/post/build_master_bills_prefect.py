@@ -37,7 +37,7 @@ Identities:
     gas_total_bill = gas_fixed_charge + gas_volumetric_bill
     energy_total_bill = elec_total_bill + gas_total_bill + propane_total_bill + oil_total_bill
 
-When ``--calculate-lmi`` is passed for MD, NY, or RI, the script also appends the LMI
+When ``--calculate-lmi`` is passed for CT, MD, NY, or RI, the script also appends the LMI
 discount columns before writing each final output.
 """
 

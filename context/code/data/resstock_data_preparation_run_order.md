@@ -147,7 +147,7 @@ just -f rate_design/hp_rates/ri/Justfile resstock-adjust-mf-electricity
 just -f data/resstock/Justfile adjust-mf-electricity <STATE> res_2024_amy2018_2 res_2024_amy2018_2_sb "<UPGRADE_IDS>"
 ```
 
-- **What it does:** Runs `utils/pre/adjust_mf_electricity.py` against the `sb` release.
+- **What it does:** Runs `data/resstock/load_curve/adjust_mf_electricity.py` against the `sb` release.
 - **Current end-to-end behavior:** Upgrade `00` and upgrade `02` are both adjusted.
 
 ---

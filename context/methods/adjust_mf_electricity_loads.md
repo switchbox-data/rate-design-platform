@@ -1,6 +1,6 @@
 # Adjusting Multifamily Electricity Loads in `adjust_mf_electricity.py`
 
-This document explains the high-level methodology implemented in `utils/pre/adjust_mf_electricity.py`.
+This document explains the high-level methodology implemented in `data/resstock/load_curve/adjust_mf_electricity.py`.
 
 The script applies a multifamily non-HVAC electricity adjustment to ResStock data. Its purpose is to reduce a systematic mismatch between ResStock electricity totals and EIA-861 residential electricity sales at the utility level.
 

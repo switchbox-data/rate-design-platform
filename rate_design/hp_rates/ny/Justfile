@@ -18,7 +18,6 @@ import '../Justfile'
 # NY-only: aggregate MCOS-derived BAT inputs (sub-TX + dist levelized MC)
 # =============================================================================
 
-path_s3_utility_loads := "s3://data.sb/nyiso/hourly_demand/utilities/"
 path_dist_mc := path_repo / "utils/pre/dist_mc"
 path_bat_inputs := path_config / "marginal_costs" / "ny_sub_tx_and_dist_mc_levelized.csv"
 
@@ -176,19 +175,8 @@ map-gas-all-utilities:
     just map-gas-rge
 
 # =============================================================================
-# NY-only: post-run LMI discounts
+# NY-only: LMI discounts in master bills
 # =============================================================================
-
-apply-ny-lmi-discounts run_dir utility_arg fpl_year cpi_s3_path participation_rate="1.0" rider="false":
-    uv run python {{ path_repo }}/utils/post/apply_ny_lmi_discounts_to_bills.py \
-      --run-dir "{{ run_dir }}" \
-      --state {{ state_upper }} \
-      --utility {{ utility_arg }} \
-      --fpl-year {{ fpl_year }} \
-      --cpi-s3-path "{{ cpi_s3_path }}" \
-      --participation-rate {{ participation_rate }} \
-      {{ if rider == "true" { "--rider" } else { "" } }} \
-      --upload
 
 # Build NY master bills with integrated LMI discount columns.
 
@@ -361,7 +349,7 @@ download-ny-gas-utility-polygons:
 # Polygon filenames default from state_configs.yaml; pass overrides if needed.
 resstock-assign-utility electric_poly="" gas_poly="":
     just download-ny-utility-polygons
-    uv run python "{{ path_repo }}/data/resstock/utility/assign_utility_ny.py" \
+    uv run python "{{ path_repo }}/data/resstock/utility_assignment/assign_utility_ny.py" \
         --input_metadata_dir "{{ _rs_s3 }}/{{ _rs_release }}/metadata/state=NY/upgrade=00/" \
         --input_metadata_filename "metadata-sb.parquet" \
         --output_metadata_dir "{{ _rs_s3 }}/{{ _rs_release }}/metadata_utility/state=NY/" \

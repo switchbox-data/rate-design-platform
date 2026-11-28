@@ -246,43 +246,6 @@ def load_utility_load_profile(
     return collected
 
 
-def load_utility_load_file(path: str, storage_options: dict[str, str]) -> pl.DataFrame:
-    """Load one load parquet that is not in the hive utility/year layout.
-
-    ``storage_options`` is accepted for callers that still pass it. S3 reads go
-    through :func:`read_parquet_local_or_s3`.
-    """
-    del storage_options
-    df = read_parquet_local_or_s3(path)
-    missing = {"timestamp", "load_mw"} - set(df.columns)
-    if missing:
-        raise ValueError(f"Utility load file {path} is missing columns: {sorted(missing)}")
-    if df.is_empty():
-        raise FileNotFoundError(f"Utility load file is empty: {path}")
-    print(f"Loaded {len(df):,} hourly load records from {path}")
-    return df
-
-
-def resolve_utility_load(
-    path_utility_load: str | None,
-    utility_load_s3_base: str | None,
-    year_load: int,
-    utility: str,
-    storage_options: dict[str, str],
-) -> pl.DataFrame:
-    """Load the profile from one parquet or from the hive utility/year scan.
-
-    Exactly one of the two sources must be set.
-    """
-    if path_utility_load and utility_load_s3_base:
-        raise ValueError("Pass either --path-utility-load or --utility-load-s3-base, not both.")
-    if path_utility_load:
-        return load_utility_load_file(path_utility_load, storage_options)
-    if utility_load_s3_base:
-        return load_utility_load_profile(utility_load_s3_base, year_load, utility, storage_options)
-    raise ValueError("Pass --path-utility-load or --utility-load-s3-base.")
-
-
 def _default_hive_load_source(path: str) -> str:
     """``s3://data.sb/nyiso/...`` -> ``nyiso_utility``. A local base uses its directory name."""
     if path.startswith("s3://"):
@@ -364,7 +327,7 @@ def voltage_from_table_paths(path_weekday: str, path_weekend: str) -> str:
     }
     if len(found) != 1:
         raise ValueError(
-            f"Cannot tell the voltage from the month-hour table names ({path_weekday}, {path_weekend}); pass --voltage."
+            f"Cannot tell the voltage from the month-hour table names ({path_weekday}, {path_weekend}); both names must end in _secondary or _primary."
         )
     return found.pop()
 

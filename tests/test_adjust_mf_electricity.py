@@ -6,7 +6,7 @@ from unittest.mock import patch
 import polars as pl
 import pytest
 
-from utils.pre.adjust_mf_electricity import (
+from data.resstock.load_curve.adjust_mf_electricity import (
     ANNUAL_ELECTRICITY_COL,
     BUILDING_TYPE_RECS_COL,
     FLOOR_AREA_COL,
@@ -216,7 +216,7 @@ def test_adjust_mf_electricity_hourly_one_bldg_raises_when_missing_total_intensi
 
 
 @patch(
-    "utils.pre.adjust_mf_electricity.NON_HVAC_RELATED_ELECTRICITY_COLS",
+    "data.resstock.load_curve.adjust_mf_electricity.NON_HVAC_RELATED_ELECTRICITY_COLS",
     ("out.electricity.ceiling_fan.energy_consumption.kwh",),
 )
 def test_adjust_mf_electricity_hourly_one_bldg_scales_and_recomputes_total():
@@ -250,7 +250,7 @@ def test_adjust_mf_electricity_hourly_one_bldg_scales_and_recomputes_total():
 
 
 @patch(
-    "utils.pre.adjust_mf_electricity.NON_HVAC_RELATED_ELECTRICITY_COLS",
+    "data.resstock.load_curve.adjust_mf_electricity.NON_HVAC_RELATED_ELECTRICITY_COLS",
     ("out.electricity.ceiling_fan.energy_consumption.kwh",),
 )
 def test_adjust_mf_electricity_hourly_one_bldg_ratio_one_leaves_unchanged():
@@ -272,7 +272,7 @@ def test_adjust_mf_electricity_hourly_one_bldg_ratio_one_leaves_unchanged():
 
 
 @patch(
-    "utils.pre.adjust_mf_electricity.NON_HVAC_RELATED_ELECTRICITY_COLS",
+    "data.resstock.load_curve.adjust_mf_electricity.NON_HVAC_RELATED_ELECTRICITY_COLS",
     ("out.electricity.ceiling_fan.energy_consumption.kwh",),
 )
 def test_adjust_mf_electricity_parquet_no_op_when_no_unadjusted_mf(tmp_path: Path):
@@ -323,7 +323,7 @@ def test_adjust_mf_electricity_parquet_no_op_when_no_unadjusted_mf(tmp_path: Pat
 
 
 @patch(
-    "utils.pre.adjust_mf_electricity.NON_HVAC_RELATED_ELECTRICITY_COLS",
+    "data.resstock.load_curve.adjust_mf_electricity.NON_HVAC_RELATED_ELECTRICITY_COLS",
     ("out.electricity.ceiling_fan.energy_consumption.kwh",),
 )
 def test_adjust_mf_electricity_parquet_runs_when_metadata_lacks_mf_column(

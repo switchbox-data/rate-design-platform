@@ -8,12 +8,12 @@ How electric and gas utilities are assigned to ResStock buildings — generic ar
 
 ## Overview
 
-- **Dispatcher:** `data/resstock/utility/assign_utility.py` — reads `state_configs.yaml`, dynamically imports the state-specific module, and calls its `assign_utility(metadata, **kwargs)` entry point. No `if state == "XX":` branches; adding a config entry and a module is enough.
-- **State modules:** `assign_utility_ny.py` (GIS-based, HIFLD electric + gas, name crosswalk, excluded utilities), `assign_utility_md.py` (GIS-based, EIA-861 county polygons for electric + HIFLD for gas, nearest-neighbor PUMA fill for gas), `assign_utility_ri.py` (rule-based, no GIS).
+- **Dispatcher:** `data/resstock/utility_assignment/assign_utility.py` — reads `state_configs.yaml`, dynamically imports the state-specific module, and calls its `assign_utility(metadata, **kwargs)` entry point. No `if state == "XX":` branches; adding a config entry and a module is enough.
+- **State modules:** `assign_utility_ny.py` (GIS-based, HIFLD electric + gas, name crosswalk, excluded utilities), `assign_utility_md.py` (GIS-based, national HIFLD electric + gas filtered to MD utilities, nearest-neighbor PUMA fill), `assign_utility_ct.py` (GIS-based, national HIFLD; gas overlap weighted by gas-heated homes per Census block), `assign_utility_ri.py` (rule-based, no GIS).
 - **Inputs:** ResStock metadata (with `in.puma`, `in.heating_fuel`, `has_natgas_connection`), electric and gas utility service-territory polygons (CSV with WKT), Census PUMAs (pygris).
 - **Outputs:** Same metadata with `sb.electric_utility` and `sb.gas_utility` added (or overwritten).
 - **Logic:** PUMA–utility overlap → PUMA-level probability tables → per-building sampling (deterministic seed). Electric: every building gets an electric utility. Gas: only buildings with `has_natgas_connection` get a gas utility; others get null.
-- **Generic functions:** `create_hh_utilities()`, `zero_excluded_gas_utilities_and_renormalize()`, `fill_missing_puma_probabilities()`, `calculate_puma_utility_overlap()`, `calculate_utility_probabilities()`, `calculate_prior_distributions()`, `sample_utility_per_building()`, `print_comparison_summary()`, `puma_id_series_for_join()`, `read_csv_to_gdf_from_s3()` all live in `data/resstock/utility/utils.py` and are state-generic.
+- **Generic functions:** `create_hh_utilities()`, `zero_excluded_gas_utilities_and_renormalize()`, `fill_missing_puma_probabilities()`, `calculate_puma_utility_overlap()`, `calculate_utility_probabilities()`, `calculate_prior_distributions()`, `sample_utility_per_building()`, `print_comparison_summary()`, `puma_id_series_for_join()`, `read_csv_to_gdf_from_s3()` all live in `utils/data_prep/resstock/utility_assignment/utils.py` and are state-generic.
 
 ---
 
@@ -24,7 +24,7 @@ A fixed set of **excluded gas utilities** are excluded from assignment: their pr
 - **Constant:** `EXCLUDED_GAS_UTILITIES` in `assign_utility_ny.py` (loaded from `data/resstock/state_configs.yaml` → `NY.utility_assignment.kwargs.excluded_gas_utilities`):
   - `bath`, `chautauqua`, `corning`, `fillmore`, `reserve`, `stlaw`
 - **Rationale:** These utilities have very few customers; we do not assign ResStock buildings to them for rate-design/BAT purposes.
-- **Implementation:** `zero_excluded_gas_utilities_and_renormalize()` (in `data/resstock/utility/utils.py`), called from `create_hh_utilities()` when `excluded_gas_utilities` is non-empty:
+- **Implementation:** `zero_excluded_gas_utilities_and_renormalize()` (in `utils/data_prep/resstock/utility_assignment/utils.py`), called from `create_hh_utilities()` when `excluded_gas_utilities` is non-empty:
   1. Set to 0 the probability columns whose name is in `excluded_utilities`.
   2. For each PUMA row, if the remaining (non-excluded) gas probabilities sum to zero, the PUMA is "bad" and must be handled (see below).
   3. Otherwise, renormalize each row so gas probabilities sum to 1.
@@ -48,7 +48,7 @@ If, for a given PUMA, **all** gas probability was in excluded utilities, then af
 
 PUMA identifiers can appear as integers or strings (e.g. `100` vs `"00100"`). For consistent matching between the gas-probability table and the PUMAs GeoDataFrame:
 
-- **`puma_id_series_for_join(pumas)`** (in `data/resstock/utility/utils.py`) returns a pandas Series of 5-character zero-padded PUMA ids derived from `pumas`:
+- **`puma_id_series_for_join(pumas)`** (in `utils/data_prep/resstock/utility_assignment/utils.py`) returns a pandas Series of 5-character zero-padded PUMA ids derived from `pumas`:
   - If `PUMACE10` exists: `pumas["PUMACE10"].astype(str).str.zfill(5)`.
   - Else if `GEOID` exists: last 5 characters of `GEOID`.
   - Else `None`.
@@ -64,7 +64,7 @@ After zeroing excluded gas utilities (and optionally replacing bad-PUMA rows wit
 
 ## Invocation and data flow
 
-**Recommended (via main.py):** Utility assignment runs as step 2b inside `data/resstock/main.py` (`_assign_utility` function), immediately after metadata transforms (step 2a) and before load curve modifications. It operates directly on the `_sb` release — reads `metadata-sb.parquet` from the `_sb` tree (after all metadata transforms have been applied), routes to `assign_utility()` in `data/resstock/utility/assign_utility.py` which loads state configuration from `state_configs.yaml` internally, and writes `metadata_utility/state=<XX>/utility_assignment.parquet` into the `_sb` tree on local EBS, then uploads immediately to S3 via `aws s3 cp`. No separate copy step is needed. See `context/code/data/resstock_sb_release_pipeline_main_py.md` for details.
+**Recommended (via main.py):** Utility assignment runs as step 2b inside `data/resstock/main.py` (`_assign_utility` function), immediately after metadata transforms (step 2a) and before load curve modifications. It operates directly on the `_sb` release — reads `metadata-sb.parquet` from the `_sb` tree (after all metadata transforms have been applied), routes to `assign_utility()` in `data/resstock/utility_assignment/assign_utility.py` which loads state configuration from `state_configs.yaml` internally, and writes `metadata_utility/state=<XX>/utility_assignment.parquet` into the `_sb` tree on local EBS, then uploads immediately to S3 via `aws s3 cp`. No separate copy step is needed. See `context/code/data/resstock_sb_release_pipeline_main_py.md` for details.
 
 **State support:** A state is included in `SUPPORTED_UTILITY_STATES` when its entry in `data/resstock/state_configs.yaml` contains a `utility_assignment` key. The `utility_assignment` section specifies a `module` (dotted Python module path) and optional `kwargs` (passed to the module's `assign_utility()` function). GIS-based states store polygon filenames, CRS, and PUMA year under `kwargs`; CLI flags `--electric-poly-filename` / `--gas-poly-filename` / `--path-s3-gis-dir` override or supplement these at runtime. Pre-flight validation (`validate_utility_assignment_args`) checks that all requested states are in `SUPPORTED_UTILITY_STATES` before any data processing begins.
 
@@ -88,84 +88,34 @@ After zeroing excluded gas utilities (and optionally replacing bad-PUMA rows wit
 
 ## Maryland (MD)
 
-MD follows the same GIS-based pattern as NY — PUMA overlap → probability table → per-building sampling — with one structural difference in the electric side: instead of HIFLD utility polygons, MD uses **Census county polygons weighted by EIA Form 861 service territory data**. Gas assignment continues to use HIFLD polygon CSVs, identical to NY.
+MD follows the same GIS-based pattern as NY (PUMA overlap → probability table → per-building sampling), but both electric and gas polygons come from the **national HIFLD shapefiles** (Electric Retail Service Territories and Natural Gas LDC Service Territories), filtered to MD's valid utilities. CT uses the same national-HIFLD loaders.
 
-### Why not HIFLD for electric
+### Why national HIFLD, not a state filter
 
-HIFLD is missing three of the five major MD investor-owned utilities — Pepco, Potomac Edison, and Delmarva Power — because those utilities never submitted their boundary shapes to the HIFLD portal. The 2024 HIFLD snapshot for MD covers only BGE, SMECO, Choptank, and a few small municipals, representing roughly 40% of MD customers. The other 60% would fall back to the nearest HIFLD polygon (BGE), producing systematically wrong assignments for all of Montgomery County, Prince George's County, the Eastern Shore, and western MD.
+Querying HIFLD with `WHERE STATE='MD'` silently drops three of the five major MD investor-owned utilities, because multi-state utilities are filed under one state: Pepco under DC, Potomac Edison under PA, and Delmarva Power under DE. That made it look as if HIFLD had no polygons for them, covering only about 40% of MD customers.
 
-PJM does not distribute service territory shapefiles (FERC critical infrastructure policy). The Maryland PSC publishes utility reports but no GIS data. No other federal or state source publishes complete sub-county boundaries for all MD utilities.
+Loading the national dataset and filtering by utility name instead of by the `STATE` attribute keeps those polygons. (A June 2026 interim approach used Census county polygons weighted by EIA-861 county service territory data; it was replaced by this one and removed.)
 
-The most complete authoritative source with full utility coverage is **EIA Form 861 Schedule 8**, which requires every distribution utility to report the counties it serves. PUDL processes this into `core_eia861__yearly_service_territory`, available via HTTPS at the same S3 bucket as the EIA-861 sales data already used in this pipeline.
+### Data flow
 
-### Electric utility assignment: county-weighted PUMA overlap
+1. `load_national_hifld(utility_type, cache_dir)` in `utils/data_prep/resstock/utility_assignment/utils.py` loads the national dataset from the local cache (`paths.gis_cache_dir` in `config.yaml`), then S3 (`S3_GIS_DIR`), then the source (`HIFLD_ELEC_URLS` / `HIFLD_GAS_URLS`, with a manually downloaded DataLumos ZIP as the gas fallback).
+2. `filter_hifld_for_state(national_gdf, "MD", fuel)` keeps only features whose HIFLD `NAME` matches a `hifld_names` entry for an MD utility in `utils/utility_codes.py`, and replaces `NAME` with a `utility` column of std names. Valid utilities with no matching polygon are logged and filled by nearest neighbor.
+3. `assign_utility_md()` computes `calculate_puma_utility_overlap()` for electric and gas, converts overlaps to per-PUMA probabilities, fills missing PUMAs, and samples one utility per building (gas only for natural-gas-heated buildings).
 
-**Data sources**
+Because HIFLD names are already mapped to std names in step 2, `assign_utility_md()` passes an empty `utility_name_map` to `calculate_utility_probabilities()`.
 
-- **EIA-861 county service territory:** PUDL `core_eia861__yearly_service_territory.parquet` (PUDL stable release v2026.2.0). Maps each utility to the counties it serves. MD has 24 counties + Baltimore City; the 2023 data has 46 (county, utility) rows — many counties are served by more than one utility.
-- **EIA-861 utility stats:** Our existing `s3://data.sb/eia/861/electric_utility_stats/` (year=2023/state=MD). Provides statewide residential customer counts used to weight split counties.
-- **Census county polygons:** `pygris.counties(state="MD", year=2019)` — standard TIGER/Line county boundaries, 2019 vintage to match the PUMA year.
+Major MD electric utilities (2023 EIA-861 residential customers, for scale):
 
-**Pre-processing: `data/eia/861/fetch_service_territory.py`**
+| Utility                           | Std name   | Residential customers |
+| --------------------------------- | ---------- | --------------------- |
+| Baltimore Gas & Electric Co       | `bge`      | 1,208k                |
+| Potomac Electric Power Co (Pepco) | `pepco`    | 548k                  |
+| The Potomac Edison Company        | `poted`    | 253k                  |
+| Delmarva Power                    | `dpl`      | 185k                  |
+| Southern Maryland Elec Coop       | `smeco`    | 159k                  |
+| Choptank Electric Cooperative     | `choptank` | ~30k                  |
 
-Run once (or annually) to produce:
-
-```
-s3://data.sb/eia/861/service_territory/state=MD/data.parquet
-```
-
-Schema: `county_id_fips`, `county`, `utility_id_eia`, `utility_name_eia`, `residential_customers`, `weight`, `report_year`.
-
-- Only distribution utilities with residential customers > 0 are included (retail marketers and power marketers are excluded).
-- `weight` normalises `residential_customers` within each county so weights sum to 1.0. For single-utility counties, weight = 1.0. For split counties, each utility gets its share of statewide MD residential customers as a proxy.
-
-Invoked via:
-
-```
-just -f data/eia/861/Justfile fetch-service-territory MD
-```
-
-**Runtime: `assign_utility_md.py`**
-
-`assign_utility()` calls `calculate_puma_county_utility_overlap()` (in `utils.py`) instead of `calculate_puma_utility_overlap()`. The function:
-
-1. Projects PUMAs and county polygons to `state_crs` (2248).
-2. Computes the intersection area of every (PUMA, county) pair via `gpd.overlay(..., how="intersection")`.
-3. For each (PUMA, county) pair, fans out to one row per utility serving that county, with `pct_overlap = overlap_area × weight / puma_area × 100`.
-4. Groups by (PUMA, utility) and sums — so a PUMA spanning multiple counties accumulates weighted contributions from each.
-5. Returns a LazyFrame with `puma_id`, `utility`, `pct_overlap` — identical format to `calculate_puma_utility_overlap`, plugging directly into the existing probability and sampling machinery.
-
-**Granularity and accuracy**
-
-PUMAs that straddle a county line get geographic signal from both sides. A PUMA in western Frederick County (split BGE/Potomac Edison) that also overlaps Washington County (Potomac Edison-only) accumulates extra weight toward Potomac Edison; one in eastern Frederick that overlaps Howard County (BGE-only) tilts toward BGE. For PUMAs entirely inside a split county, the statewide customer-share proxy applies.
-
-Major utilities covered (2023 EIA-861, MD distribution utilities):
-
-| Utility                           | EIA ID | Std name       | Residential customers |
-| --------------------------------- | ------ | -------------- | --------------------- |
-| Baltimore Gas & Electric Co       | 1167   | `bge`          | 1,208k                |
-| Potomac Electric Power Co (Pepco) | 15270  | `pepco`        | 548k                  |
-| The Potomac Edison Company        | 15263  | `poted`        | 253k                  |
-| Delmarva Power                    | 5027   | `dpl`          | 185k                  |
-| Southern Maryland Elec Coop       | 17637  | `smeco`        | 159k                  |
-| Choptank Electric Cooperative     | 3503   | `choptank`     | ~30k                  |
-| Somerset Rural Electric Coop      | 84     | `somerset_rec` | small                 |
-| Town of Berlin (MD)               | 1615   | `berlin_muni`  | small                 |
-
-**EIA utility ID → std name mapping** is defined in `_EIA_ID_TO_STD_NAME` in `assign_utility_md.py`. Utilities not in the map fall back to the EIA name string.
-
-### Gas utility assignment
-
-Unchanged from the original HIFLD-based approach:
-
-- **Source:** HIFLD Open "Natural Gas Service Territories" feature layer (archived at DataLumos). Fetch via `load_utility_boundaries()`.
-- **Cached** as dated WKT CSV in `s3://data.sb/gis/utility_boundaries/`; filename in `state_configs.yaml` under `MD.utility_assignment.kwargs.gas_poly_filename`.
-- **MD LDCs present** (as of 2024 snapshot):
-  - Baltimore Gas and Electric Co — 92.9% of natgas-connected buildings
-  - Columbia Gas of Washington/Maryland — 3.4%
-  - Sand-Piper Energy — 2.3%
-  - Easton Utilities — 1.3%
-  - Elkton Gas Company — 0.1%
+MD gas LDCs (share of natgas-connected buildings, 2024 snapshot): Baltimore Gas and Electric 92.9%, Columbia Gas of Washington/Maryland 3.4%, Sand-Piper Energy 2.3%, Easton Utilities 1.3%, Elkton Gas 0.1%.
 
 ### PUMA boundaries
 
@@ -176,9 +126,7 @@ Unchanged from the original HIFLD-based approach:
 
 ### Nearest-neighbor PUMA fill
 
-County polygons cover all of Maryland's land area by definition, so the electric assignment has no coverage gaps — every PUMA overlaps at least one county. The nearest-neighbor fill (`fill_missing_puma_probabilities`) is still called for electric as a safety net but should produce zero fills in practice.
-
-Gas coverage gaps remain (HIFLD gas boundaries still have the same rural/suburban gaps as before), so the nearest-neighbor fill is genuinely needed for gas, with the same behavior as documented in the previous HIFLD-based approach.
+`fill_missing_puma_probabilities` runs for both electric and gas. HIFLD territories have rural and suburban gaps, especially for gas, so PUMAs with no polygon overlap take the probabilities of the nearest PUMA that has them.
 
 ### No excluded gas utilities
 
@@ -189,28 +137,13 @@ Gas coverage gaps remain (HIFLD gas boundaries still have the same rural/suburba
 ```yaml
 state_crs: 2248
 puma_year: 2019
-electric_service_territory_s3_path: "s3://data.sb/eia/861/service_territory/state=MD/data.parquet"
-gas_poly_filename: "md_gas_utilities_20260605.csv"
 ```
 
-### Full MD pipeline (start to finish)
+Valid utilities and their HIFLD names live in `utils/utility_codes.py`, not in `state_configs.yaml`.
 
-```bash
-# 1. Fetch EIA-861 utility stats to S3 (if not already current)
-just -f data/eia/861/Justfile update
+### Running it
 
-# 2. Fetch county service territory weights to S3 (electric assignment data)
-just -f data/eia/861/Justfile fetch-service-territory MD
-
-# 3. Download ResStock metadata for MD
-just s MD fetch-resstock-metadata
-
-# 4. Run utility assignment
-just s MD assign-utility
-
-# 5. Upload utility assignment to S3
-just s MD upload-utility-assignment
-```
+Utility assignment runs as step 2b of `data/resstock/main.py` (see [Invocation and data flow](#invocation-and-data-flow)).
 
 ### Output
 
@@ -235,7 +168,7 @@ XX:
   state_fips: "00"
   add_vulnerability_columns: false
   utility_assignment:
-    module: data.resstock.utility.assign_utility_xx
+    module: data.resstock.utility_assignment.assign_utility_xx
 ```
 
 **GIS-based state (e.g. NY):**
@@ -245,7 +178,7 @@ XX:
   state_fips: "00"
   add_vulnerability_columns: true
   utility_assignment:
-    module: data.resstock.utility.assign_utility_xx
+    module: data.resstock.utility_assignment.assign_utility_xx
     kwargs:
       state_crs: 0000            # EPSG code for area calculations
       puma_year: 2019            # Census PUMA vintage (used by pygris)
@@ -259,7 +192,7 @@ XX:
 
 **How kwargs are dispatched:** `assign_utility.py` merges the YAML `kwargs` with any CLI overrides (`path_s3_gis_dir`, `electric_poly_filename`, `gas_poly_filename`) before calling the state module's `assign_utility()`. CLI values replace the YAML defaults when provided.
 
-### Step 2 — `data/resstock/utility/assign_utility_{xx}.py`
+### Step 2 — `data/resstock/utility_assignment/assign_utility_{xx}.py`
 
 Create a new state-specific module that exposes an `assign_utility(metadata, **kwargs)` function. This is the entry point called by the dynamic dispatch.
 
@@ -267,7 +200,7 @@ Create a new state-specific module that exposes an `assign_utility(metadata, **k
 
 ```python
 from data.resstock.utils import load_state_configs, select_puma_and_heating_fuel_metadata
-from data.resstock.utility.utils import create_hh_utilities, read_csv_to_gdf_from_s3
+from utils.data_prep.resstock.utility_assignment.utils import create_hh_utilities, read_csv_to_gdf_from_s3
 
 EXCLUDED_GAS_UTILITIES: frozenset[str] = frozenset(
     (load_state_configs()["XX"]["utility_assignment"].get("kwargs") or {}).get("excluded_gas_utilities", [])
@@ -309,10 +242,10 @@ For GIS-based states, the generic helpers (`calculate_puma_utility_overlap`, `sa
 
 ### Checklist summary
 
-| Step | File                                           | Action                                                                    |
-| ---- | ---------------------------------------------- | ------------------------------------------------------------------------- |
-| 1    | `data/resstock/state_configs.yaml`             | Add state entry with `utility_assignment.module` (and `kwargs` for GIS)   |
-| 2    | `data/resstock/utility/assign_utility_{xx}.py` | Create state module with `assign_utility(metadata, **kwargs)` entry point |
-| 3    | `tests/test_assign_utility_{xx}.py`            | Add unit tests                                                            |
+| Step | File                                                      | Action                                                                    |
+| ---- | --------------------------------------------------------- | ------------------------------------------------------------------------- |
+| 1    | `data/resstock/state_configs.yaml`                        | Add state entry with `utility_assignment.module` (and `kwargs` for GIS)   |
+| 2    | `data/resstock/utility_assignment/assign_utility_{xx}.py` | Create state module with `assign_utility(metadata, **kwargs)` entry point |
+| 3    | `tests/test_assign_utility_{xx}.py`                       | Add unit tests                                                            |
 
-No changes to `data/resstock/utility/assign_utility.py` are needed — it dynamically imports the module specified in `state_configs.yaml`.
+No changes to `data/resstock/utility_assignment/assign_utility.py` are needed — it dynamically imports the module specified in `state_configs.yaml`.

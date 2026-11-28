@@ -219,9 +219,9 @@ just s ct ensure-gas-tariff-envelope
 Requires `RATEACUITY_USERNAME` and `RATEACUITY_PASSWORD` (already set in the
 repo-root `.env`, loaded automatically by the fetch script via `dotenv`).
 Writes one `{tariff_key}.json` + `.csv` per schedule row above.
-`utils/utility_codes.py` must include `gas_tariff_key` and
-`rate_acuity_utility_names` for each shortcode (set for `ct_natural_gas`,
-`yankee_gas`, `southern_ct_gas`, `norwich_muni`).
+`utils/utility_codes.py` must include `rate_acuity_utility_names` for each
+shortcode (set for `ct_natural_gas`, `yankee_gas`, `southern_ct_gas`,
+`norwich_muni`).
 
 **Fetch run:** completed successfully — wrote all 11 tariff files. See
 [Known limitation: demand charges](#known-limitation-demand-charges-silently-dropped-for-mf-tariffs)

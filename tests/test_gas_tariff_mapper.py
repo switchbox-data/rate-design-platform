@@ -160,7 +160,7 @@ def test_map_gas_tariff_nyseg_heating_conditions():
 
 
 def test_map_gas_tariff_simple_utilities_no_suffix():
-    """Test utilities that map directly to gas_tariff_key without suffix."""
+    """Test utilities whose tariff_key is the gas utility std_name, without suffix."""
     metadata = pl.LazyFrame(
         {
             "bldg_id": [1, 2, 3, 4, 5],

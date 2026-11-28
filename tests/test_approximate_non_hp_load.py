@@ -8,7 +8,7 @@ import numpy as np
 import polars as pl
 import pytest
 
-from utils.pre.approximate_non_hp_load import (
+from data.resstock.load_curve.approximate_non_hp_load import (
     COOLING_LOAD_COLUMN,
     HAS_NATGAS_CONNECTION_COLUMN,
     HEATING_LOAD_COLUMN,
@@ -164,7 +164,7 @@ def test_find_nearest_neighbors_heating_only(tmp_path: Path) -> None:
     for bldg_id, heating in heating_curves.items():
         _write_load_parquet(tmp_path / f"{bldg_id}-{int(upgrade_id)}.parquet", heating)
 
-    with patch("utils.pre.approximate_non_hp_load.STORAGE_OPTIONS", {}):
+    with patch("data.resstock.load_curve.approximate_non_hp_load.STORAGE_OPTIONS", {}):
         result = _find_nearest_neighbors(
             metadata,
             non_hp,
@@ -219,7 +219,7 @@ def test_find_nearest_neighbors_include_cooling(tmp_path: Path) -> None:
         )
         _write_load_parquet(tmp_path / f"{bldg_id}-{int(upgrade_id)}.parquet", h, c)
 
-    with patch("utils.pre.approximate_non_hp_load.STORAGE_OPTIONS", {}):
+    with patch("data.resstock.load_curve.approximate_non_hp_load.STORAGE_OPTIONS", {}):
         result = _find_nearest_neighbors(
             metadata,
             non_hp,

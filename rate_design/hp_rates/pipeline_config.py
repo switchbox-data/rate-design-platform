@@ -16,6 +16,8 @@ from typing import Any
 
 import yaml
 
+from data.eia.constants import utility_stats_s3_path
+
 log = logging.getLogger(__name__)
 
 # ---------------------------------------------------------------------------
@@ -337,18 +339,6 @@ def tariff_stem(
 def tariff_json_path(config: PipelineConfig, stem: str) -> Path:
     """Path to a tariff JSON in the state config dir."""
     return config.state_config_dir / "tariffs" / "electric" / f"{stem}.json"
-
-
-def tariff_map_path(config: PipelineConfig, stem: str) -> Path:
-    """Path to a tariff map CSV in the state config dir."""
-    return config.state_config_dir / "tariff_maps" / "electric" / f"{stem}.csv"
-
-
-def gas_tariff_map_path(config: PipelineConfig, *, calibrated: bool) -> Path:
-    """Path to the gas tariff map CSV (scenario-independent)."""
-    rd = config.run_defaults
-    upgrade = rd.upgrade_calibrated if calibrated else rd.upgrade_precalc
-    return config.state_config_dir / "tariff_maps" / "gas" / f"{config.utility}_u{upgrade}.csv"
 
 
 def canonical_run_name(
@@ -865,7 +855,7 @@ def _build_run_entry(
     supply_capacity = supply_mc_path(rd.mc_supply_capacity, include_supply=is_supply)
 
     # EIA utility stats
-    eia_stats = f"s3://data.sb/eia/861/electric_utility_stats/year={config.year - 1}/state={state_upper}/data.parquet"
+    eia_stats = utility_stats_s3_path(config.year - 1, state_upper)
 
     entry: dict[str, Any] = {
         "run_name": run_name,

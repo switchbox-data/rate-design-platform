@@ -15,13 +15,6 @@ create-scenario-yamls state="" sheet_id=env_var_or_default('SCENARIO_SHEET_ID', 
         {{ if sheet_id != "" { "--sheet-id " + sheet_id } else { "" } }} \
         {{ if state != "" { "--state " + state } else { "" } }}
 
-# Update Google Sheet with MC path formulas for all states (NY + RI).
-# Requires G_CLIENT_ID and G_CLIENT_SECRET in .env.
-
-# After running, call create-scenario-yamls to pull the updated paths into YAMLs.
-update-sheet-formulas:
-    uv run python {{ project_root }}/utils/pre/update_sheet_formulas.py
-
 # Write electric tariff map CSVs for all runs in a single scenario file.
 write-tariff-maps scenario_config:
     uv run python {{ project_root }}/utils/pre/write_tariff_maps_from_scenario.py \

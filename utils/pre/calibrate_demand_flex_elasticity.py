@@ -37,6 +37,7 @@ import pandas as pd
 import polars as pl
 import yaml
 
+from data.eia.constants import utility_stats_s3_path
 from utils.cairo import (
     _build_period_consumption,
     _build_period_shift_targets,
@@ -88,7 +89,7 @@ STATE_CONFIGS: dict[str, dict] = {
         "path_rev_requirement_dir": Path("rate_design/hp_rates/ny/config/rev_requirement"),
         "mc_base": "s3://data.sb/switchbox/marginal_costs/ny",
         "mc_year": 2025,
-        "path_electric_utility_stats": "s3://data.sb/eia/861/electric_utility_stats/year=2024/state=NY/data.parquet",
+        "path_electric_utility_stats": utility_stats_s3_path(2024, "NY"),
         "path_periods_dir": Path("rate_design/hp_rates/ny/config/periods"),
     },
 }
