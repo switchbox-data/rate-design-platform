@@ -14,7 +14,6 @@ from utils.utility_codes import (
     get_gas_std_names,
     get_ny_open_data_to_std_name,
     get_rate_acuity_utility_names,
-    get_std_name_to_gas_tariff_key,
     std_name_to_display_name,
 )
 
@@ -68,17 +67,6 @@ def test_get_rate_acuity_utility_names_unknown_raises():
     """Unknown std_name or state raises ValueError."""
     with pytest.raises(ValueError, match="not found"):
         get_rate_acuity_utility_names("NY", "unknown_code")
-
-
-def test_get_std_name_to_gas_tariff_key():
-    """nimo, kedny, kedli -> national_grid; nyseg -> nyseg."""
-    mapping = get_std_name_to_gas_tariff_key()
-    assert mapping["nimo"] == "national_grid"
-    assert mapping["kedny"] == "national_grid"
-    assert mapping["kedli"] == "national_grid"
-    assert mapping["nyseg"] == "nyseg"
-    assert mapping["coned"] == "coned"
-    assert mapping["rge"] == "rge"
 
 
 def test_no_duplicate_std_names():

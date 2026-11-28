@@ -6,6 +6,7 @@ from pathlib import Path
 import polars as pl
 import pytest
 
+from data.eia.constants import utility_stats_s3_path
 from utils.scenario_config import (
     get_residential_customer_count_from_utility_stats,
 )
@@ -72,7 +73,7 @@ def test_get_residential_customer_count_null_residential_raises(tmp_path: Path) 
 )
 def test_coned_residential_customer_count_from_s3() -> None:
     """Read NY EIA-861 stats from S3 and verify ConEd residential customer count."""
-    path = "s3://data.sb/eia/861/electric_utility_stats/state=NY/data.parquet"
+    path = utility_stats_s3_path(2024, "NY")
     from utils import get_aws_region
 
     storage_options = {"aws_region": get_aws_region()}

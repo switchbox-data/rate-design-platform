@@ -24,8 +24,6 @@ import os
 import subprocess
 import time
 import zipfile
-from collections.abc import Callable
-from datetime import date
 from pathlib import Path
 from typing import cast
 
@@ -75,7 +73,7 @@ def read_csv_to_gdf_from_s3(
     df = pd.read_csv(str(s3_path), low_memory=False)
 
     # Both casings appear in practice: NY source CSVs use COMP_FULL (uppercase);
-    # HIFLD-fetched CSVs written by write_utilities_csv use comp_full (lowercase).
+    # older HIFLD-fetched CSVs on S3 use comp_full (lowercase).
     _GAS_NAME_COL = "COMP_FULL" if "COMP_FULL" in df.columns else "comp_full"
 
     if utility_type == "electric":
@@ -1331,103 +1329,6 @@ def load_pumas(
     # 3. pygris fallback
     print("  S3 sync failed or empty; falling back to pygris ...", flush=True)
     return fetch_and_sync_pumas(state, puma_year, cache_dir)
-
-
-# ---------------------------------------------------------------------------
-# Utility boundary CSV loading (with HIFLD fetch + local cache)
-# ---------------------------------------------------------------------------
-
-
-def load_utility_boundaries(
-    state: str,
-    utility_type: str,
-    cache_dir: Path,
-    cached_filename: str,
-    hifld_urls: list[str],
-    hifld_fallback_fn: Callable[[], gpd.GeoDataFrame] | None = None,
-) -> gpd.GeoDataFrame:
-    """Load utility boundary polygons, fetching from HIFLD if not cached.
-
-    Checks ``cache_dir/<cached_filename>`` first.  If ``cached_filename`` is
-    empty or the file doesn't exist, fetches from HIFLD mirrors, writes a
-    dated WKT CSV, uploads to S3, and returns the GeoDataFrame.
-
-    Args:
-        state: 2-letter state abbreviation.
-        utility_type: ``"electric"`` or ``"gas"`` (used in log messages and
-            the generated filename).
-        cache_dir: Local directory for utility CSV files.
-        cached_filename: Filename from state_configs.yaml (may be empty).
-        hifld_urls: Ordered list of ArcGIS REST API URLs to try.
-        hifld_fallback_fn: Optional callable that returns a GeoDataFrame if
-            all HIFLD URLs fail (e.g. DataLumos ZIP reader for gas).
-
-    Returns:
-        GeoDataFrame with utility boundary polygons.
-    """
-    if cached_filename and (cache_dir / cached_filename).exists():
-        print(
-            f"  Re-using cached {state} {utility_type} utilities: {cached_filename}",
-            flush=True,
-        )
-        return load_csv_as_gdf(cache_dir / cached_filename)
-
-    if cached_filename:
-        print(
-            f"  Cached {state} {utility_type} filename {cached_filename!r} not found locally — fetching from HIFLD ...",
-            flush=True,
-        )
-    else:
-        print(
-            f"  Fetching {state} {utility_type} utility territories from HIFLD ...",
-            flush=True,
-        )
-
-    try:
-        gdf = fetch_geojson_with_fallback(hifld_urls, where=f"STATE='{state}'")
-    except RuntimeError:
-        if hifld_fallback_fn is not None:
-            gdf = hifld_fallback_fn()
-        else:
-            raise
-
-    today = date.today().strftime("%Y%m%d")
-    csv_name = f"{state.lower()}_{utility_type}_utilities_{today}.csv"
-    csv_path = cache_dir / csv_name
-    cache_dir.mkdir(parents=True, exist_ok=True)
-    write_utilities_csv(gdf, csv_path, label=f"{state} {utility_type} utilities")
-
-    s3_dest = f"{S3_GIS_DIR.rstrip('/')}/{csv_name}"
-    print(f"    Uploading → {s3_dest}", flush=True)
-    s3_cp(csv_path, s3_dest)
-
-    return gdf
-
-
-def load_csv_as_gdf(csv_path: Path) -> gpd.GeoDataFrame:
-    """Load a WKT-geometry CSV as a GeoDataFrame (EPSG:4326)."""
-    df = pd.read_csv(str(csv_path))
-    gdf = gpd.GeoDataFrame(
-        df,
-        geometry=gpd.GeoSeries.from_wkt(df["the_geom"]),
-        crs="EPSG:4326",
-    )
-    return cast(gpd.GeoDataFrame, gdf.drop(columns="the_geom"))
-
-
-def write_utilities_csv(utilities: gpd.GeoDataFrame, out_path: Path, label: str = "utilities") -> None:
-    """Write a utility GeoDataFrame as a WKT-geometry CSV.
-
-    Column layout matches what ``read_csv_to_gdf_from_s3`` expects:
-    ``comp_full`` (utility name) and ``the_geom`` (WKT in EPSG:4326).
-    """
-    df = utilities.copy().to_crs(epsg=4326)
-    df["the_geom"] = df.geometry.to_wkt()
-    df = df.drop(columns="geometry")
-    if "NAME" in df.columns and "comp_full" not in df.columns:
-        df = df.rename(columns={"NAME": "comp_full"})
-    df.to_csv(str(out_path), index=False)
-    print(f"    {label} CSV: {out_path} ({len(df)} rows).", flush=True)
 
 
 # ---------------------------------------------------------------------------

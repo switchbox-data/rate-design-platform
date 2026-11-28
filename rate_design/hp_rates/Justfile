@@ -108,7 +108,8 @@ path_resstock_release := "/ebs/data/nrel/resstock/res_2024_amy2018_2_sb"
 path_resstock_metadata := path_resstock_release + "/metadata"
 path_utility_assignment := path_resstock_release + "/metadata_utility"
 path_resstock_loads_00 := path_resstock_release + "/load_curve_hourly/state=" + state_upper + "/upgrade=" + upgrade
-path_electric_utility_stats := "s3://data.sb/eia/861/electric_utility_stats/year=2024/state=" + state_upper + "/data.parquet"
+eia_stats_year := shell('echo $(($1 - 1))', year)
+path_electric_utility_stats := "s3://data.sb/eia/861/electric_utility_stats/year=" + eia_stats_year + "/state=" + state_upper + "/data.parquet"
 path_genability := path_rev_requirement / "top-ups"
 path_genability_yaml := path_genability / "tariffs_by_utility.yaml"
 path_charge_decisions := path_genability / "charge_decisions" / (utility + "_charge_decisions.json")

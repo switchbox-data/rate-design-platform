@@ -97,14 +97,6 @@ def subclass_alias_expr(
     return expr.alias(SUBCLASS_COL)
 
 
-def with_subclass_column(
-    metadata: pl.LazyFrame | pl.DataFrame,
-    spec: SubclassSpec,
-) -> pl.LazyFrame | pl.DataFrame:
-    """Attach a normalized ``subclass`` column to metadata."""
-    return metadata.with_columns(subclass_alias_expr(spec))
-
-
 def display_subclass(alias: str) -> str:
     """Return a human-readable subclass label for plots and summaries."""
     special = {

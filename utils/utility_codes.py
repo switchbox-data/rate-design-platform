@@ -32,10 +32,6 @@ Adding a new state
      get_eia176_operator_id_to_std_name(), used by the per-utility gas checks in
      data/resstock/validations/real_world_checks.py.
 
-   - gas_tariff_key / electric_tariff_key: keys used in tariff filenames and
-    tariff_map CSVs. Must match keys in rate_design/hp_rates/<state>/config/
-    tariffs (electricity/ and gas/) and tariff_maps (electric/ and gas/).
-
    - rate_acuity_utility_names: names as they appear in the Rate Acuity gas
     history dropdown (one or more candidates). Used by fetch_gas_tariffs_rateacuity
     to resolve std_name to the exact dropdown string. Only set for utilities
@@ -68,8 +64,6 @@ class UtilityRecord(TypedDict, total=False):
     hifld_names: list[str]
     eia_utility_ids: list[int]
     eia176_operator_ids: list[str]
-    gas_tariff_key: str
-    electric_tariff_key: str
     rate_acuity_utility_names: list[str]
 
 
@@ -89,8 +83,6 @@ UTILITIES: list[UtilityRecord] = [
         "display_name": "Central Hudson",
         "ny_open_data_state_names": ["Central Hudson Gas and Electric"],
         "eia_utility_ids": [3249],
-        "gas_tariff_key": "cenhud",
-        "electric_tariff_key": "cenhud",
         "rate_acuity_utility_names": [
             "Central Hudson Gas & Electric",
             "Central Hudson",
@@ -110,8 +102,6 @@ UTILITIES: list[UtilityRecord] = [
         "display_name": "Coned",
         "ny_open_data_state_names": ["Consolidated Edison"],
         "eia_utility_ids": [4226],
-        "gas_tariff_key": "coned",
-        "electric_tariff_key": "coned",
         "rate_acuity_utility_names": [
             "Consolidated Edison",
             "Consolidated Edison Company of New York",
@@ -137,7 +127,6 @@ UTILITIES: list[UtilityRecord] = [
         "fuels": ["gas"],
         "display_name": "National Grid - NYC",
         "ny_open_data_state_names": ["National Grid - NYC"],
-        "gas_tariff_key": "national_grid",
         "rate_acuity_utility_names": [
             "The Brooklyn Union Gas Company",
             "Brooklyn Union",
@@ -149,7 +138,6 @@ UTILITIES: list[UtilityRecord] = [
         "fuels": ["gas"],
         "display_name": "National Grid - Long Island",
         "ny_open_data_state_names": ["National Grid - Long Island"],
-        "gas_tariff_key": "national_grid",
         "rate_acuity_utility_names": ["Keyspan Gas East", "KeySpan Gas East"],
     },
     {
@@ -159,8 +147,6 @@ UTILITIES: list[UtilityRecord] = [
         "display_name": "National Grid",
         "ny_open_data_state_names": ["National Grid"],
         "eia_utility_ids": [13573],  # Niagara Mohawk Power Corp.
-        "gas_tariff_key": "national_grid",
-        "electric_tariff_key": "nimo",
         "rate_acuity_utility_names": [
             "Niagara Mohawk Power Corporation",
             "Niagara Mohawk",
@@ -180,7 +166,6 @@ UTILITIES: list[UtilityRecord] = [
         "fuels": ["gas"],
         "display_name": "National Fuel Gas",
         "ny_open_data_state_names": ["National Fuel Gas Distribution"],
-        "gas_tariff_key": "nfg",
         "rate_acuity_utility_names": [
             "National Fuel Gas",
             "National Fuel Gas Distribution",
@@ -193,8 +178,6 @@ UTILITIES: list[UtilityRecord] = [
         "display_name": "NYSEG",
         "ny_open_data_state_names": ["NYS Electric and Gas"],
         "eia_utility_ids": [13511],
-        "gas_tariff_key": "nyseg",
-        "electric_tariff_key": "nyseg",
         "rate_acuity_utility_names": ["New York State Electric & Gas", "NYSEG"],
     },
     {
@@ -204,8 +187,6 @@ UTILITIES: list[UtilityRecord] = [
         "display_name": "Orange & Rockland",
         "ny_open_data_state_names": ["Orange and Rockland Utilities"],
         "eia_utility_ids": [14154],
-        "gas_tariff_key": "or",
-        "electric_tariff_key": "or",
         "rate_acuity_utility_names": [
             "Orange and Rockland Utilities",
             "Orange and Rockland",
@@ -219,7 +200,6 @@ UTILITIES: list[UtilityRecord] = [
         "display_name": "LIPA",
         "ny_open_data_state_names": ["Long Island Power Authority"],
         "eia_utility_ids": [11171],  # Long Island Power Authority (State; PSEG LI is operator)
-        "electric_tariff_key": "psegli",
     },
     {
         "std_name": "reserve",
@@ -235,8 +215,6 @@ UTILITIES: list[UtilityRecord] = [
         "display_name": "RG&E",
         "ny_open_data_state_names": ["Rochester Gas and Electric"],
         "eia_utility_ids": [16183],
-        "gas_tariff_key": "rge",
-        "electric_tariff_key": "rge",
         "rate_acuity_utility_names": [
             "Rochester Gas and Electric",
             "Rochester Gas and Electric Corporation",
@@ -276,8 +254,6 @@ UTILITIES: list[UtilityRecord] = [
             "BALTIMORE GAS AND ELECTRIC CO",
         ],
         "eia_utility_ids": [1167],
-        "electric_tariff_key": "bge",
-        "gas_tariff_key": "bge",
         "rate_acuity_utility_names": ["Baltimore Gas and Electric"],
     },
     {
@@ -287,7 +263,6 @@ UTILITIES: list[UtilityRecord] = [
         "display_name": "Pepco",
         "hifld_names": ["POTOMAC ELECTRIC POWER CO"],
         "eia_utility_ids": [15270],
-        "electric_tariff_key": "pepco",
     },
     {
         "std_name": "poted",
@@ -296,7 +271,6 @@ UTILITIES: list[UtilityRecord] = [
         "display_name": "Potomac Edison",
         "hifld_names": ["THE POTOMAC EDISON COMPANY"],
         "eia_utility_ids": [15263],
-        "electric_tariff_key": "poted",
     },
     {
         "std_name": "dpl",
@@ -305,7 +279,6 @@ UTILITIES: list[UtilityRecord] = [
         "display_name": "Delmarva Power",
         "hifld_names": ["DELMARVA POWER"],
         "eia_utility_ids": [5027],
-        "electric_tariff_key": "dpl",
     },
     {
         "std_name": "smeco",
@@ -314,7 +287,6 @@ UTILITIES: list[UtilityRecord] = [
         "display_name": "SMECO",
         "hifld_names": ["SOUTHERN MARYLAND ELEC COOP INC"],
         "eia_utility_ids": [17637],
-        "electric_tariff_key": "smeco",
     },
     {
         "std_name": "choptank",
@@ -323,7 +295,6 @@ UTILITIES: list[UtilityRecord] = [
         "display_name": "Choptank Electric Cooperative",
         "hifld_names": ["CHOPTANK ELECTRIC COOPERATIVE, INC"],
         "eia_utility_ids": [3503],
-        "electric_tariff_key": "choptank",
     },
     {
         "std_name": "somerset_rec",
@@ -332,7 +303,6 @@ UTILITIES: list[UtilityRecord] = [
         "display_name": "Somerset Rural Electric Cooperative",
         "hifld_names": ["SOMERSET RURAL ELECTRIC COOPERATIVE"],
         "eia_utility_ids": [40167],
-        "electric_tariff_key": "somerset_rec",
     },
     {
         "std_name": "berlin_muni",
@@ -341,7 +311,6 @@ UTILITIES: list[UtilityRecord] = [
         "display_name": "Town of Berlin",
         "hifld_names": ["TOWN OF BERLIN - (MD)"],
         "eia_utility_ids": [1615],
-        "electric_tariff_key": "berlin_muni",
     },
     {
         "std_name": "hagerstown_muni",
@@ -350,7 +319,6 @@ UTILITIES: list[UtilityRecord] = [
         "display_name": "Hagerstown Light Department",
         "hifld_names": ["HAGERSTOWN LIGHT DEPARTMENT"],
         "eia_utility_ids": [7908],
-        "electric_tariff_key": "hagerstown_muni",
     },
     {
         "std_name": "easton_muni",
@@ -359,8 +327,6 @@ UTILITIES: list[UtilityRecord] = [
         "display_name": "Easton Utilities",
         "hifld_names": ["EASTON UTILITIES COMM", "EASTON UTILITIES"],
         "eia_utility_ids": [5625],
-        "electric_tariff_key": "easton_muni",
-        "gas_tariff_key": "easton_muni",
         "rate_acuity_utility_names": ["Easton Utilities"],
     },
     # Gas-only utilities
@@ -370,7 +336,6 @@ UTILITIES: list[UtilityRecord] = [
         "fuels": ["gas"],
         "display_name": "Washington Gas",
         "hifld_names": ["WASHINGTON GAS"],
-        "gas_tariff_key": "washington_gas",
         "rate_acuity_utility_names": ["Washington Gas"],
     },
     {
@@ -379,7 +344,6 @@ UTILITIES: list[UtilityRecord] = [
         "fuels": ["gas"],
         "display_name": "Columbia Gas of Maryland",
         "hifld_names": ["COLUMBIA GAS OF WASHINGTON/MARYLAND"],
-        "gas_tariff_key": "columbia_gas_md",
         "rate_acuity_utility_names": ["Columbia Gas of Maryland"],
     },
     {
@@ -388,7 +352,6 @@ UTILITIES: list[UtilityRecord] = [
         "fuels": ["gas"],
         "display_name": "Chesapeake Utilities",
         "hifld_names": ["CHESAPEAKE UTILITIES CORPORATION"],
-        "gas_tariff_key": "chesapeake_utilities",
         "rate_acuity_utility_names": ["Chesapeake Utilities"],
     },
     {
@@ -397,7 +360,6 @@ UTILITIES: list[UtilityRecord] = [
         "fuels": ["gas"],
         "display_name": "Sand-Piper Energy",
         "hifld_names": ["SAND-PIPER ENERGY"],
-        "gas_tariff_key": "sandpiper",
         # Merged into Chesapeake Utilities effective 4/19/2025. Listed separately in
         # RateAcuity as "Sandpiper Energy - became part of Chesapeake Utilities effective
         # 4/19/2025". Use Chesapeake's tariff for buildings assigned this utility.
@@ -409,7 +371,6 @@ UTILITIES: list[UtilityRecord] = [
         "fuels": ["gas"],
         "display_name": "Elkton Gas",
         "hifld_names": ["ELKTON GAS COMPANY"],
-        "gas_tariff_key": "elkton_gas",
         # Merged into Chesapeake Utilities effective 4/19/2025. Listed separately in
         # RateAcuity as "Elkton Gas Company - became part of Chesapeake Utilities effective
         # 4/19/2025". Use Chesapeake's tariff for buildings assigned this utility.
@@ -421,7 +382,6 @@ UTILITIES: list[UtilityRecord] = [
         "fuels": ["gas"],
         "display_name": "UGI Central Penn Gas",
         "hifld_names": ["UGI CENTRAL PENN GAS"],
-        "gas_tariff_key": "ugi_central_penn",
         "rate_acuity_utility_names": ["UGI Utilities, Inc."],
     },
     # ── Connecticut ───────────────────────────────────────────────────────────
@@ -434,7 +394,6 @@ UTILITIES: list[UtilityRecord] = [
         # HIFLD / EIA still use the historical CL&P legal name and EIA ID 4176.
         "hifld_names": ["CONNECTICUT LIGHT & POWER CO"],
         "eia_utility_ids": [4176],
-        "electric_tariff_key": "ct_eversource",
     },
     {
         "std_name": "ct_ui",
@@ -444,7 +403,6 @@ UTILITIES: list[UtilityRecord] = [
         # HIFLD / EIA still use the short "United Illuminating" legal name and EIA ID 19497.
         "hifld_names": ["UNITED ILLUMINATING CO"],
         "eia_utility_ids": [19497],
-        "electric_tariff_key": "ct_ui",
     },
     {
         "std_name": "frp",
@@ -464,7 +422,6 @@ UTILITIES: list[UtilityRecord] = [
         "hifld_names": ["CITY OF NORWICH - (CT)", "NORWICH PUB UTILITIES"],
         "eia_utility_ids": [13831],
         "eia176_operator_ids": ["17610359CT"],  # NORWICH PUBLIC UTILITIES
-        "gas_tariff_key": "norwich_muni",
         "rate_acuity_utility_names": ["Norwich Public Utilities"],
     },
     # Electric-only municipals
@@ -533,7 +490,6 @@ UTILITIES: list[UtilityRecord] = [
         # Note: HIFLD has a typo — "CONNETICUT" (missing 'c')
         "hifld_names": ["CONNETICUT NATURAL GAS CORP"],
         "eia176_operator_ids": ["17619018CT"],  # CONNECTICUT NAT GAS CORP
-        "gas_tariff_key": "ct_natural_gas",
         "rate_acuity_utility_names": ["Connecticut Natural Gas"],
     },
     {
@@ -543,7 +499,6 @@ UTILITIES: list[UtilityRecord] = [
         "display_name": "Yankee Gas (Eversource)",
         "hifld_names": ["YANKEE GAS SERVICE CO."],
         "eia176_operator_ids": ["17602792CT"],  # YANKEE GAS SVC CO
-        "gas_tariff_key": "yankee_gas",
         "rate_acuity_utility_names": ["Yankee Gas Services (Eversource)"],
     },
     {
@@ -553,7 +508,6 @@ UTILITIES: list[UtilityRecord] = [
         "display_name": "Southern Connecticut Gas (Avangrid)",
         "hifld_names": ["SOUTHERN CONNECTICUT GAS"],
         "eia176_operator_ids": ["17619865CT"],  # SOUTHERN CONNECTICUT GAS COMPANY
-        "gas_tariff_key": "southern_ct_gas",
         "rate_acuity_utility_names": ["Southern Connecticut Gas"],
     },
     # ── Rhode Island ──────────────────────────────────────────────────────────
@@ -564,8 +518,6 @@ UTILITIES: list[UtilityRecord] = [
         "display_name": "RIE",
         "ny_open_data_state_names": [],
         "eia_utility_ids": [13214],  # The Narragansett Electric Co
-        "gas_tariff_key": "rie",
-        "electric_tariff_key": "rie",
         "rate_acuity_utility_names": [
             "Rhode Island Energy (formally National Grid)",
             "The Narragansett Electric Company",
@@ -651,24 +603,6 @@ def get_eia176_operator_id_to_std_name(state: str) -> dict[str, str]:
             continue
         for operator_id in u.get("eia176_operator_ids", []):
             result[operator_id] = u["std_name"]
-    return result
-
-
-def get_std_name_to_gas_tariff_key() -> dict[str, str]:
-    """Map std_name -> gas tariff filename key."""
-    result: dict[str, str] = {}
-    for u in UTILITIES:
-        if "gas_tariff_key" in u:
-            result[u["std_name"]] = u["gas_tariff_key"]
-    return result
-
-
-def get_std_name_to_electric_tariff_key() -> dict[str, str]:
-    """Map std_name -> electric tariff filename key."""
-    result: dict[str, str] = {}
-    for u in UTILITIES:
-        if "electric_tariff_key" in u:
-            result[u["std_name"]] = u["electric_tariff_key"]
     return result
 
 

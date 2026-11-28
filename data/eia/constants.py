@@ -28,6 +28,11 @@ S3_UTILITY_STATS_BASE: str = "s3://data.sb/eia/861/electric_utility_stats/"
 """Hive-partitioned root: ``year=<year>/state=<state>/data.parquet``."""
 
 
+def utility_stats_s3_path(year: int, state: str) -> str:
+    """S3 URI of one EIA-861 utility-stats partition (``state`` is upper-cased)."""
+    return f"{S3_UTILITY_STATS_BASE}year={year}/state={state.upper()}/data.parquet"
+
+
 # ── Entity type filter ────────────────────────────────────────────────────────
 
 DISTRIBUTION_ENTITY_TYPES: frozenset[str] = frozenset(

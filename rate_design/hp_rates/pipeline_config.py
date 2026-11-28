@@ -16,6 +16,8 @@ from typing import Any
 
 import yaml
 
+from data.eia.constants import utility_stats_s3_path
+
 log = logging.getLogger(__name__)
 
 # ---------------------------------------------------------------------------
@@ -853,7 +855,7 @@ def _build_run_entry(
     supply_capacity = supply_mc_path(rd.mc_supply_capacity, include_supply=is_supply)
 
     # EIA utility stats
-    eia_stats = f"s3://data.sb/eia/861/electric_utility_stats/year={config.year - 1}/state={state_upper}/data.parquet"
+    eia_stats = utility_stats_s3_path(config.year - 1, state_upper)
 
     entry: dict[str, Any] = {
         "run_name": run_name,
