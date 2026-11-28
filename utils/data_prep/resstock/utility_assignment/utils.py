@@ -11,9 +11,9 @@ hierarchy, so there are no circular-import concerns.
 
 In addition to the probability/assignment helpers, this module provides
 state-generic *fetch and cache* utilities for GIS data (PUMA shapefiles,
-HIFLD utility boundaries).  State-specific fetch scripts (e.g.
-``fetch_utility_boundary_md.py``) import these and pass state-specific
-constants (state code, HIFLD URLs, CRS, etc.).
+national HIFLD utility boundaries).  State-specific modules (e.g.
+``assign_utility_md.py``) import these and pass state-specific constants
+(state code, CRS, PUMA year, etc.).
 """
 
 from __future__ import annotations
@@ -39,9 +39,8 @@ from cloudpathlib import S3Path
 from dotenv import load_dotenv
 from pygris import blocks as pygris_blocks
 from pygris import pumas as pygris_pumas
-from ruamel.yaml import YAML
 
-from data.resstock.constants import CONFIG_PATH, STATE_CONFIGS_PATH
+from data.resstock.constants import CONFIG_PATH
 from utils import get_project_root
 from utils.utility_codes import get_hifld_to_std_name
 
@@ -1246,9 +1245,9 @@ def fetch_and_sync_pumas(
     to ``cache_dir/pumas/<state>/<state_lower>_pumas.shp``, and syncs that
     directory to ``S3_PUMAS_DIR/state=<state>/``.
 
-    Call this once when setting up a new state (alongside
-    :func:`load_utility_boundaries`).  Subsequent runs should call
-    :func:`load_pumas`, which reads the cached file rather than hitting Census.
+    :func:`load_pumas` calls this when neither the local cache nor S3 has the
+    shapefile, so callers normally use :func:`load_pumas`.  Call this directly
+    only to force a fresh fetch from Census.
 
     Args:
         state: 2-letter state abbreviation (e.g. ``"MD"``).
@@ -1644,51 +1643,3 @@ def filter_hifld_for_state(
         flush=True,
     )
     return cast(gpd.GeoDataFrame, filtered)
-
-
-# ---------------------------------------------------------------------------
-# State config write-back
-# ---------------------------------------------------------------------------
-
-
-def update_state_config_filenames(
-    state: str,
-    electric_filename: str | None = None,
-    gas_filename: str | None = None,
-) -> None:
-    """Write updated electric/gas polygon filenames into ``state_configs.yaml``.
-
-    Uses ``ruamel.yaml`` to preserve existing comments and formatting.
-    Only updates the fields that are provided (non-None).
-    """
-    ry = YAML()
-    ry.preserve_quotes = True
-    with STATE_CONFIGS_PATH.open() as f:
-        doc = ry.load(f)
-
-    kwargs = doc[state]["utility_assignment"]["kwargs"]
-    if electric_filename is not None:
-        kwargs["electric_poly_filename"] = electric_filename
-    if gas_filename is not None:
-        kwargs["gas_poly_filename"] = gas_filename
-
-    with STATE_CONFIGS_PATH.open("w") as f:
-        ry.dump(doc, f)
-
-    updates = []
-    if electric_filename is not None:
-        updates.append(f"electric={electric_filename!r}")
-    if gas_filename is not None:
-        updates.append(f"gas={gas_filename!r}")
-    print(f"  Updated state_configs.yaml [{state}]: {', '.join(updates)}", flush=True)
-
-
-def latest_utility_csv_name(cache_dir: Path, state: str, utility_type: str) -> str | None:
-    """Return the name of the most recently written utility CSV in ``cache_dir``.
-
-    Matches files of the form ``<state_lower>_<utility_type>_utilities_YYYYMMDD.csv``.
-    Returns ``None`` if no matching file exists.
-    """
-    prefix = f"{state.lower()}_{utility_type}_utilities_"
-    matches = sorted(cache_dir.glob(f"{prefix}*.csv"), reverse=True)
-    return matches[0].name if matches else None
