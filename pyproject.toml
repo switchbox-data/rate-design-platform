@@ -118,5 +118,8 @@ ignore = [
 [tool.ruff.lint.per-file-ignores]
 "tests/*" = ["S101"]
 
+[tool.typos.default.extend-words]
+TOU = "TOU"
+
 [tool.uv.sources]
 cairo = { git = "https://github.com/natlabrockies/cairo", rev = "09a4d7f" }
