@@ -339,18 +339,6 @@ def tariff_json_path(config: PipelineConfig, stem: str) -> Path:
     return config.state_config_dir / "tariffs" / "electric" / f"{stem}.json"
 
 
-def tariff_map_path(config: PipelineConfig, stem: str) -> Path:
-    """Path to a tariff map CSV in the state config dir."""
-    return config.state_config_dir / "tariff_maps" / "electric" / f"{stem}.csv"
-
-
-def gas_tariff_map_path(config: PipelineConfig, *, calibrated: bool) -> Path:
-    """Path to the gas tariff map CSV (scenario-independent)."""
-    rd = config.run_defaults
-    upgrade = rd.upgrade_calibrated if calibrated else rd.upgrade_precalc
-    return config.state_config_dir / "tariff_maps" / "gas" / f"{config.utility}_u{upgrade}.csv"
-
-
 def canonical_run_name(
     state: str,
     utility: str,

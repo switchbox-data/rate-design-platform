@@ -323,11 +323,11 @@ Logic is in `_approximate_non_hp_load()`. For each (state, upgrade) pair in the 
 
 3. **Determine neighbor pool.** When sampling, the full state metadata and load curves are read from S3 (`path_s3_dir/<release>/`) so the neighbor search considers the entire population, not just the sampled subset. When not sampling, the local files are the full population.
 
-4. **Find k nearest neighbors.** `_find_nearest_neighbors` (from `utils/pre/approximate_non_hp_load.py`) groups buildings by weather station and, for each target, finds the 15 closest HP buildings by heating-load RMSE. Internally parallelized: loads target heating curves from local disk, loads neighbor heating curves from the neighbor directory (local or S3) in parallel via `ThreadPoolExecutor(max_workers=256)`.
+4. **Find k nearest neighbors.** `_find_nearest_neighbors` (from `data/resstock/load_curve/approximate_non_hp_load.py`) groups buildings by weather station and, for each target, finds the 15 closest HP buildings by heating-load RMSE. Internally parallelized: loads target heating curves from local disk, loads neighbor heating curves from the neighbor directory (local or S3) in parallel via `ThreadPoolExecutor(max_workers=256)`.
 
 5. **Cache chosen neighbors (sample mode only).** After the RMSE search identifies the k=15 best neighbors per target, if neighbors were read from S3, their full parquets are downloaded to a temporary directory (`tempfile.mkdtemp`) via `_cache_s3_parquets` (parallel, up to 64 threads). This avoids re-reading them from S3 in the next step. The cache is cleaned up in a `finally` block.
 
-6. **Replace HVAC columns.** `update_load_curve_hourly` (from `utils/pre/approximate_non_hp_load.py`) processes each target building in parallel. For each target, loads the original parquet from local disk, loads the k neighbor parquets (from cache or local disk), replaces HVAC-related columns (heating/cooling load, electricity, natural gas, fuel oil, propane, and their totals) with the neighbor average, and writes the modified parquet back to `path_sb`. Also determines whether each building uses natural gas after the swap.
+6. **Replace HVAC columns.** `update_load_curve_hourly` (from `data/resstock/load_curve/approximate_non_hp_load.py`) processes each target building in parallel. For each target, loads the original parquet from local disk, loads the k neighbor parquets (from cache or local disk), replaces HVAC-related columns (heating/cooling load, electricity, natural gas, fuel oil, propane, and their totals) with the neighbor average, and writes the modified parquet back to `path_sb`. Also determines whether each building uses natural gas after the swap.
 
 7. **Update metadata.** `update_non_hp_metadata` marks approximated buildings as HP in `metadata-sb.parquet`: sets `postprocess_group.has_hp = True`, `heats_with_electricity = True`, other fuel flags to `False`, assigns HP HVAC labels, adds `approximated_hp_load = True`, and updates `has_natgas_connection` based on the post-swap hourly data.
 
@@ -491,10 +491,8 @@ When `--sample N` is passed (N > 0):
 | `data/resstock/metadata/identify_heating_type.py`       | Adds heating-type and fuel-flag columns                                                                                 |
 | `data/resstock/metadata/identify_natgas_connection.py`  | Adds `has_natgas_connection` from `load_curve_annual`                                                                   |
 | `data/resstock/metadata/add_vulnerability_columns.py`   | Adds LMI vulnerability columns from PUMS                                                                                |
-| `data/resstock/load_curve/approximate_non_hp_load.py`   | Re-exports from `utils/pre/approximate_non_hp_load.py`                                                                  |
-| `utils/pre/approximate_non_hp_load.py`                  | Core approximation: neighbor search, HVAC replacement, metadata update                                                  |
-| `data/resstock/load_curve/adjust_mf_electricity.py`     | Re-exports from `utils/pre/adjust_mf_electricity.py`                                                                    |
-| `utils/pre/adjust_mf_electricity.py`                    | MF non-HVAC electricity scaling, per-building hourly adjustment                                                         |
+| `data/resstock/load_curve/approximate_non_hp_load.py`   | Core approximation: neighbor search, HVAC replacement, metadata update                                                  |
+| `data/resstock/load_curve/adjust_mf_electricity.py`     | MF non-HVAC electricity scaling, per-building hourly adjustment                                                         |
 | `data/resstock/state_configs.yaml`                      | Per-state config: FIPS, flags; `utility_assignment` sub-key with CRS, polygon filenames, excluded gas utilities         |
 | `utils/data_prep/resstock/utility_assignment/utils.py`  | State-generic GIS helpers: PUMA overlap, probability tables, sampling, diagnostics                                      |
 | `data/resstock/utility_assignment/assign_utility.py`    | Dynamic dispatch facade; imports state module from `state_configs.yaml` via `importlib`                                 |

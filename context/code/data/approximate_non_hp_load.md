@@ -1,6 +1,6 @@
 # approximate_non_hp_load.py — Unit-level approximation for MF highrise buildings without HP
 
-Reference for `utils/pre/approximate_non_hp_load.py`: purpose, data flow, column schema, and entrypoints.
+Reference for `data/resstock/load_curve/approximate_non_hp_load.py`: purpose, data flow, column schema, and entrypoints.
 
 ## Purpose
 
@@ -72,7 +72,7 @@ For each replace group (electricity, heating/cooling load, natural_gas, fuel_oil
 
 **Recommended:** This step is orchestrated via `data/resstock/main.py` as step 2c-i (`_approximate_non_hp_load` function). It runs on local EBS after the raw-to-`_sb` clone and utility assignment, using `k=15` and `include_cooling=False`, once per upgrade in `approx_upgrade_ids`. See `context/code/data/resstock_sb_release_pipeline_main_py.md`.
 
-**Legacy Justfile recipe:** `approximate-non-hp-load` in `data/resstock/Justfile` calls `utils/pre/approximate_non_hp_load.py` directly with S3 paths. Still available for debugging or partial re-runs.
+**Legacy Justfile recipe:** `approximate-non-hp-load` in `data/resstock/Justfile` calls `data/resstock/load_curve/approximate_non_hp_load.py` directly with S3 paths. Still available for debugging or partial re-runs.
 
 ## **main**
 

@@ -1,6 +1,6 @@
 # Approximating Non-HP Loads in `approximate_non_hp_load.py`
 
-This document explains the high-level methodology implemented in `utils/pre/approximate_non_hp_load.py`.
+This document explains the high-level methodology implemented in `data/resstock/load_curve/approximate_non_hp_load.py`.
 
 The script creates synthetic heat-pump versions of selected buildings by borrowing HVAC behavior from similar buildings and then relabeling the selected buildings as heat-pump homes in metadata.
 
