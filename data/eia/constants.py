@@ -2,8 +2,7 @@
 
 Single source of truth for PUDL upstream version, S3 paths, and state code
 validation.  Imported by ``fetch_electric_utility_stat_parquets.py``,
-``fetch_service_territory.py``, ``utils.py``, and downstream consumers like
-``data.resstock.utility_assignment.assign_utility_md`` and the ResStock gas scaler.
+``utils.py``, and downstream consumers like the ResStock gas scaler.
 """
 
 from __future__ import annotations
@@ -17,8 +16,6 @@ _PUDL_S3_BASE: str = f"https://s3.us-west-2.amazonaws.com/pudl.catalyst.coop/{PU
 
 PUDL_YEARLY_SALES_URL: str = f"{_PUDL_S3_BASE}/core_eia861__yearly_sales.parquet"
 
-PUDL_SERVICE_TERRITORY_URL: str = f"{_PUDL_S3_BASE}/core_eia861__yearly_service_territory.parquet"
-
 PUDL_EIA176_BY_CONSUMER_URL: str = f"{_PUDL_S3_BASE}/core_eia176__yearly_gas_disposition_by_consumer.parquet"
 """EIA-176 deliveries by operator, customer class, and revenue class (Mcf, consumers)."""
 
@@ -29,14 +26,6 @@ PUDL_EIA176_DISPOSITION_URL: str = f"{_PUDL_S3_BASE}/core_eia176__yearly_gas_dis
 
 S3_UTILITY_STATS_BASE: str = "s3://data.sb/eia/861/electric_utility_stats/"
 """Hive-partitioned root: ``year=<year>/state=<state>/data.parquet``."""
-
-S3_SERVICE_TERRITORY_BASE: str = "s3://data.sb/eia/861/service_territory/"
-"""Hive-partitioned root: ``state=<STATE>/data.parquet``."""
-
-
-def service_territory_s3_path(state: str) -> str:
-    """Build the full S3 path for a state's county service territory parquet."""
-    return f"{S3_SERVICE_TERRITORY_BASE}state={state.upper()}/data.parquet"
 
 
 # ── Entity type filter ────────────────────────────────────────────────────────
