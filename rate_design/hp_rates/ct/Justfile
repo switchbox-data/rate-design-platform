@@ -13,7 +13,6 @@ set dotenv-path := "state.env"
 
 state := env_var_or_default('STATE', 'ct')
 
-path_s3_utility_loads := "s3://data.sb/isone/hourly_demand/utilities/"
 path_s3_occ863_parquet := "s3://data.sb/eversource/occ863/parquet"
 path_s3_mc_root := "s3://data.sb/switchbox/marginal_costs/ct/"
 path_local_mc_root := "/ebs/data/switchbox/marginal_costs/ct/"
@@ -190,7 +189,7 @@ create-bulk-tx-mc-data-all *extra_args:
 #
 #   pop_occ863
 #     $21.22/kW-yr (ct_marginal_costs_<year>.csv) allocated over the top
-#     upstream_hours of Eversource's OCC-863 Attachment 3 substation load.
+#     n_hours (allocation.yaml) of Eversource's OCC-863 Attachment 3 substation load.
 #
 #   pop_isone_zone (oldest, not preferred)
 #     The same $21.22/kW-yr over the top hours of ISO-NE CT zone load.

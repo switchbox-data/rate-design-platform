@@ -234,17 +234,6 @@ create-gas-tariff-maps-md-all:
     echo ">> Done: all MD gas tariff maps" >&2
 
 # =============================================================================
-# MD-only: ISO-native load source for sub-TX/DX marginal costs
-#
-# MD reads PJM-native utility loads (data/pjm/hourly_demand/) instead of the
-# shared EIA default. Layout: utility={slug}/year=YYYY/month=MM/data.parquet,
-# which the ISO-native path handling in generate_utility_tx_dx_mc.py reads
-# without a region= filter.
-# =============================================================================
-
-path_s3_utility_loads := "s3://data.sb/pjm/hourly_demand/utilities/"
-
-# =============================================================================
 # MD-only: supply energy marginal costs (PJM LMP)
 # =============================================================================
 

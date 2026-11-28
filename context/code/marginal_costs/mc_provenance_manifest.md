@@ -245,10 +245,11 @@ that come from the inputs (e.g. the `$21.22/kW-yr` scalar, which is in the MC ta
 ### CT Eversource keys
 
 The ct Justfile's `create-dist-mc-data` writes all three methods to
-`dist_and_sub_tx/utility=ct_eversource/year=<year>/data.parquet`, with `--load-source`,
-`--table-source`, and `--source` set per method:
+`dist_and_sub_tx/utility=ct_eversource/year=<year>/data.parquet`, with `load_source` from each
+variant's `load` entry in `ct/config/marginal_costs/allocation.yaml`, `table_source` fixed at
+`occ863att2` by `run_allocation.py`, and `--source` set per method:
 
-| `dist_mc_method` | Key (year 2025, `upstream_hours=100`)              |
+| `dist_mc_method` | Key (year 2025, `n_hours=100`)                     |
 | ---------------- | -------------------------------------------------- |
 | `month_hour`     | `month_hour_occ863att2_secondary_holidays_cal2025` |
 | `pop_occ863`     | `pop_occ863att3_100h_load2025_2026usd`             |

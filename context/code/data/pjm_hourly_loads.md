@@ -196,7 +196,7 @@ just -f data/pjm/hourly_demand/Justfile upload                # aws s3 sync to S
 ## Scope
 
 This pipeline produces the loads only. The MD sub-TX/DX workflow consumes these
-PJM-native utility loads via the `md/Justfile` `path_s3_utility_loads` override
+PJM-native utility loads via the `load.path` in `md/config/marginal_costs/allocation.yaml`
 (`s3://data.sb/pjm/hourly_demand/utilities/`) and the ISO-native-path handling in
 `run_allocation.py` via `hive_load` (the region filter applies only to EIA paths; all
 ISO-native paths, including PJM, skip it).

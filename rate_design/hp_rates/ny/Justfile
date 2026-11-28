@@ -18,7 +18,6 @@ import '../Justfile'
 # NY-only: aggregate MCOS-derived BAT inputs (sub-TX + dist levelized MC)
 # =============================================================================
 
-path_s3_utility_loads := "s3://data.sb/nyiso/hourly_demand/utilities/"
 path_dist_mc := path_repo / "utils/pre/dist_mc"
 path_bat_inputs := path_config / "marginal_costs" / "ny_sub_tx_and_dist_mc_levelized.csv"
 

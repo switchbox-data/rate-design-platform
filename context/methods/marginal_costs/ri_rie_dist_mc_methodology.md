@@ -40,8 +40,6 @@ rie,80.24,2019
 
 [run_allocation.py](../../../utils/data_prep/marginal_costs/run_allocation.py) reads the `dollar_year` column (`inputs/generic.py`) and CPI-inflates (CPIAUCSL, latest vintage under `s3://data.sb/fred/cpi/`) from 2019 to the target dollar year, which defaults to `--year`. For the 2025 run the factor is about 1.2594, so the allocated value is about `$101.05/kW-yr`. No carrying-charge math is applied on our side.
 
-`rate_design/hp_rates/ri/state.env` sets `MC_TABLE` to an absolute path under another user's home directory. Without it, the shared Justfile falls back to the repo CSV above.
-
 ---
 
 ## 4. Hourly allocation
@@ -53,7 +51,7 @@ The CPI-adjusted value is spread with the peak N load hours allocation ([top_n_l
 | Load curve  | RIE hourly load from `s3://data.sb/isone/hourly_demand/utilities/utility=rie/`, the ISO-NE RI load zone (location 4005) relabeled as `rie` by `data/isone/hourly_demand/aggregate_isone_utility_loads.py` |
 | Load year   | `DIST_LOAD_YEAR`, unset in `ri/state.env`, so it defaults to `YEAR` (2025)                                                                                                                                |
 | Annual cost | The CPI-adjusted `$/kW-yr` from §3                                                                                                                                                                        |
-| N           | 100 (`UPSTREAM_HOURS` in `ri/state.env`)                                                                                                                                                                  |
+| N           | 100 (`n_hours` under `dist_and_sub_tx.inputs` in `ri/config/marginal_costs/allocation.yaml`)                                                                                                              |
 
 The writer aligns the load to the CAIRO 8760 with `normalize_load_to_cairo_8760` before allocating. On the 2025 load, the top 100 hours are 32 in June, 60 in July, and 8 in August. The peak hour (2025-06-24 16:00) is about `1.17 $/kWh`, and the 100th hour is about `0.94 $/kWh`.
 

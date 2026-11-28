@@ -197,16 +197,17 @@ just -f data/eversource/occ863/Justfile convert-probability-of-peak
 `num_days`, then expands weekday vs weekend-and-holiday onto the calendar year. The 8760 sums to
 that inflated annual total. `create-dist-mc-data` uses two of the cost outputs. Its default,
 `dist_mc_method=month_hour`, runs the same `month_hour` method on the secondary weekday and
-weekend-and-holiday `$/kWh` parquets. Its first fallback, `dist_mc_method=pop_occ863`, passes
-`system_load.parquet` as `--path-utility-load`. The allocator keeps the requested year and ranks the
+weekend-and-holiday `$/kWh` parquets. Its first fallback, `dist_mc_method=pop_occ863`, reads
+`system_load.parquet` through a `from: parquet` load entry in
+`rate_design/hp_rates/ct/config/marginal_costs/allocation.yaml`. The allocator keeps the requested year and ranks the
 top 100 hours of that substation series
 (`context/methods/marginal_costs/top_n_load_share_allocation.md`). The residential rate-class files
 are a class shape; they are not the PoP load. See
 `context/methods/marginal_costs/ct_eversource_dist_mc_methodology.md` §3.3 and §7.
 
-`--utility-load-s3-base` still scans a hive `utility`/`year` folder (the other states, and CT's
-`pop_isone_zone` fallback). This prefix is one multi-year file, so it is not a value for that
-flag.
+`from: hive_load` scans a hive `utility`/`year` folder (the other states, and CT's
+`pop_isone_zone` fallback). This prefix is one multi-year file, so it is read with
+`from: parquet` instead.
 
 ```bash
 just -f rate_design/hp_rates/ct/Justfile create-dist-mc-data 2025 --upload

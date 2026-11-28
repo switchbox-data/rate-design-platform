@@ -189,10 +189,12 @@ probability falls in July–August, ~20% in June/September, <1% winter) [Documen
 
 PoP ranks the top 100 hours of Eversource's distribution-substation load: OCC-863 Attachment 3
 page 2, stored as `system_load.parquet` (`timestamp`, `load_mw`, 2022–2025).
-`dist_mc_method=pop_occ863` passes that file as `--path-utility-load`.
-`normalize_load_to_cairo_8760` keeps `--load-year`.
-The hive reader `--utility-load-s3-base` stays what NY, RI, and MD use. The OCC-863 prefix is one
-multi-year file, so it is not a valid value for that flag.
+The `pop_occ863` alternative in `ct/config/marginal_costs/allocation.yaml` reads that file with a
+`from: parquet` load entry, filtered to `load_year` (`--load-year`, default `--year`) and aligned to
+the CAIRO 8760 by `normalize_load_to_cairo_8760`.
+NY, RI, MD, and CT's `pop_isone_zone` alternative use `from: hive_load`, which scans a
+`utility={utility}/year={load_year}` layout. The OCC-863 prefix is one multi-year file, not that
+layout, so it is read with `from: parquet`.
 
 This is the substation-sum series behind CL&P's own probability-of-peak (MCOS-1, p. 14). The
 `$21.22/kW-yr` scalar prices upstream station and trunkline capacity, which is added when that
@@ -233,11 +235,12 @@ substation series: OCC-863 says no forecasted hourly system loads are available.
    just -f ct/Justfile dist_mc_method=pop_occ863 create-dist-mc-data 2025 --upload
    just -f ct/Justfile dist_mc_method=pop_isone_zone create-dist-mc-data 2025 --upload
    ```
-   Both call `run_allocation.py --component dist_and_sub_tx --variant pop_occ863` or `pop_isone_zone` with the
-   CT config CSV. `pop_occ863` passes `--path-utility-load .../occ-863/parquet/system_load.parquet`
-   and `--load-source occ863att3`. `pop_isone_zone` passes
-   `--utility-load-s3-base s3://data.sb/isone/hourly_demand/utilities/` and
-   `--load-source isone_zone`. Both write `dist_and_sub_tx/`.
+   Both call `run_allocation.py --component dist_and_sub_tx --variant pop_occ863` or `pop_isone_zone`.
+   The variant's `load` entry in `ct/config/marginal_costs/allocation.yaml` picks the load:
+   `pop_occ863` reads `s3://data.sb/eversource/occ863/parquet/system_load.parquet`
+   (`from: parquet`, `load_source: occ863att3`), and `pop_isone_zone` reads
+   `s3://data.sb/isone/hourly_demand/utilities/` (`from: hive_load`, `load_source: isone_zone`).
+   Both write `dist_and_sub_tx/`.
 6. **Validated** (against the pre-loss `$20.17` scalar; re-run after the `$21.22` change): the
    built-in `validate_allocation`-equivalent 1-kW-constant-load check passed
    exactly ($19.6460/kW-yr, 0.0000% error). The top-100 PoP hours for 2025 fall entirely in
@@ -368,10 +371,9 @@ page 2 value at 1:00 a.m. Page 1's monthly "Max MW" matches page 2, including th
 `rate_7_load.parquet` (`timestamp`, `load_kw`, `load_mw`). Interval-ending stamps are shifted
 back one hour, then mapped from Eastern Standard Time onto local wall-clock time.
 
-`dist_mc_method=pop_occ863` reads `system_load.parquet` through `--path-utility-load` and keeps the
-load year inside `normalize_load_to_cairo_8760` (§3.3). The rate-class files are not the PoP
-load. `--utility-load-s3-base` still expects the hive `utility`/`year` layout the other states
-use. The parquets are rebuilt by the `data/eversource/occ863/` pipeline
+`dist_mc_method=pop_occ863` reads `system_load.parquet` through a `from: parquet` load entry and
+keeps the load year inside `normalize_load_to_cairo_8760` (§3.3). The rate-class files are not the
+PoP load. `from: hive_load` still expects the hive `utility`/`year` layout the other states use. The parquets are rebuilt by the `data/eversource/occ863/` pipeline
 (`just -f data/eversource/occ863/Justfile prepare`, then `upload`); see
 [ct_occ863_system_load.md](../../code/data/ct_occ863_system_load.md).
 

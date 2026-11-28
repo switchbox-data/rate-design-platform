@@ -460,14 +460,6 @@ def latest_entry(path_file: str) -> dict[str, Any] | None:
     return matching[-1] if matching else None
 
 
-def entry_for_sha(path_file: str, sha256: str) -> dict[str, Any] | None:
-    """The latest manifest entry for ``path_file`` whose ``file_sha256`` is ``sha256``."""
-    for entry in reversed(_entries_for(path_file)):
-        if entry.get("file_sha256") == sha256:
-            return entry
-    return None
-
-
 def summarize_8760(df: pl.DataFrame, value_col: str) -> dict[str, Any]:
     values = df[value_col]
     return {
