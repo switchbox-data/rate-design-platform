@@ -15,6 +15,9 @@ charliermarsh.ruff
 reditorsupport.r
 posit.air-vscode
 github.vscode-pull-request-github
+# Parquet viewer. Positron has its own, which this one clashes with, so it is
+# VS Code only (and retired in positron-extensions.txt).
+lucien-martijn.parquet-visualizer
 
 # Retired
 # Pylance: replaced by Pyrefly (see above). VS Code reinstalls it with

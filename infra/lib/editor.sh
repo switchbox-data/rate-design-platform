@@ -82,12 +82,10 @@ editor_settings_file() {
 
 # editor_extension_files EDITOR INFRA_DIR
 # Prints the extension list files for EDITOR, one per line: the shared list,
-# plus vscode-extensions.txt for VS Code (what Positron bundles but VS Code lacks).
+# then the editor's own list (vscode-extensions.txt or positron-extensions.txt).
 editor_extension_files() {
   printf '%s\n' "$2/editor-extensions.txt"
-  if [ "$1" = "vscode" ]; then
-    printf '%s\n' "$2/vscode-extensions.txt"
-  fi
+  printf '%s\n' "$2/$1-extensions.txt"
 }
 
 # editor_default_extensions_key EDITOR

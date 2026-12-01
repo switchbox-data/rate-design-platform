@@ -3,8 +3,8 @@
 # `just dev-login` writes this list into the editor's Remote SSH
 # defaultExtensions setting (installed when a new server starts) and
 # infra/ensure-workspace.sh installs anything missing on an already-running
-# server. VS Code users also get infra/vscode-extensions.txt. Blank lines and
-# # comments are ignored.
+# server. Each editor also gets its own list: infra/vscode-extensions.txt or
+# infra/positron-extensions.txt. Blank lines and # comments are ignored.
 #
 # A line starting with `-` retires an extension: login removes it from the
 # defaultExtensions setting on the laptop and uninstalls it from the server, so
@@ -19,7 +19,6 @@ nefrob.vscode-just-syntax
 christian-kohler.path-intellisense
 davidanson.vscode-markdownlint
 sumneko.lua
-lucien-martijn.parquet-visualizer
 necatiarslan.aws-s3-vscode-extension
 tomoki1207.pdf
 anthropic.claude-code

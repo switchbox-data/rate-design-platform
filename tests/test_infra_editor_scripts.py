@@ -26,6 +26,7 @@ EDITOR_LIB = INFRA / "lib" / "editor.sh"
 ENSURE_WORKSPACE = INFRA / "ensure-workspace.sh"
 EXTENSIONS_FILE = INFRA / "editor-extensions.txt"
 VSCODE_EXTENSIONS_FILE = INFRA / "vscode-extensions.txt"
+POSITRON_EXTENSIONS_FILE = INFRA / "positron-extensions.txt"
 
 # No editor launchers live here, so lookups only succeed through what a test sets up.
 MINIMAL_PATH = "/usr/bin:/bin"
@@ -206,6 +207,8 @@ def test_vscode_local_settings_are_complete_and_idempotent(home: Path) -> None:
     # What Positron bundles is added for VS Code only.
     assert "ms-python.python" in expected
     assert "ms-python.python" not in extension_ids(EXTENSIONS_FILE)
+    # The Parquet viewer is VS Code only: Positron's own data viewer clashes with it.
+    assert "lucien-martijn.parquet-visualizer" in expected
     # Positron-only keys stay out of VS Code.
     for key in ("remoteSSH.transport", "remoteSSH.defaultExtensions", "ai.enabled", "ai.mcp.enabled"):
         assert key not in settings
@@ -213,6 +216,16 @@ def test_vscode_local_settings_are_complete_and_idempotent(home: Path) -> None:
     before = settings_path.read_text()
     run_bash(call, home)
     assert settings_path.read_text() == before
+
+
+def test_positron_drops_the_parquet_viewer(home: Path) -> None:
+    listed = run_bash(sourced(f'editor_extension_files positron "{INFRA}"'), home).stdout.split()
+    assert listed == [str(EXTENSIONS_FILE), str(POSITRON_EXTENSIONS_FILE)]
+    files = " ".join(f'"{f}"' for f in listed)
+    out = run_bash(sourced(f"extension_ids_words {files}; retired_extension_ids_words {files}"), home)
+    installed, retired = out.stdout.splitlines()
+    assert "lucien-martijn.parquet-visualizer" not in installed.split()
+    assert "lucien-martijn.parquet-visualizer" in retired.split()
 
 
 def test_retired_extensions_are_listed_separately(home: Path, tmp_path: Path) -> None:

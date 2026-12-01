@@ -1,0 +1,8 @@
+# Extensions Positron users get on top of infra/editor-extensions.txt. Same
+# format (`-id` retires an extension). Positron bundles Python, Pyrefly,
+# Jupyter, Quarto, Ruff, Air and GitHub Pull Requests, so they are not listed.
+
+# Retired
+# Positron's built-in data viewer opens Parquet files; this extension fought it
+# for them (e.g. opening a file from the S3 view). VS Code keeps it.
+-lucien-martijn.parquet-visualizer
