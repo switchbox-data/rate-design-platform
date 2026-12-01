@@ -79,7 +79,7 @@ on:
 # HOW USERS ACCESS PREBUILDS:
 #
 # Default workflow:
-#   - Open project in Cursor/VS Code → builds from devcontainer.json locally
+#   - Open project in VS Code → builds from devcontainer.json locally
 #   - No prebuilds involved, always uses latest devcontainer.json
 #
 # DevPod local workflow (opt-in for faster startup):

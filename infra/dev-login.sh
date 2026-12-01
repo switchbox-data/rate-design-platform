@@ -2,7 +2,7 @@
 set -euo pipefail
 
 # User login (run by any authorized user). Run from repo root:
-#   infra/dev-login.sh [--editor cursor|positron]
+#   infra/dev-login.sh [--editor vscode|positron]
 # or, normally, `just dev-login [--editor positron]`.
 
 # Resolve script dir (infra/) for first-login.sh path
@@ -11,8 +11,8 @@ REPO_ROOT="$(cd "$SCRIPT_DIR/.." && pwd)"
 # shellcheck source=lib/editor.sh
 source "$SCRIPT_DIR/lib/editor.sh"
 
-# Editor to open: --editor flag, else $DEV_LOGIN_EDITOR, else Cursor.
-EDITOR_CHOICE="${DEV_LOGIN_EDITOR:-cursor}"
+# Editor to open: --editor flag, else $DEV_LOGIN_EDITOR, else VS Code.
+EDITOR_CHOICE="${DEV_LOGIN_EDITOR:-vscode}"
 while [ $# -gt 0 ]; do
   case "$1" in
   --editor)
@@ -24,8 +24,8 @@ while [ $# -gt 0 ]; do
     shift
     ;;
   -h | --help)
-    echo "Usage: just dev-login [--editor cursor|positron]"
-    echo "  --editor   Editor to open on the dev server (default: cursor,"
+    echo "Usage: just dev-login [--editor vscode|positron]"
+    echo "  --editor   Editor to open on the dev server (default: vscode,"
     echo "             or \$DEV_LOGIN_EDITOR)."
     exit 0
     ;;
@@ -36,7 +36,7 @@ while [ $# -gt 0 ]; do
   esac
 done
 if ! editor_validate "$EDITOR_CHOICE"; then
-  echo "❌ Unknown editor '$EDITOR_CHOICE'. Use: cursor or positron." >&2
+  echo "❌ Unknown editor '$EDITOR_CHOICE'. Use: vscode or positron." >&2
   exit 1
 fi
 
@@ -638,18 +638,16 @@ if [ "$SSH_TEST_SUCCESS" = true ] && [ "${REPO_CLONED:-false}" = true ]; then
   fi
 fi
 
-# Positron needs a few settings on THIS machine before it can connect through
-# the SSM tunnel (see lib/editor.sh); Cursor works out of the box.
-EXTENSIONS_FILE="$SCRIPT_DIR/positron-extensions.txt"
-EXTENSION_IDS=""
-RETIRED_EXTENSION_IDS=""
-if [ "$EDITOR_CHOICE" = "positron" ]; then
-  echo "⚙️  Configuring Positron on this machine..."
-  positron_ensure_local_settings "$EXTENSIONS_FILE"
-  EXTENSION_IDS="$(extension_ids_words "$EXTENSIONS_FILE")"
-  RETIRED_EXTENSION_IDS="$(retired_extension_ids_words "$EXTENSIONS_FILE")"
-  echo ""
-fi
+# The editor needs a few settings on THIS machine: the extensions to install on
+# the server, Copilot off, and (Positron) what it takes to connect through the
+# SSM tunnel. See lib/editor.sh.
+EXTENSION_FILES=()
+while IFS= read -r f; do EXTENSION_FILES+=("$f"); done < <(editor_extension_files "$EDITOR_CHOICE" "$SCRIPT_DIR")
+echo "⚙️  Configuring $EDITOR_LABEL on this machine..."
+editor_ensure_local_settings "$EDITOR_CHOICE" "${EXTENSION_FILES[@]}"
+EXTENSION_IDS="$(extension_ids_words "${EXTENSION_FILES[@]}")"
+RETIRED_EXTENSION_IDS="$(retired_extension_ids_words "${EXTENSION_FILES[@]}")"
+echo ""
 
 # Open a multi-root workspace (rate-design-platform + reports2 + sources inbox)
 # rather than just the repo. ensure-workspace.sh clones whatever the user is
@@ -672,13 +670,18 @@ fi
 # Try to open the editor on the remote workspace
 EDITOR_CLI="$(editor_find_cli "$EDITOR_CHOICE" || true)"
 if [ -n "$EDITOR_CLI" ] && [ -f "$SSH_KEY" ]; then
+  # VS Code, unlike Positron, does not ship Remote SSH; install it locally.
+  if [ "$EDITOR_CHOICE" = "vscode" ] &&
+    ! "$EDITOR_CLI" --list-extensions 2>/dev/null | grep -qix "ms-vscode-remote.remote-ssh"; then
+    echo "📦 Installing the Remote - SSH extension in VS Code..."
+    "$EDITOR_CLI" --install-extension ms-vscode-remote.remote-ssh >/dev/null 2>&1 ||
+      echo "   ⚠️  Could not install it; install 'Remote - SSH' from the Extensions view"
+  fi
   echo "Opening $EDITOR_LABEL with remote workspace..."
   if "$EDITOR_CLI" --remote ssh-remote+rate-design-platform "$OPEN_TARGET" 2>/dev/null; then
     echo "   ✅ $EDITOR_LABEL opened successfully"
-    if [ "$EDITOR_CHOICE" = "positron" ]; then
-      echo "   Extensions install on first connect; if any are missing, reload the window."
-      echo "   Claude Code: open its sidebar icon and sign in once (per user)."
-    fi
+    echo "   Extensions install on first connect; if any are missing, reload the window."
+    echo "   Claude Code: open its sidebar icon and sign in once (per user)."
   else
     echo "   ⚠️  Could not open $EDITOR_LABEL remotely"
     echo "   You can manually connect in $EDITOR_LABEL to: ssh-remote+rate-design-platform"
@@ -693,9 +696,9 @@ else
   echo ""
   if [ -z "$EDITOR_CLI" ]; then
     case "$EDITOR_CHOICE" in
-    cursor)
-      echo "💡 Tip: Install Cursor CLI for automatic connection:"
-      echo "     curl https://cursor.com/install -fsS | bash"
+    vscode)
+      echo "💡 Tip: install VS Code from https://code.visualstudio.com/download, or set"
+      echo "   VSCODE_BIN to its launcher (…/Visual Studio Code.app/Contents/Resources/app/bin/code)."
       ;;
     positron)
       echo "💡 Tip: install Positron from https://positron.posit.co/download, or set"

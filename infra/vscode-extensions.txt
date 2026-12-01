@@ -1,0 +1,16 @@
+# Extensions VS Code users get on top of infra/editor-extensions.txt: the
+# features Positron ships built in, so both editors end up with the same
+# toolset. Same format as editor-extensions.txt (`-id` retires an extension).
+#
+# Python: Pyrefly is the language server in both editors (Positron bundles it;
+# Pylance cannot run in Positron). Installing it disables Pylance, which comes
+# with ms-python.python, so diagnostics are never doubled.
+ms-python.python
+meta.pyrefly
+ms-toolsai.jupyter
+quarto.quarto
+charliermarsh.ruff
+# R: reports2 notebooks have R chunks. Air is the R formatter Positron bundles.
+reditorsupport.r
+posit.air-vscode
+github.vscode-pull-request-github

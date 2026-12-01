@@ -1,16 +1,24 @@
 {
   "recommendations": [
     "ms-vscode-remote.remote-ssh",
-    "ms-python.python",
-    "charliermarsh.ruff",
-    "tekumara.typos-vscode",
-    "astral-sh.ty",
-    "dvirtz.parquet-viewer",
-    "hashicorp.terraform",
-    "davidanson.vscode-markdownlint",
-    "goessner.mdmath",
     "tombi-toml.tombi",
     "nefrob.vscode-just-syntax",
-    "christian-kohler.path-intellisense"
+    "christian-kohler.path-intellisense",
+    "davidanson.vscode-markdownlint",
+    "github.vscode-github-actions",
+    "sumneko.lua",
+    "lucien-martijn.parquet-visualizer",
+    "necatiarslan.aws-s3-vscode-extension",
+    "tomoki1207.pdf",
+    "anthropic.claude-code",
+    "Continue.continue",
+    "ms-python.python",
+    "meta.pyrefly",
+    "ms-toolsai.jupyter",
+    "quarto.quarto",
+    "charliermarsh.ruff",
+    "reditorsupport.r",
+    "posit.air-vscode",
+    "github.vscode-pull-request-github"
   ]
 }

@@ -122,7 +122,7 @@ dev-teardown: _terraform
 dev-teardown-all: _terraform
     bash infra/dev-teardown-all.sh
 
-# User login (run by any authorized user); pass `--editor positron` to open Positron instead of Cursor
+# User login (run by any authorized user); pass `--editor positron` to open Positron instead of VS Code
 dev-login *args: aws
     bash infra/dev-login.sh {{ args }}
 

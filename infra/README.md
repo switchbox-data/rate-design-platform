@@ -59,21 +59,26 @@ This will:
 
 #### Choosing an editor
 
-The editor defaults to Cursor. Pass `--editor` to use Positron instead, or set `DEV_LOGIN_EDITOR` to change your default:
+The editor defaults to VS Code. Pass `--editor` to use Positron instead, or set `DEV_LOGIN_EDITOR` to change your default:
 
 ```bash
 just dev-login --editor positron
 DEV_LOGIN_EDITOR=positron just dev-login
 ```
 
-The editor's CLI is found on `PATH`, then inside the app bundle (`/Applications/Positron.app/Contents/Resources/app/bin/code`), so there is no "install shell command" step. Set `POSITRON_BIN` or `CURSOR_BIN` to point at a launcher elsewhere.
+The editor's CLI is found on `PATH` (`code` for VS Code, `positron` for Positron), then inside the app bundle (`/Applications/Visual Studio Code.app/...` or `/Applications/Positron.app/...`), so there is no "install shell command" step. Set `VSCODE_BIN` or `POSITRON_BIN` to point at a launcher elsewhere. For VS Code, login also installs the Remote - SSH extension locally if it is missing (Positron has it built in).
 
-With `--editor positron`, login also sets up Positron so it works the same way Cursor does. Each setting is added only if you have not set it yourself:
+Login sets up the editor so both work the same way. Each setting is added only if you have not set it yourself:
 
-- **On your machine** (Positron's user `settings.json`): `remoteSSH.transport = native` (Positron's built-in SSH client cannot run our SSM `ProxyCommand`), `security.workspace.trust.enabled = false` (removes the trust dialog and Restricted Mode banner, as in Cursor), `remoteSSH.defaultExtensions` (the list in `positron-extensions.txt`), `ai.enabled` / `ai.mcp.enabled = true` (Positron's built-in MCP server, see below), `chat.disableAIFeatures = true` (hides the GitHub Copilot chat view that appears after signing in to GitHub; the MCP server keeps working), and `github.copilot.enable = {"*": false}` (Copilot's completions would compete with Continue's, and our GitHub plan has no Copilot seats).
-- **On the server**: the terminal defaults to zsh (Positron defaults to bash), extensions from `positron-extensions.txt` that are not installed yet get installed (`remoteSSH.defaultExtensions` only applies when a new server starts), and `~/.claude/CLAUDE.md` and `~/.continue/config.yaml` are written if absent. Reload the Positron window if extensions were installed while it was open.
+- **On your machine** (the editor's user `settings.json`):
+  - `security.workspace.trust.enabled = false` removes the trust dialog and Restricted Mode banner.
+  - `remote.SSH.defaultExtensions` (VS Code) or `remoteSSH.defaultExtensions` (Positron) lists the extensions to install on the server (see below).
+  - `chat.disableAIFeatures = true` hides the GitHub Copilot chat view that appears after signing in to GitHub (in Positron, the MCP server keeps working).
+  - `github.copilot.enable = {"*": false}`: Copilot's completions would compete with Continue's, and our GitHub plan has no Copilot seats.
+  - Positron only: `remoteSSH.transport = native` (Positron's built-in SSH client cannot run our SSM `ProxyCommand`) and `ai.enabled` / `ai.mcp.enabled = true` (Positron's built-in MCP server, see below).
+- **On the server**: extensions from the lists that are not installed yet get installed (the defaultExtensions setting only applies when a new server starts), retired ones are uninstalled, the `claude` CLI is installed, and `~/.continue/config.yaml` is written if absent. Positron only: the terminal defaults to zsh (Positron defaults to bash), and the MCP server and `~/.claude/CLAUDE.md` are set up. Reload the editor window if extensions changed while it was open.
 
-Edit `positron-extensions.txt` to change the extensions every Positron user gets. To take one away from people who already have it, keep it in the file with a leading `-` (e.g. `-hashicorp.terraform`): login then drops it from `remoteSSH.defaultExtensions` and uninstalls it from the server. Positron already bundles Jupyter, Quarto, Ruff, Air and Pyrefly. `ty` is left out on purpose: it would overlap Pyrefly, and the pre-commit hooks run `ty` anyway.
+Extensions come from two files. `editor-extensions.txt` is what everyone gets in either editor. `vscode-extensions.txt` adds, for VS Code only, what Positron ships built in: Python, Pyrefly, Jupyter, Quarto, Ruff, R, Air and GitHub Pull Requests. Pyrefly is the Python language server in both editors; installing it turns off VS Code's default, Pylance (which cannot run in Positron). To take an extension away from people who already have it, keep it in the file with a leading `-` (e.g. `-hashicorp.terraform`): login then drops it from the defaultExtensions setting and uninstalls it from the server. `ty` is left out on purpose: it would overlap Pyrefly, and the pre-commit hooks run `ty` anyway.
 
 #### Claude Code and Positron MCP
 
@@ -88,7 +93,7 @@ The one manual step per user: open the Claude Code sidebar in Positron and sign 
 
 #### Local autocomplete (Ollama + Continue)
 
-The server runs [Ollama](https://ollama.com) on `127.0.0.1:11434` (loopback only) with `qwen2.5-coder:3b`, and the Continue extension in Positron uses it for Tab completion. The box has no GPU, so Ollama is CPU-capped (`CPUQuota=400%`, `Nice=10`) to leave room for CAIRO runs. On this hardware 3b answers a short completion in about 0.4 s, where 7b takes about 1.8 s; `install-ollama.sh` picks 7b only when a GPU is present. To override, run `sudo OLLAMA_AUTOCOMPLETE_MODEL=qwen2.5-coder:7b bash infra/install-ollama.sh`, and delete `~/.continue/config.yaml` so login regenerates it for the new model.
+The server runs [Ollama](https://ollama.com) on `127.0.0.1:11434` (loopback only) with `qwen2.5-coder:3b`, and the Continue extension (in VS Code or Positron) uses it for Tab completion. The box has no GPU, so Ollama is CPU-capped (`CPUQuota=400%`, `Nice=10`) to leave room for CAIRO runs. On this hardware 3b answers a short completion in about 0.4 s, where 7b takes about 1.8 s; `install-ollama.sh` picks 7b only when a GPU is present. To override, run `sudo OLLAMA_AUTOCOMPLETE_MODEL=qwen2.5-coder:7b bash infra/install-ollama.sh`, and delete `~/.continue/config.yaml` so login regenerates it for the new model.
 
 ### Starting a Stopped Instance
 
@@ -176,10 +181,11 @@ Users need AWS SSO access to the account. Their Linux account is created automat
 - `outputs.tf` - Terraform outputs (instance ID, IPs, etc.)
 - `user-data.sh` - Bootstrap script that runs on instance startup
 - `dev-setup.sh` - Admin script to provision/update the instance
-- `dev-login.sh` - User login script (auto-starts stopped instances; `--editor cursor|positron`)
+- `dev-login.sh` - User login script (auto-starts stopped instances; `--editor vscode|positron`)
 - `lib/editor.sh` - Laptop-side helpers for `dev-login.sh`: editor CLI discovery and Positron settings
 - `ensure-workspace.sh` - Runs on the server at login: repos, inbox, workspace file, and Positron extras
-- `positron-extensions.txt` - Extensions every Positron user gets
+- `editor-extensions.txt` - Extensions every VS Code and Positron user gets
+- `vscode-extensions.txt` - Extra VS Code extensions (what Positron bundles)
 - `install-ollama.sh` - Installs Ollama and the autocomplete model (embedded in `user-data.sh`, also pushed by `dev-setup.sh`)
 - `dev-start.sh` - Start a stopped instance without logging in
 - `dev-teardown.sh` - Destroy instance but preserve data volume
