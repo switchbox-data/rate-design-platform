@@ -153,18 +153,56 @@ def test_positron_local_settings_are_complete_and_idempotent(home: Path) -> None
     assert settings["security.workspace.trust.enabled"] is False
     assert settings["ai.enabled"] is True
     assert settings["ai.mcp.enabled"] is True
+    assert settings["chat.disableAIFeatures"] is True
+    assert settings["github.copilot.enable"] == {"*": False}
     expected = [
         line.strip()
         for line in EXTENSIONS_FILE.read_text().splitlines()
-        if line.strip() and not line.lstrip().startswith("#")
+        if line.strip() and not line.lstrip().startswith(("#", "-"))
     ]
     assert settings["remoteSSH.defaultExtensions"] == expected
     assert "anthropic.claude-code" in expected
     assert "ty" not in " ".join(expected).split()
+    assert "hashicorp.terraform" not in expected
 
     before = settings_path.read_text()
     run_bash(call, home)
     assert settings_path.read_text() == before
+
+
+def test_retired_extensions_are_listed_separately(home: Path, tmp_path: Path) -> None:
+    ext_file = tmp_path / "ext.txt"
+    ext_file.write_text("# comment\na.keep\n\n-b.gone\n  - C.Gone  \n")
+    result = run_bash(
+        sourced(
+            f'extension_ids_words "{ext_file}"; retired_extension_ids_words "{ext_file}"; extension_ids_json "{ext_file}"'
+        ),
+        home,
+    )
+    assert result.stdout.splitlines() == ["a.keep", "b.gone C.Gone", '["a.keep"]']
+
+
+def test_retired_extensions_are_pruned_from_existing_default_extensions(home: Path) -> None:
+    settings_path = Path(run_bash(sourced("positron_settings_file"), home).stdout.strip())
+    settings_path.parent.mkdir(parents=True)
+    settings_path.write_text(
+        "{\n"
+        "  // mine\n"
+        '  "remoteSSH.defaultExtensions": ["tombi-toml.tombi","HashiCorp.Terraform","tomoki1207.pdf"],\n'
+        '  "editor.defaultFormatter": "hashicorp.terraform"\n'
+        "}\n"
+    )
+    first = run_bash(sourced(f'positron_ensure_local_settings "{EXTENSIONS_FILE}"'), home)
+    assert "Removed retired extensions" in first.stdout
+    text = settings_path.read_text()
+    assert '"remoteSSH.defaultExtensions": ["tombi-toml.tombi","tomoki1207.pdf"],' in text
+    # Only the defaultExtensions array is touched.
+    assert '"editor.defaultFormatter": "hashicorp.terraform"' in text
+    assert "// mine" in text
+
+    second = run_bash(sourced(f'positron_ensure_local_settings "{EXTENSIONS_FILE}"'), home)
+    assert "Removed retired extensions" not in second.stdout
+    assert settings_path.read_text() == text
 
 
 # ---------------------------------------------------------------------------
@@ -402,6 +440,34 @@ done
     for call in calls:
         assert "agent_folder=unset" in call
         assert f"--extensions-dir {home}/.positron-server/extensions" in call
+
+
+@pytest.mark.skipif(shutil.which("timeout") is None, reason="needs coreutils timeout")
+def test_positron_mode_uninstalls_only_installed_retired_extensions(
+    home: Path, remotes: Path, fake_bin: Path, fake_ollama: str, tmp_path: Path
+) -> None:
+    log = tmp_path / "uninstall.log"
+    _fake_executable(
+        home / ".positron-server/bin/abc123/bin/positron-server",
+        f"""#!/bin/sh
+for arg in "$@"; do
+  case "$arg" in
+    --list-extensions) printf 'tombi-toml.tombi\\nhashicorp.terraform\\n' ;;
+  esac
+done
+while [ $# -gt 0 ]; do
+  [ "$1" = "--uninstall-extension" ] && echo "$2" >> "{log}"
+  shift
+done
+""",
+    )
+    env = positron_env(fake_bin, fake_ollama)
+    env["WORKSPACE_EXTENSIONS"] = "tombi-toml.tombi"
+    env["WORKSPACE_RETIRED_EXTENSIONS"] = "HashiCorp.Terraform not.installed"
+    result = run_ensure(home, remotes, "positron", env)
+    assert result.returncode == 0
+    assert log.read_text().split() == ["HashiCorp.Terraform"]
+    assert "Uninstalled retired extension HashiCorp.Terraform" in result.stdout
 
 
 def test_continue_stub_written_by_the_extension_is_replaced(

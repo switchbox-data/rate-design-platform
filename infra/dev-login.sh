@@ -642,10 +642,12 @@ fi
 # the SSM tunnel (see lib/editor.sh); Cursor works out of the box.
 EXTENSIONS_FILE="$SCRIPT_DIR/positron-extensions.txt"
 EXTENSION_IDS=""
+RETIRED_EXTENSION_IDS=""
 if [ "$EDITOR_CHOICE" = "positron" ]; then
   echo "⚙️  Configuring Positron on this machine..."
   positron_ensure_local_settings "$EXTENSIONS_FILE"
   EXTENSION_IDS="$(extension_ids_words "$EXTENSIONS_FILE")"
+  RETIRED_EXTENSION_IDS="$(retired_extension_ids_words "$EXTENSIONS_FILE")"
   echo ""
 fi
 
@@ -658,7 +660,7 @@ WORKSPACE_FILE="$USER_HOME/hp_rates.code-workspace"
 if [ "$SSH_TEST_SUCCESS" = true ]; then
   echo "🗂️  Preparing workspace on the server..."
   if ssh -T rate-design-platform \
-    "WORKSPACE_EDITOR='$EDITOR_CHOICE' WORKSPACE_EXTENSIONS='$EXTENSION_IDS' bash -s; test -f '$WORKSPACE_FILE'" \
+    "WORKSPACE_EDITOR='$EDITOR_CHOICE' WORKSPACE_EXTENSIONS='$EXTENSION_IDS' WORKSPACE_RETIRED_EXTENSIONS='$RETIRED_EXTENSION_IDS' bash -s; test -f '$WORKSPACE_FILE'" \
     <"$SCRIPT_DIR/ensure-workspace.sh"; then
     OPEN_TARGET="$WORKSPACE_FILE"
   else

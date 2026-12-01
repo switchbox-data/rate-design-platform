@@ -70,10 +70,10 @@ The editor's CLI is found on `PATH`, then inside the app bundle (`/Applications/
 
 With `--editor positron`, login also sets up Positron so it works the same way Cursor does. Each setting is added only if you have not set it yourself:
 
-- **On your machine** (Positron's user `settings.json`): `remoteSSH.transport = native` (Positron's built-in SSH client cannot run our SSM `ProxyCommand`), `security.workspace.trust.enabled = false` (removes the trust dialog and Restricted Mode banner, as in Cursor), `remoteSSH.defaultExtensions` (the list in `positron-extensions.txt`), and `ai.enabled` / `ai.mcp.enabled = true` (Positron's built-in MCP server, see below).
+- **On your machine** (Positron's user `settings.json`): `remoteSSH.transport = native` (Positron's built-in SSH client cannot run our SSM `ProxyCommand`), `security.workspace.trust.enabled = false` (removes the trust dialog and Restricted Mode banner, as in Cursor), `remoteSSH.defaultExtensions` (the list in `positron-extensions.txt`), `ai.enabled` / `ai.mcp.enabled = true` (Positron's built-in MCP server, see below), `chat.disableAIFeatures = true` (hides the GitHub Copilot chat view that appears after signing in to GitHub; the MCP server keeps working), and `github.copilot.enable = {"*": false}` (Copilot's completions would compete with Continue's, and our GitHub plan has no Copilot seats).
 - **On the server**: the terminal defaults to zsh (Positron defaults to bash), extensions from `positron-extensions.txt` that are not installed yet get installed (`remoteSSH.defaultExtensions` only applies when a new server starts), and `~/.claude/CLAUDE.md` and `~/.continue/config.yaml` are written if absent. Reload the Positron window if extensions were installed while it was open.
 
-Edit `positron-extensions.txt` to change the extensions every Positron user gets. Positron already bundles Jupyter, Quarto, Ruff, Air and Pyrefly. `ty` is left out on purpose: it would overlap Pyrefly, and the pre-commit hooks run `ty` anyway.
+Edit `positron-extensions.txt` to change the extensions every Positron user gets. To take one away from people who already have it, keep it in the file with a leading `-` (e.g. `-hashicorp.terraform`): login then drops it from `remoteSSH.defaultExtensions` and uninstalls it from the server. Positron already bundles Jupyter, Quarto, Ruff, Air and Pyrefly. `ty` is left out on purpose: it would overlap Pyrefly, and the pre-commit hooks run `ty` anyway.
 
 #### Claude Code and Positron MCP
 

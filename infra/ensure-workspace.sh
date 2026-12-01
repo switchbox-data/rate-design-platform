@@ -10,7 +10,8 @@
 #   2. create ~/hp_rates.code-workspace, or add missing folders to an existing one
 #   Positron only (Cursor bundles these itself):
 #   3. default the remote terminal to zsh (Positron defaults to bash)
-#   4. install any extension from the shared list that is not installed yet
+#   4. install any extension from the shared list that is not installed yet, and
+#      uninstall retired ones
 #   5. install the `claude` CLI and register Positron's MCP server with it, so
 #      Claude Code can see live Python/R sessions; add a global CLAUDE.md
 #   6. point Continue (local Tab autocomplete) at the server's Ollama
@@ -18,6 +19,7 @@
 # Inputs (environment):
 #   WORKSPACE_EDITOR      cursor | positron (default cursor)
 #   WORKSPACE_EXTENSIONS  space-separated extension IDs to ensure (Positron)
+#   WORKSPACE_RETIRED_EXTENSIONS  space-separated extension IDs to uninstall (Positron)
 #   WORKSPACE_GIT_BASE    git URL prefix; repos are <base>/<name>.git
 #   SWITCHBOX_SOURCES_DIR parent of the inbox dir (default ~/.cache/switchbox_sources)
 #   LOGIN_SHELL_OVERRIDE  test hook: pretend the login shell is this path
@@ -27,6 +29,7 @@ set -uo pipefail
 
 EDITOR_CHOICE="${WORKSPACE_EDITOR:-cursor}"
 EXTENSIONS="${WORKSPACE_EXTENSIONS:-}"
+RETIRED_EXTENSIONS="${WORKSPACE_RETIRED_EXTENSIONS:-}"
 GIT_BASE="${WORKSPACE_GIT_BASE:-https://github.com/switchbox-data}"
 SOURCES_DIR="${SWITCHBOX_SOURCES_DIR:-$HOME/.cache/switchbox_sources}"
 INBOX_DIR="$SOURCES_DIR/inbox"
@@ -137,12 +140,13 @@ fi
 #-----------------------------------------------------------------------------
 # 4. Catch-up extension install. Positron installs remoteSSH.defaultExtensions
 #    only when it starts a NEW server, so an already-running server (or a user
-#    who existed before the list grew) would otherwise never get them.
+#    who existed before the list grew) would otherwise never get them. Retired
+#    extensions are uninstalled the same way.
 #-----------------------------------------------------------------------------
-install_missing_extensions() {
+sync_extensions() {
   local server installed id ext_dir="$HOME/.positron-server/extensions"
   server="$(ls -dt "$HOME"/.positron-server/bin/*/bin/positron-server 2>/dev/null | head -1)"
-  if [ -z "$server" ] || [ -z "$EXTENSIONS" ]; then
+  if [ -z "$server" ] || [ -z "$EXTENSIONS$RETIRED_EXTENSIONS" ]; then
     return 0
   fi
   # Pin the extensions dir and drop VSCODE_AGENT_FOLDER: when this runs from a
@@ -159,8 +163,18 @@ install_missing_extensions() {
       say "⚠️  Could not install extension $id"
     fi
   done
+  for id in $RETIRED_EXTENSIONS; do
+    if ! printf '%s\n' "$installed" | grep -qx "$(printf '%s' "$id" | tr '[:upper:]' '[:lower:]')"; then
+      continue
+    fi
+    if timeout 180 env -u VSCODE_AGENT_FOLDER "$server" --extensions-dir "$ext_dir" --uninstall-extension "$id" >/dev/null 2>&1; then
+      say "Uninstalled retired extension $id (reload the Positron window to drop it)"
+    else
+      say "⚠️  Could not uninstall retired extension $id"
+    fi
+  done
 }
-install_missing_extensions
+sync_extensions
 
 #-----------------------------------------------------------------------------
 # 5. Claude Code: CLI, Positron MCP registration, global CLAUDE.md

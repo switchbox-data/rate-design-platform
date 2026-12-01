@@ -4,6 +4,11 @@
 # infra/ensure-workspace.sh installs anything missing on an already-running
 # server. Blank lines and # comments are ignored.
 #
+# A line starting with `-` retires an extension: login removes it from
+# remoteSSH.defaultExtensions on the laptop and uninstalls it from the server, so
+# users who already have it lose it too. Keep retired lines around until every
+# user has logged in since; they are harmless after that.
+#
 # Positron already bundles Jupyter, Quarto, Ruff, Air, Pyrefly and the GitHub PR
 # extension; they are deliberately not listed. `ty` is also left out: it would
 # overlap Pyrefly (Positron's Python language server) and is still in beta; the
@@ -12,7 +17,6 @@ tombi-toml.tombi
 nefrob.vscode-just-syntax
 christian-kohler.path-intellisense
 davidanson.vscode-markdownlint
-hashicorp.terraform
 github.vscode-github-actions
 sumneko.lua
 lucien-martijn.parquet-visualizer
@@ -20,3 +24,8 @@ necatiarslan.aws-s3-vscode-extension
 tomoki1207.pdf
 anthropic.claude-code
 Continue.continue
+
+# Retired
+# Terraform files are only ever edited by agents, so the syntax extension (and
+# its activity bar icon) is just clutter.
+-hashicorp.terraform
