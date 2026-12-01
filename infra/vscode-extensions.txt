@@ -3,8 +3,9 @@
 # toolset. Same format as editor-extensions.txt (`-id` retires an extension).
 #
 # Python: Pyrefly is the language server in both editors (Positron bundles it;
-# Pylance cannot run in Positron). Installing it disables Pylance, which comes
-# with ms-python.python, so diagnostics are never doubled.
+# Pylance cannot run in Positron). Pyrefly turns Pylance off, but Pylance, which
+# ms-python.python installs as part of its extension pack, then nags that the
+# language server is "None". It is not a dependency, so it is retired below.
 ms-python.python
 meta.pyrefly
 ms-toolsai.jupyter
@@ -14,3 +15,8 @@ charliermarsh.ruff
 reditorsupport.r
 posit.air-vscode
 github.vscode-pull-request-github
+
+# Retired
+# Pylance: replaced by Pyrefly (see above). VS Code reinstalls it with
+# ms-python.python on a fresh server; the next login removes it again.
+-ms-python.vscode-pylance
