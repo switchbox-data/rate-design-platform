@@ -217,6 +217,8 @@ locals {
   user_data = templatefile("${path.module}/user-data.sh", {
     s3_bucket_name = var.s3_bucket_name
     s3_mount_path  = var.s3_mount_path
+    # Embedded verbatim so first boot and `just dev-setup` run the same installer.
+    ollama_install_script = file("${path.module}/install-ollama.sh")
   })
 }
 
