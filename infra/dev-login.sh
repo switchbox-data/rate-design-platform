@@ -1,11 +1,44 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-# User login (run by any authorized user). Run from repo root: infra/dev-login.sh
+# User login (run by any authorized user). Run from repo root:
+#   infra/dev-login.sh [--editor cursor|positron]
+# or, normally, `just dev-login [--editor positron]`.
 
 # Resolve script dir (infra/) for first-login.sh path
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 REPO_ROOT="$(cd "$SCRIPT_DIR/.." && pwd)"
+# shellcheck source=lib/editor.sh
+source "$SCRIPT_DIR/lib/editor.sh"
+
+# Editor to open: --editor flag, else $DEV_LOGIN_EDITOR, else Cursor.
+EDITOR_CHOICE="${DEV_LOGIN_EDITOR:-cursor}"
+while [ $# -gt 0 ]; do
+  case "$1" in
+  --editor)
+    EDITOR_CHOICE="${2:-}"
+    shift $(($# > 1 ? 2 : 1))
+    ;;
+  --editor=*)
+    EDITOR_CHOICE="${1#--editor=}"
+    shift
+    ;;
+  -h | --help)
+    echo "Usage: just dev-login [--editor cursor|positron]"
+    echo "  --editor   Editor to open on the dev server (default: cursor,"
+    echo "             or \$DEV_LOGIN_EDITOR)."
+    exit 0
+    ;;
+  *)
+    echo "❌ Unknown argument: $1 (try --help)" >&2
+    exit 1
+    ;;
+  esac
+done
+if ! editor_validate "$EDITOR_CHOICE"; then
+  echo "❌ Unknown editor '$EDITOR_CHOICE'. Use: cursor or positron." >&2
+  exit 1
+fi
 
 # When run via `just dev-login`, `aws` already ran (Justfile dependency).
 
@@ -199,7 +232,7 @@ if [ -n "$MARKER_CHECK_CMD" ]; then
 fi
 echo
 
-# Local SSH keypair (needed for Cursor / ProxyCommand on every login)
+# Local SSH keypair (needed for the editor's Remote SSH / ProxyCommand on every login)
 SSH_KEY_NAME="rate_design_platform_ec2"
 SSH_KEY=~/.ssh/${SSH_KEY_NAME}.pub
 SSH_KEY_PRIVATE=~/.ssh/${SSH_KEY_NAME}
@@ -484,9 +517,9 @@ fi
 # Push public key to instance on every login. The home dir lives on the persistent
 # EBS volume, so a stale authorized_keys survives instance teardown and the setup
 # marker; if the local keypair is ever regenerated, only re-pushing every time
-# keeps Cursor's SSH working (the interactive SSM session below does not use SSH,
-# so a key mismatch is otherwise invisible).
-echo "🔑 Setting up SSH access for Cursor..."
+# keeps the editor's SSH working (the interactive SSM session below does not use
+# SSH, so a key mismatch is otherwise invisible).
+echo "🔑 Setting up SSH access for $EDITOR_LABEL..."
 echo "   Using SSH keypair: $SSH_KEY_PRIVATE"
 if [ -f "$SSH_KEY" ]; then
   KEY_PUSH_TEMP=$(mktemp)
@@ -589,7 +622,7 @@ done
 
 if [ "$SSH_TEST_SUCCESS" = false ]; then
   echo "   ⚠️  SSH connection test failed, but continuing..."
-  echo "   Cursor's remote connection will likely fail too (the interactive"
+  echo "   $EDITOR_LABEL's remote connection will likely fail too (the interactive"
   echo "   session below uses SSM, not SSH, so it may still work)."
   echo "   Diagnose with: ssh -v rate-design-platform"
 fi
@@ -605,24 +638,68 @@ if [ "$SSH_TEST_SUCCESS" = true ] && [ "${REPO_CLONED:-false}" = true ]; then
   fi
 fi
 
-# Try to open Cursor
-if command -v cursor >/dev/null 2>&1 && [ -f "$SSH_KEY" ]; then
-  echo "Opening Cursor with remote workspace..."
-  if cursor --remote ssh-remote+rate-design-platform "$REPO_DIR" 2>/dev/null; then
-    echo "   ✅ Cursor opened successfully"
+# Positron needs a few settings on THIS machine before it can connect through
+# the SSM tunnel (see lib/editor.sh); Cursor works out of the box.
+EXTENSIONS_FILE="$SCRIPT_DIR/positron-extensions.txt"
+EXTENSION_IDS=""
+if [ "$EDITOR_CHOICE" = "positron" ]; then
+  echo "⚙️  Configuring Positron on this machine..."
+  positron_ensure_local_settings "$EXTENSIONS_FILE"
+  EXTENSION_IDS="$(extension_ids_words "$EXTENSIONS_FILE")"
+  echo ""
+fi
+
+# Open a multi-root workspace (rate-design-platform + reports2 + sources inbox)
+# rather than just the repo. ensure-workspace.sh clones whatever the user is
+# missing and creates or extends ~/hp_rates.code-workspace on the server, so
+# this works for new users and for users who already have some of the folders.
+OPEN_TARGET="$REPO_DIR"
+WORKSPACE_FILE="$USER_HOME/hp_rates.code-workspace"
+if [ "$SSH_TEST_SUCCESS" = true ]; then
+  echo "🗂️  Preparing workspace on the server..."
+  if ssh -T rate-design-platform \
+    "WORKSPACE_EDITOR='$EDITOR_CHOICE' WORKSPACE_EXTENSIONS='$EXTENSION_IDS' bash -s; test -f '$WORKSPACE_FILE'" \
+    <"$SCRIPT_DIR/ensure-workspace.sh"; then
+    OPEN_TARGET="$WORKSPACE_FILE"
   else
-    echo "   ⚠️  Could not open Cursor remotely"
-    echo "   You can manually connect in Cursor to: ssh-remote+rate-design-platform"
+    echo "   ⚠️  Could not prepare the workspace; opening just the repo instead"
+  fi
+  echo ""
+fi
+
+# Try to open the editor on the remote workspace
+EDITOR_CLI="$(editor_find_cli "$EDITOR_CHOICE" || true)"
+if [ -n "$EDITOR_CLI" ] && [ -f "$SSH_KEY" ]; then
+  echo "Opening $EDITOR_LABEL with remote workspace..."
+  if "$EDITOR_CLI" --remote ssh-remote+rate-design-platform "$OPEN_TARGET" 2>/dev/null; then
+    echo "   ✅ $EDITOR_LABEL opened successfully"
+    if [ "$EDITOR_CHOICE" = "positron" ]; then
+      echo "   Extensions install on first connect; if any are missing, reload the window."
+      echo "   Claude Code: open its sidebar icon and sign in once (per user)."
+    fi
+  else
+    echo "   ⚠️  Could not open $EDITOR_LABEL remotely"
+    echo "   You can manually connect in $EDITOR_LABEL to: ssh-remote+rate-design-platform"
+    echo "   and open $OPEN_TARGET"
   fi
 else
   echo ""
-  echo "📋 To connect Cursor manually:"
+  echo "📋 To connect $EDITOR_LABEL manually:"
   echo ""
-  echo "   In Cursor, connect to: ssh-remote+rate-design-platform"
+  echo "   In $EDITOR_LABEL, connect to: ssh-remote+rate-design-platform"
+  echo "   then open $OPEN_TARGET"
   echo ""
-  if ! command -v cursor >/dev/null 2>&1; then
-    echo "💡 Tip: Install Cursor CLI for automatic connection:"
-    echo "     curl https://cursor.com/install -fsS | bash"
+  if [ -z "$EDITOR_CLI" ]; then
+    case "$EDITOR_CHOICE" in
+    cursor)
+      echo "💡 Tip: Install Cursor CLI for automatic connection:"
+      echo "     curl https://cursor.com/install -fsS | bash"
+      ;;
+    positron)
+      echo "💡 Tip: install Positron from https://positron.posit.co/download, or set"
+      echo "   POSITRON_BIN to its launcher (…/Positron.app/Contents/Resources/app/bin/code)."
+      ;;
+    esac
     echo ""
   fi
 fi

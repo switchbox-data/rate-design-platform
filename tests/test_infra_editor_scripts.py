@@ -1,0 +1,463 @@
+"""Tests for the editor-selection and workspace-provisioning shell scripts in infra/.
+
+`infra/lib/editor.sh` (laptop side) and `infra/ensure-workspace.sh` (server side,
+piped over SSH by `dev-login.sh`) are exercised against a temporary HOME. External
+tools (`claude`, the Positron server binary, Ollama) are replaced by fakes, so no
+test touches the network or the real home directory.
+"""
+
+from __future__ import annotations
+
+import http.server
+import json
+import os
+import shutil
+import subprocess
+import threading
+from collections.abc import Iterator
+from pathlib import Path
+from typing import Any
+
+import pytest
+
+REPO_ROOT = Path(__file__).resolve().parents[1]
+INFRA = REPO_ROOT / "infra"
+EDITOR_LIB = INFRA / "lib" / "editor.sh"
+ENSURE_WORKSPACE = INFRA / "ensure-workspace.sh"
+EXTENSIONS_FILE = INFRA / "positron-extensions.txt"
+
+# No editor launchers live here, so lookups only succeed through what a test sets up.
+MINIMAL_PATH = "/usr/bin:/bin"
+
+pytestmark = pytest.mark.skipif(
+    shutil.which("bash") is None or shutil.which("perl") is None,
+    reason="bash and perl are required",
+)
+
+
+def run_bash(script: str, home: Path, extra_env: dict[str, str] | None = None) -> subprocess.CompletedProcess[str]:
+    env = {**os.environ, "HOME": str(home), "XDG_CONFIG_HOME": str(home / ".config")}
+    env.update(extra_env or {})
+    return subprocess.run(["bash", "-c", script], env=env, capture_output=True, text=True, check=False)
+
+
+def sourced(function_call: str) -> str:
+    return f'source "{EDITOR_LIB}"\n{function_call}'
+
+
+@pytest.fixture
+def home(tmp_path: Path) -> Path:
+    path = tmp_path / "home"
+    path.mkdir()
+    return path
+
+
+# ---------------------------------------------------------------------------
+# lib/editor.sh
+# ---------------------------------------------------------------------------
+
+
+def test_scripts_are_valid_bash() -> None:
+    for script in [
+        EDITOR_LIB,
+        ENSURE_WORKSPACE,
+        INFRA / "dev-login.sh",
+        INFRA / "install-ollama.sh",
+        INFRA / "dev-setup.sh",
+    ]:
+        result = subprocess.run(["bash", "-n", str(script)], capture_output=True, text=True, check=False)
+        assert result.returncode == 0, f"{script.name}: {result.stderr}"
+
+
+@pytest.mark.parametrize(("name", "label"), [("cursor", "Cursor"), ("positron", "Positron")])
+def test_editor_validate_accepts_known_editors(home: Path, name: str, label: str) -> None:
+    result = run_bash(sourced(f'editor_validate {name} && echo "$EDITOR_LABEL"'), home)
+    assert result.returncode == 0
+    assert result.stdout.strip() == label
+
+
+def test_editor_validate_rejects_unknown_editor(home: Path) -> None:
+    assert run_bash(sourced("editor_validate vim"), home).returncode == 1
+
+
+def _fake_executable(path: Path, body: str = "#!/bin/sh\nexit 0\n") -> Path:
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text(body)
+    path.chmod(0o755)
+    return path
+
+
+def test_editor_find_cli_prefers_override_then_path_then_app_bundle(home: Path, tmp_path: Path) -> None:
+    override = _fake_executable(tmp_path / "custom" / "code")
+    result = run_bash(sourced("editor_find_cli positron"), home, {"POSITRON_BIN": str(override)})
+    assert result.stdout.strip() == str(override)
+
+    on_path = _fake_executable(tmp_path / "bin" / "positron")
+    result = run_bash(sourced("editor_find_cli positron"), home, {"PATH": f"{on_path.parent}:{os.environ['PATH']}"})
+    assert result.stdout.strip() == str(on_path)
+
+    # Positron's bundled launcher is named `code`, not `positron`.
+    bundle = _fake_executable(home / "Applications/Positron.app/Contents/Resources/app/bin/code")
+    result = run_bash(sourced("editor_find_cli positron"), home, {"PATH": MINIMAL_PATH})
+    assert result.stdout.strip() == str(bundle)
+
+
+def test_editor_find_cli_returns_nonzero_when_missing(home: Path) -> None:
+    result = run_bash(sourced("editor_find_cli positron"), home, {"PATH": MINIMAL_PATH})
+    assert result.returncode == 1
+    assert result.stdout.strip() == ""
+
+
+def test_ensure_json_setting_creates_file(home: Path) -> None:
+    path = home / "s" / "settings.json"
+    result = run_bash(sourced(f'ensure_json_setting "{path}" "a.b" \'"x"\''), home)
+    assert result.returncode == 0
+    assert json.loads(path.read_text()) == {"a.b": "x"}
+
+
+def test_ensure_json_setting_inserts_into_jsonc_and_keeps_comments(home: Path) -> None:
+    path = home / "settings.json"
+    original = '// my settings {\n{\n  // keep me\n  "editor.fontSize": 14,\n}\n'
+    path.write_text(original)
+    result = run_bash(sourced(f'ensure_json_setting "{path}" "a.b" true'), home)
+    assert result.returncode == 0
+    text = path.read_text()
+    assert "// keep me" in text
+    assert "// my settings {" in text
+    assert text.index('"a.b": true') > text.index("{\n", len("// my settings {\n"))
+    assert (home / "settings.json.bak-dev-login").read_text() == original
+
+
+def test_ensure_json_setting_handles_empty_object(home: Path) -> None:
+    path = home / "settings.json"
+    path.write_text("{}\n")
+    run_bash(sourced(f'ensure_json_setting "{path}" "k" 1'), home)
+    assert json.loads(path.read_text()) == {"k": 1}
+
+
+def test_ensure_json_setting_never_overrides_existing_value(home: Path) -> None:
+    path = home / "settings.json"
+    path.write_text('{\n  "ai.enabled": false\n}\n')
+    result = run_bash(sourced(f'ensure_json_setting "{path}" "ai.enabled" true'), home)
+    assert result.returncode == 1
+    assert json.loads(path.read_text()) == {"ai.enabled": False}
+
+
+def test_positron_local_settings_are_complete_and_idempotent(home: Path) -> None:
+    call = sourced(f'positron_ensure_local_settings "{EXTENSIONS_FILE}"; positron_settings_file')
+    first = run_bash(call, home)
+    settings_path = Path(first.stdout.strip().splitlines()[-1])
+    settings = json.loads(settings_path.read_text())
+
+    assert settings["remoteSSH.transport"] == "native"
+    assert settings["security.workspace.trust.enabled"] is False
+    assert settings["ai.enabled"] is True
+    assert settings["ai.mcp.enabled"] is True
+    expected = [
+        line.strip()
+        for line in EXTENSIONS_FILE.read_text().splitlines()
+        if line.strip() and not line.lstrip().startswith("#")
+    ]
+    assert settings["remoteSSH.defaultExtensions"] == expected
+    assert "anthropic.claude-code" in expected
+    assert "ty" not in " ".join(expected).split()
+
+    before = settings_path.read_text()
+    run_bash(call, home)
+    assert settings_path.read_text() == before
+
+
+# ---------------------------------------------------------------------------
+# ensure-workspace.sh
+# ---------------------------------------------------------------------------
+
+
+@pytest.fixture
+def remotes(tmp_path: Path) -> Path:
+    base = tmp_path / "remotes"
+    for name in ("rate-design-platform", "reports2"):
+        subprocess.run(["git", "init", "--bare", "-q", str(base / f"{name}.git")], check=True)
+    return base
+
+
+def run_ensure(
+    home: Path,
+    remotes: Path,
+    editor: str = "cursor",
+    extra_env: dict[str, str] | None = None,
+) -> subprocess.CompletedProcess[str]:
+    env = {
+        "WORKSPACE_GIT_BASE": f"file://{remotes}",
+        "WORKSPACE_EDITOR": editor,
+        "OLLAMA_URL": "http://127.0.0.1:9",
+        "LOGIN_SHELL_OVERRIDE": "/usr/bin/zsh",
+    }
+    env.update(extra_env or {})
+    return run_bash(f'bash "{ENSURE_WORKSPACE}"', home, env)
+
+
+def workspace_folders(home: Path) -> list[str]:
+    data = json.loads((home / "hp_rates.code-workspace").read_text())
+    return [f["path"] for f in data["folders"]]
+
+
+def test_fresh_user_gets_repos_inbox_and_workspace(home: Path, remotes: Path) -> None:
+    result = run_ensure(home, remotes)
+    assert result.returncode == 0, result.stderr
+    assert (home / "rate-design-platform" / ".git").is_dir()
+    assert (home / "reports2" / ".git").is_dir()
+    assert (home / ".cache/switchbox_sources/inbox").is_dir()
+    assert workspace_folders(home) == [
+        "rate-design-platform",
+        "reports2",
+        ".cache/switchbox_sources/inbox",
+    ]
+
+
+def test_existing_clone_is_not_touched(home: Path, remotes: Path) -> None:
+    (home / "reports2").mkdir()
+    marker = home / "reports2" / "mine.txt"
+    marker.write_text("keep")
+    result = run_ensure(home, remotes)
+    assert result.returncode == 0
+    assert marker.read_text() == "keep"
+    assert "reports2" in workspace_folders(home)
+
+
+def test_clone_failure_does_not_block_and_omits_missing_folders(home: Path, tmp_path: Path) -> None:
+    result = run_ensure(home, tmp_path / "does-not-exist")
+    assert result.returncode == 0
+    assert "Could not clone" in result.stdout
+    assert workspace_folders(home) == [".cache/switchbox_sources/inbox"]
+
+
+def test_existing_workspace_is_merged_not_replaced(home: Path, remotes: Path) -> None:
+    workspace = home / "hp_rates.code-workspace"
+    workspace.write_text(
+        json.dumps(
+            {
+                "folders": [{"path": "reports2"}, {"path": "elsewhere", "name": "mine"}],
+                "settings": {"editor.tabSize": 2},
+                "launch": {"configurations": [{"name": "preview"}]},
+            }
+        )
+    )
+    run_ensure(home, remotes)
+    data = json.loads(workspace.read_text())
+    paths = [f["path"] for f in data["folders"]]
+    assert paths.count("reports2") == 1
+    assert "elsewhere" in paths
+    assert "rate-design-platform" in paths
+    assert data["settings"] == {"editor.tabSize": 2}
+    assert data["launch"] == {"configurations": [{"name": "preview"}]}
+
+
+def test_workspace_with_comments_is_left_alone(home: Path, remotes: Path) -> None:
+    workspace = home / "hp_rates.code-workspace"
+    original = '{\n  // hand edited\n  "folders": [],\n}\n'
+    workspace.write_text(original)
+    result = run_ensure(home, remotes)
+    assert result.returncode == 0
+    assert workspace.read_text() == original
+
+
+def test_second_run_changes_nothing(home: Path, remotes: Path) -> None:
+    run_ensure(home, remotes)
+    workspace = home / "hp_rates.code-workspace"
+    before = workspace.read_text()
+    second = run_ensure(home, remotes)
+    assert workspace.read_text() == before
+    assert "Cloned" not in second.stdout
+
+
+def test_cursor_mode_skips_positron_only_steps(home: Path, remotes: Path) -> None:
+    run_ensure(home, remotes, editor="cursor")
+    assert not (home / ".positron-server").exists()
+    assert not (home / ".claude").exists()
+    assert not (home / ".continue").exists()
+
+
+class _FakeOllama(http.server.BaseHTTPRequestHandler):
+    def do_GET(self) -> None:
+        body = json.dumps({"models": [{"name": "qwen2.5-coder:3b"}]}).encode()
+        self.send_response(200)
+        self.send_header("Content-Type", "application/json")
+        self.end_headers()
+        self.wfile.write(body)
+
+    def log_message(self, format: str, *args: Any) -> None:
+        pass
+
+
+@pytest.fixture
+def fake_ollama() -> Iterator[str]:
+    server = http.server.HTTPServer(("127.0.0.1", 0), _FakeOllama)
+    thread = threading.Thread(target=server.serve_forever, daemon=True)
+    thread.start()
+    yield f"http://127.0.0.1:{server.server_address[1]}"
+    server.shutdown()
+
+
+@pytest.fixture
+def fake_bin(tmp_path: Path) -> Path:
+    """A bin dir with fakes for `claude` that record what Positron's setup runs."""
+    bin_dir = tmp_path / "bin"
+    log = tmp_path / "claude.log"
+    _fake_executable(
+        bin_dir / "claude",
+        f"""#!/bin/sh
+case "$2" in
+  get) [ -e "{tmp_path}/registered" ] && exit 0 || exit 1 ;;
+  add) echo "$@" >> "{log}"; touch "{tmp_path}/registered"; exit 0 ;;
+esac
+exit 0
+""",
+    )
+    return bin_dir
+
+
+def positron_env(fake_bin: Path, ollama_url: str) -> dict[str, str]:
+    return {"PATH": f"{fake_bin}:{os.environ['PATH']}", "OLLAMA_URL": ollama_url}
+
+
+def test_positron_mode_sets_zsh_registers_mcp_and_writes_configs(
+    home: Path, remotes: Path, fake_bin: Path, fake_ollama: str, tmp_path: Path
+) -> None:
+    result = run_ensure(home, remotes, "positron", positron_env(fake_bin, fake_ollama))
+    assert result.returncode == 0, result.stderr
+
+    machine = json.loads((home / ".positron-server/data/Machine/settings.json").read_text())
+    assert machine["terminal.integrated.defaultProfile.linux"] == "zsh"
+
+    registration = (tmp_path / "claude.log").read_text()
+    assert "mcp add --scope user positron -- /bin/sh" in registration
+    assert "Positron MCP/positron-mcp" in registration
+
+    claude_md = (home / ".claude/CLAUDE.md").read_text()
+    assert "symlinks to" in claude_md  # points at the repo files rather than duplicating them
+    assert "evaluate_code" in claude_md
+
+    continue_config = (home / ".continue/config.yaml").read_text()
+    assert "model: qwen2.5-coder:3b" in continue_config
+    assert f"apiBase: {fake_ollama}" in continue_config
+    assert "autocomplete" in continue_config
+
+
+def test_positron_mode_never_overwrites_user_files(
+    home: Path, remotes: Path, fake_bin: Path, fake_ollama: str, tmp_path: Path
+) -> None:
+    (home / ".claude").mkdir()
+    (home / ".claude/CLAUDE.md").write_text("mine")
+    (home / ".continue").mkdir()
+    (home / ".continue/config.yaml").write_text("mine")
+    machine = home / ".positron-server/data/Machine/settings.json"
+    machine.parent.mkdir(parents=True)
+    machine.write_text('{"terminal.integrated.defaultProfile.linux": "bash"}')
+
+    run_ensure(home, remotes, "positron", positron_env(fake_bin, fake_ollama))
+    run_ensure(home, remotes, "positron", positron_env(fake_bin, fake_ollama))
+
+    assert (home / ".claude/CLAUDE.md").read_text() == "mine"
+    assert (home / ".continue/config.yaml").read_text() == "mine"
+    assert json.loads(machine.read_text())["terminal.integrated.defaultProfile.linux"] == "bash"
+    # Registered once even though the script ran twice.
+    assert (tmp_path / "claude.log").read_text().count("mcp add") == 1
+
+
+def test_positron_mode_skips_continue_when_ollama_is_absent(home: Path, remotes: Path, fake_bin: Path) -> None:
+    run_ensure(home, remotes, "positron", positron_env(fake_bin, "http://127.0.0.1:9"))
+    assert not (home / ".continue").exists()
+
+
+@pytest.mark.skipif(shutil.which("timeout") is None, reason="needs coreutils timeout")
+def test_positron_mode_installs_only_missing_extensions_into_positrons_own_dir(
+    home: Path, remotes: Path, fake_bin: Path, fake_ollama: str, tmp_path: Path
+) -> None:
+    log = tmp_path / "ext.log"
+    _fake_executable(
+        home / ".positron-server/bin/abc123/bin/positron-server",
+        f"""#!/bin/sh
+echo "agent_folder=${{VSCODE_AGENT_FOLDER:-unset}} args=$*" >> "{log}.calls"
+for arg in "$@"; do
+  case "$arg" in
+    --list-extensions) printf 'tombi-toml.tombi\\ncontinue.continue\\n' ;;
+  esac
+done
+while [ $# -gt 0 ]; do
+  [ "$1" = "--install-extension" ] && echo "$2" >> "{log}"
+  shift
+done
+""",
+    )
+    env = positron_env(fake_bin, fake_ollama)
+    env["WORKSPACE_EXTENSIONS"] = "tombi-toml.tombi Continue.continue tomoki1207.pdf"
+    # Simulate running from a terminal inside Cursor, which exports this variable.
+    env["VSCODE_AGENT_FOLDER"] = str(home / ".cursor-server")
+    result = run_ensure(home, remotes, "positron", env)
+    assert result.returncode == 0
+    # Already-installed IDs are matched case-insensitively and skipped.
+    assert log.read_text().split() == ["tomoki1207.pdf"]
+    calls = Path(f"{log}.calls").read_text().splitlines()
+    assert calls, "positron-server was never called"
+    for call in calls:
+        assert "agent_folder=unset" in call
+        assert f"--extensions-dir {home}/.positron-server/extensions" in call
+
+
+def test_continue_stub_written_by_the_extension_is_replaced(
+    home: Path, remotes: Path, fake_bin: Path, fake_ollama: str
+) -> None:
+    config = home / ".continue/config.yaml"
+    config.parent.mkdir()
+    config.write_text("name: Main Config\nversion: 1.0.0\nschema: v1\nmodels: []\n")
+    run_ensure(home, remotes, "positron", positron_env(fake_bin, fake_ollama))
+    assert "model: qwen2.5-coder:3b" in config.read_text()
+
+
+def test_continue_config_the_user_edited_is_kept(home: Path, remotes: Path, fake_bin: Path, fake_ollama: str) -> None:
+    config = home / ".continue/config.yaml"
+    config.parent.mkdir()
+    edited = "name: Main Config\nversion: 1.0.0\nschema: v1\nmodels:\n  - name: mine\n"
+    config.write_text(edited)
+    run_ensure(home, remotes, "positron", positron_env(fake_bin, fake_ollama))
+    assert config.read_text() == edited
+
+
+# ---------------------------------------------------------------------------
+# dev-login.sh argument handling (exits before any AWS call)
+# ---------------------------------------------------------------------------
+
+
+def run_dev_login(home: Path, *args: str, env: dict[str, str] | None = None) -> subprocess.CompletedProcess[str]:
+    full_env = {**os.environ, "HOME": str(home), **(env or {})}
+    return subprocess.run(
+        ["bash", str(INFRA / "dev-login.sh"), *args],
+        env=full_env,
+        capture_output=True,
+        text=True,
+        check=False,
+    )
+
+
+def test_dev_login_rejects_unknown_editor(home: Path) -> None:
+    result = run_dev_login(home, "--editor", "vim")
+    assert result.returncode == 1
+    assert "Unknown editor 'vim'" in result.stderr
+
+
+def test_dev_login_rejects_unknown_argument(home: Path) -> None:
+    result = run_dev_login(home, "--bogus")
+    assert result.returncode == 1
+    assert "Unknown argument" in result.stderr
+
+
+def test_dev_login_rejects_editor_from_environment(home: Path) -> None:
+    result = run_dev_login(home, env={"DEV_LOGIN_EDITOR": "emacs"})
+    assert result.returncode == 1
+    assert "Unknown editor 'emacs'" in result.stderr
+
+
+def test_dev_login_help(home: Path) -> None:
+    result = run_dev_login(home, "--help")
+    assert result.returncode == 0
+    assert "--editor" in result.stdout

@@ -113,6 +113,34 @@ for i in {1..60}; do
   sleep 2
 done
 
+# Ollama + local autocomplete model (used by Continue in Positron). Pushed as a
+# base64 script so it is the same install-ollama.sh that user-data.sh embeds.
+echo "🧠 Installing Ollama and the local autocomplete model (can take several minutes)..."
+OLLAMA_B64=$(base64 <"$SCRIPT_DIR/install-ollama.sh" | tr -d '\n')
+OLLAMA_CMD_ID=$(aws ssm send-command \
+  --instance-ids "$INSTANCE_ID" \
+  --document-name "AWS-RunShellScript" \
+  --parameters "commands=[\"echo $OLLAMA_B64 | base64 -d | bash\"]" \
+  --query 'Command.CommandId' \
+  --output text 2>/dev/null || echo "")
+OLLAMA_STATUS="unknown"
+if [ -n "$OLLAMA_CMD_ID" ]; then
+  for _ in {1..450}; do
+    OLLAMA_STATUS=$(aws ssm get-command-invocation \
+      --command-id "$OLLAMA_CMD_ID" \
+      --instance-id "$INSTANCE_ID" \
+      --query 'Status' \
+      --output text 2>/dev/null || echo "InProgress")
+    [ "$OLLAMA_STATUS" = "InProgress" ] || [ "$OLLAMA_STATUS" = "Pending" ] || break
+    sleep 2
+  done
+fi
+if [ "$OLLAMA_STATUS" = "Success" ]; then
+  echo "   ✅ Ollama installed"
+else
+  echo "   ⚠️  Ollama install did not finish (status: $OLLAMA_STATUS); re-run 'just dev-setup' to retry"
+fi
+
 echo "✅ Setup complete!"
 echo
 echo "Instance ID: $INSTANCE_ID"

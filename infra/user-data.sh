@@ -417,4 +417,14 @@ SERVICE_SCRIPT
 systemctl enable resize-root-fs.service
 systemctl start resize-root-fs.service
 
+# Ollama + local autocomplete model for Continue in Positron. The installer is
+# embedded from infra/install-ollama.sh by Terraform (same script `just
+# dev-setup` pushes to an existing instance). Non-fatal: a failure here must not
+# fail the rest of provisioning.
+cat >/usr/local/sbin/install-ollama.sh <<'OLLAMA_INSTALL_SCRIPT'
+${ollama_install_script}
+OLLAMA_INSTALL_SCRIPT
+chmod +x /usr/local/sbin/install-ollama.sh
+/usr/local/sbin/install-ollama.sh || echo "WARNING: Ollama install failed; re-run 'just dev-setup' to retry"
+
 echo "User-data script completed successfully!"
