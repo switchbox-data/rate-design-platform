@@ -18,7 +18,6 @@ tombi-toml.tombi
 nefrob.vscode-just-syntax
 christian-kohler.path-intellisense
 davidanson.vscode-markdownlint
-github.vscode-github-actions
 sumneko.lua
 lucien-martijn.parquet-visualizer
 necatiarslan.aws-s3-vscode-extension
@@ -30,3 +29,6 @@ Continue.continue
 # Terraform files are only ever edited by agents, so the syntax extension (and
 # its activity bar icon) is just clutter.
 -hashicorp.terraform
+# GitHub Actions: workflows are only ever edited by agents, so its sidebar
+# icon is just clutter.
+-github.vscode-github-actions
