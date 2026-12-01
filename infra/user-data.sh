@@ -309,14 +309,18 @@ if ! grep -q "^TMPDIR=" /etc/environment; then
   echo "TMPDIR=/ebs/tmp" >>/etc/environment
 fi
 
-# Set AWS_DEFAULT_REGION so Polars (object-store crate) and other tools can
-# resolve the bucket region without ~/.aws/config or explicit storage_options.
-# EC2 instances use IAM roles for credentials but have no config file by default.
-if ! grep -q "^AWS_DEFAULT_REGION=" /etc/environment; then
-  echo "AWS_DEFAULT_REGION=us-west-2" >>/etc/environment
-fi
+# Set the region so tools can resolve the bucket region without ~/.aws/config or
+# explicit storage_options. EC2 instances use IAM roles for credentials but have
+# no config file by default. The AWS CLI and Polars (object-store crate) read
+# AWS_DEFAULT_REGION; the AWS JavaScript SDK (e.g. the S3 extension in Positron)
+# reads only AWS_REGION, so set both.
+for var in AWS_DEFAULT_REGION AWS_REGION; do
+  if ! grep -q "^$var=" /etc/environment; then
+    echo "$var=us-west-2" >>/etc/environment
+  fi
+done
 
-# Configure SSH keepalives so IDE connections (Cursor, VS Code) survive long
+# Configure SSH keepalives so IDE connections (VS Code, Positron) survive long
 # idle periods where no data flows over the tunnel (e.g. agent computing diffs).
 # Without this, intermediate network devices drop the TCP session after ~60-120s
 # of silence, causing "SSH connection disconnected" errors.
@@ -328,7 +332,7 @@ systemctl reload sshd || systemctl reload ssh || true
 
 # Disable PackageKit offline-update and unattended-upgrades auto-reboot.
 # On a dev EC2 instance, automatic OS-update reboots break open IDE sessions
-# (Cursor/VS Code SSH) without warning. We keep unattended-upgrades for
+# (VS Code/Positron SSH) without warning. We keep unattended-upgrades for
 # security patches but disable the automatic reboot trigger so updates are
 # applied at a time we choose (e.g. before starting a work session).
 systemctl mask packagekit-offline-update.service packagekit-trigger-offline-update.service 2>/dev/null || true

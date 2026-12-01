@@ -39,7 +39,7 @@ if [ -n "${REBUILD}" ]; then
     --id "rate-design-platform-docker" \
     --provider docker \
     --prebuild-repository ghcr.io/switchbox-data/rate-design-platform \
-    --ide cursor \
+    --ide vscode \
     --recreate \
     --debug
 else
@@ -47,6 +47,6 @@ else
     --id "rate-design-platform-docker" \
     --provider docker \
     --prebuild-repository ghcr.io/switchbox-data/rate-design-platform \
-    --ide cursor \
+    --ide vscode \
     --debug
 fi

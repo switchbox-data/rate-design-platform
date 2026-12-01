@@ -1,0 +1,33 @@
+# Extensions every dev-server user gets in VS Code and Positron, one extension
+# ID per line (the same IDs work on the VS Code Marketplace and Open VSX).
+# `just dev-login` writes this list into the editor's Remote SSH
+# defaultExtensions setting (installed when a new server starts) and
+# infra/ensure-workspace.sh installs anything missing on an already-running
+# server. Each editor also gets its own list: infra/vscode-extensions.txt or
+# infra/positron-extensions.txt. Blank lines and # comments are ignored.
+#
+# A line starting with `-` retires an extension: login removes it from the
+# defaultExtensions setting on the laptop and uninstalls it from the server, so
+# users who already have it lose it too. Keep retired lines around until every
+# user has logged in since; they are harmless after that.
+#
+# `ty` is left out on purpose: it would overlap Pyrefly, the Python language
+# server in both editors, and is still in beta; the pre-commit hooks run ty
+# regardless.
+tombi-toml.tombi
+nefrob.vscode-just-syntax
+christian-kohler.path-intellisense
+davidanson.vscode-markdownlint
+sumneko.lua
+necatiarslan.aws-s3-vscode-extension
+tomoki1207.pdf
+anthropic.claude-code
+Continue.continue
+
+# Retired
+# Terraform files are only ever edited by agents, so the syntax extension (and
+# its activity bar icon) is just clutter.
+-hashicorp.terraform
+# GitHub Actions: workflows are only ever edited by agents, so its sidebar
+# icon is just clutter.
+-github.vscode-github-actions

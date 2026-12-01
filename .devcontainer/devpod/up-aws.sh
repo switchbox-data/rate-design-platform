@@ -124,7 +124,7 @@ if [ -n "${REBUILD}" ]; then
     --id "${WORKSPACE_ID}" \
     --provider "${PROVIDER_NAME}" \
     --prebuild-repository ghcr.io/switchbox-data/rate-design-platform \
-    --ide cursor \
+    --ide vscode \
     --recreate \
     --debug
 else
@@ -132,7 +132,7 @@ else
     --id "${WORKSPACE_ID}" \
     --provider "${PROVIDER_NAME}" \
     --prebuild-repository ghcr.io/switchbox-data/rate-design-platform \
-    --ide cursor \
+    --ide vscode \
     --debug
 fi
 echo

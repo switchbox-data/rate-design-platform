@@ -8,16 +8,18 @@
 # brand new or already have some of the repos:
 #   1. clone any missing repo (rate-design-platform, reports2) and create the inbox
 #   2. create ~/hp_rates.code-workspace, or add missing folders to an existing one
-#   Positron only (Cursor bundles these itself):
-#   3. default the remote terminal to zsh (Positron defaults to bash)
-#   4. install any extension from the shared list that is not installed yet
-#   5. install the `claude` CLI and register Positron's MCP server with it, so
-#      Claude Code can see live Python/R sessions; add a global CLAUDE.md
+#   3. (Positron) default the remote terminal to zsh (Positron defaults to bash)
+#   4. install any extension from the shared list that is not installed yet, and
+#      uninstall retired ones
+#   5. install the `claude` CLI; (Positron) register Positron's MCP server with
+#      it, so Claude Code can see live Python/R sessions, and add a global
+#      CLAUDE.md
 #   6. point Continue (local Tab autocomplete) at the server's Ollama
 #
 # Inputs (environment):
-#   WORKSPACE_EDITOR      cursor | positron (default cursor)
-#   WORKSPACE_EXTENSIONS  space-separated extension IDs to ensure (Positron)
+#   WORKSPACE_EDITOR      positron | vscode (default positron)
+#   WORKSPACE_EXTENSIONS  space-separated extension IDs to ensure
+#   WORKSPACE_RETIRED_EXTENSIONS  space-separated extension IDs to uninstall
 #   WORKSPACE_GIT_BASE    git URL prefix; repos are <base>/<name>.git
 #   SWITCHBOX_SOURCES_DIR parent of the inbox dir (default ~/.cache/switchbox_sources)
 #   LOGIN_SHELL_OVERRIDE  test hook: pretend the login shell is this path
@@ -25,8 +27,9 @@
 
 set -uo pipefail
 
-EDITOR_CHOICE="${WORKSPACE_EDITOR:-cursor}"
+EDITOR_CHOICE="${WORKSPACE_EDITOR:-positron}"
 EXTENSIONS="${WORKSPACE_EXTENSIONS:-}"
+RETIRED_EXTENSIONS="${WORKSPACE_RETIRED_EXTENSIONS:-}"
 GIT_BASE="${WORKSPACE_GIT_BASE:-https://github.com/switchbox-data}"
 SOURCES_DIR="${SWITCHBOX_SOURCES_DIR:-$HOME/.cache/switchbox_sources}"
 INBOX_DIR="$SOURCES_DIR/inbox"
@@ -103,15 +106,27 @@ if added or not os.path.exists(ws_path):
     print(f"   Workspace {os.path.basename(ws_path)}: added {', '.join(added) or 'folders'}")
 PY
 
-if [ "$EDITOR_CHOICE" != "positron" ]; then
+case "$EDITOR_CHOICE" in
+positron)
+  EDITOR_LABEL="Positron"
+  SERVER_DIR="$HOME/.positron-server"
+  ;;
+vscode)
+  EDITOR_LABEL="VS Code"
+  SERVER_DIR="$HOME/.vscode-server"
+  ;;
+*)
+  say "⚠️  Unknown editor '$EDITOR_CHOICE'; skipping editor setup"
   exit 0
-fi
+  ;;
+esac
 
 #-----------------------------------------------------------------------------
 # 3. Terminal shell: Positron defaults to bash even when the account uses zsh
+#    (VS Code already follows the login shell)
 #-----------------------------------------------------------------------------
 login_shell="${LOGIN_SHELL_OVERRIDE:-$(getent passwd "$(id -un)" | cut -d: -f7)}"
-if [ "$(basename "${login_shell:-}")" = "zsh" ]; then
+if [ "$EDITOR_CHOICE" = "positron" ] && [ "$(basename "${login_shell:-}")" = "zsh" ]; then
   python3 - "$POSITRON_DATA/Machine/settings.json" <<'PY' || say "⚠️  Could not set the terminal shell to zsh"
 import json
 import os
@@ -135,14 +150,21 @@ PY
 fi
 
 #-----------------------------------------------------------------------------
-# 4. Catch-up extension install. Positron installs remoteSSH.defaultExtensions
-#    only when it starts a NEW server, so an already-running server (or a user
-#    who existed before the list grew) would otherwise never get them.
+# 4. Catch-up extension install. The editor installs its Remote SSH
+#    defaultExtensions only when it starts a NEW server, so an already-running
+#    server (or a user who existed before the list grew) would otherwise never
+#    get them. Retired extensions are uninstalled the same way.
 #-----------------------------------------------------------------------------
-install_missing_extensions() {
-  local server installed id ext_dir="$HOME/.positron-server/extensions"
-  server="$(ls -dt "$HOME"/.positron-server/bin/*/bin/positron-server 2>/dev/null | head -1)"
-  if [ -z "$server" ] || [ -z "$EXTENSIONS" ]; then
+sync_extensions() {
+  local server installed id ext_dir="$SERVER_DIR/extensions"
+  # Newest server binary. VS Code moved its servers under cli/servers/ in 2024;
+  # the old bin/<commit>/ layout is still checked for long-running servers.
+  server="$(ls -dt \
+    "$SERVER_DIR"/bin/*/bin/positron-server \
+    "$SERVER_DIR"/cli/servers/*/server/bin/code-server \
+    "$SERVER_DIR"/bin/*/bin/code-server \
+    2>/dev/null | head -1)"
+  if [ -z "$server" ] || [ -z "$EXTENSIONS$RETIRED_EXTENSIONS" ]; then
     return 0
   fi
   # Pin the extensions dir and drop VSCODE_AGENT_FOLDER: when this runs from a
@@ -154,16 +176,26 @@ install_missing_extensions() {
       continue
     fi
     if timeout 180 env -u VSCODE_AGENT_FOLDER "$server" --extensions-dir "$ext_dir" --install-extension "$id" >/dev/null 2>&1; then
-      say "Installed extension $id (reload the Positron window to activate)"
+      say "Installed extension $id (reload the $EDITOR_LABEL window to activate)"
     else
       say "⚠️  Could not install extension $id"
     fi
   done
+  for id in $RETIRED_EXTENSIONS; do
+    if ! printf '%s\n' "$installed" | grep -qx "$(printf '%s' "$id" | tr '[:upper:]' '[:lower:]')"; then
+      continue
+    fi
+    if timeout 180 env -u VSCODE_AGENT_FOLDER "$server" --extensions-dir "$ext_dir" --uninstall-extension "$id" >/dev/null 2>&1; then
+      say "Uninstalled retired extension $id (reload the $EDITOR_LABEL window to drop it)"
+    else
+      say "⚠️  Could not uninstall retired extension $id"
+    fi
+  done
 }
-install_missing_extensions
+sync_extensions
 
 #-----------------------------------------------------------------------------
-# 5. Claude Code: CLI, Positron MCP registration, global CLAUDE.md
+# 5. Claude Code: CLI, plus (Positron) MCP registration and a global CLAUDE.md
 #-----------------------------------------------------------------------------
 # Positron's own "register with Claude Code" step shells out to `claude` and
 # registers per directory (the workspace's first folder), so it is invisible to
@@ -184,7 +216,7 @@ if [ -z "$CLAUDE_BIN" ]; then
   fi
 fi
 
-if [ -n "$CLAUDE_BIN" ]; then
+if [ -n "$CLAUDE_BIN" ] && [ "$EDITOR_CHOICE" = "positron" ]; then
   if "$CLAUDE_BIN" mcp get positron >/dev/null 2>&1; then
     :
   elif "$CLAUDE_BIN" mcp add --scope user positron -- /bin/sh "$MCP_LAUNCHER" >/dev/null 2>&1; then
@@ -195,7 +227,7 @@ if [ -n "$CLAUDE_BIN" ]; then
 fi
 
 CLAUDE_MD="$HOME/.claude/CLAUDE.md"
-if [ ! -e "$CLAUDE_MD" ]; then
+if [ "$EDITOR_CHOICE" = "positron" ] && [ ! -e "$CLAUDE_MD" ]; then
   mkdir -p "$HOME/.claude"
   cat >"$CLAUDE_MD" <<'MD'
 # Positron conventions
@@ -241,7 +273,7 @@ print(coders[0] if coders else "")
   if [ -n "$model" ]; then
     mkdir -p "$HOME/.continue"
     cat >"$CONTINUE_CONFIG" <<YAML
-name: Positron Local Config
+name: Dev Server Local Config
 version: 1.0.0
 schema: v1
 

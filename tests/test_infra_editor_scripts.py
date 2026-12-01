@@ -24,7 +24,9 @@ REPO_ROOT = Path(__file__).resolve().parents[1]
 INFRA = REPO_ROOT / "infra"
 EDITOR_LIB = INFRA / "lib" / "editor.sh"
 ENSURE_WORKSPACE = INFRA / "ensure-workspace.sh"
-EXTENSIONS_FILE = INFRA / "positron-extensions.txt"
+EXTENSIONS_FILE = INFRA / "editor-extensions.txt"
+VSCODE_EXTENSIONS_FILE = INFRA / "vscode-extensions.txt"
+POSITRON_EXTENSIONS_FILE = INFRA / "positron-extensions.txt"
 
 # No editor launchers live here, so lookups only succeed through what a test sets up.
 MINIMAL_PATH = "/usr/bin:/bin"
@@ -69,7 +71,7 @@ def test_scripts_are_valid_bash() -> None:
         assert result.returncode == 0, f"{script.name}: {result.stderr}"
 
 
-@pytest.mark.parametrize(("name", "label"), [("cursor", "Cursor"), ("positron", "Positron")])
+@pytest.mark.parametrize(("name", "label"), [("vscode", "VS Code"), ("positron", "Positron")])
 def test_editor_validate_accepts_known_editors(home: Path, name: str, label: str) -> None:
     result = run_bash(sourced(f'editor_validate {name} && echo "$EDITOR_LABEL"'), home)
     assert result.returncode == 0
@@ -78,6 +80,7 @@ def test_editor_validate_accepts_known_editors(home: Path, name: str, label: str
 
 def test_editor_validate_rejects_unknown_editor(home: Path) -> None:
     assert run_bash(sourced("editor_validate vim"), home).returncode == 1
+    assert run_bash(sourced("editor_validate cursor"), home).returncode == 1
 
 
 def _fake_executable(path: Path, body: str = "#!/bin/sh\nexit 0\n") -> Path:
@@ -99,6 +102,16 @@ def test_editor_find_cli_prefers_override_then_path_then_app_bundle(home: Path, 
     # Positron's bundled launcher is named `code`, not `positron`.
     bundle = _fake_executable(home / "Applications/Positron.app/Contents/Resources/app/bin/code")
     result = run_bash(sourced("editor_find_cli positron"), home, {"PATH": MINIMAL_PATH})
+    assert result.stdout.strip() == str(bundle)
+
+
+def test_editor_find_cli_finds_vscode_as_code(home: Path, tmp_path: Path) -> None:
+    on_path = _fake_executable(tmp_path / "bin" / "code")
+    result = run_bash(sourced("editor_find_cli vscode"), home, {"PATH": f"{on_path.parent}:{MINIMAL_PATH}"})
+    assert result.stdout.strip() == str(on_path)
+
+    bundle = _fake_executable(home / "Applications/Visual Studio Code.app/Contents/Resources/app/bin/code")
+    result = run_bash(sourced("editor_find_cli vscode"), home, {"PATH": MINIMAL_PATH})
     assert result.stdout.strip() == str(bundle)
 
 
@@ -143,8 +156,17 @@ def test_ensure_json_setting_never_overrides_existing_value(home: Path) -> None:
     assert json.loads(path.read_text()) == {"ai.enabled": False}
 
 
+def extension_ids(*files: Path) -> list[str]:
+    return [
+        line.strip()
+        for f in files
+        for line in f.read_text().splitlines()
+        if line.strip() and not line.lstrip().startswith(("#", "-"))
+    ]
+
+
 def test_positron_local_settings_are_complete_and_idempotent(home: Path) -> None:
-    call = sourced(f'positron_ensure_local_settings "{EXTENSIONS_FILE}"; positron_settings_file')
+    call = sourced(f'editor_ensure_local_settings positron "{EXTENSIONS_FILE}"; editor_settings_file positron')
     first = run_bash(call, home)
     settings_path = Path(first.stdout.strip().splitlines()[-1])
     settings = json.loads(settings_path.read_text())
@@ -153,18 +175,92 @@ def test_positron_local_settings_are_complete_and_idempotent(home: Path) -> None
     assert settings["security.workspace.trust.enabled"] is False
     assert settings["ai.enabled"] is True
     assert settings["ai.mcp.enabled"] is True
-    expected = [
-        line.strip()
-        for line in EXTENSIONS_FILE.read_text().splitlines()
-        if line.strip() and not line.lstrip().startswith("#")
-    ]
+    assert settings["chat.disableAIFeatures"] is True
+    assert settings["github.copilot.enable"] == {"*": False}
+    expected = extension_ids(EXTENSIONS_FILE)
     assert settings["remoteSSH.defaultExtensions"] == expected
     assert "anthropic.claude-code" in expected
     assert "ty" not in " ".join(expected).split()
+    assert "hashicorp.terraform" not in expected
 
     before = settings_path.read_text()
     run_bash(call, home)
     assert settings_path.read_text() == before
+
+
+def test_vscode_local_settings_are_complete_and_idempotent(home: Path) -> None:
+    files = f'"{EXTENSIONS_FILE}" "{VSCODE_EXTENSIONS_FILE}"'
+    listed = run_bash(sourced(f'editor_extension_files vscode "{INFRA}"'), home).stdout.split()
+    assert listed == [str(EXTENSIONS_FILE), str(VSCODE_EXTENSIONS_FILE)]
+
+    call = sourced(f"editor_ensure_local_settings vscode {files}; editor_settings_file vscode")
+    first = run_bash(call, home)
+    settings_path = Path(first.stdout.strip().splitlines()[-1])
+    assert settings_path.parent.parent.name == "Code"
+    settings = json.loads(settings_path.read_text())
+
+    assert settings["security.workspace.trust.enabled"] is False
+    assert settings["chat.disableAIFeatures"] is True
+    assert settings["github.copilot.enable"] == {"*": False}
+    expected = extension_ids(EXTENSIONS_FILE, VSCODE_EXTENSIONS_FILE)
+    assert settings["remote.SSH.defaultExtensions"] == expected
+    # What Positron bundles is added for VS Code only.
+    assert "ms-python.python" in expected
+    assert "ms-python.python" not in extension_ids(EXTENSIONS_FILE)
+    # The Parquet viewer is VS Code only: Positron's own data viewer clashes with it.
+    assert "lucien-martijn.parquet-visualizer" in expected
+    # Positron-only keys stay out of VS Code.
+    for key in ("remoteSSH.transport", "remoteSSH.defaultExtensions", "ai.enabled", "ai.mcp.enabled"):
+        assert key not in settings
+
+    before = settings_path.read_text()
+    run_bash(call, home)
+    assert settings_path.read_text() == before
+
+
+def test_positron_drops_the_parquet_viewer(home: Path) -> None:
+    listed = run_bash(sourced(f'editor_extension_files positron "{INFRA}"'), home).stdout.split()
+    assert listed == [str(EXTENSIONS_FILE), str(POSITRON_EXTENSIONS_FILE)]
+    files = " ".join(f'"{f}"' for f in listed)
+    out = run_bash(sourced(f"extension_ids_words {files}; retired_extension_ids_words {files}"), home)
+    installed, retired = out.stdout.splitlines()
+    assert "lucien-martijn.parquet-visualizer" not in installed.split()
+    assert "lucien-martijn.parquet-visualizer" in retired.split()
+
+
+def test_retired_extensions_are_listed_separately(home: Path, tmp_path: Path) -> None:
+    ext_file = tmp_path / "ext.txt"
+    ext_file.write_text("# comment\na.keep\n\n-b.gone\n  - C.Gone  \n")
+    result = run_bash(
+        sourced(
+            f'extension_ids_words "{ext_file}"; retired_extension_ids_words "{ext_file}"; extension_ids_json "{ext_file}"'
+        ),
+        home,
+    )
+    assert result.stdout.splitlines() == ["a.keep", "b.gone C.Gone", '["a.keep"]']
+
+
+def test_retired_extensions_are_pruned_from_existing_default_extensions(home: Path) -> None:
+    settings_path = Path(run_bash(sourced("editor_settings_file positron"), home).stdout.strip())
+    settings_path.parent.mkdir(parents=True)
+    settings_path.write_text(
+        "{\n"
+        "  // mine\n"
+        '  "remoteSSH.defaultExtensions": ["tombi-toml.tombi","HashiCorp.Terraform","tomoki1207.pdf"],\n'
+        '  "editor.defaultFormatter": "hashicorp.terraform"\n'
+        "}\n"
+    )
+    first = run_bash(sourced(f'editor_ensure_local_settings positron "{EXTENSIONS_FILE}"'), home)
+    assert "Removed retired extensions" in first.stdout
+    text = settings_path.read_text()
+    assert '"remoteSSH.defaultExtensions": ["tombi-toml.tombi","tomoki1207.pdf"],' in text
+    # Only the defaultExtensions array is touched.
+    assert '"editor.defaultFormatter": "hashicorp.terraform"' in text
+    assert "// mine" in text
+
+    second = run_bash(sourced(f'editor_ensure_local_settings positron "{EXTENSIONS_FILE}"'), home)
+    assert "Removed retired extensions" not in second.stdout
+    assert settings_path.read_text() == text
 
 
 # ---------------------------------------------------------------------------
@@ -183,14 +279,20 @@ def remotes(tmp_path: Path) -> Path:
 def run_ensure(
     home: Path,
     remotes: Path,
-    editor: str = "cursor",
+    editor: str = "vscode",
     extra_env: dict[str, str] | None = None,
 ) -> subprocess.CompletedProcess[str]:
+    # A do-nothing `claude` keeps the CLI install step from fetching the real
+    # installer; tests that care pass their own PATH.
+    stub_bin = home.parent / "stub-bin"
+    if not (stub_bin / "claude").exists():
+        _fake_executable(stub_bin / "claude")
     env = {
         "WORKSPACE_GIT_BASE": f"file://{remotes}",
         "WORKSPACE_EDITOR": editor,
         "OLLAMA_URL": "http://127.0.0.1:9",
         "LOGIN_SHELL_OVERRIDE": "/usr/bin/zsh",
+        "PATH": f"{stub_bin}:{os.environ['PATH']}",
     }
     env.update(extra_env or {})
     return run_bash(f'bash "{ENSURE_WORKSPACE}"', home, env)
@@ -270,8 +372,8 @@ def test_second_run_changes_nothing(home: Path, remotes: Path) -> None:
     assert "Cloned" not in second.stdout
 
 
-def test_cursor_mode_skips_positron_only_steps(home: Path, remotes: Path) -> None:
-    run_ensure(home, remotes, editor="cursor")
+def test_vscode_mode_skips_positron_only_steps(home: Path, remotes: Path) -> None:
+    run_ensure(home, remotes, editor="vscode")
     assert not (home / ".positron-server").exists()
     assert not (home / ".claude").exists()
     assert not (home / ".continue").exists()
@@ -404,6 +506,78 @@ done
         assert f"--extensions-dir {home}/.positron-server/extensions" in call
 
 
+@pytest.mark.skipif(shutil.which("timeout") is None, reason="needs coreutils timeout")
+def test_positron_mode_uninstalls_only_installed_retired_extensions(
+    home: Path, remotes: Path, fake_bin: Path, fake_ollama: str, tmp_path: Path
+) -> None:
+    log = tmp_path / "uninstall.log"
+    _fake_executable(
+        home / ".positron-server/bin/abc123/bin/positron-server",
+        f"""#!/bin/sh
+for arg in "$@"; do
+  case "$arg" in
+    --list-extensions) printf 'tombi-toml.tombi\\nhashicorp.terraform\\n' ;;
+  esac
+done
+while [ $# -gt 0 ]; do
+  [ "$1" = "--uninstall-extension" ] && echo "$2" >> "{log}"
+  shift
+done
+""",
+    )
+    env = positron_env(fake_bin, fake_ollama)
+    env["WORKSPACE_EXTENSIONS"] = "tombi-toml.tombi"
+    env["WORKSPACE_RETIRED_EXTENSIONS"] = "HashiCorp.Terraform not.installed"
+    result = run_ensure(home, remotes, "positron", env)
+    assert result.returncode == 0
+    assert log.read_text().split() == ["HashiCorp.Terraform"]
+    assert "Uninstalled retired extension HashiCorp.Terraform" in result.stdout
+
+
+@pytest.mark.skipif(shutil.which("timeout") is None, reason="needs coreutils timeout")
+def test_vscode_mode_syncs_extensions_in_vscode_server_and_writes_continue(
+    home: Path, remotes: Path, fake_ollama: str, tmp_path: Path
+) -> None:
+    log = tmp_path / "vscode.log"
+    _fake_executable(
+        home / ".vscode-server/cli/servers/Stable-abc123/server/bin/code-server",
+        f"""#!/bin/sh
+echo "args=$*" >> "{log}.calls"
+for arg in "$@"; do
+  case "$arg" in
+    --list-extensions) printf 'ms-python.python\\nhashicorp.terraform\\n' ;;
+  esac
+done
+while [ $# -gt 0 ]; do
+  case "$1" in
+    --install-extension) echo "install $2" >> "{log}" ;;
+    --uninstall-extension) echo "uninstall $2" >> "{log}" ;;
+  esac
+  shift
+done
+""",
+    )
+    result = run_ensure(
+        home,
+        remotes,
+        "vscode",
+        {
+            "OLLAMA_URL": fake_ollama,
+            "WORKSPACE_EXTENSIONS": "ms-python.python quarto.quarto",
+            "WORKSPACE_RETIRED_EXTENSIONS": "hashicorp.terraform",
+        },
+    )
+    assert result.returncode == 0, result.stderr
+    assert log.read_text().splitlines() == ["install quarto.quarto", "uninstall hashicorp.terraform"]
+    assert "reload the VS Code window" in result.stdout
+    for call in Path(f"{log}.calls").read_text().splitlines():
+        assert f"--extensions-dir {home}/.vscode-server/extensions" in call
+    assert "model: qwen2.5-coder:3b" in (home / ".continue/config.yaml").read_text()
+    # Positron-only steps are skipped.
+    assert not (home / ".claude").exists()
+    assert not (home / ".positron-server").exists()
+
+
 def test_continue_stub_written_by_the_extension_is_replaced(
     home: Path, remotes: Path, fake_bin: Path, fake_ollama: str
 ) -> None:
@@ -461,3 +635,10 @@ def test_dev_login_help(home: Path) -> None:
     result = run_dev_login(home, "--help")
     assert result.returncode == 0
     assert "--editor" in result.stdout
+    assert "default: positron" in result.stdout
+
+
+def test_dev_login_defaults_to_positron() -> None:
+    script = (INFRA / "dev-login.sh").read_text()
+    assert 'EDITOR_CHOICE="${DEV_LOGIN_EDITOR:-positron}"' in script
+    assert 'EDITOR_CHOICE="${WORKSPACE_EDITOR:-positron}"' in ENSURE_WORKSPACE.read_text()
