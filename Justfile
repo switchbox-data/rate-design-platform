@@ -122,9 +122,9 @@ dev-teardown: _terraform
 dev-teardown-all: _terraform
     bash infra/dev-teardown-all.sh
 
-# User login (run by any authorized user)
-dev-login: aws
-    bash infra/dev-login.sh
+# User login (run by any authorized user); pass `--editor positron` to open Positron instead of Cursor
+dev-login *args: aws
+    bash infra/dev-login.sh {{ args }}
 
 # Start a stopped EC2 instance (e.g. after auto-idle stop)
 dev-start: aws
