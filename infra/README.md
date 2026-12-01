@@ -82,7 +82,7 @@ Positron 2026.10+ has an experimental built-in [MCP server](https://positron.pos
 1. `ai.enabled` and `ai.mcp.enabled` are turned on (Positron starts the server only when both are on).
 2. The `claude` CLI is installed to `~/.local/bin` (Positron's own registration step shells out to it).
 3. The server is registered once at **user scope** (`claude mcp add --scope user positron -- /bin/sh <launcher>`). Positron's own auto-registration is per directory (the workspace's first folder), so it would not be visible to Claude Code started from `reports2` or the inbox. The launcher lives at a stable path and picks the right Positron workspace from Claude Code's working directory, so it survives Positron upgrades.
-4. `~/.claude/CLAUDE.md` tells Claude Code to read a repo's `AGENTS.md` (Claude Code does not load it by itself) and to prefer the Positron tools.
+4. `~/.claude/CLAUDE.md` tells Claude Code to prefer the Positron tools. Repo conventions are not duplicated there: each repo's `CLAUDE.md` is a symlink to its `AGENTS.md` (as in `reports2`), which Claude Code loads on its own.
 
 The one manual step per user: open the Claude Code sidebar in Positron and sign in with your Claude account. The agent can run code in your live console, so keep Claude Code's tool permission prompts on for `mcp__positron__execute_code` and `evaluate_code`.
 

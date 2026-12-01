@@ -125,8 +125,6 @@ infra/.terraform.lock.hcl
 .gspread_authorized_user.json
 utils/pre/update_sheet_formulas.py
 
-CLAUDE.md
-
 dev_plots/
 run_logs/
 utils/pre/tou_window/*.csv

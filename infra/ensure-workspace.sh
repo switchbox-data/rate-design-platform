@@ -198,11 +198,11 @@ CLAUDE_MD="$HOME/.claude/CLAUDE.md"
 if [ ! -e "$CLAUDE_MD" ]; then
   mkdir -p "$HOME/.claude"
   cat >"$CLAUDE_MD" <<'MD'
-# Positron and project conventions
+# Positron conventions
 
-- If the project root has an `AGENTS.md`, read it first. It holds the repo's
-  conventions (Just recipes, `uv run python`, polars style, writing rules), and
-  Claude Code does not load it on its own.
+Repo-specific conventions live in each repo's `AGENTS.md`, which its `CLAUDE.md`
+symlinks to, so Claude Code loads them automatically.
+
 - In Positron, check the `positron` MCP tools before writing code that touches
   data. `list_sessions` shows the live Python/R sessions. `evaluate_code` inspects
   objects (DataFrame schema, `.head()`, row counts) without adding to the

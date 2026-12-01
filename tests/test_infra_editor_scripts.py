@@ -334,7 +334,7 @@ def test_positron_mode_sets_zsh_registers_mcp_and_writes_configs(
     assert "Positron MCP/positron-mcp" in registration
 
     claude_md = (home / ".claude/CLAUDE.md").read_text()
-    assert "AGENTS.md" in claude_md
+    assert "symlinks to" in claude_md  # points at the repo files rather than duplicating them
     assert "evaluate_code" in claude_md
 
     continue_config = (home / ".continue/config.yaml").read_text()
