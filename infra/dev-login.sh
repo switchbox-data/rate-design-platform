@@ -2,8 +2,8 @@
 set -euo pipefail
 
 # User login (run by any authorized user). Run from repo root:
-#   infra/dev-login.sh [--editor vscode|positron]
-# or, normally, `just dev-login [--editor positron]`.
+#   infra/dev-login.sh [--editor positron|vscode]
+# or, normally, `just dev-login [--editor vscode]`.
 
 # Resolve script dir (infra/) for first-login.sh path
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
@@ -11,8 +11,8 @@ REPO_ROOT="$(cd "$SCRIPT_DIR/.." && pwd)"
 # shellcheck source=lib/editor.sh
 source "$SCRIPT_DIR/lib/editor.sh"
 
-# Editor to open: --editor flag, else $DEV_LOGIN_EDITOR, else VS Code.
-EDITOR_CHOICE="${DEV_LOGIN_EDITOR:-vscode}"
+# Editor to open: --editor flag, else $DEV_LOGIN_EDITOR, else Positron.
+EDITOR_CHOICE="${DEV_LOGIN_EDITOR:-positron}"
 while [ $# -gt 0 ]; do
   case "$1" in
   --editor)
@@ -24,8 +24,8 @@ while [ $# -gt 0 ]; do
     shift
     ;;
   -h | --help)
-    echo "Usage: just dev-login [--editor vscode|positron]"
-    echo "  --editor   Editor to open on the dev server (default: vscode,"
+    echo "Usage: just dev-login [--editor positron|vscode]"
+    echo "  --editor   Editor to open on the dev server (default: positron,"
     echo "             or \$DEV_LOGIN_EDITOR)."
     exit 0
     ;;
@@ -36,7 +36,7 @@ while [ $# -gt 0 ]; do
   esac
 done
 if ! editor_validate "$EDITOR_CHOICE"; then
-  echo "❌ Unknown editor '$EDITOR_CHOICE'. Use: vscode or positron." >&2
+  echo "❌ Unknown editor '$EDITOR_CHOICE'. Use: positron or vscode." >&2
   exit 1
 fi
 

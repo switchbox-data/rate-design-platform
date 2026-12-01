@@ -17,7 +17,7 @@
 #   6. point Continue (local Tab autocomplete) at the server's Ollama
 #
 # Inputs (environment):
-#   WORKSPACE_EDITOR      vscode | positron (default vscode)
+#   WORKSPACE_EDITOR      positron | vscode (default positron)
 #   WORKSPACE_EXTENSIONS  space-separated extension IDs to ensure
 #   WORKSPACE_RETIRED_EXTENSIONS  space-separated extension IDs to uninstall
 #   WORKSPACE_GIT_BASE    git URL prefix; repos are <base>/<name>.git
@@ -27,7 +27,7 @@
 
 set -uo pipefail
 
-EDITOR_CHOICE="${WORKSPACE_EDITOR:-vscode}"
+EDITOR_CHOICE="${WORKSPACE_EDITOR:-positron}"
 EXTENSIONS="${WORKSPACE_EXTENSIONS:-}"
 RETIRED_EXTENSIONS="${WORKSPACE_RETIRED_EXTENSIONS:-}"
 GIT_BASE="${WORKSPACE_GIT_BASE:-https://github.com/switchbox-data}"

@@ -622,3 +622,10 @@ def test_dev_login_help(home: Path) -> None:
     result = run_dev_login(home, "--help")
     assert result.returncode == 0
     assert "--editor" in result.stdout
+    assert "default: positron" in result.stdout
+
+
+def test_dev_login_defaults_to_positron() -> None:
+    script = (INFRA / "dev-login.sh").read_text()
+    assert 'EDITOR_CHOICE="${DEV_LOGIN_EDITOR:-positron}"' in script
+    assert 'EDITOR_CHOICE="${WORKSPACE_EDITOR:-positron}"' in ENSURE_WORKSPACE.read_text()

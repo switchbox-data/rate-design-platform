@@ -59,11 +59,11 @@ This will:
 
 #### Choosing an editor
 
-The editor defaults to VS Code. Pass `--editor` to use Positron instead, or set `DEV_LOGIN_EDITOR` to change your default:
+The editor defaults to Positron. Pass `--editor` to use VS Code instead, or set `DEV_LOGIN_EDITOR` to change your default:
 
 ```bash
-just dev-login --editor positron
-DEV_LOGIN_EDITOR=positron just dev-login
+just dev-login --editor vscode
+DEV_LOGIN_EDITOR=vscode just dev-login
 ```
 
 The editor's CLI is found on `PATH` (`code` for VS Code, `positron` for Positron), then inside the app bundle (`/Applications/Visual Studio Code.app/...` or `/Applications/Positron.app/...`), so there is no "install shell command" step. Set `VSCODE_BIN` or `POSITRON_BIN` to point at a launcher elsewhere. For VS Code, login also installs the Remote - SSH extension locally if it is missing (Positron has it built in).
@@ -181,7 +181,7 @@ Users need AWS SSO access to the account. Their Linux account is created automat
 - `outputs.tf` - Terraform outputs (instance ID, IPs, etc.)
 - `user-data.sh` - Bootstrap script that runs on instance startup
 - `dev-setup.sh` - Admin script to provision/update the instance
-- `dev-login.sh` - User login script (auto-starts stopped instances; `--editor vscode|positron`)
+- `dev-login.sh` - User login script (auto-starts stopped instances; `--editor positron|vscode`)
 - `lib/editor.sh` - Laptop-side helpers for `dev-login.sh`: editor CLI discovery and Positron settings
 - `ensure-workspace.sh` - Runs on the server at login: repos, inbox, workspace file, and Positron extras
 - `editor-extensions.txt` - Extensions every VS Code and Positron user gets
