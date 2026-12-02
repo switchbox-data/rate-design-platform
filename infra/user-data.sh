@@ -50,7 +50,6 @@ apt-get install -y \
   unzip \
   s3fs \
   e2fsprogs \
-  gh \
   librsvg2-bin \
   libreoffice-writer \
   fonts-liberation \
@@ -65,6 +64,18 @@ echo "deb [arch=amd64 signed-by=/usr/share/keyrings/google-chrome.gpg] https://d
   >/etc/apt/sources.list.d/google-chrome.list
 apt-get update
 apt-get install -y google-chrome-stable
+
+# GitHub CLI from GitHub's official apt repo. Ubuntu's own `gh` package is years old
+# (2.4.0 on 22.04): `gh pr edit` fails against current GitHub APIs. Sync with the
+# dev-setup.sh SSM block, which upgrades existing instances the same way.
+mkdir -p /etc/apt/keyrings
+curl -fsSL https://cli.github.com/packages/githubcli-archive-keyring.gpg \
+  -o /etc/apt/keyrings/githubcli-archive-keyring.gpg
+chmod go+r /etc/apt/keyrings/githubcli-archive-keyring.gpg
+echo "deb [arch=$(dpkg --print-architecture) signed-by=/etc/apt/keyrings/githubcli-archive-keyring.gpg] https://cli.github.com/packages stable main" \
+  >/etc/apt/sources.list.d/github-cli.list
+apt-get update
+apt-get install -y gh
 
 # Quarto (manuscript / report renders; e.g. reports2). Pin version; sync with dev-setup.sh SSM block.
 QUARTO_VERSION="1.9.36"

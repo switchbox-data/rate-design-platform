@@ -34,7 +34,7 @@ This will:
 - Create the EC2 instance
 - Set up the EBS volume and S3 mount
 - Install system dependencies (including **Quarto** for manuscript-style reports and headless **LibreOffice Writer** for checking Word output as PDF)
-- Install `just`, `uv`, `gh`, AWS CLI, Quarto and LibreOffice on the instance via SSM (idempotent; this is how an existing instance gets tools added to `user-data.sh` later)
+- Install `just`, `uv`, `gh`, AWS CLI, Quarto and LibreOffice on the instance via SSM (idempotent; this is how an existing instance gets tools added to `user-data.sh` later). `gh` comes from GitHub's official apt repo, not Ubuntu's (years out of date); this step upgrades existing instances to it
 - Install Ollama and the local autocomplete model via SSM (`install-ollama.sh`; idempotent)
 - Create a CloudWatch alarm to auto-stop the instance after idle period
 
@@ -193,6 +193,7 @@ Users need AWS SSO access to the account. Their Linux account is created automat
 - `dev-teardown-all.sh` - Destroy everything including data volume
 - `create-volume.sh` - One-time EBS volume creation
 - `first-login.sh` - First-login setup (gh auth + uv sync)
+- `install-editor-extension.sh` - Runs on the box on every `just dev-login`: installs/refreshes the reports2 SB Quarto preview extension into Positron (no-op if current or reports2 not cloned; a brand-new user gets it on their second login, after Positron's server first exists)
 - `install-terraform.sh` - Terraform installer (dependency)
 
 ## Troubleshooting
