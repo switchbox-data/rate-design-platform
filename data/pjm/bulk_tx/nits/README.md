@@ -55,12 +55,13 @@ Checks:
 
 ## Data coverage
 
-**Current:** 2021-2025 (40 rows: 4 zones × 2 periods × 5 years)
+**Current:** 2021-2026 (48 rows: 4 zones × 2 periods × 6 years)
 
 **Source quality:**
 
 - **2021-2023**: High confidence, extracted directly from PJM PDFs
 - **2024-2025**: High confidence, Jan from CAPS Handbook, Jun from PJM PDFs / ETCC table
+- **2026**: High confidence, extracted directly from PJM PDFs (the January PDF is named `...-january-2026.pdf`)
 
 **Historical (2018-2020):** PJM PDFs no longer accessible. Use ETCC historical table + inference if needed for pre-2021 BAT runs.
 

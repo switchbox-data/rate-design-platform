@@ -62,3 +62,11 @@ year,effective_date,zone,nits_rate_mw_yr,nits_rate_kw_yr,source_url
 2025,2025-06-01,BGE,59070.00,59.07,https://www.pjm.com/-/media/DotCom/markets-ops/settlements/network-integration-trans-service-june-2025.pdf
 2025,2025-06-01,DPL,65833.00,65.83,https://www.pjm.com/-/media/DotCom/markets-ops/settlements/network-integration-trans-service-june-2025.pdf
 2025,2025-06-01,PEPCO,60516.97,60.52,https://www.pjm.com/-/media/DotCom/markets-ops/settlements/network-integration-trans-service-june-2025.pdf
+2026,2026-01-01,APS,28519.21,28.52,https://www.pjm.com/-/media/DotCom/markets-ops/settlements/network-integration-trans-service-january-2026.pdf
+2026,2026-01-01,BGE,59070.00,59.07,https://www.pjm.com/-/media/DotCom/markets-ops/settlements/network-integration-trans-service-january-2026.pdf
+2026,2026-01-01,DPL,65833.00,65.83,https://www.pjm.com/-/media/DotCom/markets-ops/settlements/network-integration-trans-service-january-2026.pdf
+2026,2026-01-01,PEPCO,60584.36,60.58,https://www.pjm.com/-/media/DotCom/markets-ops/settlements/network-integration-trans-service-january-2026.pdf
+2026,2026-06-01,APS,28519.21,28.52,https://www.pjm.com/-/media/DotCom/markets-ops/settlements/network-integration-trans-service-june-2026.pdf
+2026,2026-06-01,BGE,56999.00,57.00,https://www.pjm.com/-/media/DotCom/markets-ops/settlements/network-integration-trans-service-june-2026.pdf
+2026,2026-06-01,DPL,67517.00,67.52,https://www.pjm.com/-/media/DotCom/markets-ops/settlements/network-integration-trans-service-june-2026.pdf
+2026,2026-06-01,PEPCO,60491.36,60.49,https://www.pjm.com/-/media/DotCom/markets-ops/settlements/network-integration-trans-service-june-2026.pdf

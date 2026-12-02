@@ -1,6 +1,6 @@
 # Marginal-cost methods
 
-Read one row, then open that file. This page names the allocation and where its inputs are chosen. The linked writeup holds the formula.
+Read one row, then open that file. This page names the allocation and where its inputs are chosen. The linked writeup holds the formula. What a given project finally chose for each component is recorded under `context/decisions/<project>/marginal_costs/` (for example [2026 MD bulk transmission](../../decisions/2026_md_hp_rates/marginal_costs/bulk_transmission.md)).
 
 ## Allocation methods
 

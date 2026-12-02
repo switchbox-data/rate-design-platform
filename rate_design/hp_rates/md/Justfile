@@ -328,7 +328,7 @@ create-supply-energy-mc-full-backfill *extra_args:
 #
 # Uses NITS rates from data/pjm/bulk_tx/nits/nits_rates.csv and PJM-native
 # hourly demand from s3://data.sb/pjm/hourly_demand/utilities/.
-# Years with NITS data: 2021-2025.
+# Years with NITS data: 2021-2026.
 # =============================================================================
 
 pjm_bulk_tx_utilities := "bge dpl pepco poted smeco choptank somerset_rec hagerstown_muni easton_muni berlin_muni"
