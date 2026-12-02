@@ -710,6 +710,20 @@ else
 fi
 echo ""
 
+# Install/refresh the SB Quarto preview extension (reports2) into the server-side
+# Positron. Runs every login after the editor is launched, so the server exists on all
+# but a user's very first login; the script is a no-op when already current or when
+# reports2 is not cloned. Non-fatal.
+if [ "$SSH_TEST_SUCCESS" = true ]; then
+  INSTALL_EXT_SCRIPT="$SCRIPT_DIR/install-editor-extension.sh"
+  if [ -f "$INSTALL_EXT_SCRIPT" ]; then
+    echo "🧩 Checking the SB Quarto editor extension..."
+    ssh -o BatchMode=yes rate-design-platform 'bash -s' <"$INSTALL_EXT_SCRIPT" ||
+      echo "   ⚠️  Could not check the SB Quarto extension (non-fatal)"
+    echo ""
+  fi
+fi
+
 # Open interactive SSM session
 echo "Opening interactive session..."
 echo "   (Press Ctrl+D to exit)"
