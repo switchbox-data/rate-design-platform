@@ -113,6 +113,39 @@ for i in {1..60}; do
   sleep 2
 done
 
+# Idle auto-stop (stops the instance after idle_minutes with no SSH/SSM sessions
+# and low CPU). Pushed as a base64 script so it is the same
+# install-idle-shutdown.sh that user-data.sh embeds; this is how an existing
+# instance gets it, since Terraform ignores user-data changes on a live instance.
+IDLE_MINUTES=$(terraform output -raw idle_minutes)
+IDLE_CPU_THRESHOLD=$(terraform output -raw idle_cpu_threshold)
+echo "💤 Installing idle auto-stop ($IDLE_MINUTES min with no sessions and CPU under $IDLE_CPU_THRESHOLD%)..."
+IDLE_B64=$(base64 <"$SCRIPT_DIR/install-idle-shutdown.sh" | tr -d '\n')
+IDLE_CMD_ID=$(aws ssm send-command \
+  --instance-ids "$INSTANCE_ID" \
+  --document-name "AWS-RunShellScript" \
+  --parameters "commands=[\"echo $IDLE_B64 | base64 -d | IDLE_MINUTES=$IDLE_MINUTES IDLE_CPU_THRESHOLD=$IDLE_CPU_THRESHOLD bash\"]" \
+  --query 'Command.CommandId' \
+  --output text 2>/dev/null || echo "")
+IDLE_STATUS="unknown"
+if [ -n "$IDLE_CMD_ID" ]; then
+  for _ in {1..30}; do
+    IDLE_STATUS=$(aws ssm get-command-invocation \
+      --command-id "$IDLE_CMD_ID" \
+      --instance-id "$INSTANCE_ID" \
+      --query 'Status' \
+      --output text 2>/dev/null || echo "InProgress")
+    [ "$IDLE_STATUS" = "InProgress" ] || [ "$IDLE_STATUS" = "Pending" ] || break
+    sleep 2
+  done
+fi
+if [ "$IDLE_STATUS" = "Success" ]; then
+  echo "   ✅ Idle auto-stop installed"
+else
+  echo "   ⚠️  Idle auto-stop install did not finish (status: $IDLE_STATUS); re-run 'just dev-setup' to retry"
+fi
+echo
+
 # Ollama + local autocomplete model (used by Continue in Positron). Pushed as a
 # base64 script so it is the same install-ollama.sh that user-data.sh embeds.
 echo "🧠 Installing Ollama and the local autocomplete model (can take several minutes)..."

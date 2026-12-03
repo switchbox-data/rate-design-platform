@@ -65,13 +65,13 @@ variable "project_name" {
 }
 
 variable "idle_cpu_threshold" {
-  description = "CPU utilization (%) below which the instance is considered idle"
+  description = "Whole-machine CPU utilization (%) at or above which the instance counts as active even with no SSH/SSM sessions (e.g. jobs left running in tmux)"
   type        = number
   default     = 5
 }
 
 variable "idle_minutes" {
-  description = "Minutes of sustained idle CPU before the instance is auto-stopped"
+  description = "Minutes with no SSH/SSM sessions and CPU below idle_cpu_threshold before the instance stops itself"
   type        = number
   default     = 120
 }

@@ -11,7 +11,7 @@ The infrastructure includes:
 - S3 bucket mount (`s3://data.sb/` mounted at `/data.sb/`) for large data files
 - IAM roles and security groups for secure access
 - Automatic user account creation based on AWS IAM identity
-- CloudWatch alarm to auto-stop the instance after sustained idle CPU
+- Idle auto-stop: the instance stops itself after 2 hours with no SSH/SSM sessions and low CPU
 
 ## Quick Start
 
@@ -35,8 +35,8 @@ This will:
 - Set up the EBS volume and S3 mount
 - Install system dependencies (including **Quarto** for manuscript-style reports and headless **LibreOffice Writer** for checking Word output as PDF)
 - Install `just`, `uv`, `gh`, AWS CLI, Quarto and LibreOffice on the instance via SSM (idempotent; this is how an existing instance gets tools added to `user-data.sh` later). `gh` comes from GitHub's official apt repo, not Ubuntu's (years out of date); this step upgrades existing instances to it
+- Install the idle auto-stop check via SSM (`install-idle-shutdown.sh`; idempotent)
 - Install Ollama and the local autocomplete model via SSM (`install-ollama.sh`; idempotent)
-- Create a CloudWatch alarm to auto-stop the instance after idle period
 
 ### User Login
 
@@ -49,7 +49,7 @@ just dev-login
 This will:
 
 - Authenticate via AWS SSO
-- Auto-start the instance if it was stopped (e.g. by the idle alarm)
+- Auto-start the instance if it was stopped (e.g. by the idle auto-stop)
 - Create your Linux user account (if first time)
 - Clone the repository to `~/rate-design-platform/`
 - Install Python dependencies with `uv sync`
@@ -125,20 +125,28 @@ Edit `variables.tf` to customize:
 - `ebs_volume_size` - EBS volume size in GB (default: 500)
 - `aws_region` - AWS region (default: `us-west-2`)
 - `s3_bucket_name` - S3 bucket to mount (default: `data.sb`)
-- `idle_cpu_threshold` - CPU % below which the instance is considered idle (default: 5)
-- `idle_minutes` - Minutes of idle CPU before auto-stop (default: 120)
+- `idle_cpu_threshold` - Whole-machine CPU % that counts as activity when no one is connected (default: 5)
+- `idle_minutes` - Minutes without activity before auto-stop (default: 120)
 
 ## Auto-Stop on Idle
 
-A CloudWatch alarm monitors CPU utilization. When CPU stays below `idle_cpu_threshold` (default 5%) for `idle_minutes` (default 120 min / 2 hours), the instance is automatically stopped to save costs.
+A systemd timer on the instance (`idle-shutdown.timer`, installed by `install-idle-shutdown.sh`) checks every minute whether anyone is using it. The instance counts as **active** while any of these is true:
 
-**This does not affect long-running jobs.** CAIRO runs, data processing, and other compute-heavy tasks keep CPU well above the threshold and prevent the alarm from firing. The alarm only triggers after sustained inactivity (e.g. everyone has disconnected and nothing is running).
+- Someone is connected over SSH: Positron or VS Code Remote SSH (so editing, the terminal and Claude Code in the editor all count), or a plain `ssh rate-design-platform`
+- Someone has an SSM session open, such as the `just dev-login` terminal
+- Whole-machine CPU is at or above `idle_cpu_threshold` (default 5%), such as a CAIRO run left going in tmux after everyone disconnected
 
-To tune the idle behavior, override the variables in a `terraform.tfvars` file or pass `-var` to `terraform apply`:
+After `idle_minutes` (default 120) with none of these, the instance powers itself off, which stops it on EC2. A laptop that sleeps or closes drops its SSH connection within about 10 minutes (sshd keepalives), so the clock starts soon after people walk away. The flip side is that an editor left connected on an awake laptop keeps the instance running. The idle clock resets on every boot, so a freshly started instance always gets the full `idle_minutes`.
 
-```bash
-# Stop after 3 hours instead of 2
-terraform apply -var="idle_minutes=180"
+This replaced a CloudWatch alarm on CPU alone. Editing and Claude Code use well under 5% of the machine, so the alarm stopped the instance mid-session, and then again within minutes of each restart, because CloudWatch kept counting the low-CPU datapoints from before the stop.
+
+To see the check on the instance: `systemctl list-timers idle-shutdown.timer` and `journalctl -u idle-shutdown` (it logs each idle minute; it stays quiet while the instance is active).
+
+To tune it, set the variables in `infra/terraform.tfvars` (git-ignored), then run `just dev-setup`, which applies Terraform and pushes the new values to the running instance. A one-off `terraform apply -var=...` would be undone by the next `just dev-setup`.
+
+```hcl
+# infra/terraform.tfvars: stop after 3 hours instead of 2
+idle_minutes = 180
 ```
 
 When the instance is stopped:
@@ -176,10 +184,11 @@ Users need AWS SSO access to the account. Their Linux account is created automat
 
 ## Files
 
-- `main.tf` - Main infrastructure (EC2, EBS, IAM, security groups, CloudWatch alarm)
+- `main.tf` - Main infrastructure (EC2, EBS, IAM, security groups)
 - `variables.tf` - Configuration variables
 - `outputs.tf` - Terraform outputs (instance ID, IPs, etc.)
 - `user-data.sh` - Bootstrap script that runs on instance startup
+- `install-idle-shutdown.sh` - Idle auto-stop check (embedded in `user-data.sh`, pushed by `dev-setup.sh`)
 - `dev-setup.sh` - Admin script to provision/update the instance
 - `dev-login.sh` - User login script (auto-starts stopped instances; `--editor positron|vscode`)
 - `lib/editor.sh` - Laptop-side helpers for `dev-login.sh`: editor CLI discovery and Positron settings

@@ -432,6 +432,17 @@ SERVICE_SCRIPT
 systemctl enable resize-root-fs.service
 systemctl start resize-root-fs.service
 
+# Idle auto-stop: the instance powers itself off (EC2 stops it) after
+# idle_minutes with no SSH/SSM sessions and low CPU. The installer is embedded
+# from infra/install-idle-shutdown.sh by Terraform (same script `just dev-setup`
+# pushes to an existing instance).
+cat >/usr/local/sbin/install-idle-shutdown.sh <<'IDLE_SHUTDOWN_INSTALL_SCRIPT'
+${idle_shutdown_install_script}
+IDLE_SHUTDOWN_INSTALL_SCRIPT
+chmod +x /usr/local/sbin/install-idle-shutdown.sh
+IDLE_MINUTES=${idle_minutes} IDLE_CPU_THRESHOLD=${idle_cpu_threshold} \
+  /usr/local/sbin/install-idle-shutdown.sh || echo "WARNING: idle auto-stop install failed; re-run 'just dev-setup' to retry"
+
 # Ollama + local autocomplete model for Continue in Positron. The installer is
 # embedded from infra/install-ollama.sh by Terraform (same script `just
 # dev-setup` pushes to an existing instance). Non-fatal: a failure here must not
