@@ -8,6 +8,7 @@ values sourced from PJM's published documents.
 
 Related docs:
 
+- `context/decisions/2026_md_hp_rates/marginal_costs/bulk_transmission.md` — what the 2026 MD heat pump rates project uses, with the 2025 outputs for each zone
 - `context/methods/marginal_costs/top_n_load_share_allocation.md` — the peak N load hours (PCAF load-share) formula used in Step 3
 - `context/domain/marginal_costs/pjm_supply_capacity_marginal_cost.md` — PJM capacity (RPM/5-CP); **do not conflate with bulk TX**
 - `context/methods/marginal_costs/ny_bulk_transmission_marginal_cost.md` — NY approach (OATT ATRR proxy, same method)
@@ -573,14 +574,15 @@ hardcoded) was chosen because:
 
 ## Plan of next actions
 
-### 1 — NITS reference data (DONE for 2021-2025)
+### 1 — NITS reference data (DONE for 2021-2026)
 
 - [x] 2021–2025 rates extracted for all 4 zones (Jan + Jun) from PJM PDFs and CAPS Handbook
+- [x] 2026 rates added from PJM PDFs (`sources/nits_2026.md`); not yet used by any 8760
 - [x] Source markdown intermediates committed at `data/pjm/bulk_tx/nits/sources/nits_{year}.md`
 - [x] `convert_nits_md_to_csv.py` and `just convert` recipe added; `nits_rates.csv` generated
       deterministically from the source intermediates
-- [x] Validator (`validate_nits_rates.py` / `just validate`) passing for 40 rows
-      (4 zones × 2 periods × 5 years)
+- [x] Validator (`validate_nits_rates.py` / `just validate`) passing for 48 rows
+      (4 zones × 2 periods × 6 years)
 - [ ] Historical rates (2018–2020): retrieve from alternative sources when needed for pre-2021
       BAT runs. PJM PDFs for these years are no longer accessible (404); ETCC historical table
       + inference can be used if needed. Add one `sources/nits_{year}.md` per year; re-run
