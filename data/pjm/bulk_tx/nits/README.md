@@ -96,9 +96,9 @@ Compare:
 
 ## Adding a new year
 
-1. Fetch PDFs: `just fetch YEARS="2026"`
-2. Create `sources/nits_2026.md` from the PDFs (transcribe Jan and Jun tables)
-3. Add 8 rows to `nits_rates.csv` (4 zones × 2 periods)
+1. Fetch PDFs: `just fetch YEARS="2027"`. If the script prints "Not a PDF" for January, PJM has used a different file name. `fetch_nits_pdfs.py` requests `...network-integration-trans-service-jan-{year}.pdf`, which matched 2025, but the 2026 January PDF is `...-january-2026.pdf`. Find the PDF from the PJM NITS postings page (see References) and download it into `_local_pdfs/` by hand.
+2. Create `sources/nits_{year}.md` from the PDFs (transcribe Jan and Jun tables), using the URL of the PDF you actually read
+3. Regenerate `nits_rates.csv` from the markdown sources: `just convert` (adds 8 rows: 4 zones × 2 periods)
 4. Run `just validate` to verify
 5. Commit all files (markdown source, updated CSV)
 

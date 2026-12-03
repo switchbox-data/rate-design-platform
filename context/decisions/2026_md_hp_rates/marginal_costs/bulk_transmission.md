@@ -12,7 +12,7 @@ What the 2026 Maryland heat pump rates project uses for the bulk transmission ma
 | Dollar year     | 2025                                                                                                                      |
 | Load year       | 2025 (`BULK_TX_LOAD_YEAR` in `rate_design/hp_rates/md/state.env`)                                                         |
 | Output          | `s3://data.sb/switchbox/marginal_costs/md/bulk_tx/utility={utility}/year=2025/data.parquet`, column `bulk_tx_cost_enduse` |
-| Utilities built | All ten Maryland slugs in the `bulk_tx` block of `allocation.yaml`; BAT runs currently use `bge`                          |
+| Utilities built | All ten Maryland slugs in the `bulk_tx` block of `allocation.yaml`; CAIRO runs currently use `bge`                        |
 
 ## Annual `$/kW-yr`: blended NITS rate
 
