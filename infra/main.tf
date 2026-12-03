@@ -218,7 +218,10 @@ locals {
     s3_bucket_name = var.s3_bucket_name
     s3_mount_path  = var.s3_mount_path
     # Embedded verbatim so first boot and `just dev-setup` run the same installer.
-    ollama_install_script = file("${path.module}/install-ollama.sh")
+    ollama_install_script        = file("${path.module}/install-ollama.sh")
+    idle_shutdown_install_script = file("${path.module}/install-idle-shutdown.sh")
+    idle_minutes                 = var.idle_minutes
+    idle_cpu_threshold           = var.idle_cpu_threshold
   })
 }
 
@@ -263,29 +266,6 @@ resource "aws_volume_attachment" "data" {
   instance_id = aws_instance.main.id
 }
 
-# Auto-stop instance after sustained idle CPU (saves cost when no one is using it).
-# Long-running jobs (CAIRO, data processing) keep CPU above the threshold and
-# prevent the alarm from firing.
-resource "aws_cloudwatch_metric_alarm" "idle_stop" {
-  alarm_name          = "${var.project_name}-idle-stop"
-  alarm_description   = "Stop instance after ${var.idle_minutes} min of CPU below ${var.idle_cpu_threshold}%"
-  comparison_operator = "LessThanThreshold"
-  evaluation_periods  = var.idle_minutes / 5
-  datapoints_to_alarm = var.idle_minutes / 5
-  treat_missing_data  = "notBreaching"
-  metric_name         = "CPUUtilization"
-  namespace           = "AWS/EC2"
-  period              = 300
-  statistic           = "Average"
-  threshold           = var.idle_cpu_threshold
-  alarm_actions       = ["arn:aws:automate:${var.aws_region}:ec2:stop"]
-
-  dimensions = {
-    InstanceId = aws_instance.main.id
-  }
-
-  tags = {
-    Name    = "${var.project_name}-idle-stop"
-    Project = var.project_name
-  }
-}
+# Idle auto-stop runs on the instance itself (install-idle-shutdown.sh, a systemd
+# timer), not as a CloudWatch alarm: it counts SSH and SSM sessions as activity,
+# which CPU metrics cannot see. Tuned by var.idle_minutes and var.idle_cpu_threshold.

@@ -32,3 +32,14 @@ output "connection_info" {
     availability_zone = aws_instance.main.availability_zone
   }
 }
+
+# Read by dev-setup.sh to configure the on-instance idle auto-stop.
+output "idle_minutes" {
+  description = "Minutes without activity before the instance stops itself"
+  value       = var.idle_minutes
+}
+
+output "idle_cpu_threshold" {
+  description = "Whole-machine CPU % that counts as activity"
+  value       = var.idle_cpu_threshold
+}
