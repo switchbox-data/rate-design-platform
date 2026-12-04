@@ -5,6 +5,7 @@ from __future__ import annotations
 
 from pathlib import Path
 
+import numpy as np
 import pandas as pd
 import pytest
 
@@ -527,3 +528,76 @@ def test_vectorized_billing_style_none_with_sell_rate(sample_filepaths):
         check_exact=False,
         rtol=1e-4,
     )
+
+
+# ---------------------------------------------------------------------------
+# billing_kwh_8760 timestamp time zone (RDP-290)
+# ---------------------------------------------------------------------------
+
+
+def _synthetic_elec_load(bldg_ids: list[int], tz: str | None = "EST") -> pd.DataFrame:
+    """Build a ``[bldg_id, time]`` load frame shaped like CAIRO's (EST index by default)."""
+    times = pd.date_range("2025-01-01", periods=8760, freq="h", tz=tz)
+    mi = pd.MultiIndex.from_product([bldg_ids, times], names=["bldg_id", "time"])
+    load = np.random.default_rng(0).uniform(0.5, 3.0, len(mi))
+    return pd.DataFrame({"load_data": load, "electricity_net": load - 1.0}, index=mi)
+
+
+def test_billing_kwh_8760_timestamp_is_tz_aware_est(tmp_path):
+    """The written 8760 keeps the CAIRO index's zone; instants match the old naive UTC."""
+    import polars as pl
+    import pyarrow as pa
+    import pyarrow.parquet as pq
+
+    from utils.mid.patches import prepare_billing_kwh, write_billing_kwh
+
+    bldg_ids = [101, 202, 303]
+    elec_load = _synthetic_elec_load(bldg_ids)
+    write_billing_kwh(tmp_path, prepare_billing_kwh(elec_load, target_year=2025))
+    path = tmp_path / "billing_kwh_8760.parquet"
+
+    assert pq.read_schema(path).field("timestamp").type == pa.timestamp("us", tz="EST")
+
+    df = pl.read_parquet(path)
+    assert df.schema["timestamp"] == pl.Datetime("us", "EST")
+    assert df.group_by("bldg_id").len()["len"].to_list() == [8760] * len(bldg_ids)
+
+    # Old files stored ``time_idx.values``: naive datetime64 in UTC. The new
+    # column's UTC instants must equal those values exactly.
+    old_naive_utc = pl.Series(np.tile(elec_load.index.get_level_values("time")[:8760].values, len(bldg_ids))).cast(
+        pl.Datetime("us")
+    )
+    new_utc_naive = df["timestamp"].dt.convert_time_zone("UTC").dt.replace_time_zone(None)
+    assert new_utc_naive.equals(old_naive_utc)
+
+
+def test_billing_kwh_8760_month_is_local_standard(tmp_path):
+    """2025-01-31 23:00 EST is January; its old naive UTC value (Feb 1 04:00) read as February."""
+    from datetime import datetime
+
+    import polars as pl
+
+    from utils.mid.patches import prepare_billing_kwh, write_billing_kwh
+
+    write_billing_kwh(tmp_path, prepare_billing_kwh(_synthetic_elec_load([101])))
+    df = pl.read_parquet(tmp_path / "billing_kwh_8760.parquet")
+
+    row = df.filter(pl.col("timestamp").dt.replace_time_zone(None) == datetime(2025, 1, 31, 23))
+    assert row.height == 1
+    assert row["timestamp"].dt.month().item() == 1
+    old_naive = row["timestamp"].dt.convert_time_zone("UTC").dt.replace_time_zone(None)
+    assert old_naive.item() == datetime(2025, 2, 1, 4)
+    assert old_naive.dt.month().item() == 2
+
+    # Grouping by local month: January holds all 31 * 24 of its hours.
+    assert df.filter(pl.col("timestamp").dt.month() == 1).height == 31 * 24
+
+
+def test_billing_kwh_8760_naive_index_stays_naive():
+    """A naive CAIRO index (force_tz=None) still writes a naive column."""
+    import pyarrow as pa
+
+    from utils.mid.patches import prepare_billing_kwh
+
+    tables = prepare_billing_kwh(_synthetic_elec_load([101], tz=None))
+    assert tables.hourly.schema.field("timestamp").type == pa.timestamp("us")

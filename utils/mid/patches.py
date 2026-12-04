@@ -261,8 +261,17 @@ def prepare_billing_kwh(
         }
     ).replace_schema_metadata(file_metadata)
 
+    # Keep the CAIRO index's time zone (fixed-offset standard time, e.g.
+    # "EST") on the written column so ``dt.month()`` / ``dt.hour()`` give
+    # local standard months/hours. ``time_idx.values`` would drop the zone and
+    # yield naive UTC, which older files stored. The instants are unchanged:
+    # the int64 values are UTC epoch microseconds either way.
     time_idx = elec_load.index.get_level_values("time")[:n_hours]
-    timestamp_col = np.tile(time_idx.values, n_bldg)
+    tz = pa.array(time_idx[:1]).type.tz
+    timestamp_col = pa.array(
+        np.tile(time_idx.as_unit("us").asi8, n_bldg),
+        type=pa.timestamp("us", tz=tz),
+    )
     bldg_id_col = np.repeat(bldg_id_array, n_hours)
 
     hourly_table = pa.table(
