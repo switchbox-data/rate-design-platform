@@ -35,6 +35,7 @@ from utils.cairo import (
     _fetch_prototype_ids_by_electric_util,
     _load_supply_marginal_costs,
     add_bulk_tx_and_dist_and_sub_tx_marginal_cost,
+    assert_aligned_time_index,
     build_bldg_id_to_load_filepath,
 )
 from utils.data_prep.marginal_costs.mc_manifest import (
@@ -806,6 +807,16 @@ def run(
         path_dist_and_sub_tx_mc=settings.path_dist_and_sub_tx_mc,
         path_bulk_tx_mc=settings.path_bulk_tx_mc,
         target_index=pd.DatetimeIndex(bulk_marginal_costs.index),
+    )
+
+    # Preflight: CAIRO joins loads and MCs by index, so they must share one time
+    # zone and the same 8760 hours. Fail loudly rather than misalign silently.
+    assert_aligned_time_index(
+        raw_load_elec.index,
+        {
+            "bulk_marginal_costs": bulk_marginal_costs,
+            "dist_and_sub_tx_marginal_costs": dist_and_sub_tx_marginal_costs,
+        },
     )
     sell_rate = _return_export_compensation_rate(
         year_run=settings.year_run,
