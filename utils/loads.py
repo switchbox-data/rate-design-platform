@@ -41,6 +41,31 @@ def grid_consumption_expr(
     return (pl.col(load_col).cast(pl.Float64) - pl.col(pv_col).cast(pl.Float64).abs()).clip(lower_bound=0.0)
 
 
+def with_standard_month(
+    lf: pl.LazyFrame,
+    std_tz: str,
+    *,
+    timestamp_col: str = "timestamp",
+    alias: str = "month",
+) -> pl.LazyFrame:
+    """Add the calendar month (1-12) of ``timestamp_col`` in local standard time.
+
+    CAIRO bills on a fixed-offset standard-time index (e.g. ``"EST"``), so bill
+    months are standard-time months. ``billing_kwh_8760.parquet`` files written
+    before RDP-290 store that index as naive UTC; newer files are tz-aware.
+    A naive column is read as UTC; an aware column is used as is. Both are
+    converted to ``std_tz`` before taking the month, so the two layouts give
+    the same months. Take ``std_tz`` from ``utils.utility_codes.standard_tz``.
+    """
+    dtype = lf.collect_schema()[timestamp_col]
+    if not isinstance(dtype, pl.Datetime):
+        raise TypeError(f"Column {timestamp_col!r} must be Datetime, got {dtype}.")
+    ts = pl.col(timestamp_col)
+    if dtype.time_zone is None:
+        ts = ts.dt.replace_time_zone("UTC")
+    return lf.with_columns(ts.dt.convert_time_zone(std_tz).dt.month().alias(alias))
+
+
 def scan_resstock_loads(
     resstock_base: str,
     state: str,
