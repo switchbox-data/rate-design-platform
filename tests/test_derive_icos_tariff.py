@@ -19,6 +19,8 @@ from utils.mid.derive_icos_tariff import (
     extract_supply_component,
 )
 
+EST = datetime.timezone(datetime.timedelta(hours=-5), "EST")
+
 # ---------------------------------------------------------------------------
 # Helpers
 # ---------------------------------------------------------------------------
@@ -203,24 +205,47 @@ class TestComputeSeasonalKwh:
         bldg_ids = pl.Series("bldg_id", [1])
         weights_df = pl.DataFrame({"bldg_id": [1], "weight": [1.0]})
 
+        # CAIRO's EST year, stored as naive UTC as in pre-RDP-290 files.
         rows = []
-        start = datetime.datetime(2025, 1, 1, tzinfo=datetime.UTC)
+        start = datetime.datetime(2025, 1, 1, tzinfo=EST)
         for h in range(8760):
             ts = start + datetime.timedelta(hours=h)
             month = ts.month
             kwh = 2.0 if month in winter_months else 1.0
-            rows.append({"bldg_id": 1, "timestamp": ts, "grid_cons_kwh": kwh})
+            rows.append({"bldg_id": 1, "timestamp": ts.astimezone(datetime.UTC).replace(tzinfo=None), "kwh": kwh})
 
-        kwh_8760 = pl.DataFrame(rows).with_columns(pl.col("timestamp").cast(pl.Datetime("us")))
+        kwh_8760 = pl.DataFrame(rows).rename({"kwh": "grid_cons_kwh"})
         kwh_8760.write_parquet(run_dir / "billing_kwh_8760.parquet")
 
-        avg_winter, avg_summer = _compute_seasonal_kwh(run_dir, bldg_ids, weights_df, winter_months)
+        avg_winter, avg_summer = _compute_seasonal_kwh(run_dir, bldg_ids, weights_df, winter_months, std_tz="EST")
 
         winter_hours = sum(1 for h in range(8760) if (start + datetime.timedelta(hours=h)).month in winter_months)
         summer_hours = 8760 - winter_hours
 
         assert avg_winter == pytest.approx(2.0 * winter_hours)
         assert avg_summer == pytest.approx(1.0 * summer_hours)
+
+    @pytest.mark.parametrize("tz_aware", [False, True])
+    def test_month_edge_uses_standard_time(self, tmp_path: Path, tz_aware: bool) -> None:
+        """2025-03-31 23:00 EST (naive UTC 2025-04-01 04:00) is March, so winter."""
+        run_dir = tmp_path / "run"
+        run_dir.mkdir()
+        naive_utc = [datetime.datetime(2025, 4, 1, 4), datetime.datetime(2025, 4, 1, 5)]
+        df = pl.DataFrame({"bldg_id": [1, 1], "timestamp": naive_utc, "grid_cons_kwh": [10.0, 1.0]})
+        if tz_aware:
+            df = df.with_columns(pl.col("timestamp").dt.replace_time_zone("UTC").dt.convert_time_zone("EST"))
+        df.write_parquet(run_dir / "billing_kwh_8760.parquet")
+
+        avg_winter, avg_summer = _compute_seasonal_kwh(
+            run_dir,
+            pl.Series("bldg_id", [1]),
+            pl.DataFrame({"bldg_id": [1], "weight": [1.0]}),
+            [11, 12, 1, 2, 3],
+            std_tz="EST",
+        )
+
+        assert avg_winter == pytest.approx(10.0)
+        assert avg_summer == pytest.approx(1.0)
 
 
 # ---------------------------------------------------------------------------
@@ -286,25 +311,25 @@ def _make_pipeline_config(
     periods_dir.mkdir(parents=True)
 
     _write_urdb_json(
-        tariffs_dir / "test_util_rate1_proposed.json",
+        tariffs_dir / "ct_eversource_rate1_proposed.json",
         rate=base_delivery_rate,
         fixed=fixed_charge,
     )
     _write_urdb_json(
-        tariffs_dir / "test_util_rate1_proposed_supply.json",
+        tariffs_dir / "ct_eversource_rate1_proposed_supply.json",
         rate=base_supply_rate,
         fixed=fixed_charge,
     )
 
-    periods_yaml = periods_dir / "test_util.yaml"
+    periods_yaml = periods_dir / "ct_eversource.yaml"
     periods_yaml.write_text("winter_months: [11, 12, 1, 2, 3]\nsummer_months: [4, 5, 6, 7, 8, 9, 10]\n")
 
     run_defaults = MagicMock()
-    run_defaults.periods_yaml = "periods/test_util.yaml"
+    run_defaults.periods_yaml = "periods/ct_eversource.yaml"
 
     config = MagicMock()
     config.state = "ct"
-    config.utility = "test_util"
+    config.utility = "ct_eversource"
     config.state_config_dir = tmp_path / "config"
     config.run_defaults = run_defaults
 
