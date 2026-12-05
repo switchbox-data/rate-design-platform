@@ -55,12 +55,13 @@ Checks:
 
 ## Data coverage
 
-**Current:** 2021-2025 (40 rows: 4 zones × 2 periods × 5 years)
+**Current:** 2021-2026 (48 rows: 4 zones × 2 periods × 6 years)
 
 **Source quality:**
 
 - **2021-2023**: High confidence, extracted directly from PJM PDFs
 - **2024-2025**: High confidence, Jan from CAPS Handbook, Jun from PJM PDFs / ETCC table
+- **2026**: High confidence, extracted directly from PJM PDFs (the January PDF is named `...-january-2026.pdf`)
 
 **Historical (2018-2020):** PJM PDFs no longer accessible. Use ETCC historical table + inference if needed for pre-2021 BAT runs.
 
@@ -95,9 +96,9 @@ Compare:
 
 ## Adding a new year
 
-1. Fetch PDFs: `just fetch YEARS="2026"`
-2. Create `sources/nits_2026.md` from the PDFs (transcribe Jan and Jun tables)
-3. Add 8 rows to `nits_rates.csv` (4 zones × 2 periods)
+1. Fetch PDFs: `just fetch YEARS="2027"`. If the script prints "Not a PDF" for January, PJM has used a different file name. `fetch_nits_pdfs.py` requests `...network-integration-trans-service-jan-{year}.pdf`, which matched 2025, but the 2026 January PDF is `...-january-2026.pdf`. Find the PDF from the PJM NITS postings page (see References) and download it into `_local_pdfs/` by hand.
+2. Create `sources/nits_{year}.md` from the PDFs (transcribe Jan and Jun tables), using the URL of the PDF you actually read
+3. Regenerate `nits_rates.csv` from the markdown sources: `just convert` (adds 8 rows: 4 zones × 2 periods)
 4. Run `just validate` to verify
 5. Commit all files (markdown source, updated CSV)
 

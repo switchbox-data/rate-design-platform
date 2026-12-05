@@ -359,7 +359,7 @@ class TestLoadNitsRates:
     def test_loads_committed_csv(self) -> None:
         """The real committed nits_rates.csv must load without error."""
         df = load_nits_rates()
-        assert df.height == 40  # 4 zones × 2 periods × 5 years
+        assert df.height == 48  # 4 zones × 2 periods × 6 years
         assert set(df.columns) == {
             "year",
             "effective_date",
@@ -373,13 +373,13 @@ class TestLoadNitsRates:
         df = load_nits_rates()
         assert set(df["zone"].unique().to_list()) == {"BGE", "DPL", "PEPCO", "APS"}
 
-    def test_five_years_present(self) -> None:
+    def test_six_years_present(self) -> None:
         df = load_nits_rates()
-        assert set(df["year"].unique().to_list()) == {2021, 2022, 2023, 2024, 2025}
+        assert set(df["year"].unique().to_list()) == {2021, 2022, 2023, 2024, 2025, 2026}
 
     def test_each_year_has_jan_and_jun(self) -> None:
         df = load_nits_rates()
-        for year in [2021, 2022, 2023, 2024, 2025]:
+        for year in [2021, 2022, 2023, 2024, 2025, 2026]:
             year_rows = df.filter(pl.col("year") == year)
             dates = set(year_rows["effective_date"].to_list())
             assert f"{year}-01-01" in dates, f"Missing Jan row for {year}"
