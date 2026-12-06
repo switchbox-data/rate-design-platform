@@ -21,33 +21,33 @@ What the 2026 Maryland heat pump rates project uses for Pepco's residential deli
 
 Both documents are in the Switchbox source library, with extracts in the reports2 repo under `context/sources/md_hp_rates/`.
 
-- **Compliance filing** ([pepco_Docket9820Compliance_2026](https://pub.switch.box/pepco_Docket9820Compliance_2026), extract `mdpuc_9820_pepco_compliance_filing_order_92607.md`). Pepco filed it to put Order No. 92607 into rates. It holds the revenue requirement by rate schedule, the approved rates, and the bills and kWh they were designed on. Every number below comes from it. Page numbers are PDF pages.
-- **Order No. 92607, errata version** ([mdpsc_Docket9820Order_2026](https://pub.switch.box/mdpsc_Docket9820Order_2026), extract `mdpuc_9820_order_92607.md`). The authority for the numbers: it authorizes a $50,946,000 increase against $119,876,000 requested (Table 1, p. 7), allocates it by rate schedule (Table 11, p. 140) and sets the customer charges (Table 12, p. 143).
+- **Compliance filing** ([pepco_Docket9820Compliance_2026](https://pub.switch.box/pepco_Docket9820Compliance_2026), extract `mdpuc_9820_pepco_compliance_filing_order_92607.md`). Pepco filed it to put Order No. 92607 into rates. It holds the revenue requirement by rate schedule, the approved rates, and the bills and kWh they were designed on. Every number below comes from it. Page numbers are PDF pages; each links to the annotated passage in the [DocumentCloud copy](https://www.documentcloud.org/documents/28959361-case-9820-pepco-tariff-pages-filing-092126/).
+- **Order No. 92607, errata version** ([mdpsc_Docket9820Order_2026](https://pub.switch.box/mdpsc_Docket9820Order_2026), extract `mdpuc_9820_order_92607.md`). The order was issued August 28, 2026; the errata version, listed September 18, 2026, reprints it with one corrected figure in the revenue allocation method, and the compliance filing of September 21 follows it. The authority for the numbers: it authorizes a $50,946,000 increase against $119,876,000 requested (Table 1, p. 7), allocates it by rate schedule (Table 11, p. 140) and sets the customer charges (Table 12, p. 143).
 
 ## Values by schedule
 
-| Value                                    | Schedule R    | Schedule R-TM | Residential total | Where                   |
-| ---------------------------------------- | ------------- | ------------- | ----------------- | ----------------------- |
-| Current revenue (before the increase)    | $341,789,463  | $50,725,478   | $392,514,941      | Attachment C, p. 86     |
-| Allocated increase                       | $23,933,042   | $3,551,938    | $27,484,980       | Attachment C, p. 86     |
-| **Total revenue requirement**            | $365,722,505  | $54,277,417   | **$419,999,922**  | Attachment C, p. 86     |
-| Customer charge revenue, approved rates  | $52,535,553   | $10,809,098   | $63,344,651       | Attachment F, pp. 95-96 |
-| Per-kWh revenue, approved rates          | $313,206,291  | $43,466,604   | $356,672,895      | Attachment F, pp. 95-96 |
-| Annual bills                             | 6,059,464     | 632,111       | 6,691,575         | Attachment F, pp. 95-96 |
-| Annual kWh                               | 4,835,691,645 | 827,858,558   | 5,663,550,203     | Attachment F, pp. 95-96 |
-| Summer kWh (billing months June-October) | 2,052,639,812 | 345,442,289   | 2,398,082,101     | Attachment F, pp. 95-96 |
-| Winter kWh (billing months November-May) | 2,783,051,833 | 482,416,269   | 3,265,468,102     | Attachment F, pp. 95-96 |
-| Monthly customer charge                  | $8.67         | $17.10        |                   | Attachment D, pp. 88-89 |
-| Summer rate (`$/kWh`)                    | 0.08931       | 0.05719       |                   | Attachment F, pp. 95-96 |
-| Winter rate (`$/kWh`)                    | 0.04667       | 0.04915       |                   | Attachment F, pp. 95-96 |
+| Value                                    | Schedule R    | Schedule R-TM | Residential total | Where                                                     |
+| ---------------------------------------- | ------------- | ------------- | ----------------- | --------------------------------------------------------- |
+| Current revenue (before the increase)    | $341,789,463  | $50,725,478   | $392,514,941      | [Attachment C, p. 86][dc-p86]                             |
+| Allocated increase                       | $23,933,042   | $3,551,938    | $27,484,980       | [Attachment C, p. 86][dc-p86]                             |
+| **Total revenue requirement**            | $365,722,505  | $54,277,417   | **$419,999,922**  | [Attachment C, p. 86][dc-p86]                             |
+| Customer charge revenue, approved rates  | $52,535,553   | $10,809,098   | $63,344,651       | Attachment F, [p. 95][dc-p95] (R), [p. 96][dc-p96] (R-TM) |
+| Per-kWh revenue, approved rates          | $313,206,291  | $43,466,604   | $356,672,895      | Attachment F, [p. 95][dc-p95] (R), [p. 96][dc-p96] (R-TM) |
+| Annual bills                             | 6,059,464     | 632,111       | 6,691,575         | Attachment F, [p. 95][dc-p95] (R), [p. 96][dc-p96] (R-TM) |
+| Annual kWh                               | 4,835,691,645 | 827,858,558   | 5,663,550,203     | Attachment F, [p. 95][dc-p95] (R), [p. 96][dc-p96] (R-TM) |
+| Summer kWh (billing months June-October) | 2,052,639,812 | 345,442,289   | 2,398,082,101     | Attachment F, [p. 95][dc-p95] (R), [p. 96][dc-p96] (R-TM) |
+| Winter kWh (billing months November-May) | 2,783,051,833 | 482,416,269   | 3,265,468,102     | Attachment F, [p. 95][dc-p95] (R), [p. 96][dc-p96] (R-TM) |
+| Monthly customer charge                  | $8.67         | $17.10        |                   | [Attachment D, p. 88][dc-p88]                             |
+| Summer rate (`$/kWh`)                    | 0.08931       | 0.05719       |                   | Attachment F, [p. 95][dc-p95] (R), [p. 96][dc-p96] (R-TM) |
+| Winter rate (`$/kWh`)                    | 0.04667       | 0.04915       |                   | Attachment F, [p. 95][dc-p95] (R), [p. 96][dc-p96] (R-TM) |
 
 Monthly customer counts by schedule are in Attachment G (pp. 121-122).
 
 ## Why these values
 
-**Approved revenue, not current revenue.** The case is decided, so the revenue requirement is current revenue plus the allocated increase (Attachment C, column D). BGE's file differs: it records current distribution revenue (Karas Exhibit E-2, column 5).
+**Approved revenue, not current revenue.** The case is decided, so the revenue requirement is current revenue plus the allocated increase ([Attachment C, column D][dc-p86]). BGE's file differs: it records current distribution revenue (Karas Exhibit E-2, column 5).
 
-**The revenue requirement, not the rate proof.** Approved rates times billing determinants give $420,017,546, which is $17,624 above the revenue requirement. Pepco's revenue proof shows this as a rounding difference from the rates (Attachment G, p. 121). We use the revenue requirement.
+**The revenue requirement, not the rate proof.** Approved rates times billing determinants give $420,017,546, which is $17,624 above the revenue requirement. Pepco's revenue proof shows this as a rounding difference from the rates ([Attachment G, p. 121][dc-p121]). We use the revenue requirement.
 
 **The whole residential class.** Schedule R and Schedule R-TM are summed, as BGE's Schedules R and RL are. Schedule R already includes its derivative schedules R-TOU-P, PIV and R-PIV, and the filing gives no bills or kWh for those separately. The Commission accepted Pepco's proposal to begin consolidating Schedules R and R-TM (Order, p. 125).
 
@@ -75,3 +75,9 @@ Monthly customer counts by schedule are in Attachment G (pp. 121-122).
 
 - **Top-ups.** Pepco's charges are not classified and its monthly rates are not fetched, so `build-rate-case-test-year` has not been run. The large-number stub (`pepco_large_number_rate_case_test_year.yaml`) does not exist yet.
 - **Phase II.** The order opens a second phase of Case No. 9820 on the Utility RELIEF Act (Order, p. 149). It could change these rates.
+
+[dc-p86]: https://www.documentcloud.org/documents/28959361-case-9820-pepco-tariff-pages-filing-092126/#document/p86/a2837637
+[dc-p88]: https://www.documentcloud.org/documents/28959361-case-9820-pepco-tariff-pages-filing-092126/#document/p88/a2837640
+[dc-p95]: https://www.documentcloud.org/documents/28959361-case-9820-pepco-tariff-pages-filing-092126/#document/p95/a2837638
+[dc-p96]: https://www.documentcloud.org/documents/28959361-case-9820-pepco-tariff-pages-filing-092126/#document/p96/a2837639
+[dc-p121]: https://www.documentcloud.org/documents/28959361-case-9820-pepco-tariff-pages-filing-092126/#document/p121/a2837641

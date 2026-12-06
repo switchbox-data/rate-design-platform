@@ -15,12 +15,17 @@
 # Decision record: context/decisions/2026_md_hp_rates/rev_requirement/pepco.md
 utility: pepco
 # --- Attachment C, page 2 of 2 (PDF p. 86), column D "Total Revenue Requirement" ---
-# Approved rates x billing determinants (Attachment F, PDF pp. 95-96) give 420,017,546:
+# https://www.documentcloud.org/documents/28959361-case-9820-pepco-tariff-pages-filing-092126/#document/p86/a2837637
+# Approved rates x billing determinants (Attachment F, PDF pp. 95-96) give 420,017,546; Attachment G (PDF p. 121)
+# shows the 17,624 gap as rounding: https://www.documentcloud.org/documents/28959361-case-9820-pepco-tariff-pages-filing-092126/#document/p121/a2837641
+# The split:
 # customer charge 63,344,651 (52,535,553 R + 10,809,098 R-TM) and
 # per-kWh charge 356,672,895 (313,206,291 R + 43,466,604 R-TM).
 delivery_revenue_requirement_from_rate_case: 419999922 # 365,722,505 (Schedule R) + 54,277,417 (Schedule R-TM)
 test_year_residential_kwh: 5663550203 # test_year_residential_kwh_schedule_r + test_year_residential_kwh_schedule_rtm
 # --- Attachment F, pages 1-2 of 25 (PDF pp. 95-96), column F billing determinants, "Total kWh Rate" ---
+# https://www.documentcloud.org/documents/28959361-case-9820-pepco-tariff-pages-filing-092126/#document/p95/a2837638 (R)
+# https://www.documentcloud.org/documents/28959361-case-9820-pepco-tariff-pages-filing-092126/#document/p96/a2837639 (R-TM)
 # Schedule R: 2,052,639,812 summer + 2,783,051,833 winter
 test_year_residential_kwh_schedule_r: 4835691645
 # Schedule R-TM: 345,442,289 summer + 482,416,269 winter
@@ -31,5 +36,6 @@ test_year_customer_bills_schedule_r: 6059464
 test_year_customer_bills_schedule_rtm: 632111
 test_year_customer_count: 557631.25 # (test_year_customer_bills_schedule_r + test_year_customer_bills_schedule_rtm) / 12
 # --- Attachment D (PDF pp. 88-89): approved Schedule R monthly customer charge ---
+# https://www.documentcloud.org/documents/28959361-case-9820-pepco-tariff-pages-filing-092126/#document/p88/a2837640
 # Schedule R is 91% of residential bills. Schedule R-TM is $17.10; the bill-weighted average is $9.47.
 test_year_fixed_charge_from_rate_case: 8.67 # $/month
