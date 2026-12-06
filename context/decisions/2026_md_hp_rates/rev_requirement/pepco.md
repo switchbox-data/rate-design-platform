@@ -22,7 +22,7 @@ What the 2026 Maryland heat pump rates project uses for Pepco's residential deli
 Both documents are in the Switchbox source library, with extracts in the reports2 repo under `context/sources/md_hp_rates/`.
 
 - **Compliance filing** ([pepco_Docket9820Compliance_2026](https://pub.switch.box/pepco_Docket9820Compliance_2026), extract `mdpuc_9820_pepco_compliance_filing_order_92607.md`). Pepco filed it to put Order No. 92607 into rates. It holds the revenue requirement by rate schedule, the approved rates, and the bills and kWh they were designed on. Every number below comes from it. Page numbers are PDF pages; each links to the annotated passage in the [DocumentCloud copy](https://www.documentcloud.org/documents/28959361-case-9820-pepco-tariff-pages-filing-092126/).
-- **Order No. 92607, errata version** ([mdpsc_Docket9820Order_2026](https://pub.switch.box/mdpsc_Docket9820Order_2026), extract `mdpuc_9820_order_92607.md`). The order was issued August 28, 2026; the errata version, listed September 18, 2026, reprints it with one corrected figure in the revenue allocation method, and the compliance filing of September 21 follows it. The authority for the numbers: it authorizes a $50,946,000 increase against $119,876,000 requested (Table 1, p. 7), allocates it by rate schedule (Table 11, p. 140) and sets the customer charges (Table 12, p. 143).
+- **Order No. 92607, errata version** ([mdpsc_Docket9820Order_2026](https://pub.switch.box/mdpsc_Docket9820Order_2026), extract `mdpuc_9820_order_92607.md`, [DocumentCloud copy](https://www.documentcloud.org/documents/28959362-errata-order-pepcorateadj-9820/)). The order was issued August 28, 2026; the errata version, listed September 18, 2026, reprints it with one corrected figure in the revenue allocation method, and the compliance filing of September 21 follows it. The authority for the numbers: it authorizes a $50,946,000 increase against $119,876,000 requested (Table 1, p. 7), allocates it by rate schedule (Table 11, p. 140) and sets the customer charges (Table 12, p. 143).
 
 ## Values by schedule
 
@@ -49,9 +49,9 @@ Monthly customer counts by schedule are in Attachment G (pp. 121-122).
 
 **The revenue requirement, not the rate proof.** Approved rates times billing determinants give $420,017,546, which is $17,624 above the revenue requirement. Pepco's revenue proof shows this as a rounding difference from the rates ([Attachment G, p. 121][dc-p121]). We use the revenue requirement.
 
-**The whole residential class.** Schedule R and Schedule R-TM are summed, as BGE's Schedules R and RL are. Schedule R already includes its derivative schedules R-TOU-P, PIV and R-PIV, and the filing gives no bills or kWh for those separately. The Commission accepted Pepco's proposal to begin consolidating Schedules R and R-TM (Order, p. 125).
+**The whole residential class.** Schedule R and Schedule R-TM are summed, as BGE's Schedules R and RL are. Schedule R already includes its derivative schedules R-TOU-P, PIV and R-PIV, and the filing gives no bills or kWh for those separately. The Commission accepted Pepco's proposal to begin consolidating Schedules R and R-TM ([Order, p. 125][order-p125]).
 
-**A historic test year.** Pepco filed on a fully forecasted test year, then withdrew it and proceeded on the historic one (Order, p. 5). The bills and kWh are actuals for October 2024 through September 2025, priced at the approved rates. No forecast rate year exists for this case.
+**A historic test year.** Pepco filed on a fully forecasted test year, then withdrew it and proceeded on the historic one ([Order, p. 5][order-p5]). The bills and kWh are actuals for October 2024 through September 2025, priced at the approved rates. No forecast rate year exists for this case.
 
 **Schedule R's customer charge as the fixed charge reference.** Schedule R is 91% of residential bills. The bill-weighted average across both schedules is $9.47.
 
@@ -74,10 +74,13 @@ Monthly customer counts by schedule are in Attachment G (pp. 121-122).
 ## Open items
 
 - **Top-ups.** Pepco's charges are not classified and its monthly rates are not fetched, so `build-rate-case-test-year` has not been run. The large-number stub (`pepco_large_number_rate_case_test_year.yaml`) does not exist yet.
-- **Phase II.** The order opens a second phase of Case No. 9820 on the Utility RELIEF Act (Order, p. 149). It could change these rates.
+- **Phase II.** The order opens a second phase of Case No. 9820 on the Utility RELIEF Act ([Order, p. 149][order-p149]). It could change these rates.
 
 [dc-p86]: https://www.documentcloud.org/documents/28959361-case-9820-pepco-tariff-pages-filing-092126/#document/p86/a2837637
 [dc-p88]: https://www.documentcloud.org/documents/28959361-case-9820-pepco-tariff-pages-filing-092126/#document/p88/a2837640
 [dc-p95]: https://www.documentcloud.org/documents/28959361-case-9820-pepco-tariff-pages-filing-092126/#document/p95/a2837638
 [dc-p96]: https://www.documentcloud.org/documents/28959361-case-9820-pepco-tariff-pages-filing-092126/#document/p96/a2837639
 [dc-p121]: https://www.documentcloud.org/documents/28959361-case-9820-pepco-tariff-pages-filing-092126/#document/p121/a2837641
+[order-p5]: https://www.documentcloud.org/documents/28959362-errata-order-pepcorateadj-9820/#document/p5/a2837642
+[order-p125]: https://www.documentcloud.org/documents/28959362-errata-order-pepcorateadj-9820/#document/p125/a2837643
+[order-p149]: https://www.documentcloud.org/documents/28959362-errata-order-pepcorateadj-9820/#document/p149/a2837644
