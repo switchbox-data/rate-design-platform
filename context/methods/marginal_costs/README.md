@@ -47,16 +47,17 @@ Readers live in `utils/data_prep/marginal_costs/inputs/`. `generic.py` covers a 
 
 Open one of these when the task is about a state's inputs, a study comparison, or which marginal-cost definition to use. The allocation formula is in the table above.
 
-| File                                      | Open when                                                                                  |
-| ----------------------------------------- | ------------------------------------------------------------------------------------------ |
-| ny_dist_mc_bat_methodology.md             | Deriving the NY sub-transmission and distribution `$/kW-yr` from the seven MCOS workbooks. |
-| ny_mcos_studies_comparison.md             | Comparing the seven NY 2025 MCOS studies.                                                  |
-| ny_bulk_transmission_marginal_cost.md     | Choosing a NY bulk-transmission `$/kW-yr`, and the implemented seasonal SCR inputs.        |
-| ri_bulk_transmission_marginal_cost.md     | RI bulk transmission: AESC and RNS, and the implemented exceedance inputs.                 |
-| ri_rie_dist_mc_methodology.md             | RIE distribution `$/kW-yr` and the top-100 load-share inputs.                              |
-| ct_bulk_transmission_marginal_cost.md     | CT bulk transmission: `pop_kde` (default), `month_hour`, and `isone_aesc_ptf`.             |
-| ct_eversource_dist_mc_methodology.md      | Eversource distribution: month-hour default and the two load-share alternatives.           |
-| md_bulk_transmission.md                   | MD bulk transmission: the NITS blend and the top-150 load-share inputs.                    |
-| md_bge_dist_mc_methodology.md             | BGE distribution `$/kW-yr` and the top-100 load-share inputs.                              |
-| dist_mc_definition_choice.md              | Which long-run marginal-cost definition each state's distribution input uses.              |
-| capacity_market_comparison_nyiso_isone.md | NYISO ICAP compared with the ISO-NE forward capacity market.                               |
+| File                                      | Open when                                                                                                 |
+| ----------------------------------------- | --------------------------------------------------------------------------------------------------------- |
+| ny_dist_mc_bat_methodology.md             | Deriving the NY sub-transmission and distribution `$/kW-yr` from the seven MCOS workbooks.                |
+| ny_mcos_studies_comparison.md             | Comparing the seven NY 2025 MCOS studies.                                                                 |
+| ny_bulk_transmission_marginal_cost.md     | Choosing a NY bulk-transmission `$/kW-yr`, and the implemented seasonal SCR inputs.                       |
+| ri_bulk_transmission_marginal_cost.md     | RI bulk transmission: AESC and RNS, and the implemented exceedance inputs.                                |
+| ri_rie_dist_mc_methodology.md             | RIE distribution `$/kW-yr` and the top-100 load-share inputs.                                             |
+| ct_bulk_transmission_marginal_cost.md     | CT bulk transmission: `pop_kde` (default), `month_hour`, and `isone_aesc_ptf`.                            |
+| ct_eversource_dist_mc_methodology.md      | Eversource distribution: month-hour default and the two load-share alternatives.                          |
+| md_bulk_transmission.md                   | MD bulk transmission: the NITS blend and the top-150 load-share inputs.                                   |
+| md_bge_dist_mc_methodology.md             | BGE distribution `$/kW-yr` and the top-100 load-share inputs.                                             |
+| md_pepco_dist_mc_methodology.md           | Pepco MD distribution `$/kW-yr` (Pepco DC `$26` stand-in), its dollar year, bias, and sensitivity values. |
+| dist_mc_definition_choice.md              | Which long-run marginal-cost definition each state's distribution input uses.                             |
+| capacity_market_comparison_nyiso_isone.md | NYISO ICAP compared with the ISO-NE forward capacity market.                                              |
