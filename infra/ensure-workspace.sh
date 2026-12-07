@@ -13,7 +13,7 @@
 #      uninstall retired ones
 #   5. install the `claude` CLI; (Positron) register Positron's MCP server with
 #      it, so Claude Code can see live Python/R sessions, and add a global
-#      CLAUDE.md
+#      CLAUDE.md; register the server's Playwright MCP (headless browser)
 #   6. point Continue (local Tab autocomplete) at the server's Ollama
 #
 # Inputs (environment):
@@ -24,6 +24,8 @@
 #   SWITCHBOX_SOURCES_DIR parent of the inbox dir (default ~/.cache/switchbox_sources)
 #   LOGIN_SHELL_OVERRIDE  test hook: pretend the login shell is this path
 #   OLLAMA_URL            test hook: Ollama API base (default http://127.0.0.1:11434)
+#   PLAYWRIGHT_MCP_LAUNCHER  test hook: launcher path (default
+#                         /usr/local/bin/switchbox-playwright-mcp)
 
 set -uo pipefail
 
@@ -35,6 +37,8 @@ SOURCES_DIR="${SWITCHBOX_SOURCES_DIR:-$HOME/.cache/switchbox_sources}"
 INBOX_DIR="$SOURCES_DIR/inbox"
 WORKSPACE_FILE="$HOME/hp_rates.code-workspace"
 OLLAMA_URL="${OLLAMA_URL:-http://127.0.0.1:11434}"
+# Installed for everyone by infra/install-playwright-mcp.sh (`just dev-setup`).
+PLAYWRIGHT_MCP_LAUNCHER="${PLAYWRIGHT_MCP_LAUNCHER:-/usr/local/bin/switchbox-playwright-mcp}"
 POSITRON_DATA="$HOME/.positron-server/data"
 # Positron regenerates this launcher on every start, and since 2026.11 keeps it
 # at a stable path across upgrades, so a registration pointing here survives them.
@@ -223,6 +227,19 @@ if [ -n "$CLAUDE_BIN" ] && [ "$EDITOR_CHOICE" = "positron" ]; then
     say "Registered Positron MCP server with Claude Code (user scope)"
   else
     say "⚠️  Could not register Positron MCP with Claude Code; run 'Positron MCP: Add to Coding Agent' instead"
+  fi
+fi
+
+# Playwright MCP: a headless Chrome Claude Code can drive, in either editor. The
+# launcher holds the flags, so registering it once is enough. Skipped until the
+# server has it (`just dev-setup`); the next login registers it.
+if [ -n "$CLAUDE_BIN" ] && [ -x "$PLAYWRIGHT_MCP_LAUNCHER" ]; then
+  if "$CLAUDE_BIN" mcp get playwright >/dev/null 2>&1; then
+    :
+  elif "$CLAUDE_BIN" mcp add --scope user playwright -- "$PLAYWRIGHT_MCP_LAUNCHER" >/dev/null 2>&1; then
+    say "Registered Playwright MCP (headless browser) with Claude Code (user scope)"
+  else
+    say "⚠️  Could not register Playwright MCP with Claude Code"
   fi
 fi
 

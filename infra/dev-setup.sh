@@ -174,6 +174,34 @@ else
   echo "   ⚠️  Ollama install did not finish (status: $OLLAMA_STATUS); re-run 'just dev-setup' to retry"
 fi
 
+# Playwright MCP (headless browser for Claude Code). Same base64-over-SSM push as
+# Ollama, so an existing server gets the installer that user-data.sh embeds.
+echo "🌐 Installing Node.js and the Playwright MCP server..."
+PLAYWRIGHT_B64=$(base64 <"$SCRIPT_DIR/install-playwright-mcp.sh" | tr -d '\n')
+PLAYWRIGHT_CMD_ID=$(aws ssm send-command \
+  --instance-ids "$INSTANCE_ID" \
+  --document-name "AWS-RunShellScript" \
+  --parameters "commands=[\"echo $PLAYWRIGHT_B64 | base64 -d | bash\"]" \
+  --query 'Command.CommandId' \
+  --output text 2>/dev/null || echo "")
+PLAYWRIGHT_STATUS="unknown"
+if [ -n "$PLAYWRIGHT_CMD_ID" ]; then
+  for _ in {1..150}; do
+    PLAYWRIGHT_STATUS=$(aws ssm get-command-invocation \
+      --command-id "$PLAYWRIGHT_CMD_ID" \
+      --instance-id "$INSTANCE_ID" \
+      --query 'Status' \
+      --output text 2>/dev/null || echo "InProgress")
+    [ "$PLAYWRIGHT_STATUS" = "InProgress" ] || [ "$PLAYWRIGHT_STATUS" = "Pending" ] || break
+    sleep 2
+  done
+fi
+if [ "$PLAYWRIGHT_STATUS" = "Success" ]; then
+  echo "   ✅ Playwright MCP installed (users get it registered on their next 'just dev-login')"
+else
+  echo "   ⚠️  Playwright MCP install did not finish (status: $PLAYWRIGHT_STATUS); re-run 'just dev-setup' to retry"
+fi
+
 echo "✅ Setup complete!"
 echo
 echo "Instance ID: $INSTANCE_ID"
