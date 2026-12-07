@@ -37,6 +37,7 @@ This will:
 - Install `just`, `uv`, `gh`, AWS CLI, Quarto and LibreOffice on the instance via SSM (idempotent; this is how an existing instance gets tools added to `user-data.sh` later). `gh` comes from GitHub's official apt repo, not Ubuntu's (years out of date); this step upgrades existing instances to it
 - Install the idle auto-stop check via SSM (`install-idle-shutdown.sh`; idempotent)
 - Install Ollama and the local autocomplete model via SSM (`install-ollama.sh`; idempotent)
+- Install Node.js and the Playwright MCP server via SSM (`install-playwright-mcp.sh`; idempotent)
 
 ### User Login
 
@@ -76,7 +77,7 @@ Login sets up the editor so both work the same way. Each setting is added only i
   - `chat.disableAIFeatures = true` hides the GitHub Copilot chat view that appears after signing in to GitHub (in Positron, the MCP server keeps working).
   - `github.copilot.enable = {"*": false}`: Copilot's completions would compete with Continue's, and our GitHub plan has no Copilot seats.
   - Positron only: `remoteSSH.transport = native` (Positron's built-in SSH client cannot run our SSM `ProxyCommand`) and `ai.enabled` / `ai.mcp.enabled = true` (Positron's built-in MCP server, see below).
-- **On the server**: extensions from the lists that are not installed yet get installed (the defaultExtensions setting only applies when a new server starts), retired ones are uninstalled, the `claude` CLI is installed, and `~/.continue/config.yaml` is written if absent. Positron only: the terminal defaults to zsh (Positron defaults to bash), and the MCP server and `~/.claude/CLAUDE.md` are set up. Reload the editor window if extensions changed while it was open.
+- **On the server**: extensions from the lists that are not installed yet get installed (the defaultExtensions setting only applies when a new server starts), retired ones are uninstalled, the `claude` CLI is installed and the server's Playwright MCP registered with it (see below), and `~/.continue/config.yaml` is written if absent. Positron only: the terminal defaults to zsh (Positron defaults to bash), and the MCP server and `~/.claude/CLAUDE.md` are set up. Reload the editor window if extensions changed while it was open.
 
 Extensions come from three files. `editor-extensions.txt` is what everyone gets in either editor. `vscode-extensions.txt` adds, for VS Code only, what Positron ships built in (Python, Pyrefly, Jupyter, Quarto, Ruff, R, Air and GitHub Pull Requests) plus a Parquet viewer. `positron-extensions.txt` is for Positron only; it retires that Parquet viewer, which clashes with Positron's own data viewer. Pyrefly is the Python language server in both editors; VS Code's default, Pylance (which cannot run in Positron), is retired so it does not complain that Pyrefly switched it off. To take an extension away from people who already have it, keep it in the file with a leading `-` (e.g. `-hashicorp.terraform`): login then drops it from the defaultExtensions setting and uninstalls it from the server. `ty` is left out on purpose: it would overlap Pyrefly, and the pre-commit hooks run `ty` anyway.
 
@@ -90,6 +91,15 @@ Positron 2026.10+ has an experimental built-in [MCP server](https://positron.pos
 4. `~/.claude/CLAUDE.md` tells Claude Code to prefer the Positron tools. Repo conventions are not duplicated there: each repo's `CLAUDE.md` is a symlink to its `AGENTS.md` (as in `reports2`), which Claude Code loads on its own.
 
 The one manual step per user: open the Claude Code sidebar in Positron and sign in with your Claude account. The agent can run code in your live console, so keep Claude Code's tool permission prompts on for `mcp__positron__execute_code` and `evaluate_code`.
+
+#### Browser automation (Playwright MCP)
+
+Claude Code on the server can drive a headless Google Chrome through the [Playwright MCP server](https://github.com/microsoft/playwright-mcp): open pages, click, fill forms, run JavaScript, and take screenshots it can see. The Claude in Chrome extension cannot do this here, because it drives the Chrome on your laptop, which Claude Code on the server cannot reach.
+
+- **Server (once, as root)**: `install-playwright-mcp.sh` installs Node.js from NodeSource, a pinned `@playwright/mcp` as a global npm package, and the launcher `/usr/local/bin/switchbox-playwright-mcp`. The launcher holds the flags: `--headless`, `--browser chrome` (the system Chrome, so no per-user browser download), `--isolated` (an in-memory profile per session, so a user's parallel Claude sessions do not share one profile and no logins are kept on disk), and `--output-dir $TMPDIR/playwright-mcp-<user>` (screenshots land on `/ebs/tmp`, not in your repo). To change a flag or the version, edit the installer and re-run `just dev-setup`; nobody has to re-register.
+- **Each user (automatic)**: `just dev-login` registers the launcher with Claude Code at user scope (`claude mcp add --scope user playwright -- /usr/local/bin/switchbox-playwright-mcp`), in either editor, so it works from every repo. Start a new Claude Code session afterwards to load the tools (`browser_navigate`, `browser_take_screenshot`, ...).
+
+The browser starts fresh each session, so it is not logged in to anything. It can open `file://` pages only inside the folder Claude Code was started in.
 
 #### Local autocomplete (Ollama + Continue)
 
@@ -197,6 +207,7 @@ Users need AWS SSO access to the account. Their Linux account is created automat
 - `vscode-extensions.txt` - Extra VS Code extensions (what Positron bundles, plus a Parquet viewer)
 - `positron-extensions.txt` - Positron-only extensions and retirements
 - `install-ollama.sh` - Installs Ollama and the autocomplete model (embedded in `user-data.sh`, also pushed by `dev-setup.sh`)
+- `install-playwright-mcp.sh` - Installs Node.js, the Playwright MCP server and its launcher (embedded in `user-data.sh`, also pushed by `dev-setup.sh`)
 - `dev-start.sh` - Start a stopped instance without logging in
 - `dev-teardown.sh` - Destroy instance but preserve data volume
 - `dev-teardown-all.sh` - Destroy everything including data volume

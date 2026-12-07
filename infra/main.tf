@@ -218,10 +218,11 @@ locals {
     s3_bucket_name = var.s3_bucket_name
     s3_mount_path  = var.s3_mount_path
     # Embedded verbatim so first boot and `just dev-setup` run the same installer.
-    ollama_install_script        = file("${path.module}/install-ollama.sh")
-    idle_shutdown_install_script = file("${path.module}/install-idle-shutdown.sh")
-    idle_minutes                 = var.idle_minutes
-    idle_cpu_threshold           = var.idle_cpu_threshold
+    ollama_install_script         = file("${path.module}/install-ollama.sh")
+    idle_shutdown_install_script  = file("${path.module}/install-idle-shutdown.sh")
+    playwright_mcp_install_script = file("${path.module}/install-playwright-mcp.sh")
+    idle_minutes                  = var.idle_minutes
+    idle_cpu_threshold            = var.idle_cpu_threshold
   })
 }
 
