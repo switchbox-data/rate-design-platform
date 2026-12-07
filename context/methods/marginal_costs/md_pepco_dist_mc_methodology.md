@@ -21,7 +21,7 @@ UBCA framework (Case No. 9674) has not yet produced a distribution-only value fo
 scheduled for 2028. Of the available figures, `$26` is the only one that is:
 
 - built from Pepco data,
-- distribution only (Brattle excludes transmission, §3.3), and
+- distribution only (Brattle excludes transmission, §2.3), and
 - backed by a stated method and explicit `$/kW-yr` units.
 
 Stored at `rate_design/hp_rates/md/config/marginal_costs/md_marginal_costs_2025.csv`:
@@ -106,27 +106,38 @@ dollars means the allocator inflates it by the full 2022-to-target-year CPI chan
 are partly in later-year dollars, this slightly overstates the inflated value. That pushes in the
 same direction as §3.2.
 
-### 3.2 It is a Pepco DC value, and probably on the high side for Pepco MD
+### 3.2 It is a Pepco DC value, and DC-derived values are likely high for Pepco MD
 
 Pepco serves two separate rate jurisdictions. DC and Maryland have their own rate cases and their
 own share of plant. Pepco MD covers Montgomery and Prince George's counties, the suburbs bordering
-DC. The `$26` comes only from DC projects and DC load. We expect it to overstate Pepco MD's near-term
-marginal distribution cost for two reasons:
+DC. The `$26` comes only from DC projects and DC load, and so do the `$119` and `$145` sensitivity
+values in §4.
+We expect any value calculated from DC data to overstate Pepco MD's marginal distribution cost:
 
-- **Where capacity is short.** The `$26` is a load-weighted average: `$142/kW-yr` in three DC
-  substations that need load-growth upgrades, and `$0` everywhere else. Pepco MD's 2026 Annual
-  Electric System Plan Update (MD PSC Case No. 9665, Table 6, PDF pp. 25–26) forecasts few
-  load-driven constraints over ten years: 6 feeder overloads and 1 substation overload, "All of these
-  constraints are to be remediated through load transfers". Near term, Maryland's load-driven
-  distribution spending looks smaller than DC's.
+- **DC is forecasting much more load-driven investment than Maryland.** Brattle's October 2025
+  study of Pepco DC (§4.1) forecasts 26% peak growth by 2040 even without new electrification,
+  mainly from a 48% rise in residential customers, and needs new 210 MVA substations at `$294`
+  million each. In Maryland, Pepco's 2026 Annual Electric System Plan Update (MD PSC Case No. 9665,
+  Table 6, PDF pp. 25–26) forecasts only 6 feeder overloads and 1 substation overload over ten years,
+  and "All of these constraints are to be remediated through load transfers".
+- **Maryland's fixes are cheap.** Brattle's report for Pepco and Delmarva, "Deferring Distribution
+  System Upgrades" (September 2026, PDF p. 9), screens each forecasted Pepco MD constraint for
+  non-wires solutions and finds that none qualifies: "Load transfers are also the most
+  cost-effective and efficient solution, as they are not expected to exceed the $500,000 cost
+  threshold and will be resolved within a three-year period." The report is posted on Brattle's
+  website (<https://www.brattle.com/wp-content/uploads/2026/09/Deferring-Distribution-System-Upgrades.pdf>)
+  but its pages are marked "Preliminary and confidential draft. Not for citation or distribution";
+  the underlying load-transfer plan is in Pepco's 2026 system plan update, pp. 11–12, which Brattle
+  cites.
 - **Cost per project.** Downtown DC relies heavily on underground network systems, which cost more
   to build than suburban overhead lines. We expect DC upgrade costs per MW to be higher than in
   Pepco MD, though we have not seen Pepco data that quantifies the difference.
 
-The other available figures also put `$26` toward the low-to-middle of the range rather than the
-top: Pepco's own transformer-planning value is `$44.56 per kW` and BGE's is `$32/kW-yr` (§4).
-Taken together, `$26` is a reasonable value that is more likely to overstate Pepco MD's marginal
-distribution cost than to understate it.
+Among the DC-derived values, `$26` is the lowest because it reflects only DC's near-term
+(2022–2026) load-growth projects. DC's longer-horizon outlook is higher (`$119–145/kW-yr`, §4.1).
+We keep `$26` as the primary value because Maryland's near-term plans show far less load-driven
+investment than DC's; even `$26` is more likely to overstate Pepco MD's marginal distribution cost
+than to understate it.
 
 **Conservative, in what sense.** As elsewhere in these docs (e.g.
 [ny_bulk_transmission_marginal_cost.md](ny_bulk_transmission_marginal_cost.md)), "conservative"
@@ -136,7 +147,16 @@ on the heat-pump cross-subsidy result. A higher marginal cost moves cost from th
 top load hours (summer, for Pepco), and how that changes heat-pump customers' bill alignment depends
 on their share of those hours. The sensitivity runs in §4 measure that effect directly.
 
-### 3.3 Why not wait for a Maryland value
+### 3.3 Carrying charge: 10% for our own Pepco calculations
+
+Where we annualize Pepco capital costs ourselves (§4.1), we use a **10%** carrying charge. For
+reference, Brattle used "Pepco DC's carrying charge of 9%" in 2022 (§2.1), and the DC Department of
+Energy and Environment's
+[Strategic Electrification Roadmap](https://doee.dc.gov/sites/default/files/dc/sites/ddoe/page_content/attachments/Strategic%20Electrification%20Roadmap-reducedsize.pdf)
+uses an annualized carrying cost ratio of 9.5%, based on Pepco's cost of capital. The primary `$26` is Brattle's published figure and keeps Brattle's 9%; at 10% the same
+calculation would give about `$29/kW-yr`. We have not changed it.
+
+### 3.4 Why not wait for a Maryland value
 
 A definitive Pepco MD value would need either Pepco to explain its `$44.56` transformer-planning
 figure (§4) or Pepco MD distribution plant and peak data to apply the BGE method (replacement value
@@ -153,18 +173,65 @@ under `dist_and_sub_tx` in `rate_design/hp_rates/md/config/marginal_costs/alloca
 literal `annual_cost_kw_year` (`from: cpi`, `value: …`, as the CT config does) and running
 `run_allocation.py --variant <name>`.
 
-| Use                      | Value                                 | Dollar year                     | Source                                                                                                                                                                                         | How to use it                                                                                                                                                                                                                                                                                                                             |
-| ------------------------ | ------------------------------------- | ------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| **High sensitivity**     | `$44.56 per kW`                       | Not stated; unchanged 2023–2025 | Pepco Annual Distribution Transformer Report, DC PSC Formal Case Nos. 766 and PEPADTR, Appendix A item (b), PDF p. 3 (2023, 2024 and 2025 editions; the 2025 edition was filed April 30, 2026) | Run as the upper end of the plausible range. It is PHI's own current planning value, used company-wide, so it applies to Pepco MD as much as DC. The report gives no method and no time unit; we treat it as `$/kW-yr` because Pepco's transmission figure there (`$45.38`) is close to its 2023 PJM NITS rate (`$37.20`–`$42.67/kW-yr`). |
-| **Maryland cross-check** | `$32/kW-yr`                           | 2022                            | BGE, Brattle avoided distribution cost, MD PSC Case No. 9692 ([md_bge_dist_mc_methodology.md](md_bge_dist_mc_methodology.md))                                                                  | Run to put both Maryland utilities on the same value and the method the MD PSC accepted for BGE. It contains no Pepco data.                                                                                                                                                                                                               |
-| Low bound                | `$0/kW-yr`                            | —                               | Brattle's own low case (§2.2)                                                                                                                                                                  | Run to show results if Pepco MD's near-term load growth needs no new distribution capacity, which its 2026 system plan suggests is close to true for now.                                                                                                                                                                                 |
-| Locational stress test   | `$142/kW-yr`                          | 2022 (same assumption as §3.1)  | Brattle, step 4 (§2.1)                                                                                                                                                                         | Only for a scenario about constrained substations. It is the cost where capacity is short, not a system-wide value.                                                                                                                                                                                                                       |
-| Not for use              | ~`$76/kW-yr` (`$207.90/MW-day`, 2025) | 2025                            | EmPOWER Maryland avoided T&D cost, Pepco, premise level (2024–2026 EmPOWER plan, MD PSC Case No. 9705, PDF p. 145)                                                                             | Ceiling only. It combines transmission and distribution, so using it in `sub_tx_and_dist` double-counts the PJM NITS bulk-transmission bucket.                                                                                                                                                                                            |
+| Use                         | Value                                 | Dollar year                     | Source                                                                                                                                                                                         | How to use it                                                                                                                                                                                                                                                                          |
+| --------------------------- | ------------------------------------- | ------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **Highest-end sensitivity** | `$145/kW-yr`                          | 2025                            | Brattle, Pepco DC electrification study (October 2025), Full Electrification scenario: `$1,594M ÷ 1,097 MW × 10%` (§4.1)                                                                       | The upper end of the range. It is Pepco DC's capacity spending per kW of peak growth through 2040 if the District fully electrifies, with no grid flexibility. Our calculation, not a published figure.                                                                                |
+| High sensitivity            | `$119/kW-yr`                          | 2025                            | Same study, No Additional Electrification scenario: `$665M ÷ 557 MW × 10%` (§4.1)                                                                                                              | DC's long-horizon value without new electrification. Our calculation, not a published figure.                                                                                                                                                                                          |
+| Mid sensitivity             | `$44.56 per kW`                       | Not stated; unchanged 2023–2025 | Pepco Annual Distribution Transformer Report, DC PSC Formal Case Nos. 766 and PEPADTR, Appendix A item (b), PDF p. 3 (2023, 2024 and 2025 editions; the 2025 edition was filed April 30, 2026) | PHI's own current planning value, used company-wide, so it applies to Pepco MD as much as DC. The report gives no method and no time unit; we treat it as `$/kW-yr` because Pepco's transmission figure there (`$45.38`) is close to its 2023 PJM NITS rate (`$37.20`–`$42.67/kW-yr`). |
+| **Maryland cross-check**    | `$32/kW-yr`                           | 2022                            | BGE, Brattle avoided distribution cost, MD PSC Case No. 9692 ([md_bge_dist_mc_methodology.md](md_bge_dist_mc_methodology.md))                                                                  | Run to put both Maryland utilities on the same value and the method the MD PSC accepted for BGE. It contains no Pepco data.                                                                                                                                                            |
+| Low bound                   | `$0/kW-yr`                            | —                               | Brattle's 2022 low case (§2.2)                                                                                                                                                                 | Run to show results if Pepco MD's near-term load growth needs no new distribution capacity, which its 2026 system plan suggests is close to true for now (§3.2).                                                                                                                       |
+| Not for use                 | ~`$76/kW-yr` (`$207.90/MW-day`, 2025) | 2025                            | EmPOWER Maryland avoided T&D cost, Pepco, premise level (2024–2026 EmPOWER plan, MD PSC Case No. 9705, PDF p. 145)                                                                             | Ceiling only. It combines transmission and distribution, so using it in `sub_tx_and_dist` double-counts the PJM NITS bulk-transmission bucket.                                                                                                                                         |
 
-Brattle's own high case (`$50/kW-yr`, §2.2) is a generic "higher end of other utility studies"
-figure, not Pepco data; the `$44.56` is a better-sourced high sensitivity.
+Two figures are left out of the table. Brattle's 2022 `$142/kW-yr` (§2.1) is the cost only in
+substations short of capacity, not a system-wide value. Brattle's 2022 high case (`$50/kW-yr`, §2.2)
+is a generic "higher end of other utility studies" figure, not Pepco data.
 
-### 4.1 Where to find the `$44.56`
+### 4.1 The 2025 Pepco DC electrification study
+
+**Document:** The Brattle Group for Pepco, "An Assessment of Electrification Impacts on the Pepco DC
+Distribution System", Volume I: Summary Report and Volume II: Technical Appendix, October 31, 2025,
+filed in DC PSC Formal Case No. 1167 with Pepco's Climate Solutions Plan.
+
+- Summary report:
+  <https://www.brattle.com/wp-content/uploads/2025/11/An-Assessment-of-Electrification-Impacts-on-the-Pepco-DC-Distribution-System-Summary-Report.pdf>
+
+No additional electrification (Volume I, PDF p. 17, printed p. 16):
+
+> "Pepco DC system peak demand grows by 557 MW (26% growth relative to 2024) by 2040 in the No
+> Electrification, No Grid Flexibility Scenario. This is driven primarily by forecasted growth of the
+> residential customer count by 48% and commercial customer count by 3%. Approximately $665 million
+> in capacity expansion investment is needed to support this Baseline load growth. … Total
+> estimated capex is $665 million or $44 million/year for the 15-year period from 2025 to 2040. All
+> costs figures in this report are in real 2025 dollars."
+
+Full electrification (Volume I, PDF pp. 19–20, printed pp. 18–19):
+
+> "Pepco DC system peak demand grows by 1,097 MW (52% growth relative to 2024) by 2040 in the Full
+> Electrification, No Grid Flexibility Scenario."
+>
+> "Total: $929 million incremental capex on top of the $665 million in the No Additional
+> Electrification Scenario"
+
+The summary states the full-electrification total directly: "capacity expansion investment of
+$1,594 million" (PDF p. 6), i.e. `$665M + $929M`.
+
+**Calculation.** The study does not publish a `$/kW-yr` value. We divide total capacity spending by
+peak growth and annualize at 10% (§3.3), the same capex ÷ load growth × carrying charge method
+Brattle used in 2022 (§2.1):
+
+| Scenario                      | Capex (2025$) | Peak growth, 2024–2040 | Capex per kW of growth | × 10%        |
+| ----------------------------- | ------------- | ---------------------- | ---------------------- | ------------ |
+| No additional electrification | `$665M`       | 557 MW                 | `$1,194/kW`            | `$119/kW-yr` |
+| Full electrification          | `$1,594M`     | 1,097 MW               | `$1,453/kW`            | `$145/kW-yr` |
+
+**Caveats.** Brattle estimated the capex with generic unit costs, not Pepco's actual projects
+(Volume II, Table 9, PDF p. 25: new 13 kV feeder `$11` million per mile, new 210 MVA substation `$294`
+million). Brattle notes the baseline capex "is unlikely to match the figures in any of Pepco's
+distribution system planning filings" (Volume I, PDF p. 17, footnote 1). The capex is a 15-year
+undiscounted total, and the scenarios include no grid flexibility, which the study finds could cut
+the required capex by 4% to 54%.
+
+### 4.2 Where to find the `$44.56`
 
 Pepco, Annual Distribution Transformer Report, Appendix A, item (b), PDF p. 3 ("Page 2 of 3"). The
 wording is identical in all three editions. Search for "avoided cost of capacity (distribution)":
