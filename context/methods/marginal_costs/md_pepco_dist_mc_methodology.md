@@ -2,8 +2,8 @@
 
 How we set the `sub_tx_and_dist` BAT marginal-cost input for Potomac Electric Power Company's Maryland
 service territory (Pepco MD, PJM). This note records the decision, the source and its exact wording,
-the dollar year, the known bias, and the values to use for sensitivity runs. The hourly allocation
-(Stage B) is decided separately. For the cross-state choice of marginal-cost definition, see
+the dollar year, the known bias, the values to use for sensitivity runs, and how the annual value is
+spread over hours (§5). For the cross-state choice of marginal-cost definition, see
 [dist_mc_definition_choice.md](dist_mc_definition_choice.md). For the BGE counterpart, see
 [md_bge_dist_mc_methodology.md](md_bge_dist_mc_methodology.md).
 
@@ -249,3 +249,65 @@ were derived. The purchase evaluation follows NEMA TP 1-2002, Section 2 (15 DCMR
 edition gave `$30.78` for distribution and `$20.84` for transmission
 ([2017 report](https://edocket.dcpsc.org/apis/api/filing/download?attachId=78685&guidFileName=ba2f89f6-4be9-4377-b653-75f244d59d9e.pdf)).
 No derivation is public.
+
+---
+
+## 5. Hourly allocation (Stage B)
+
+### 5.1 Decision: top 100 load hours, load-share weighted
+
+Pepco MD's `$/kW-yr` is spread over the **100 highest-load hours** of the year, each weighted by its
+load ([top_n_load_share_allocation.md](top_n_load_share_allocation.md)), the same method and N as
+BGE ([md_bge_dist_mc_methodology.md](md_bge_dist_mc_methodology.md) §6).
+
+Pepco publishes no method for spreading distribution marginal cost over hours; it has no marginal
+cost study. The decision rests on how Pepco and Maryland's working groups treat the timing of
+distribution cost:
+
+| Evidence                                                    | What it says                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                           | Source                                                                                                                                                                                                                                 |
+| ----------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Pepco's class cost of service study                         | Distribution capacity is allocated to classes by each class's own annual peak at each voltage level (substations, primary lines; sub-transmission on average-and-excess using that peak; line transformers on the average of the class peak and the sum of customers' maximum demands). The residential class peak was July 16, 2024, hour ending 19 (6–7pm). Distribution cost is treated as peak-driven, measured on Pepco MD's own load.                                                                            | MD PSC Case No. 9820, Supplemental Direct Testimony of L.C. Schafer for Pepco (Dec. 18, 2025), Schedules (LCS-SD)-5 (allocation development, PDF p. 111) and (LCS-SD)-6 (monthly coincident and non-coincident peaks, PDF pp. 128–134) |
+| Maryland's statewide method for distribution capacity value | Assumes distribution peaks occur at the seasonal system peaks and splits cost between summer and winter peak growth: "The recommended method makes the simplifying assumption that summer and winter peak demands on the distribution system occur at the time of seasonal system peaks." The Joint Maryland Exelon Utilities (BGE, Pepco, Delmarva; advised by Brattle) argued instead for the sum of growth in each circuit's own maximum demand. The consultant team found that impractical for system-wide values. | UBCA Phase II Part 1 Methods Report, MD PSC Case No. 9674 (July 7, 2026), PDF pp. 49–51                                                                                                                                                |
+| Seasonal split for Pepco                                    | 90% of Pepco's T&D avoided capacity cost is assigned to summer in 2025, falling to 75% (2030), 65% (2035), 60% (2040) and 50% (2045). The 2025 figure is the share of Pepco's 62 substations more heavily loaded in summer (PHI's 2024 peaks): "PEPCO's substations are almost uniformly more burdened during the summer peak".                                                                                                                                                                                        | EmPOWER Seasonal Capacity Working Group Report (April 2025), Table 2 (PDF p. 5) and Table 6 and its text (PDF pp. 14–15)                                                                                                               |
+| Pepco's own time-varying distribution rate                  | Residential TOU on-peak: summer (June–September) weekdays 2–7pm; winter weekdays 6–9am and 5–9pm. The summer on-peak distribution charge (`$0.20359/kWh`) is about 2.2× the winter on-peak charge (`$0.09350/kWh`).                                                                                                                                                                                                                                                                                                    | Pepco MD Schedule R-TOU-P, Eleventh Revised Page No. 24.1, effective May 1, 2026                                                                                                                                                       |
+| Brattle's 2022 Pepco DC analysis                            | Used "the system peak window" for distribution capacity costs after verifying "that the peak load contribution days/hours of individual substations are largely consistent with the timing of peak demand on the generation and transmission systems".                                                                                                                                                                                                                                                                 | DC PSC Formal Case No. 1167 (§2), Appendix A, PDF p. 51                                                                                                                                                                                |
+
+Why top 100 load hours fits this evidence:
+
+- **Peak-driven.** All of the sources treat distribution capacity cost as caused by peak load, not
+  energy. Top-N puts all cost on peak hours.
+- **Mostly summer, some winter, without forcing a split.** On the 2025 PJM PEPCO-zone load (`PEP`,
+  which includes SMECO), the top 100 hours fall 85 in June–July (mostly 1–7pm) and 15 in January,
+  mostly mornings. On the `PEPCO` load area alone (§5.2), they fall 93 in June–July and 7 on January
+  mornings (7–9am). On 2024 load, all 100 are June–August on either series. That lands close to EmPOWER's 90/10 summer/winter split for Pepco
+  in 2025, so a separate seasonal-split method is not needed to stay consistent with Maryland's
+  framework. If winter peaks grow as EmPOWER projects, top-N will shift cost to winter on its own.
+- **The same hours as Pepco's TOU peak.** The summer top hours sit inside R-TOU-P's 2–7pm summer
+  on-peak window, and the January hours sit in its 6–9am winter window.
+- **Consistency.** BGE uses the same method and N, so both Maryland utilities are treated alike.
+
+One counterpoint to be aware of: in Case No. 9820 the Commission accepted Pepco's view that "the
+nature of many costs are such that they can and should be collected equally between seasons" and is
+phasing out seasonal residential rates (Order No. 92607, PDF pp. 131–132). That ruling is about rate
+design for embedded costs, not about when marginal distribution capacity cost is incurred, so it
+does not change this choice.
+
+### 5.2 Load data: the PJM `PEPCO` load area
+
+The top 100 hours come from the PJM `PEPCO` load area, at
+`s3://data.sb/pjm/hourly_demand/utilities_by_load_area/utility=pepco/` (built by
+`data/pjm/hourly_demand/`, `aggregate-all-utility-loads-by-load-area`). The options considered:
+
+| Option                                      | What it is                                                                                                                                                                                       | Status                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                     |
+| ------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Current S3 `pepco` series                   | PJM `hrl_load_metered`, transmission zone `PEP`, at `s3://data.sb/pjm/hourly_demand/utilities/utility=pepco/`. Covers Pepco DC, Pepco MD and SMECO.                                              | Available. Weakest fit: SMECO is winter-leaning (only 21% of its substations are more loaded in summer, EmPOWER Table 6), which inflates winter hours, and DC is included.                                                                                                                                                                                                                                                                                                                                                                                                 |
+| PJM `PEPCO` load area                       | The same PJM feed reports the `PEP` zone as two load areas, `PEPCO` and `SMECO`. Using `PEPCO` alone drops SMECO.                                                                                | Chosen. On S3 for 2024 and 2025 at `s3://data.sb/pjm/hourly_demand/utilities_by_load_area/utility=pepco/`; the load areas sum exactly to the `PEP` zone every hour. Still includes Pepco DC; PJM does not split DC from MD.                                                                                                                                                                                                                                                                                                                                                |
+| Pepco MD hourly class load ("Settlement B") | Pepco's Maryland SOS RFP data room posts historic Settlement B hourly load for all SOS-eligible customers, in aggregate, by service type and customer class (Maryland utilities' joint SOS RFP). | Best fit: Maryland only and from Pepco's own settlement data. It may not cover the largest commercial customers. Not publicly available: the Maryland utilities' September 2026 notice to prospective suppliers lists Pepco's RFP site as www.pepco.com/mdrfp (which returned "404 not found" in December 2026) and says only prospective bidders who submit an Expression of Interest, or retail suppliers qualified in Pepco's Maryland territory, "will be given access to that utility's password-protected RFP material". Obtaining it would take a request to Pepco. |
+
+Decision: use the PJM `PEPCO` load area, the best public option. `pepco` is listed under
+`dist_and_sub_tx.utilities` in `rate_design/hp_rates/md/config/marginal_costs/allocation.yaml`, whose
+distribution load path is `s3://data.sb/pjm/hourly_demand/utilities_by_load_area/` (BGE's `BC` zone is
+a single load area, so its series there is identical to the zone series). Bulk transmission keeps
+the full `PEP` zone, since PJM bills NITS on the zone peak. If Pepco MD Settlement B data becomes
+available, compare its top 100 hours with the PJM `PEPCO` load area's and switch if they differ
+materially.

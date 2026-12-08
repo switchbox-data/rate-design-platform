@@ -113,7 +113,9 @@ So BGE classifies the plant as peak-driven, computes an avoided cost on a peak b
 ## 6. Stage B (hourly allocation)
 
 This note covers **Stage A** (the `$/kW-yr` figure). Stage B spreads the CPI-adjusted figure over
-the top 100 hours of BGE's PJM hourly demand (`s3://data.sb/pjm/hourly_demand/utilities/`) with the
+the top 100 hours of BGE's PJM hourly demand
+(`s3://data.sb/pjm/hourly_demand/utilities_by_load_area/`, the same series as
+`s3://data.sb/pjm/hourly_demand/utilities/` because BGE's `BC` zone is a single load area) with the
 peak N load hours allocation. The formula and its properties are in
 [top_n_load_share_allocation.md](top_n_load_share_allocation.md). The inputs are recorded in
 `rate_design/hp_rates/md/config/marginal_costs/allocation.yaml`.
