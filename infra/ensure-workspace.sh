@@ -316,8 +316,10 @@ symlinks to, so Claude Code loads them automatically.
   before running `quarto render`."""
 
 text = open(path).read() if os.path.exists(path) else ""
-if start in text and end in text:
-    head, rest = text.split(start, 1)
+# Match the start marker by prefix, so rewording it later still finds old blocks.
+prefix = start.split(" (", 1)[0]
+if prefix in text and end in text:
+    head, rest = text.split(prefix, 1)
     tail = rest.split(end, 1)[1].lstrip("\n")
     new = head + block + ("\n" + tail if tail else "")
 elif not text.strip() or text.strip() == legacy.strip():
