@@ -608,7 +608,7 @@ def get_timezone(std_name: str, state: str) -> str:
     """Return the IANA time zone of a utility (e.g. ``"America/New_York"``).
 
     Args:
-        std_name: Utility std_name (e.g. ``"coned"``).
+        std_name: Utility std_name, matched exactly (case-sensitive, e.g. ``"coned"``).
         state: 2-letter state code (case-insensitive).
 
     Raises:
@@ -636,27 +636,33 @@ def _prevailing_tz(std_name: str, state: str) -> str:
 def standard_tz_from_iana(iana_tz: str) -> str:
     """Return a fixed-offset zone name for an IANA zone's local standard time.
 
-    ``"America/New_York"`` maps to the literal ``"EST"`` so existing pandas indexes
-    and outputs stay identical. Other zones map to ``"Etc/GMT+N"`` from the zone's
-    January UTC offset. POSIX inverts the sign, so UTC-6 is ``"Etc/GMT+6"``. Zones
-    without DST (e.g. ``"America/Phoenix"``) work the same way.
+    The standard offset is the smaller of the zone's mid-January and mid-July UTC
+    offsets, since DST moves clocks forward in either hemisphere (Sydney is UTC+10,
+    not its January UTC+11). Every zone whose standard offset is UTC-5 (e.g.
+    ``"America/New_York"``, ``"America/Detroit"``, ``"US/Eastern"``) maps to the
+    literal ``"EST"``, so all Eastern data carries one label and joins in polars.
+    tzdata now defines ``"EST"`` as an alias of ``"America/Panama"``: a fixed UTC-5
+    with no DST. Other zones map to ``"Etc/GMT+N"``; POSIX inverts the sign, so
+    UTC-6 is ``"Etc/GMT+6"``. Zones without DST (e.g. ``"America/Phoenix"``) work
+    the same way.
 
     Raises:
         ValueError: If the zone is unknown or its standard offset is not a whole
             number of hours.
     """
-    if iana_tz == "America/New_York":
-        return "EST"
     try:
         zone = ZoneInfo(iana_tz)
     except (ZoneInfoNotFoundError, ValueError) as e:
         raise ValueError(f"Unknown IANA timezone {iana_tz!r}.") from e
-    offset = datetime(2020, 1, 15, 12, tzinfo=zone).utcoffset()
-    if offset is None:
+    offsets = [datetime(2020, month, 15, 12, tzinfo=zone).utcoffset() for month in (1, 7)]
+    if any(o is None for o in offsets):
         raise ValueError(f"Timezone {iana_tz!r} has no UTC offset.")
+    offset = min(o for o in offsets if o is not None)
     if offset % timedelta(hours=1):
         raise ValueError(f"Standard UTC offset of {iana_tz!r} ({offset}) is not a whole number of hours.")
     hours = offset // timedelta(hours=1)
+    if hours == -5:
+        return "EST"
     if hours == 0:
         return "Etc/GMT"
     # POSIX sign inversion: UTC-6 -> Etc/GMT+6.
@@ -668,6 +674,10 @@ def standard_tz(std_name: str, state: str) -> str:
 
     Loads and marginal costs are on local standard time. Returns ``"EST"`` for
     Eastern utilities and ``"Etc/GMT+N"`` otherwise; see standard_tz_from_iana().
+
+    Args:
+        std_name: Utility std_name, matched exactly (case-sensitive, e.g. ``"coned"``).
+        state: 2-letter state code (case-insensitive).
     """
     return standard_tz_from_iana(get_timezone(std_name, state))
 
