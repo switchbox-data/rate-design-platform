@@ -215,6 +215,17 @@ def test_standard_tz_eastern_is_literal_est():
         ("Pacific/Honolulu", "Etc/GMT+10"),
         ("UTC", "Etc/GMT"),
         ("Asia/Tokyo", "Etc/GMT-9"),
+        # Every UTC-5 standard zone gets the one "EST" label, so Eastern data joins.
+        ("US/Eastern", "EST"),
+        ("America/Detroit", "EST"),
+        ("America/Indiana/Indianapolis", "EST"),
+        ("America/Kentucky/Louisville", "EST"),
+        ("EST", "EST"),
+        # Southern hemisphere: January is DST, so standard is the July offset.
+        ("Australia/Sydney", "Etc/GMT-10"),
+        ("America/Santiago", "Etc/GMT+4"),
+        # Negative DST (winter is the "DST" period in tzdata): still the smaller offset.
+        ("Europe/Dublin", "Etc/GMT"),
     ],
 )
 def test_standard_tz_from_iana(iana: str, expected: str):
