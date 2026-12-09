@@ -136,6 +136,23 @@ def _check_single_local_year(index: pd.DatetimeIndex, source: str) -> None:
         )
 
 
+def _timeshift_to_year(df: pd.DataFrame, target_year: int) -> pd.DataFrame:
+    """Shift a one-year, naive wall-time frame to ``target_year``, keeping weekdays.
+
+    CAIRO's ``__timeshift__`` rotates values so weekdays line up, and relabels the year
+    only when that rotation is non-zero. When the source year starts on the same weekday
+    as ``target_year`` (e.g. 2014 and 2025), it returns the frame unchanged, still
+    stamped with the source year. In that case no rotation is needed, so the year is
+    relabeled directly.
+    """
+    df = __timeshift__(df, target_year)
+    index = pd.DatetimeIndex(df.index)
+    if any(ts.year != target_year for ts in index):
+        df = df.copy()
+        df.index = pd.DatetimeIndex([t.replace(year=target_year) for t in index], name=index.name)
+    return df
+
+
 def _check_naive_mc_allowed(index: pd.DatetimeIndex, tz: str, source: str) -> None:
     """Raise if a naive MC file is read for a run whose zone is not the legacy EST.
 
@@ -192,8 +209,8 @@ def assert_aligned_time_index(
 
     Raises:
         ValueError: If loads are not tz-aware, any MC tz differs from the loads tz (by
-            zone key), any MC or the loads do not have ``expected_hours`` rows, or any
-            MC's timestamps differ from the loads' timestamps.
+            zone key), any MC or the loads do not have ``expected_hours`` rows, any
+            MC's timestamps differ from the loads' timestamps, or any MC has null values.
     """
     loads_times = _loads_time_index(loads_index)
     loads_tz = _tz_key(loads_times.tz)
@@ -219,6 +236,9 @@ def assert_aligned_time_index(
                 f"MC '{name}' timestamps differ from loads timestamps at {int(mismatched.sum())} "
                 f"positions (first at row {first}: MC {mc.index[first]} vs loads {loads_times[first]})"
             )
+        n_null = int(mc.isna().to_numpy().sum())
+        if n_null:
+            raise ValueError(f"MC '{name}' has {n_null} null values")
 
 
 def _scan_parquet_pl(path_str: str) -> pl.LazyFrame:
@@ -315,7 +335,7 @@ def _load_cambium_marginal_costs(cambium_scenario: CambiumPathLike, target_year:
         [t.replace(year=common_year) for t in df.index],
         name="time",
     )
-    df = __timeshift__(df, target_year)
+    df = _timeshift_to_year(df, target_year)
     df.index = _ensure_tz(pd.DatetimeIndex(df.index), tz)
     df.index.name = "time"
     return df
@@ -377,7 +397,7 @@ def _load_supply_mc_column(
 
     common_year = df.index[0].year
     if common_year != target_year:
-        df = __timeshift__(df, target_year)
+        df = _timeshift_to_year(df, target_year)
 
     df.index = _ensure_tz(pd.DatetimeIndex(df.index), tz)
     df.index.name = "time"
@@ -714,13 +734,14 @@ def _align_mc_to_index(
 ) -> pd.Series:
     """Align a marginal cost Series to a target DatetimeIndex.
 
-    Handles index alignment when MC has a different year or length than the target.
+    Handles index alignment when the MC file's year differs from the target's.
     When lengths match, values are relabeled by position only if that is a pure year
     relabel: every row has the same month, day, hour and minute as the target row, in
     the target's zone (common when the MC file year differs from the run year). Any
     other same-length mismatch raises instead of shifting values silently, e.g. a
     UTC calendar-year file read for an EST run, whose rows start 5 hours early.
-    Different lengths are reindexed.
+    Different lengths raise: reindexing would fill missing hours with NaN (e.g. a
+    leap-year file, or a prevailing-time file missing the spring-forward hour).
 
     Args:
         mc_series: MC Series with DatetimeIndex to align.
@@ -731,8 +752,8 @@ def _align_mc_to_index(
         MC Series aligned to target_index, preserving original name.
 
     Raises:
-        ValueError: If lengths match but relabeling by position would change any
-            row's month, day, hour or minute.
+        ValueError: If the lengths differ, or if relabeling by position would change
+            any row's month, day, hour or minute.
     """
     if mc_series.index.equals(target_index):
         return mc_series
@@ -755,15 +776,11 @@ def _align_mc_to_index(
         )
         return pd.Series(mc_series.values, index=target_index, name=mc_series.name)
 
-    # Different lengths: reindex
-    aligned = mc_series.reindex(target_index)
-    log.info(
-        "Reindexed %s MC to target (mc_rows=%s, target_rows=%s)",
-        mc_type,
-        len(mc_series),
-        len(target_index),
+    raise ValueError(
+        f"{mc_type} MC has {len(mc_series)} rows but the run has {len(target_index)} hours "
+        f"({mc_series.index[0]} to {mc_series.index[-1]}). MC files must cover one local "
+        "calendar year of 8760 hours; reindexing would leave hours as NaN."
     )
-    return aligned
 
 
 def add_bulk_tx_and_dist_and_sub_tx_marginal_cost(
@@ -826,6 +843,8 @@ def add_bulk_tx_and_dist_and_sub_tx_marginal_cost(
         )
     else:
         delivery_mc = dist_and_sub_tx_mc
+        if delivery_mc.isna().any():
+            raise ValueError("Delivery MC (dist+sub-tx) contains null values")
 
     delivery_mc.name = "Marginal Distribution Costs ($/kWh)"
     return delivery_mc

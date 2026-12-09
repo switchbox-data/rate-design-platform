@@ -24,6 +24,7 @@ from dotenv import load_dotenv
 
 from utils import get_aws_region
 from utils.cairo import (
+    _load_supply_marginal_costs,
     add_bulk_tx_and_dist_and_sub_tx_marginal_cost,
     load_dist_and_sub_tx_marginal_costs,
 )
@@ -227,26 +228,28 @@ def _compute_delivery_mc_seasonal_ratio(
 def _compute_supply_mc_seasonal_ratio(
     path_supply_energy_mc: str,
     path_supply_capacity_mc: str,
-    storage_options: dict | None,
     winter_months: list[int] | None,
     hourly_load: pd.Series,
+    *,
+    tz: str,
+    target_year: int,
 ) -> float:
     """Compute demand-weighted MC seasonal ratio from supply-side marginal costs.
 
-    Sums energy and capacity MC columns to get total supply MC per hour.
+    Loads energy and capacity MCs with the same loader as CAIRO runs, so the files are
+    read in the utility's standard zone ``tz`` with the same time-zone and year checks,
+    and sums them to get total supply MC per hour. ``target_year`` is the year to label
+    the MCs with; use the delivery MCs' year so both ratios use the same calendar.
     """
-    energy_df = (pl.scan_parquet(path_supply_energy_mc, storage_options=storage_options or {}).collect()).to_pandas()
-    cap_df = (pl.scan_parquet(path_supply_capacity_mc, storage_options=storage_options or {}).collect()).to_pandas()
-
-    for df in [energy_df, cap_df]:
-        for col in ["timestamp", "datetime", "time"]:
-            if col in df.columns:
-                df.index = pd.DatetimeIndex(df[col])
-                break
-
-    numeric_energy = [c for c in energy_df.columns if energy_df[c].dtype in (float, "float64")]
-    numeric_cap = [c for c in cap_df.columns if cap_df[c].dtype in (float, "float64")]
-    combined = energy_df[numeric_energy[0]] + cap_df[numeric_cap[0]]
+    supply = _load_supply_marginal_costs(
+        path_supply_energy_mc,
+        path_supply_capacity_mc,
+        target_year,
+        tz=tz,
+    )
+    # Back to $/MWh: compute_seasonal_base_rates rounds each rate to 6 decimals, which
+    # would cost $/kWh rates about three significant digits. The ratio has no unit.
+    combined = supply.sum(axis=1) * 1000
     combined.name = "total_supply_mc"
     aligned_load = _align_load_to_mc(hourly_load, pd.DatetimeIndex(combined.index))
     return compute_mc_seasonal_ratio(combined, aligned_load, winter_months)
@@ -454,23 +457,26 @@ def prepare_fair_default_tariffs(
         storage_options=storage_options,
     )
 
+    run_tz = standard_tz(utility, state)
     LOGGER.info("Computing delivery MC seasonal ratio for %s ...", utility)
     delivery_mc_ratio = _compute_delivery_mc_seasonal_ratio(
         path_dist_and_sub_tx_mc=path_dist_and_sub_tx_mc,
         path_bulk_tx_mc=path_bulk_tx_mc,
         winter_months=winter_months,
         hourly_load=utility_hourly_load,
-        tz=standard_tz(utility, state),
+        tz=run_tz,
     )
     LOGGER.info("Delivery MC seasonal ratio: %.4f", delivery_mc_ratio)
 
     LOGGER.info("Computing supply MC seasonal ratio for %s ...", utility)
+    mc_year = int(load_dist_and_sub_tx_marginal_costs(path_dist_and_sub_tx_mc, tz=run_tz).index[0].year)
     supply_mc_ratio = _compute_supply_mc_seasonal_ratio(
         path_supply_energy_mc=path_supply_energy_mc,
         path_supply_capacity_mc=path_supply_capacity_mc,
-        storage_options=storage_options,
         winter_months=winter_months,
         hourly_load=utility_hourly_load,
+        tz=run_tz,
+        target_year=mc_year,
     )
     LOGGER.info("Supply MC seasonal ratio: %.4f", supply_mc_ratio)
 

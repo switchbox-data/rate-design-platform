@@ -244,3 +244,109 @@ def test_cambium_refuses_non_est_run(tmp_path: Path) -> None:
     path = _write_parquet(tmp_path / "cambium.parquet", NAIVE_2025, **cols)
     with pytest.raises(ValueError, match="timestamp_local"):
         _load_cambium_marginal_costs(path, 2025, tz="Etc/GMT+6")
+
+
+# ---------------------------------------------------------------------------
+# No silent NaN: different lengths and nulls raise
+# ---------------------------------------------------------------------------
+
+
+@pytest.mark.parametrize(
+    "timestamps",
+    [
+        pd.date_range("2024-01-01", periods=8784, freq="h"),  # leap year
+        NAIVE_2025.delete(1633),  # one hour missing, like a prevailing-time file
+    ],
+    ids=["leap_year", "missing_hour"],
+)
+def test_combined_delivery_without_bulk_tx_raises_on_length_mismatch(
+    tmp_path: Path, timestamps: pd.DatetimeIndex
+) -> None:
+    """Without a bulk Tx path, a file of the wrong length must raise, not come back as NaN."""
+    dist_path = _write_parquet(tmp_path / "dist.parquet", timestamps, mc_total_per_kwh=np.ones(len(timestamps)))
+    with pytest.raises(ValueError, match="rows but the run has 8760 hours"):
+        add_bulk_tx_and_dist_and_sub_tx_marginal_cost(dist_path, None, EST_2025)
+
+
+def test_align_raises_on_length_mismatch() -> None:
+    mc = pd.Series(np.ones(8759), index=EST_2025[:-1], name="mc")
+    with pytest.raises(ValueError, match="rows but the run has 8760 hours"):
+        _align_mc_to_index(mc, EST_2025, "test")
+
+
+def test_combined_delivery_without_bulk_tx_raises_on_null_values(tmp_path: Path) -> None:
+    values = _values()
+    values[10] = np.nan
+    dist_path = _write_parquet(tmp_path / "dist.parquet", EST_2025, mc_total_per_kwh=values)
+    with pytest.raises(ValueError, match="null"):
+        add_bulk_tx_and_dist_and_sub_tx_marginal_cost(dist_path, None, EST_2025)
+
+
+@pytest.mark.parametrize("frame_kind", ["series", "frame"])
+def test_preflight_raises_on_null_mc_values(frame_kind: str) -> None:
+    frames = _mc_frames(EST_2025)
+    if frame_kind == "series":
+        frames["dist_and_sub_tx_marginal_costs"].iloc[5] = np.nan
+    else:
+        frames["bulk_marginal_costs"].iloc[5, 0] = np.nan
+    with pytest.raises(ValueError, match="null values"):
+        assert_aligned_time_index(_loads_index(EST_2025), frames)
+
+
+# ---------------------------------------------------------------------------
+# Year relabel when the source year starts on the target year's weekday
+# ---------------------------------------------------------------------------
+
+
+def test_supply_mc_column_relabels_year_with_same_starting_weekday(tmp_path: Path) -> None:
+    """2014 and 2025 both start on a Wednesday: CAIRO's timeshift leaves the year as 2014."""
+    naive_2014 = pd.date_range("2014-01-01", periods=8760, freq="h")
+    path = _write_parquet(tmp_path / "energy.parquet", naive_2014, energy_cost_enduse=_values())
+    df = _load_supply_mc_column(path, "energy_cost_enduse", "label", 2025, tz="EST")
+    assert pd.DatetimeIndex(df.index).equals(EST_2025)
+    np.testing.assert_array_equal(df["label"].to_numpy(), _values() / 1000)
+
+
+def test_cambium_relabels_year_when_reference_year_shares_weekday(tmp_path: Path) -> None:
+    """2062 maps to Cambium's nearest reference year 2051; both start on a Sunday."""
+    cols = {"energy_cost_enduse": _values(), "capacity_cost_enduse": _values()}
+    path = _write_parquet(tmp_path / "cambium.parquet", NAIVE_2025, **cols)
+    df = _load_cambium_marginal_costs(path, 2062, tz="EST")
+    expected = pd.date_range("2062-01-01", periods=8760, freq="h", tz="EST")
+    assert pd.DatetimeIndex(df.index).equals(expected)
+
+
+# ---------------------------------------------------------------------------
+# Fair-default supply MC seasonal ratio goes through the checked loader
+# ---------------------------------------------------------------------------
+
+
+def _supply_files(tmp_path: Path, timestamps: pd.DatetimeIndex) -> tuple[Path, Path]:
+    month = np.array([ts.month for ts in EST_2025])  # same hours in every case; months in local standard time
+    energy = np.where(np.isin(month, [1, 2, 12]), 60.0, 30.0)  # $/MWh, winter twice summer
+    energy_path = _write_parquet(tmp_path / "energy.parquet", timestamps, energy_cost_enduse=energy)
+    capacity_path = _write_parquet(tmp_path / "capacity.parquet", timestamps, capacity_cost_enduse=np.zeros(8760))
+    return energy_path, capacity_path
+
+
+def test_fair_default_supply_ratio_reads_files_in_run_zone(tmp_path: Path) -> None:
+    from utils.mid.prepare_fair_default_tariffs import _compute_supply_mc_seasonal_ratio
+
+    load = pd.Series(np.ones(8760), index=EST_2025, name="load")
+    for timestamps in (NAIVE_2025, EST_2025.tz_convert("UTC")):
+        energy_path, capacity_path = _supply_files(tmp_path, timestamps)
+        ratio = _compute_supply_mc_seasonal_ratio(
+            str(energy_path), str(capacity_path), [1, 2, 12], load, tz="EST", target_year=2025
+        )
+        assert ratio == pytest.approx(2.0)
+
+
+def test_fair_default_supply_ratio_raises_on_utc_calendar_year(tmp_path: Path) -> None:
+    from utils.mid.prepare_fair_default_tariffs import _compute_supply_mc_seasonal_ratio
+
+    load = pd.Series(np.ones(8760), index=EST_2025, name="load")
+    energy_path, capacity_path = _supply_files(tmp_path, UTC_CALENDAR_2025)
+    with pytest.raises(ValueError, match="spans calendar years"):
+        _compute_supply_mc_seasonal_ratio(
+            str(energy_path), str(capacity_path), [1, 2, 12], load, tz="EST", target_year=2025
+        )
