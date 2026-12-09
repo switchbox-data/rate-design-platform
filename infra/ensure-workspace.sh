@@ -69,13 +69,17 @@ mkdir -p "$INBOX_DIR"
 
 #-----------------------------------------------------------------------------
 # 2. Workspace file (created, or merged without touching anything else in it)
+#    Also defaults the console to reports2's Python: with no setting, Positron
+#    starts the .venv of the first folder (rate-design-platform), but most
+#    console work (EDA, notebooks) happens in reports2. A value the user set
+#    is kept, and nothing is set until reports2/.venv exists.
 #-----------------------------------------------------------------------------
-python3 - "$WORKSPACE_FILE" "$HOME/rate-design-platform" "$HOME/reports2" "$INBOX_DIR" <<'PY' || say "⚠️  Could not update $WORKSPACE_FILE"
+python3 - "$WORKSPACE_FILE" "$HOME/reports2/.venv/bin/python" "$HOME/rate-design-platform" "$HOME/reports2" "$INBOX_DIR" <<'PY' || say "⚠️  Could not update $WORKSPACE_FILE"
 import json
 import os
 import sys
 
-ws_path, *wanted = sys.argv[1:]
+ws_path, default_python, *wanted = sys.argv[1:]
 ws_dir = os.path.dirname(ws_path)
 wanted = [p for p in wanted if os.path.isdir(p)]
 
@@ -100,6 +104,11 @@ for path in wanted:
     if os.path.realpath(path) not in have:
         folders.append({"path": os.path.relpath(path, ws_dir)})
         added.append(os.path.relpath(path, ws_dir))
+
+settings = data.setdefault("settings", {})
+if "python.defaultInterpreterPath" not in settings and os.path.exists(default_python):
+    settings["python.defaultInterpreterPath"] = default_python
+    added.append("default Python (reports2)")
 
 if added or not os.path.exists(ws_path):
     tmp = ws_path + ".tmp"
