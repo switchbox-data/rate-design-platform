@@ -12,6 +12,12 @@ Adding a new state
    - state: 2-letter state code (e.g. "MA")
    - fuels: ["electric"], ["gas"], or ["electric", "gas"]
    - display_name: human-readable name
+   - timezone: IANA time zone name (e.g. "America/New_York"), required on every
+     record, gas-only records included. One zone per utility per state. For a
+     utility whose territory spans zones, use the zone its tariff's TOU windows
+     are defined in (the clock time the tariff is filed in). Validated against
+     zoneinfo at import. Read it with standard_tz() (data alignment) or
+     get_timezone(), not directly.
 
 2. Optional fields by data source:
 
@@ -50,14 +56,17 @@ Adding a new state
 
 from __future__ import annotations
 
-from typing import TypedDict
+from datetime import datetime, timedelta
+from typing import Required, TypedDict
+from zoneinfo import ZoneInfo, ZoneInfoNotFoundError
 
 
 class UtilityRecord(TypedDict, total=False):
-    """One record per utility. All fields except std_name/state/fuels optional."""
+    """One record per utility. All fields except std_name/state/fuels/timezone optional."""
 
     std_name: str
     state: str
+    timezone: Required[str]
     fuels: list[str]
     display_name: str
     ny_open_data_state_names: list[str]
@@ -72,6 +81,7 @@ UTILITIES: list[UtilityRecord] = [
     {
         "std_name": "bath",
         "state": "NY",
+        "timezone": "America/New_York",
         "fuels": ["electric", "gas"],
         "display_name": "Bath",
         "ny_open_data_state_names": ["Bath Electric Gas and Water"],
@@ -79,6 +89,7 @@ UTILITIES: list[UtilityRecord] = [
     {
         "std_name": "cenhud",
         "state": "NY",
+        "timezone": "America/New_York",
         "fuels": ["electric", "gas"],
         "display_name": "Central Hudson",
         "ny_open_data_state_names": ["Central Hudson Gas and Electric"],
@@ -91,6 +102,7 @@ UTILITIES: list[UtilityRecord] = [
     {
         "std_name": "chautauqua",
         "state": "NY",
+        "timezone": "America/New_York",
         "fuels": ["electric", "gas"],
         "display_name": "Chautauqua",
         "ny_open_data_state_names": ["Chautauqua Utilities, Inc."],
@@ -98,6 +110,7 @@ UTILITIES: list[UtilityRecord] = [
     {
         "std_name": "coned",
         "state": "NY",
+        "timezone": "America/New_York",
         "fuels": ["electric", "gas"],
         "display_name": "Coned",
         "ny_open_data_state_names": ["Consolidated Edison"],
@@ -110,6 +123,7 @@ UTILITIES: list[UtilityRecord] = [
     {
         "std_name": "corning",
         "state": "NY",
+        "timezone": "America/New_York",
         "fuels": ["gas"],
         "display_name": "Corning",
         "ny_open_data_state_names": ["Corning Natural Gas"],
@@ -117,6 +131,7 @@ UTILITIES: list[UtilityRecord] = [
     {
         "std_name": "fillmore",
         "state": "NY",
+        "timezone": "America/New_York",
         "fuels": ["gas"],
         "display_name": "Fillmore",
         "ny_open_data_state_names": ["Fillmore Gas Company"],
@@ -124,6 +139,7 @@ UTILITIES: list[UtilityRecord] = [
     {
         "std_name": "kedny",
         "state": "NY",
+        "timezone": "America/New_York",
         "fuels": ["gas"],
         "display_name": "National Grid - NYC",
         "ny_open_data_state_names": ["National Grid - NYC"],
@@ -135,6 +151,7 @@ UTILITIES: list[UtilityRecord] = [
     {
         "std_name": "kedli",
         "state": "NY",
+        "timezone": "America/New_York",
         "fuels": ["gas"],
         "display_name": "National Grid - Long Island",
         "ny_open_data_state_names": ["National Grid - Long Island"],
@@ -143,6 +160,7 @@ UTILITIES: list[UtilityRecord] = [
     {
         "std_name": "nimo",
         "state": "NY",
+        "timezone": "America/New_York",
         "fuels": ["electric", "gas"],
         "display_name": "National Grid",
         "ny_open_data_state_names": ["National Grid"],
@@ -156,6 +174,7 @@ UTILITIES: list[UtilityRecord] = [
     {
         "std_name": "none",
         "state": "NY",
+        "timezone": "America/New_York",
         "fuels": [],
         "display_name": "None",
         "ny_open_data_state_names": ["None"],
@@ -163,6 +182,7 @@ UTILITIES: list[UtilityRecord] = [
     {
         "std_name": "nfg",
         "state": "NY",
+        "timezone": "America/New_York",
         "fuels": ["gas"],
         "display_name": "National Fuel Gas",
         "ny_open_data_state_names": ["National Fuel Gas Distribution"],
@@ -174,6 +194,7 @@ UTILITIES: list[UtilityRecord] = [
     {
         "std_name": "nyseg",
         "state": "NY",
+        "timezone": "America/New_York",
         "fuels": ["electric", "gas"],
         "display_name": "NYSEG",
         "ny_open_data_state_names": ["NYS Electric and Gas"],
@@ -183,6 +204,7 @@ UTILITIES: list[UtilityRecord] = [
     {
         "std_name": "or",
         "state": "NY",
+        "timezone": "America/New_York",
         "fuels": ["electric", "gas"],
         "display_name": "Orange & Rockland",
         "ny_open_data_state_names": ["Orange and Rockland Utilities"],
@@ -196,6 +218,7 @@ UTILITIES: list[UtilityRecord] = [
     {
         "std_name": "psegli",
         "state": "NY",
+        "timezone": "America/New_York",
         "fuels": ["electric"],
         "display_name": "LIPA",
         "ny_open_data_state_names": ["Long Island Power Authority"],
@@ -204,6 +227,7 @@ UTILITIES: list[UtilityRecord] = [
     {
         "std_name": "reserve",
         "state": "NY",
+        "timezone": "America/New_York",
         "fuels": ["gas"],
         "display_name": "Reserve",
         "ny_open_data_state_names": ["Reserve Gas Company"],
@@ -211,6 +235,7 @@ UTILITIES: list[UtilityRecord] = [
     {
         "std_name": "rge",
         "state": "NY",
+        "timezone": "America/New_York",
         "fuels": ["electric", "gas"],
         "display_name": "RG&E",
         "ny_open_data_state_names": ["Rochester Gas and Electric"],
@@ -224,6 +249,7 @@ UTILITIES: list[UtilityRecord] = [
     {
         "std_name": "stlaw",
         "state": "NY",
+        "timezone": "America/New_York",
         "fuels": ["gas"],
         "display_name": "St. Lawrence Gas",
         "ny_open_data_state_names": ["St. Lawrence Gas"],
@@ -231,6 +257,7 @@ UTILITIES: list[UtilityRecord] = [
     {
         "std_name": "valley",
         "state": "NY",
+        "timezone": "America/New_York",
         "fuels": ["gas"],
         "display_name": "Valley Energy",
         "ny_open_data_state_names": ["Valley Energy"],
@@ -238,6 +265,7 @@ UTILITIES: list[UtilityRecord] = [
     {
         "std_name": "woodhull",
         "state": "NY",
+        "timezone": "America/New_York",
         "fuels": ["gas"],
         "display_name": "Woodhull",
         "ny_open_data_state_names": ["Woodhull Municipal Gas Company"],
@@ -247,6 +275,7 @@ UTILITIES: list[UtilityRecord] = [
     {
         "std_name": "bge",
         "state": "MD",
+        "timezone": "America/New_York",
         "fuels": ["electric", "gas"],
         "display_name": "Baltimore Gas & Electric",
         "hifld_names": [
@@ -259,6 +288,7 @@ UTILITIES: list[UtilityRecord] = [
     {
         "std_name": "pepco",
         "state": "MD",
+        "timezone": "America/New_York",
         "fuels": ["electric"],
         "display_name": "Pepco",
         "hifld_names": ["POTOMAC ELECTRIC POWER CO"],
@@ -267,6 +297,7 @@ UTILITIES: list[UtilityRecord] = [
     {
         "std_name": "poted",
         "state": "MD",
+        "timezone": "America/New_York",
         "fuels": ["electric"],
         "display_name": "Potomac Edison",
         "hifld_names": ["THE POTOMAC EDISON COMPANY"],
@@ -275,6 +306,7 @@ UTILITIES: list[UtilityRecord] = [
     {
         "std_name": "dpl",
         "state": "MD",
+        "timezone": "America/New_York",
         "fuels": ["electric"],
         "display_name": "Delmarva Power",
         "hifld_names": ["DELMARVA POWER"],
@@ -283,6 +315,7 @@ UTILITIES: list[UtilityRecord] = [
     {
         "std_name": "smeco",
         "state": "MD",
+        "timezone": "America/New_York",
         "fuels": ["electric"],
         "display_name": "SMECO",
         "hifld_names": ["SOUTHERN MARYLAND ELEC COOP INC"],
@@ -291,6 +324,7 @@ UTILITIES: list[UtilityRecord] = [
     {
         "std_name": "choptank",
         "state": "MD",
+        "timezone": "America/New_York",
         "fuels": ["electric"],
         "display_name": "Choptank Electric Cooperative",
         "hifld_names": ["CHOPTANK ELECTRIC COOPERATIVE, INC"],
@@ -299,6 +333,7 @@ UTILITIES: list[UtilityRecord] = [
     {
         "std_name": "somerset_rec",
         "state": "MD",
+        "timezone": "America/New_York",
         "fuels": ["electric"],
         "display_name": "Somerset Rural Electric Cooperative",
         "hifld_names": ["SOMERSET RURAL ELECTRIC COOPERATIVE"],
@@ -307,6 +342,7 @@ UTILITIES: list[UtilityRecord] = [
     {
         "std_name": "berlin_muni",
         "state": "MD",
+        "timezone": "America/New_York",
         "fuels": ["electric"],
         "display_name": "Town of Berlin",
         "hifld_names": ["TOWN OF BERLIN - (MD)"],
@@ -315,6 +351,7 @@ UTILITIES: list[UtilityRecord] = [
     {
         "std_name": "hagerstown_muni",
         "state": "MD",
+        "timezone": "America/New_York",
         "fuels": ["electric"],
         "display_name": "Hagerstown Light Department",
         "hifld_names": ["HAGERSTOWN LIGHT DEPARTMENT"],
@@ -323,6 +360,7 @@ UTILITIES: list[UtilityRecord] = [
     {
         "std_name": "easton_muni",
         "state": "MD",
+        "timezone": "America/New_York",
         "fuels": ["electric", "gas"],
         "display_name": "Easton Utilities",
         "hifld_names": ["EASTON UTILITIES COMM", "EASTON UTILITIES"],
@@ -333,6 +371,7 @@ UTILITIES: list[UtilityRecord] = [
     {
         "std_name": "washington_gas",
         "state": "MD",
+        "timezone": "America/New_York",
         "fuels": ["gas"],
         "display_name": "Washington Gas",
         "hifld_names": ["WASHINGTON GAS"],
@@ -341,6 +380,7 @@ UTILITIES: list[UtilityRecord] = [
     {
         "std_name": "columbia_gas_md",
         "state": "MD",
+        "timezone": "America/New_York",
         "fuels": ["gas"],
         "display_name": "Columbia Gas of Maryland",
         "hifld_names": ["COLUMBIA GAS OF WASHINGTON/MARYLAND"],
@@ -349,6 +389,7 @@ UTILITIES: list[UtilityRecord] = [
     {
         "std_name": "chesapeake_utilities",
         "state": "MD",
+        "timezone": "America/New_York",
         "fuels": ["gas"],
         "display_name": "Chesapeake Utilities",
         "hifld_names": ["CHESAPEAKE UTILITIES CORPORATION"],
@@ -357,6 +398,7 @@ UTILITIES: list[UtilityRecord] = [
     {
         "std_name": "sandpiper",
         "state": "MD",
+        "timezone": "America/New_York",
         "fuels": ["gas"],
         "display_name": "Sand-Piper Energy",
         "hifld_names": ["SAND-PIPER ENERGY"],
@@ -368,6 +410,7 @@ UTILITIES: list[UtilityRecord] = [
     {
         "std_name": "elkton_gas",
         "state": "MD",
+        "timezone": "America/New_York",
         "fuels": ["gas"],
         "display_name": "Elkton Gas",
         "hifld_names": ["ELKTON GAS COMPANY"],
@@ -379,6 +422,7 @@ UTILITIES: list[UtilityRecord] = [
     {
         "std_name": "ugi_central_penn",
         "state": "MD",
+        "timezone": "America/New_York",
         "fuels": ["gas"],
         "display_name": "UGI Central Penn Gas",
         "hifld_names": ["UGI CENTRAL PENN GAS"],
@@ -389,6 +433,7 @@ UTILITIES: list[UtilityRecord] = [
     {
         "std_name": "ct_eversource",
         "state": "CT",
+        "timezone": "America/New_York",
         "fuels": ["electric"],
         "display_name": "Eversource Energy CT (formerly Connecticut Light & Power)",
         # HIFLD / EIA still use the historical CL&P legal name and EIA ID 4176.
@@ -398,6 +443,7 @@ UTILITIES: list[UtilityRecord] = [
     {
         "std_name": "ct_ui",
         "state": "CT",
+        "timezone": "America/New_York",
         "fuels": ["electric"],
         "display_name": "United Illuminating (Avangrid)",
         # HIFLD / EIA still use the short "United Illuminating" legal name and EIA ID 19497.
@@ -407,6 +453,7 @@ UTILITIES: list[UtilityRecord] = [
     {
         "std_name": "frp",
         "state": "CT",
+        "timezone": "America/New_York",
         "fuels": ["electric"],
         "display_name": "Farmington River Power Company",
         "hifld_names": ["FARMINGTON RIVER POWER COMPANY"],
@@ -416,6 +463,7 @@ UTILITIES: list[UtilityRecord] = [
     {
         "std_name": "norwich_muni",
         "state": "CT",
+        "timezone": "America/New_York",
         "fuels": ["electric", "gas"],
         "display_name": "Norwich Public Utilities",
         # Electric HIFLD: CITY OF NORWICH - (CT); gas HIFLD: NORWICH PUB UTILITIES
@@ -428,6 +476,7 @@ UTILITIES: list[UtilityRecord] = [
     {
         "std_name": "bozrah_muni",
         "state": "CT",
+        "timezone": "America/New_York",
         "fuels": ["electric"],
         "display_name": "Bozrah Light & Power",
         "hifld_names": ["BOZRAH LIGHT & POWER COMPANY"],
@@ -436,6 +485,7 @@ UTILITIES: list[UtilityRecord] = [
     {
         "std_name": "jewett_muni",
         "state": "CT",
+        "timezone": "America/New_York",
         "fuels": ["electric"],
         "display_name": "City of Jewett City",
         "hifld_names": ["CITY OF JEWETT CITY - (CT)"],
@@ -444,6 +494,7 @@ UTILITIES: list[UtilityRecord] = [
     {
         "std_name": "south_norwalk_muni",
         "state": "CT",
+        "timezone": "America/New_York",
         "fuels": ["electric"],
         "display_name": "City of South Norwalk",
         "hifld_names": ["CITY OF SOUTH NORWALK - (CT)"],
@@ -452,6 +503,7 @@ UTILITIES: list[UtilityRecord] = [
     {
         "std_name": "groton_muni",
         "state": "CT",
+        "timezone": "America/New_York",
         "fuels": ["electric"],
         "display_name": "Groton Department of Utilities",
         "hifld_names": ["GROTON DEPT OF UTILITIES - (CT)"],
@@ -460,6 +512,7 @@ UTILITIES: list[UtilityRecord] = [
     {
         "std_name": "mohegan_tribal",
         "state": "CT",
+        "timezone": "America/New_York",
         "fuels": ["electric"],
         "display_name": "Mohegan Tribal Utility Authority",
         "hifld_names": ["MOHEGAN TRIBAL UTILITY AUTHORITY"],
@@ -468,6 +521,7 @@ UTILITIES: list[UtilityRecord] = [
     {
         "std_name": "norwalk_third_taxing",
         "state": "CT",
+        "timezone": "America/New_York",
         "fuels": ["electric"],
         "display_name": "Norwalk Third Taxing District",
         "hifld_names": ["NORWALK THIRD TAXING DISTRICT"],
@@ -476,6 +530,7 @@ UTILITIES: list[UtilityRecord] = [
     {
         "std_name": "wallingford_muni",
         "state": "CT",
+        "timezone": "America/New_York",
         "fuels": ["electric"],
         "display_name": "Town of Wallingford",
         "hifld_names": ["TOWN OF WALLINGFORD - (CT)"],
@@ -485,6 +540,7 @@ UTILITIES: list[UtilityRecord] = [
     {
         "std_name": "ct_natural_gas",
         "state": "CT",
+        "timezone": "America/New_York",
         "fuels": ["gas"],
         "display_name": "Connecticut Natural Gas (Avangrid)",
         # Note: HIFLD has a typo — "CONNETICUT" (missing 'c')
@@ -495,6 +551,7 @@ UTILITIES: list[UtilityRecord] = [
     {
         "std_name": "yankee_gas",
         "state": "CT",
+        "timezone": "America/New_York",
         "fuels": ["gas"],
         "display_name": "Yankee Gas (Eversource)",
         "hifld_names": ["YANKEE GAS SERVICE CO."],
@@ -504,6 +561,7 @@ UTILITIES: list[UtilityRecord] = [
     {
         "std_name": "southern_ct_gas",
         "state": "CT",
+        "timezone": "America/New_York",
         "fuels": ["gas"],
         "display_name": "Southern Connecticut Gas (Avangrid)",
         "hifld_names": ["SOUTHERN CONNECTICUT GAS"],
@@ -514,6 +572,7 @@ UTILITIES: list[UtilityRecord] = [
     {
         "std_name": "rie",
         "state": "RI",
+        "timezone": "America/New_York",
         "fuels": ["electric", "gas"],
         "display_name": "RIE",
         "ny_open_data_state_names": [],
@@ -527,6 +586,90 @@ UTILITIES: list[UtilityRecord] = [
         ],
     },
 ]
+
+
+def _validate_timezones(utilities: list[UtilityRecord]) -> None:
+    """Raise ValueError if any record lacks a valid IANA ``timezone``."""
+    for u in utilities:
+        label = f"{u.get('std_name')!r} ({u.get('state')})"
+        tz = u.get("timezone")
+        if not tz:
+            raise ValueError(f"Utility {label} in utils/utility_codes.py has no 'timezone'.")
+        try:
+            ZoneInfo(tz)
+        except (ZoneInfoNotFoundError, ValueError) as e:
+            raise ValueError(f"Utility {label} has invalid IANA timezone {tz!r}.") from e
+
+
+_validate_timezones(UTILITIES)
+
+
+def get_timezone(std_name: str, state: str) -> str:
+    """Return the IANA time zone of a utility (e.g. ``"America/New_York"``).
+
+    Args:
+        std_name: Utility std_name (e.g. ``"coned"``).
+        state: 2-letter state code (case-insensitive).
+
+    Raises:
+        ValueError: If no record matches ``std_name`` in ``state``.
+    """
+    state_upper = state.upper()
+    for u in UTILITIES:
+        if u["std_name"] == std_name and u.get("state") == state_upper:
+            return u["timezone"]
+    raise ValueError(
+        f"Utility {std_name!r} not found for state {state_upper}. "
+        f"Valid std_names: {get_utilities_for_state(state_upper)}"
+    )
+
+
+def _prevailing_tz(std_name: str, state: str) -> str:
+    """Return the IANA zone for the utility's local prevailing (clock) time, with DST.
+
+    Private: standard time is the default everywhere. Clock-time rules (TOU periods,
+    month-hour tables) will reach this through a single public helper.
+    """
+    return get_timezone(std_name, state)
+
+
+def standard_tz_from_iana(iana_tz: str) -> str:
+    """Return a fixed-offset zone name for an IANA zone's local standard time.
+
+    ``"America/New_York"`` maps to the literal ``"EST"`` so existing pandas indexes
+    and outputs stay identical. Other zones map to ``"Etc/GMT+N"`` from the zone's
+    January UTC offset. POSIX inverts the sign, so UTC-6 is ``"Etc/GMT+6"``. Zones
+    without DST (e.g. ``"America/Phoenix"``) work the same way.
+
+    Raises:
+        ValueError: If the zone is unknown or its standard offset is not a whole
+            number of hours.
+    """
+    if iana_tz == "America/New_York":
+        return "EST"
+    try:
+        zone = ZoneInfo(iana_tz)
+    except (ZoneInfoNotFoundError, ValueError) as e:
+        raise ValueError(f"Unknown IANA timezone {iana_tz!r}.") from e
+    offset = datetime(2020, 1, 15, 12, tzinfo=zone).utcoffset()
+    if offset is None:
+        raise ValueError(f"Timezone {iana_tz!r} has no UTC offset.")
+    if offset % timedelta(hours=1):
+        raise ValueError(f"Standard UTC offset of {iana_tz!r} ({offset}) is not a whole number of hours.")
+    hours = offset // timedelta(hours=1)
+    if hours == 0:
+        return "Etc/GMT"
+    # POSIX sign inversion: UTC-6 -> Etc/GMT+6.
+    return f"Etc/GMT{-hours:+d}"
+
+
+def standard_tz(std_name: str, state: str) -> str:
+    """Return a fixed-offset zone for the utility's local standard time (no DST).
+
+    Loads and marginal costs are on local standard time. Returns ``"EST"`` for
+    Eastern utilities and ``"Etc/GMT+N"`` otherwise; see standard_tz_from_iana().
+    """
+    return standard_tz_from_iana(get_timezone(std_name, state))
 
 
 def get_rate_acuity_utility_names(state: str, std_name: str) -> list[str]:
