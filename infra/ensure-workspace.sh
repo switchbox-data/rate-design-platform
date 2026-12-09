@@ -253,10 +253,51 @@ if [ -n "$CLAUDE_BIN" ] && [ -x "$PLAYWRIGHT_MCP_LAUNCHER" ]; then
 fi
 
 CLAUDE_MD="$HOME/.claude/CLAUDE.md"
-if [ "$EDITOR_CHOICE" = "positron" ] && [ ! -e "$CLAUDE_MD" ]; then
+# A managed block, rewritten on every login so guidance updates reach everyone.
+# Anything outside the markers is the user's and is kept. A file that is still
+# exactly the old unmarked template is replaced; any other unmarked file gets
+# the block appended.
+if [ "$EDITOR_CHOICE" = "positron" ]; then
   mkdir -p "$HOME/.claude"
-  cat >"$CLAUDE_MD" <<'MD'
+  CLAUDE_MD_BLOCK="$(
+    cat <<'MD'
 # Positron conventions
+
+Repo-specific conventions live in each repo's `AGENTS.md`, which its `CLAUDE.md`
+symlinks to, so Claude Code loads them automatically.
+
+- EDA (looking at data, profiling it, trying a chart) happens in a Positron
+  session through the `positron` MCP tools, not with `uv run python -c` or
+  throwaway scripts from the shell. The tools are often deferred: load them
+  with ToolSearch (`select:mcp__positron__list_sessions,...`) first.
+- `list_sessions` shows the live Python/R sessions. If none runs the right
+  project's environment (usually reports2's), start one: `run_positron_command`
+  with `workbench.action.language.runtime.getRegisteredRuntimes`, then
+  `positron.languageRuntime.startNewAgentConsoleSession` with that runtime's id.
+- `evaluate_code` inspects objects (DataFrame schema, `.head()`, row counts)
+  without adding to the console history; `execute_code` runs code visibly in
+  the console. Use `get_plot` to look at a figure you just made; it can lag one
+  plot behind, so call it again if it shows the previous figure.
+- Freestyle or notebook is your call: quick questions stay in the console;
+  analysis that should persist goes in a Quarto notebook. Write the `.qmd`, run
+  its chunks one at a time in the session with `execute_code`, and render once
+  at the end as the clean top-to-bottom check.
+- Print summaries (`head()`, shapes), never whole data frames: tool output is
+  truncated at 32 KB.
+- Quarto (`.qmd`): keep the YAML frontmatter and `#|` chunk options (`label`,
+  `fig-cap`, ...) intact. When a chunk fails, inspect session state through MCP
+  before running `quarto render`.
+MD
+  )"
+  CLAUDE_MD_BLOCK="$CLAUDE_MD_BLOCK" python3 - "$CLAUDE_MD" <<'PY' || say "⚠️  Could not update ~/.claude/CLAUDE.md"
+import os
+import sys
+
+path = sys.argv[1]
+start = "<!-- switchbox:start (rewritten by just dev-login; edit outside these markers) -->"
+end = "<!-- switchbox:end -->"
+block = f"{start}\n{os.environ['CLAUDE_MD_BLOCK'].strip()}\n{end}\n"
+legacy = """# Positron conventions
 
 Repo-specific conventions live in each repo's `AGENTS.md`, which its `CLAUDE.md`
 symlinks to, so Claude Code loads them automatically.
@@ -272,9 +313,24 @@ symlinks to, so Claude Code loads them automatically.
   truncated at 32 KB.
 - Quarto (`.qmd`): keep the YAML frontmatter and `#|` chunk options (`label`,
   `fig-cap`, ...) intact. When a chunk fails, inspect session state through MCP
-  before running `quarto render`.
-MD
-  say "Wrote ~/.claude/CLAUDE.md"
+  before running `quarto render`."""
+
+text = open(path).read() if os.path.exists(path) else ""
+if start in text and end in text:
+    head, rest = text.split(start, 1)
+    tail = rest.split(end, 1)[1].lstrip("\n")
+    new = head + block + ("\n" + tail if tail else "")
+elif not text.strip() or text.strip() == legacy.strip():
+    new = block
+else:
+    new = text.rstrip("\n") + "\n\n" + block
+if new != text:
+    tmp = path + ".tmp"
+    with open(tmp, "w") as f:
+        f.write(new)
+    os.replace(tmp, path)
+    print("   Updated ~/.claude/CLAUDE.md (Positron conventions)")
+PY
 fi
 
 #-----------------------------------------------------------------------------
