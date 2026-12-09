@@ -523,6 +523,14 @@ def _load_supply_marginal_costs(
             float(ancillary_df["Marginal Ancillary Costs ($/kWh)"].mean()),
         )
 
+    # Rows with non-numeric values are dropped per file, so the outer concat above
+    # leaves NaN where one file lacks an hour the others have.
+    null_counts = combined.isna().sum()
+    if null_counts.any():
+        raise ValueError(
+            "Supply MC files do not cover the same hours; null values per column: "
+            f"{null_counts[null_counts > 0].to_dict()}"
+        )
     return combined
 
 

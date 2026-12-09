@@ -350,3 +350,15 @@ def test_fair_default_supply_ratio_raises_on_utc_calendar_year(tmp_path: Path) -
         _compute_supply_mc_seasonal_ratio(
             str(energy_path), str(capacity_path), [1, 2, 12], load, tz="EST", target_year=2025
         )
+
+
+def test_supply_loader_raises_when_files_cover_different_hours(tmp_path: Path) -> None:
+    """A missing energy hour must not become NaN (a run) or a zero cost (fair-default sums)."""
+    from utils.cairo import _load_supply_marginal_costs
+
+    energy = _values()
+    energy[100] = np.nan
+    energy_path = _write_parquet(tmp_path / "energy.parquet", NAIVE_2025, energy_cost_enduse=energy)
+    capacity_path = _write_parquet(tmp_path / "capacity.parquet", NAIVE_2025, capacity_cost_enduse=_values())
+    with pytest.raises(ValueError, match="do not cover the same hours"):
+        _load_supply_marginal_costs(energy_path, capacity_path, 2025, tz="EST")
