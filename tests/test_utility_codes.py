@@ -226,6 +226,9 @@ def test_standard_tz_eastern_is_literal_est():
         ("America/Santiago", "Etc/GMT+4"),
         # Negative DST (winter is the "DST" period in tzdata): still the smaller offset.
         ("Europe/Dublin", "Etc/GMT"),
+        # Standard offset changed after 2020: use the current rules.
+        ("America/Chihuahua", "Etc/GMT+6"),
+        ("America/Nuuk", "Etc/GMT+2"),
     ],
 )
 def test_standard_tz_from_iana(iana: str, expected: str):

@@ -633,6 +633,10 @@ def _prevailing_tz(std_name: str, state: str) -> str:
     return get_timezone(std_name, state)
 
 
+# Year whose time-zone rules define a zone's standard offset (the MC data year).
+_OFFSET_SAMPLE_YEAR = 2025
+
+
 def standard_tz_from_iana(iana_tz: str) -> str:
     """Return a fixed-offset zone name for an IANA zone's local standard time.
 
@@ -654,7 +658,9 @@ def standard_tz_from_iana(iana_tz: str) -> str:
         zone = ZoneInfo(iana_tz)
     except (ZoneInfoNotFoundError, ValueError) as e:
         raise ValueError(f"Unknown IANA timezone {iana_tz!r}.") from e
-    offsets = [datetime(2020, month, 15, 12, tzinfo=zone).utcoffset() for month in (1, 7)]
+    # Sample the current rules: some zones changed their standard offset recently
+    # (America/Chihuahua UTC-7 -> UTC-6 in 2022, America/Nuuk UTC-3 -> UTC-2 in 2023).
+    offsets = [datetime(_OFFSET_SAMPLE_YEAR, month, 15, 12, tzinfo=zone).utcoffset() for month in (1, 7)]
     if any(o is None for o in offsets):
         raise ValueError(f"Timezone {iana_tz!r} has no UTC offset.")
     offset = min(o for o in offsets if o is not None)
