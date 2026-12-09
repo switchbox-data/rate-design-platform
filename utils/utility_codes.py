@@ -16,8 +16,8 @@ Adding a new state
      record, gas-only records included. One zone per utility per state. For a
      utility whose territory spans zones, use the zone its tariff's TOU windows
      are defined in (the clock time the tariff is filed in). Validated against
-     zoneinfo at import. Read it with get_timezone() / prevailing_tz() /
-     standard_tz(), not directly.
+     zoneinfo at import. Read it with standard_tz() (data alignment) or
+     get_timezone(), not directly.
 
 2. Optional fields by data source:
 
@@ -588,25 +588,6 @@ UTILITIES: list[UtilityRecord] = [
 ]
 
 
-# Time zone each RTO/ISO publishes its market data (LMPs, loads) in. Keys match the
-# REGION values in rate_design/hp_rates/<state>/state.env and iso_region in
-# data/eia/hourly_loads/eia_region_config.py. Values are IANA names (prevailing
-# clock time, with DST) except "EST", a fixed UTC-5 offset with no DST.
-# Only isone, nyiso and pjm are used today. Verify the others against each ISO's
-# documentation before first use.
-RTO_MARKET_TIMEZONES: dict[str, str] = {
-    "isone": "America/New_York",
-    "nyiso": "America/New_York",
-    # PJM stamps its whole footprint in Eastern prevailing time, including
-    # Central-time utilities (e.g. ComEd).
-    "pjm": "America/New_York",
-    "miso": "EST",  # MISO publishes in EST year-round.
-    "ercot": "America/Chicago",
-    "spp": "America/Chicago",
-    "caiso": "America/Los_Angeles",
-}
-
-
 def _validate_timezones(utilities: list[UtilityRecord]) -> None:
     """Raise ValueError if any record lacks a valid IANA ``timezone``."""
     for u in utilities:
@@ -643,10 +624,11 @@ def get_timezone(std_name: str, state: str) -> str:
     )
 
 
-def prevailing_tz(std_name: str, state: str) -> str:
+def _prevailing_tz(std_name: str, state: str) -> str:
     """Return the IANA zone for the utility's local prevailing (clock) time, with DST.
 
-    Tariffs are filed in prevailing time, so use this zone to look up TOU periods.
+    Private: standard time is the default everywhere. Clock-time rules (TOU periods,
+    month-hour tables) will reach this through a single public helper.
     """
     return get_timezone(std_name, state)
 
@@ -688,22 +670,6 @@ def standard_tz(std_name: str, state: str) -> str:
     Eastern utilities and ``"Etc/GMT+N"`` otherwise; see standard_tz_from_iana().
     """
     return standard_tz_from_iana(get_timezone(std_name, state))
-
-
-def market_tz(rto: str) -> str:
-    """Return the time zone an RTO/ISO publishes its market data in.
-
-    Args:
-        rto: Region key as in state.env ``REGION`` (e.g. ``"isone"``, ``"nyiso"``,
-            ``"pjm"``); case-insensitive.
-
-    Raises:
-        ValueError: If the RTO is not in RTO_MARKET_TIMEZONES.
-    """
-    key = rto.lower()
-    if key not in RTO_MARKET_TIMEZONES:
-        raise ValueError(f"Unknown RTO {rto!r}. Valid: {sorted(RTO_MARKET_TIMEZONES)}")
-    return RTO_MARKET_TIMEZONES[key]
 
 
 def get_rate_acuity_utility_names(state: str, std_name: str) -> list[str]:

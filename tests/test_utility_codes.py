@@ -1,7 +1,6 @@
 """Tests for utils/utility_codes.py."""
 
 from datetime import datetime
-from pathlib import Path
 from typing import cast, get_args
 from zoneinfo import ZoneInfo
 
@@ -10,9 +9,9 @@ import pytest
 
 from utils.types import ElectricUtility, GasUtility
 from utils.utility_codes import (
-    RTO_MARKET_TIMEZONES,
     UTILITIES,
     UtilityRecord,
+    _prevailing_tz,
     _validate_timezones,
     get_all_std_names,
     get_eia176_operator_id_to_std_name,
@@ -22,8 +21,6 @@ from utils.utility_codes import (
     get_ny_open_data_to_std_name,
     get_rate_acuity_utility_names,
     get_timezone,
-    market_tz,
-    prevailing_tz,
     standard_tz,
     standard_tz_from_iana,
     std_name_to_display_name,
@@ -184,14 +181,14 @@ def test_validate_timezones_rejects_bad_records():
 
 
 def test_get_timezone_and_prevailing_tz():
-    """get_timezone and prevailing_tz return the IANA zone; state is case-insensitive."""
+    """get_timezone and _prevailing_tz return the IANA zone; state is case-insensitive."""
     assert get_timezone("coned", "NY") == "America/New_York"
-    assert prevailing_tz("coned", "ny") == "America/New_York"
-    assert prevailing_tz("bge", "MD") == "America/New_York"
-    assert prevailing_tz("kedny", "NY") == "America/New_York"  # gas-only
+    assert _prevailing_tz("coned", "ny") == "America/New_York"
+    assert _prevailing_tz("bge", "MD") == "America/New_York"
+    assert _prevailing_tz("kedny", "NY") == "America/New_York"  # gas-only
 
 
-@pytest.mark.parametrize("fn", [get_timezone, prevailing_tz, standard_tz])
+@pytest.mark.parametrize("fn", [get_timezone, _prevailing_tz, standard_tz])
 def test_timezone_helpers_unknown_utility_raises(fn):
     """Unknown std_name, or a known std_name in the wrong state, raises ValueError."""
     with pytest.raises(ValueError, match="not found"):
@@ -252,32 +249,3 @@ def test_standard_tz_est_matches_existing_pandas_index():
     localized = idx.tz_localize(standard_tz("coned", "NY"))
     assert localized.equals(idx.tz_localize("EST"))
     assert str(localized.tz) == "EST"
-
-
-def test_market_tz():
-    """RTO keys match state.env REGION values; lookup is case-insensitive."""
-    assert set(RTO_MARKET_TIMEZONES) == {"isone", "nyiso", "pjm", "miso", "ercot", "spp", "caiso"}
-    assert market_tz("isone") == "America/New_York"
-    assert market_tz("nyiso") == "America/New_York"
-    assert market_tz("PJM") == "America/New_York"
-    assert market_tz("miso") == "EST"
-    assert market_tz("ercot") == "America/Chicago"
-    assert market_tz("spp") == "America/Chicago"
-    assert market_tz("caiso") == "America/Los_Angeles"
-    for tz in RTO_MARKET_TIMEZONES.values():
-        ZoneInfo(tz)
-    with pytest.raises(ValueError, match="Unknown RTO"):
-        market_tz("bpa")
-
-
-def test_market_tz_covers_state_env_regions():
-    """Every REGION in rate_design/hp_rates/<state>/state.env has a market zone."""
-    root = Path(__file__).resolve().parents[1] / "rate_design" / "hp_rates"
-    regions: set[str] = set()
-    for env in root.glob("*/state.env"):
-        for line in env.read_text().splitlines():
-            if line.startswith("REGION="):
-                regions.add(line.split("=", 1)[1].strip().strip('"'))
-    assert regions
-    for region in regions:
-        market_tz(region)
