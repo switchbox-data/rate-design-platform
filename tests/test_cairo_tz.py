@@ -7,9 +7,11 @@ import pandas as pd
 import pytest
 
 from utils.cairo import (
+    _align_mc_to_index,
     _ensure_tz,
     _load_cambium_marginal_costs,
     _load_supply_mc_column,
+    add_bulk_tx_and_dist_and_sub_tx_marginal_cost,
     assert_aligned_time_index,
     load_bulk_tx_marginal_costs,
     load_dist_and_sub_tx_marginal_costs,
@@ -56,7 +58,10 @@ def test_ensure_tz_naive_matches_plain_localize() -> None:
 def test_delivery_loaders_accept_naive_or_aware(tmp_path: Path, timestamps: pd.DatetimeIndex) -> None:
     dist_path = _write_parquet(tmp_path / "dist.parquet", timestamps, mc_total_per_kwh=_values())
     btx_path = _write_parquet(tmp_path / "btx.parquet", timestamps, bulk_tx_cost_enduse=_values())
-    for series in (load_dist_and_sub_tx_marginal_costs(dist_path), load_bulk_tx_marginal_costs(btx_path)):
+    for series in (
+        load_dist_and_sub_tx_marginal_costs(dist_path, tz="EST"),
+        load_bulk_tx_marginal_costs(btx_path, tz="EST"),
+    ):
         assert str(pd.DatetimeIndex(series.index).tz) == "EST"
         assert series.index.equals(EST_2025)
         np.testing.assert_array_equal(series.to_numpy(), _values())
@@ -70,8 +75,8 @@ def test_supply_mc_column_accepts_naive_or_aware(
     path = _write_parquet(tmp_path / "energy.parquet", timestamps, energy_cost_enduse=_values())
     naive_path = _write_parquet(tmp_path / "naive.parquet", NAIVE_2025, energy_cost_enduse=_values())
     label = "Marginal Energy Costs ($/kWh)"
-    df = _load_supply_mc_column(path, "energy_cost_enduse", label, target_year)
-    ref = _load_supply_mc_column(naive_path, "energy_cost_enduse", label, target_year)
+    df = _load_supply_mc_column(path, "energy_cost_enduse", label, target_year, tz="EST")
+    ref = _load_supply_mc_column(naive_path, "energy_cost_enduse", label, target_year, tz="EST")
     assert str(pd.DatetimeIndex(df.index).tz) == "EST"
     pd.testing.assert_frame_equal(df, ref, check_index_type=False)
 
@@ -81,8 +86,8 @@ def test_cambium_parquet_accepts_naive_or_aware(tmp_path: Path, timestamps: pd.D
     cols = {"energy_cost_enduse": _values(), "capacity_cost_enduse": _values() * 2}
     path = _write_parquet(tmp_path / "cambium.parquet", timestamps, **cols)
     naive_path = _write_parquet(tmp_path / "cambium_naive.parquet", NAIVE_2025, **cols)
-    df = _load_cambium_marginal_costs(path, 2025)
-    ref = _load_cambium_marginal_costs(naive_path, 2025)
+    df = _load_cambium_marginal_costs(path, 2025, tz="EST")
+    ref = _load_cambium_marginal_costs(naive_path, 2025, tz="EST")
     assert str(pd.DatetimeIndex(df.index).tz) == "EST"
     pd.testing.assert_frame_equal(df, ref, check_index_type=False)
 
@@ -156,3 +161,86 @@ def test_preflight_raises_on_wrong_year() -> None:
     other_year = pd.date_range("2026-01-01", periods=8760, freq="h", tz="EST")
     with pytest.raises(ValueError, match="timestamps differ"):
         assert_aligned_time_index(_loads_index(EST_2025), _mc_frames(other_year))
+
+
+# ---------------------------------------------------------------------------
+# _align_mc_to_index: positional relabel only for a pure change of year
+# ---------------------------------------------------------------------------
+
+# The same instants as an EST calendar year, but covering the UTC calendar year.
+UTC_CALENDAR_2025 = pd.date_range("2025-01-01", periods=8760, freq="h", tz="UTC")
+
+
+def test_align_relabels_pure_year_change_by_position() -> None:
+    """An EST 2018 file relabeled onto the 2025 run keeps each value at the same calendar hour."""
+    est_2018 = pd.date_range("2018-01-01", periods=8760, freq="h", tz="EST")
+    mc = pd.Series(_values(), index=est_2018, name="mc")
+    aligned = _align_mc_to_index(mc, EST_2025, "test")
+    assert aligned.index.equals(EST_2025)
+    np.testing.assert_array_equal(aligned.to_numpy(), _values())
+    assert aligned.name == "mc"
+
+
+def test_align_raises_on_utc_calendar_year_instead_of_shifting() -> None:
+    """A UTC calendar-year file read for an EST run starts 5 h early: raise, never relabel."""
+    mc = pd.Series(_values(), index=UTC_CALENDAR_2025.tz_convert("EST"), name="mc")
+    with pytest.raises(ValueError, match="cannot be aligned"):
+        _align_mc_to_index(mc, EST_2025, "test")
+
+
+def test_combined_delivery_raises_on_utc_calendar_year_file(tmp_path: Path) -> None:
+    dist_path = _write_parquet(tmp_path / "dist.parquet", UTC_CALENDAR_2025, mc_total_per_kwh=_values())
+    with pytest.raises(ValueError, match="cannot be aligned"):
+        add_bulk_tx_and_dist_and_sub_tx_marginal_cost(dist_path, None, EST_2025)
+
+
+def test_combined_delivery_requires_tz_aware_target(tmp_path: Path) -> None:
+    dist_path = _write_parquet(tmp_path / "dist.parquet", EST_2025, mc_total_per_kwh=_values())
+    with pytest.raises(ValueError, match="tz-aware"):
+        add_bulk_tx_and_dist_and_sub_tx_marginal_cost(dist_path, None, NAIVE_2025)
+
+
+def test_supply_mc_column_raises_on_utc_calendar_year_file(tmp_path: Path) -> None:
+    path = _write_parquet(tmp_path / "energy.parquet", UTC_CALENDAR_2025, energy_cost_enduse=_values())
+    with pytest.raises(ValueError, match="spans calendar years"):
+        _load_supply_mc_column(path, "energy_cost_enduse", "label", 2025, tz="EST")
+
+
+# ---------------------------------------------------------------------------
+# Zone comes from the utility, not a hard-coded EST
+# ---------------------------------------------------------------------------
+
+CST_2025 = pd.date_range("2025-01-01", periods=8760, freq="h", tz="Etc/GMT+6")
+
+
+def test_loaders_read_zone_aware_file_in_a_central_run(tmp_path: Path) -> None:
+    dist_path = _write_parquet(tmp_path / "dist.parquet", CST_2025, mc_total_per_kwh=_values())
+    btx_path = _write_parquet(tmp_path / "btx.parquet", CST_2025, bulk_tx_cost_enduse=_values())
+    energy_path = _write_parquet(tmp_path / "energy.parquet", CST_2025, energy_cost_enduse=_values())
+    for series in (
+        load_dist_and_sub_tx_marginal_costs(dist_path, tz="Etc/GMT+6"),
+        load_bulk_tx_marginal_costs(btx_path, tz="Etc/GMT+6"),
+    ):
+        assert series.index.equals(CST_2025)
+    supply = _load_supply_mc_column(energy_path, "energy_cost_enduse", "label", 2025, tz="Etc/GMT+6")
+    assert supply.index.equals(CST_2025)
+
+
+def test_loaders_refuse_naive_file_outside_est(tmp_path: Path) -> None:
+    """Naive MC files are legacy Eastern files; reading one for a Central run would mislabel hours."""
+    dist_path = _write_parquet(tmp_path / "dist.parquet", NAIVE_2025, mc_total_per_kwh=_values())
+    btx_path = _write_parquet(tmp_path / "btx.parquet", NAIVE_2025, bulk_tx_cost_enduse=_values())
+    energy_path = _write_parquet(tmp_path / "energy.parquet", NAIVE_2025, energy_cost_enduse=_values())
+    with pytest.raises(ValueError, match="naive"):
+        load_dist_and_sub_tx_marginal_costs(dist_path, tz="Etc/GMT+6")
+    with pytest.raises(ValueError, match="naive"):
+        load_bulk_tx_marginal_costs(btx_path, tz="Etc/GMT+6")
+    with pytest.raises(ValueError, match="naive"):
+        _load_supply_mc_column(energy_path, "energy_cost_enduse", "label", 2025, tz="Etc/GMT+6")
+
+
+def test_cambium_refuses_non_est_run(tmp_path: Path) -> None:
+    cols = {"energy_cost_enduse": _values(), "capacity_cost_enduse": _values()}
+    path = _write_parquet(tmp_path / "cambium.parquet", NAIVE_2025, **cols)
+    with pytest.raises(ValueError, match="timestamp_local"):
+        _load_cambium_marginal_costs(path, 2025, tz="Etc/GMT+6")

@@ -83,13 +83,21 @@ def _set_timestamp_index(df: pd.DataFrame) -> pd.DataFrame:
     return df
 
 
-MC_TZ = "EST"
-"""Time zone CAIRO inputs (loads and MCs) are localized to. Fixed-offset UTC-5, no DST."""
-
 HOURS_PER_YEAR = 8760
 
+LEGACY_NAIVE_MC_TZ = "EST"
+"""Zone of the naive MC files under ``s3://data.sb/switchbox/marginal_costs/``.
 
-def _ensure_tz(index: pd.DatetimeIndex, tz: str = MC_TZ) -> pd.DatetimeIndex:
+Those files are legacy: every one is for an Eastern utility (CT, MD, NY, RI), and
+CAIRO has always read them as EST. New MC files are written zone-aware under
+``marginal_costs_v2/``, so a naive file is accepted only for an EST run.
+"""
+
+CAMBIUM_TZ = "EST"
+"""Zone of Cambium's naive ``timestamp`` column: Eastern Standard Time, no DST."""
+
+
+def _ensure_tz(index: pd.DatetimeIndex, tz: str) -> pd.DatetimeIndex:
     """Return ``index`` in time zone ``tz``: localize if naive, convert if tz-aware.
 
     Naive timestamps are taken to already be wall-clock times in ``tz``.
@@ -100,7 +108,7 @@ def _ensure_tz(index: pd.DatetimeIndex, tz: str = MC_TZ) -> pd.DatetimeIndex:
     return index.tz_convert(tz)
 
 
-def _to_naive_wall_time(index: pd.DatetimeIndex, tz: str = MC_TZ) -> pd.DatetimeIndex:
+def _to_naive_wall_time(index: pd.DatetimeIndex, tz: str) -> pd.DatetimeIndex:
     """Return ``index`` as naive wall-clock times in ``tz``.
 
     A naive index is returned unchanged (assumed to already be in ``tz``); a tz-aware
@@ -111,6 +119,35 @@ def _to_naive_wall_time(index: pd.DatetimeIndex, tz: str = MC_TZ) -> pd.Datetime
     if index.tz is None:
         return index
     return index.tz_convert(tz).tz_localize(None)
+
+
+def _check_single_local_year(index: pd.DatetimeIndex, source: str) -> None:
+    """Raise if ``index`` (naive local wall time) spans more than one calendar year.
+
+    The supply loaders take the year from the first row and shift the whole file by
+    year. A file that covers another zone's calendar year (e.g. a UTC year read for an
+    EST run starts at 19:00 on Dec 31 of the year before) would be shifted wrongly.
+    """
+    years = sorted({ts.year for ts in pd.DatetimeIndex(index)})
+    if len(years) != 1:
+        raise ValueError(
+            f"{source} spans calendar years {years} in the run's "
+            "time zone. MC files must cover one local calendar year."
+        )
+
+
+def _check_naive_mc_allowed(index: pd.DatetimeIndex, tz: str, source: str) -> None:
+    """Raise if a naive MC file is read for a run whose zone is not the legacy EST.
+
+    A naive file carries no zone. The only naive MC files are the legacy Eastern
+    ones, so reading one for another zone would stamp Eastern hours as local hours.
+    """
+    if pd.DatetimeIndex(index).tz is None and tz != LEGACY_NAIVE_MC_TZ:
+        raise ValueError(
+            f"{source} has naive timestamps, which are only valid for legacy Eastern files "
+            f"(read as {LEGACY_NAIVE_MC_TZ}), but this run's zone is {tz!r}. "
+            "Write the MC file with zone-aware timestamps (marginal_costs_v2/)."
+        )
 
 
 def _tz_key(tz: Any) -> str | None:
@@ -201,7 +238,7 @@ def _is_cambium_path(path: CambiumPathLike) -> bool:
 # ---------------------------------------------------------------------------
 
 
-def _load_cambium_marginal_costs(cambium_scenario: CambiumPathLike, target_year: int, tz: str = MC_TZ) -> pd.DataFrame:
+def _load_cambium_marginal_costs(cambium_scenario: CambiumPathLike, target_year: int, *, tz: str) -> pd.DataFrame:
     """
     Load Cambium marginal costs from CSV or Parquet (local or S3). Returns costs in $/kWh.
 
@@ -216,9 +253,18 @@ def _load_cambium_marginal_costs(cambium_scenario: CambiumPathLike, target_year:
       (float). Costs are in $/MWh. Exactly 8760 rows (hourly). No partition columns
       in the DataFrame (single-file read).
     - Both: we divide cost columns by 1000 to get $/kWh; then common_year alignment,
-      __timeshift__ to target_year, and localize to ``tz`` (default EST) so output
-      matches CAIRO. Tz-aware timestamps are first converted to ``tz`` wall time.
+      __timeshift__ to target_year, and an index in ``tz`` (the run's standard zone)
+      so output matches CAIRO. Naive timestamps are Cambium's ``timestamp`` column,
+      which is EST (``CAMBIUM_TZ``); tz-aware timestamps are converted to EST wall
+      time first.
+    - Only EST runs are supported: Cambium's ``timestamp`` column is EST, and reading
+      ``timestamp_local`` for non-Eastern utilities is not built yet. Other zones raise.
     """
+    if tz != CAMBIUM_TZ:
+        raise ValueError(
+            f"Cambium marginal costs are read from the EST 'timestamp' column; a run in {tz!r} "
+            "needs Cambium's 'timestamp_local', which is not supported yet."
+        )
     path = _normalize_mc_path(cambium_scenario)
     if not path.exists():
         raise FileNotFoundError(f"Cambium marginal cost file {path} does not exist")
@@ -258,8 +304,9 @@ def _load_cambium_marginal_costs(cambium_scenario: CambiumPathLike, target_year:
     df = df.loc[~df.index.isna()].copy()
     if df.empty:
         raise ValueError(f"Cambium marginal cost file {path} has no valid timestamps")
-    # Tz-aware files: move to `tz` wall time before year replacement and timeshift.
+    # Tz-aware files: move to EST wall time before year replacement and timeshift.
     df.index = _to_naive_wall_time(pd.DatetimeIndex(df.index), tz)
+    _check_single_local_year(pd.DatetimeIndex(df.index), f"Cambium marginal cost file {path}")
 
     common_years = [2017, 2023, 2034, 2045, 2051]
     year_diff = [abs(y - target_year) for y in common_years]
@@ -280,13 +327,15 @@ def _load_supply_mc_column(
     label: str,
     target_year: int,
     context: str = "Supply MC",
-    tz: str = MC_TZ,
+    *,
+    tz: str,
 ) -> pd.DataFrame:
     """Load a single supply MC column from a parquet file (local or S3).
 
     Returns a one-column DataFrame named ``label`` in $/kWh, indexed by a
-    tz-aware DatetimeIndex in ``tz`` (default EST), time-shifted to ``target_year``.
-    Naive timestamps are taken as ``tz`` wall time; tz-aware ones are converted.
+    tz-aware DatetimeIndex in ``tz``, time-shifted to ``target_year``. Tz-aware
+    timestamps are converted to ``tz``. Naive timestamps are legacy Eastern files and
+    are accepted only when ``tz`` is ``LEGACY_NAIVE_MC_TZ``.
 
     Args:
         path: Local or S3 path to the supply MC parquet file.
@@ -321,8 +370,10 @@ def _load_supply_mc_column(
     df = df.loc[~df.index.isna()].copy()
     if df.empty:
         raise ValueError(f"{context} file {normalized} has no valid timestamps")
+    _check_naive_mc_allowed(pd.DatetimeIndex(df.index), tz, f"{context} file {normalized}")
     # Tz-aware files: move to `tz` wall time before the year check and timeshift.
     df.index = _to_naive_wall_time(pd.DatetimeIndex(df.index), tz)
+    _check_single_local_year(pd.DatetimeIndex(df.index), f"{context} file {normalized}")
 
     common_year = df.index[0].year
     if common_year != target_year:
@@ -338,6 +389,8 @@ def _load_supply_marginal_costs(
     capacity_path: CambiumPathLike | None,
     target_year: int,
     ancillary_path: CambiumPathLike | None = None,
+    *,
+    tz: str,
 ) -> pd.DataFrame:
     """
     Load supply marginal costs: Energy + Capacity (bulk supply), plus optional Ancillary.
@@ -376,6 +429,8 @@ def _load_supply_marginal_costs(
         ancillary_path: Optional path to ancillary MC parquet. When provided, loads
                         ``ancillary_cost_enduse`` ($/MWh) and appends it as a third
                         column ``"Marginal Ancillary Costs ($/kWh)"``.
+        tz: The run's standard zone, ``standard_tz(utility, state)``. Every returned
+            index is in this zone.
 
     Note — delivery-only RR top-up excludes ancillary:
         CAIRO's ``_return_revenue_requirement_target`` has a ``delivery_only_rev_req_passed``
@@ -389,7 +444,7 @@ def _load_supply_marginal_costs(
 
     Returns:
         Combined DataFrame with energy and capacity costs (and ancillary when
-        ancillary_path is provided), indexed by DatetimeIndex (EST-localized, 8760 rows).
+        ancillary_path is provided), indexed by a DatetimeIndex in ``tz`` (8760 rows).
     """
     if energy_path is None and capacity_path is None:
         raise ValueError(
@@ -408,7 +463,7 @@ def _load_supply_marginal_costs(
             "Detected Cambium path in supply MC: %s. Using _load_cambium_marginal_costs for backward compatibility.",
             cambium_path,
         )
-        combined = _load_cambium_marginal_costs(cambium_path, target_year)
+        combined = _load_cambium_marginal_costs(cambium_path, target_year, tz=tz)
     else:
         # Separate energy and capacity parquets (e.g. NYISO LBMP + ICAP).
         energy_df = _load_supply_mc_column(
@@ -417,6 +472,7 @@ def _load_supply_marginal_costs(
             label="Marginal Energy Costs ($/kWh)",
             target_year=target_year,
             context="Supply energy MC",
+            tz=tz,
         )
         capacity_df = _load_supply_mc_column(
             capacity_path,
@@ -424,6 +480,7 @@ def _load_supply_marginal_costs(
             label="Marginal Capacity Costs ($/kWh)",
             target_year=target_year,
             context="Supply capacity MC",
+            tz=tz,
         )
 
         combined = pd.concat([energy_df, capacity_df], axis=1)
@@ -437,6 +494,7 @@ def _load_supply_marginal_costs(
             label="Marginal Ancillary Costs ($/kWh)",
             target_year=target_year,
             context="Supply ancillary MC",
+            tz=tz,
         )
         combined = pd.concat([combined, ancillary_df], axis=1)
         log.info(
@@ -524,7 +582,8 @@ def _fetch_prototype_ids_by_electric_util(
 
 def load_dist_and_sub_tx_marginal_costs(
     path: str | Path,
-    tz: str = MC_TZ,
+    *,
+    tz: str,
 ) -> pd.Series:
     """Load *distribution + upstream (Tx/Sub-Tx)* marginal costs and return a tz-aware Series.
 
@@ -536,8 +595,9 @@ def load_dist_and_sub_tx_marginal_costs(
     - `mc_total_per_kwh` (= upstream + distribution, $/kWh)
 
     We load `mc_total_per_kwh` and pass it to CAIRO as the delivery-side MC trace.
-    The index is put in ``tz`` (default EST): naive timestamps are localized, tz-aware
-    ones converted.
+    The index is put in ``tz``, the run's standard zone: tz-aware timestamps are
+    converted. Naive timestamps are legacy Eastern files, accepted only when ``tz`` is
+    ``LEGACY_NAIVE_MC_TZ``.
     Bulk transmission is handled separately via `load_bulk_tx_marginal_costs`.
     """
     df = (_scan_parquet_pl(str(path)).collect()).to_pandas()
@@ -549,6 +609,7 @@ def load_dist_and_sub_tx_marginal_costs(
             f"{sorted(required_cols)}. Missing: {sorted(missing_cols)}"
         )
     series = df.set_index("timestamp")["mc_total_per_kwh"]
+    _check_naive_mc_allowed(pd.DatetimeIndex(series.index), tz, f"Dist+sub-tx MC file {path}")
     series.index = _ensure_tz(pd.DatetimeIndex(series.index), tz)
     series.index.name = "time"
     series.name = "Marginal Dist+Sub-Tx Costs ($/kWh)"
@@ -557,13 +618,15 @@ def load_dist_and_sub_tx_marginal_costs(
 
 def load_bulk_tx_marginal_costs(
     path: str | Path,
-    tz: str = MC_TZ,
+    *,
+    tz: str,
 ) -> pd.Series:
     """Load bulk transmission marginal costs from a parquet path and return a tz-aware Series.
 
     Reads parquet with columns ``timestamp`` and ``bulk_tx_cost_enduse`` ($/kWh),
-    puts the index in ``tz`` (default EST; naive timestamps are localized, tz-aware
-    ones converted), and returns a Series named
+    puts the index in ``tz`` (tz-aware timestamps are converted; naive ones are legacy
+    Eastern files, accepted only when ``tz`` is ``LEGACY_NAIVE_MC_TZ``), and returns a
+    Series named
     ``"Marginal Bulk Transmission Costs ($/kWh)"``.
 
     The output mirrors the shape of :func:`load_dist_and_sub_tx_marginal_costs` so the
@@ -573,10 +636,10 @@ def load_bulk_tx_marginal_costs(
         path: Local or S3 path to the bulk transmission MC parquet file.
             Expected schema: ``timestamp`` (datetime), ``bulk_tx_cost_enduse``
             (float, $/MWh), 8760 rows.
-        tz: Time zone of the returned index.
+        tz: The run's standard zone, ``standard_tz(utility, state)``.
 
     Returns:
-        ``pd.Series`` indexed by ``DatetimeIndex`` (EST-localized, name ``"time"``),
+        ``pd.Series`` indexed by ``DatetimeIndex`` in ``tz`` (name ``"time"``),
         values in $/kWh, series name ``"Marginal Bulk Transmission Costs ($/kWh)"``.
 
     Raises:
@@ -604,6 +667,7 @@ def load_bulk_tx_marginal_costs(
         )
 
     series = df.set_index("timestamp")["bulk_tx_cost_enduse"]  # Already in $/kWh
+    _check_naive_mc_allowed(pd.DatetimeIndex(series.index), tz, f"Bulk transmission MC file {path}")
     series.index = _ensure_tz(pd.DatetimeIndex(series.index), tz)
     series.index.name = "time"
     series.name = "Marginal Bulk Transmission Costs ($/kWh)"
@@ -624,6 +688,25 @@ def load_bulk_tx_marginal_costs(
     return series
 
 
+def _calendar_mismatch(
+    source: pd.DatetimeIndex, target: pd.DatetimeIndex
+) -> tuple[int, pd.Timestamp, pd.Timestamp] | None:
+    """Return the first row where ``source`` and ``target`` differ other than in year.
+
+    Both indexes are compared as wall-clock time in ``target``'s zone (a tz-aware
+    ``source`` is converted first). Returns ``(row, source_ts, target_ts)`` or ``None``
+    when every row has the same month, day, hour and minute.
+    """
+    if source.tz is not None and target.tz is not None:
+        source = source.tz_convert(target.tz)
+    calendar_hour = "%m-%d %H:%M"
+    differs = np.asarray(source.strftime(calendar_hour)) != np.asarray(target.strftime(calendar_hour))
+    if not differs.any():
+        return None
+    row = int(np.argmax(differs))
+    return row, source[row], target[row]
+
+
 def _align_mc_to_index(
     mc_series: pd.Series,
     target_index: pd.DatetimeIndex,
@@ -632,8 +715,12 @@ def _align_mc_to_index(
     """Align a marginal cost Series to a target DatetimeIndex.
 
     Handles index alignment when MC has a different year or length than the target.
-    Preserves values by position when lengths match (common when MC file year differs
-    from run year), otherwise reindexes.
+    When lengths match, values are relabeled by position only if that is a pure year
+    relabel: every row has the same month, day, hour and minute as the target row, in
+    the target's zone (common when the MC file year differs from the run year). Any
+    other same-length mismatch raises instead of shifting values silently, e.g. a
+    UTC calendar-year file read for an EST run, whose rows start 5 hours early.
+    Different lengths are reindexed.
 
     Args:
         mc_series: MC Series with DatetimeIndex to align.
@@ -642,12 +729,24 @@ def _align_mc_to_index(
 
     Returns:
         MC Series aligned to target_index, preserving original name.
+
+    Raises:
+        ValueError: If lengths match but relabeling by position would change any
+            row's month, day, hour or minute.
     """
     if mc_series.index.equals(target_index):
         return mc_series
 
     if len(mc_series) == len(target_index):
-        # Same length but different timestamps: align by position
+        mismatch = _calendar_mismatch(pd.DatetimeIndex(mc_series.index), pd.DatetimeIndex(target_index))
+        if mismatch is not None:
+            row, source_ts, target_ts = mismatch
+            raise ValueError(
+                f"{mc_type} MC cannot be aligned to the run's hours by position: row {row} is "
+                f"{source_ts} but the target is {target_ts}. Only a change of year is relabeled; "
+                "check the file's time zone and that it covers the local calendar year."
+            )
+        # Same length, same calendar hours, different year: relabel by position
         log.info(
             "Aligned %s MC index to target (mc_year=%s, target_year=%s)",
             mc_type,
@@ -692,17 +791,23 @@ def add_bulk_tx_and_dist_and_sub_tx_marginal_cost(
         Combined delivery MC Series (dist+sub-tx + bulk transmission) aligned to target_index,
         named "Marginal Distribution Costs ($/kWh)".
 
+    Both MCs are read in ``target_index``'s zone, which must be the run's standard zone.
+
     Raises:
-        ValueError: If combined series contains nulls after alignment.
+        ValueError: If ``target_index`` is tz-naive, or the combined series contains
+            nulls after alignment.
     """
+    tz = _tz_key(pd.DatetimeIndex(target_index).tz)
+    if tz is None:
+        raise ValueError("target_index must be tz-aware in the run's standard zone")
     dist_and_sub_tx_mc = _align_mc_to_index(
-        load_dist_and_sub_tx_marginal_costs(path_dist_and_sub_tx_mc),
+        load_dist_and_sub_tx_marginal_costs(path_dist_and_sub_tx_mc, tz=tz),
         target_index,
         "dist_and_sub_tx",
     )
 
     if path_bulk_tx_mc is not None and str(path_bulk_tx_mc).strip():
-        bulk_tx_mc = _align_mc_to_index(load_bulk_tx_marginal_costs(path_bulk_tx_mc), target_index, "bulk_tx")
+        bulk_tx_mc = _align_mc_to_index(load_bulk_tx_marginal_costs(path_bulk_tx_mc, tz=tz), target_index, "bulk_tx")
         dist_sum = float(dist_and_sub_tx_mc.sum())
         bulk_tx_sum = float(bulk_tx_mc.sum())
         log.info(

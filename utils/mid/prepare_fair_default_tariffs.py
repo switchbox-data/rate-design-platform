@@ -64,6 +64,7 @@ from utils.pre.compute_tou import (
     compute_mc_seasonal_ratio,
 )
 from utils.scenario_config import get_residential_customer_count_from_utility_stats
+from utils.utility_codes import standard_tz
 
 LOGGER = logging.getLogger(__name__)
 
@@ -197,6 +198,7 @@ def _load_utility_hourly_load(
         loads_lf,
         weights_df,
         load_col=ELECTRIC_LOAD_COL,
+        tz=standard_tz(utility, state),
     )
 
 
@@ -205,9 +207,14 @@ def _compute_delivery_mc_seasonal_ratio(
     path_bulk_tx_mc: str,
     winter_months: list[int] | None,
     hourly_load: pd.Series,
+    *,
+    tz: str,
 ) -> float:
-    """Compute demand-weighted MC seasonal ratio from delivery-side marginal costs."""
-    dist_series = load_dist_and_sub_tx_marginal_costs(path_dist_and_sub_tx_mc)
+    """Compute demand-weighted MC seasonal ratio from delivery-side marginal costs.
+
+    ``tz`` is the utility's standard zone, ``standard_tz(utility, state)``.
+    """
+    dist_series = load_dist_and_sub_tx_marginal_costs(path_dist_and_sub_tx_mc, tz=tz)
     combined = add_bulk_tx_and_dist_and_sub_tx_marginal_cost(
         path_dist_and_sub_tx_mc=path_dist_and_sub_tx_mc,
         path_bulk_tx_mc=path_bulk_tx_mc,
@@ -453,6 +460,7 @@ def prepare_fair_default_tariffs(
         path_bulk_tx_mc=path_bulk_tx_mc,
         winter_months=winter_months,
         hourly_load=utility_hourly_load,
+        tz=standard_tz(utility, state),
     )
     LOGGER.info("Delivery MC seasonal ratio: %.4f", delivery_mc_ratio)
 

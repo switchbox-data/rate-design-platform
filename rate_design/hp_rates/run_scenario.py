@@ -63,6 +63,7 @@ from utils.scenario_config import (
     get_residential_customer_count_from_utility_stats,
 )
 from utils.types import ElectricUtility
+from utils.utility_codes import standard_tz
 
 log = logging.getLogger("rates_analysis").getChild("run_scenario")
 
@@ -748,12 +749,16 @@ def run(
             building_ids=prototype_ids,
         )
 
+    # Every series in the run (loads and MCs) is on the utility's local standard
+    # time ("EST" for Eastern utilities). TOU periods are looked up separately.
+    run_tz = standard_tz(settings.utility, settings.state)
+
     with _timed("_return_loads_combined"):
         raw_load_elec, raw_load_gas = _return_loads_combined(
             target_year=settings.year_run,
             building_ids=prototype_ids,
             load_filepath_key=bldg_id_to_load_filepath,
-            force_tz="EST",
+            force_tz=run_tz,
         )
 
     if settings.kwh_scale_factor is not None:
@@ -799,6 +804,7 @@ def run(
         settings.path_supply_capacity_mc,
         settings.year_run,
         ancillary_path=settings.path_supply_ancillary_mc,
+        tz=run_tz,
     )
 
     # Load and combine delivery MCs: Bulk Tx + Dist+Sub-Tx

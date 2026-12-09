@@ -23,6 +23,7 @@ from cairo.rates_tool.systemsimulator import _return_revenue_requirement_target
 from utils.cairo import (
     _load_supply_marginal_costs,
     _log_rss,
+    _tz_key,
     apply_runtime_tou_demand_response,
 )
 from utils.pre.compute_tou import (
@@ -407,10 +408,14 @@ def apply_demand_flex(
                 path_tou_supply_energy_mc,
                 path_tou_supply_capacity_mc,
             )
+            run_tz = _tz_key(pd.DatetimeIndex(bulk_marginal_costs.index).tz)
+            if run_tz is None:
+                raise ValueError("bulk_marginal_costs must be tz-aware in the run's standard zone")
             tou_bulk_mc = _load_supply_marginal_costs(
                 path_tou_supply_energy_mc,
                 path_tou_supply_capacity_mc,
                 target_year=year_run,
+                tz=run_tz,
             )
 
         log.info(".... Phase 1.75: recomputing TOU precalc mapping from shifted load")
