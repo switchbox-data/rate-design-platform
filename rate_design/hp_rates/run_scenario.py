@@ -35,6 +35,7 @@ from utils.cairo import (
     _fetch_prototype_ids_by_electric_util,
     _load_supply_marginal_costs,
     add_bulk_tx_and_dist_and_sub_tx_marginal_cost,
+    assert_aligned_time_index,
     build_bldg_id_to_load_filepath,
 )
 from utils.data_prep.marginal_costs.mc_manifest import (
@@ -62,6 +63,7 @@ from utils.scenario_config import (
     get_residential_customer_count_from_utility_stats,
 )
 from utils.types import ElectricUtility
+from utils.utility_codes import standard_tz
 
 log = logging.getLogger("rates_analysis").getChild("run_scenario")
 
@@ -747,12 +749,16 @@ def run(
             building_ids=prototype_ids,
         )
 
+    # Every series in the run (loads and MCs) is on the utility's local standard
+    # time ("EST" for Eastern utilities). TOU periods are looked up separately.
+    run_tz = standard_tz(settings.utility, settings.state)
+
     with _timed("_return_loads_combined"):
         raw_load_elec, raw_load_gas = _return_loads_combined(
             target_year=settings.year_run,
             building_ids=prototype_ids,
             load_filepath_key=bldg_id_to_load_filepath,
-            force_tz="EST",
+            force_tz=run_tz,
         )
 
     if settings.kwh_scale_factor is not None:
@@ -798,6 +804,7 @@ def run(
         settings.path_supply_capacity_mc,
         settings.year_run,
         ancillary_path=settings.path_supply_ancillary_mc,
+        tz=run_tz,
     )
 
     # Load and combine delivery MCs: Bulk Tx + Dist+Sub-Tx
@@ -806,6 +813,16 @@ def run(
         path_dist_and_sub_tx_mc=settings.path_dist_and_sub_tx_mc,
         path_bulk_tx_mc=settings.path_bulk_tx_mc,
         target_index=pd.DatetimeIndex(bulk_marginal_costs.index),
+    )
+
+    # Preflight: CAIRO joins loads and MCs by index, so they must share one time
+    # zone and the same 8760 hours. Fail loudly rather than misalign silently.
+    assert_aligned_time_index(
+        raw_load_elec.index,
+        {
+            "bulk_marginal_costs": bulk_marginal_costs,
+            "dist_and_sub_tx_marginal_costs": dist_and_sub_tx_marginal_costs,
+        },
     )
     sell_rate = _return_export_compensation_rate(
         year_run=settings.year_run,

@@ -426,9 +426,10 @@ is restamped as hour _i_ of `--year`'s; the two must both be leap years or both 
 recorded in the manifest params (`calendar_year`, `timestamp_year`), and the calendar year is in the key (`_cal2025`).
 
 CT uses **2025 for both**. CAIRO does not join this file to the run on the timestamp year. When
-both series have 8,760 hours, `utils/cairo.py`'s `_align_mc_to_index` copies the marginal-cost
-values by position onto the run's hours, so the day types must match the day types of the loads
-in each run hour. The loads are not on their 2018 source calendar: CAIRO's `__timeshift__`, and
+the file's year differs from the run's, `utils/cairo.py`'s `_align_mc_to_index` copies the
+marginal-cost values by position onto the run's hours. It does so only when every row has the
+same month, day and hour as the run's row; any other mismatch, including a file that is not 8,760
+hours, raises. So the day types must match the day types of the loads in each run hour. The loads are not on their 2018 source calendar: CAIRO's `__timeshift__`, and
 our `_return_loads_combined` in `utils/mid/patches.py`, rotate each AMY2018 profile by
 `(weekday(Jan 1 year_run) − weekday(Jan 1 2018)) mod 7` days so that Mondays land on Mondays.
 For `year_run` 2025 that is 2 days (Jan 1 2018 was a Monday; Jan 1 2025 is a Wednesday): the

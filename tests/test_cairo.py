@@ -31,7 +31,7 @@ def test_load_cambium_marginal_costs_csv_output_contract() -> None:
     if not EXAMPLE_CSV.exists():
         pytest.skip(f"Example CSV not found: {EXAMPLE_CSV}")
 
-    df = _load_cambium_marginal_costs(EXAMPLE_CSV, 2019)
+    df = _load_cambium_marginal_costs(EXAMPLE_CSV, 2019, tz="EST")
 
     assert df.shape == (8760, 2), "Expected 8760 rows and 2 cost columns"
     assert df.index.name == "time"
@@ -62,8 +62,8 @@ def test_load_cambium_marginal_costs_csv_and_parquet_same_result(
     raw[parquet_cols].to_parquet(tmp_path / "example.parquet", index=False)
 
     target_year = 2019
-    df_csv = _load_cambium_marginal_costs(EXAMPLE_CSV, target_year)
-    df_parquet = _load_cambium_marginal_costs(tmp_path / "example.parquet", target_year)
+    df_csv = _load_cambium_marginal_costs(EXAMPLE_CSV, target_year, tz="EST")
+    df_parquet = _load_cambium_marginal_costs(tmp_path / "example.parquet", target_year, tz="EST")
 
     pd.testing.assert_frame_equal(df_csv, df_parquet)
 

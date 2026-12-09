@@ -26,9 +26,6 @@ LOAD_CURVE_HOURLY_SUBDIR = "load_curve_hourly/"
 LOAD_CURVE_MONTHLY_SUBDIR = "load_curve_monthly/"
 BLDG_ID_COL = "bldg_id"
 
-# Timezone used for hourly load index; must match marginal cost data (see utils/cairo.py).
-HOURLY_LOAD_TZ = "EST"
-
 
 def grid_consumption_expr(
     load_col: str = ELECTRIC_LOAD_COL,
@@ -154,12 +151,15 @@ def hourly_resstock_load_from_parquet(
     timestamp_col: str = "timestamp",
     bldg_id_col: str = BLDG_ID_COL,
     weight_col: str = "weight",
+    tz: str,
 ) -> pd.Series:
     """Compute weighted hourly ResStock grid consumption (one value per hour).
 
     Uses ``grid_cons = max(total - abs(pv), 0)`` to match CAIRO's billing
     kWh.  Joins with weights, multiplies, and sums by timestamp.  Returns a
-    pandas Series indexed by datetime (tz-aware EST) for TOU derivation.
+    pandas Series indexed by datetime in ``tz`` for TOU derivation. ResStock
+    timestamps are naive local standard time, so pass the utility's
+    ``standard_tz(utility, state)``; it must match the marginal costs' zone.
     """
     weights_lf = weights.select(
         pl.col(bldg_id_col).cast(pl.Int64),
@@ -184,7 +184,10 @@ def hourly_resstock_load_from_parquet(
     series = df["load"].to_pandas()
     series.index = index
     series.index.name = "time"
-    # Match marginal cost index (EST) so TOU derivation can align load with MC.
+    # Match the marginal cost index (the run's standard zone) so TOU derivation can
+    # align load with MC.
     if series.index.tz is None:
-        series.index = series.index.tz_localize(HOURLY_LOAD_TZ, ambiguous="infer")
+        series.index = series.index.tz_localize(tz)
+    else:
+        series.index = series.index.tz_convert(tz)
     return series
