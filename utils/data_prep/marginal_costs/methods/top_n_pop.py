@@ -103,9 +103,8 @@ def probability_of_peak_top_n(load: pl.DataFrame, n_hours: int) -> pl.DataFrame:
         shares.append(weights.filter(pl.col("share") > 0).with_columns(pl.lit(year).alias("_year")))
     labelled = label_hour_types(pl.concat(shares))
 
-    by_cell = (
-        labelled.group_by("month", "daytype", "hour")
-        .agg((pl.col("share").sum() / len(years)).alias("probability_of_peak"))
+    by_cell = labelled.group_by("month", "daytype", "hour").agg(
+        (pl.col("share").sum() / len(years)).alias("probability_of_peak")
     )
     grid = (
         pl.DataFrame({"month": list(range(1, 13))})

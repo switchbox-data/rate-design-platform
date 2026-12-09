@@ -4,7 +4,7 @@ The top-N load-share rule ([top_n_load_share_allocation.md](top_n_load_share_all
 
 ## Why cells
 
-Averaging the top hours of several years date by date does not work: 2023-07-27 and 2025-07-27 fall on different weekdays, and a holiday moves. Instead each year's top hours are reduced to *when* they happen in the shape of a year (which month, weekday or weekend-and-holiday, which hour), and only those shapes are averaged. The cells are the ones the KDE probability of peak uses ([probability_of_peak_kde.md](probability_of_peak_kde.md)).
+Averaging the top hours of several years date by date does not work: 2023-07-27 and 2025-07-27 fall on different weekdays, and a holiday moves. Instead each year's top hours are reduced to _when_ they happen in the shape of a year (which month, weekday or weekend-and-holiday, which hour), and only those shapes are averaged. The cells are the ones the KDE probability of peak uses ([probability_of_peak_kde.md](probability_of_peak_kde.md)).
 
 ## Formula
 
