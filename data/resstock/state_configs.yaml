@@ -100,3 +100,13 @@ CT:
       # CT uses national HIFLD shapefiles (not per-state CSVs).  Valid
       # utilities are defined in utils/utility_codes.py and filtered at
       # assignment time via filter_hifld_for_state().
+NJ:
+  state_fips: "34"
+  # Baseline and the two heat-pump packages (01, 02).
+  upgrade_ids:
+    - "0"
+    - "1"
+    - "2"
+  add_vulnerability_columns: false
+  # No utility_assignment entry yet: NJ assignment is its own ticket. Until it
+  # lands, run the pipeline with --assign-utility False.
