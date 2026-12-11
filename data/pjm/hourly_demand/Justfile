@@ -9,6 +9,11 @@
 # under load_areas/, and utilities_by_load_area/ builds utility profiles from
 # those (pepco = PEPCO load area only), via pjm_utility_load_area_mapping.csv.
 #
+# utilities_by_jurisdiction/ holds Maryland-only utility loads for MD
+# distribution marginal costs: pepco = PEPCO load area − 1.06 × Pepco DC retail
+# sales (PHI portal, data/phi/sales_without_ufe/); bge is copied unchanged.
+# Years are limited to full years of PHI data (2021 onward).
+#
 # Scripts run as modules (uv run python -m ...) because they import from the
 # `data.pjm` package, so each recipe cd's to the repo root first.
 #
@@ -16,6 +21,7 @@
 #   just -f data/pjm/hourly_demand/Justfile fetch-zone-data 2025
 #   just -f data/pjm/hourly_demand/Justfile aggregate-all-utility-loads 2025
 #   just -f data/pjm/hourly_demand/Justfile aggregate-all-utility-loads-by-load-area 2025
+#   just -f data/pjm/hourly_demand/Justfile build-md-jurisdiction-loads
 #   just -f data/pjm/hourly_demand/Justfile validate
 #   just -f data/pjm/hourly_demand/Justfile prepare 2025
 #   just -f data/pjm/hourly_demand/Justfile upload
@@ -30,6 +36,9 @@ path_s3_zones := "s3://data.sb/pjm/hourly_demand/zones/"
 path_s3_utilities := "s3://data.sb/pjm/hourly_demand/utilities/"
 path_s3_load_areas := "s3://data.sb/pjm/hourly_demand/load_areas/"
 path_s3_utilities_by_load_area := "s3://data.sb/pjm/hourly_demand/utilities_by_load_area/"
+path_local_utilities_by_jurisdiction := path_local_base + "/utilities_by_jurisdiction/"
+path_s3_utilities_by_jurisdiction := "s3://data.sb/pjm/hourly_demand/utilities_by_jurisdiction/"
+path_s3_phi_sales := "s3://data.sb/phi/sales_without_ufe/"
 path_zone_mapping_csv := path_local_repo + "/data/pjm/zone_mapping/csv/pjm_utility_zone_mapping.csv"
 path_load_area_mapping_csv := path_local_repo + "/data/pjm/zone_mapping/csv/pjm_utility_load_area_mapping.csv"
 
@@ -67,6 +76,16 @@ aggregate-all-utility-loads-by-load-area year:
         --path-local-load-areas "{{ path_local_load_areas }}" \
         --path-local-utilities-by-load-area "{{ path_local_utilities_by_load_area }}"
 
+# Maryland-only utility loads: pepco = PEPCO load area − loss_factor × Pepco DC (PHI); bge copied.
+# Reads utilities_by_load_area and PHI sales from S3; writes local parquet.
+build-md-jurisdiction-loads years="2021 2022 2023 2024 2025" loss_factor="1.06":
+    cd "{{ path_local_repo }}" && uv run python -m data.pjm.hourly_demand.build_md_jurisdiction_utility_loads \
+        --years {{ years }} \
+        --loss-factor {{ loss_factor }} \
+        --path-pjm-utilities "{{ path_s3_utilities_by_load_area }}" \
+        --path-phi-sales "{{ path_s3_phi_sales }}" \
+        --path-local-utilities-by-jurisdiction "{{ path_local_utilities_by_jurisdiction }}"
+
 # Validate local zone and load-area parquet (schema, completeness, ranges, gaps, load areas sum to zones).
 validate:
     cd "{{ path_local_repo }}" && uv run python -m data.pjm.hourly_demand.validate_pjm_demand_parquet \
@@ -82,6 +101,7 @@ download:
     aws s3 sync "{{ path_s3_utilities }}" "{{ path_local_utilities }}" --exclude "*" --include "*.parquet"
     aws s3 sync "{{ path_s3_load_areas }}" "{{ path_local_load_areas }}" --exclude "*" --include "*.parquet"
     aws s3 sync "{{ path_s3_utilities_by_load_area }}" "{{ path_local_utilities_by_load_area }}" --exclude "*" --include "*.parquet"
+    aws s3 sync "{{ path_s3_utilities_by_jurisdiction }}" "{{ path_local_utilities_by_jurisdiction }}" --exclude "*" --include "*.parquet"
     @echo "Synced zone, load-area and utility parquet from S3 to local"
 
 # Upload local zone, load-area and utility parquet to S3.
@@ -90,9 +110,10 @@ upload:
     aws s3 sync "{{ path_local_utilities }}" "{{ path_s3_utilities }}" --exclude "*" --include "*.parquet"
     aws s3 sync "{{ path_local_load_areas }}" "{{ path_s3_load_areas }}" --exclude "*" --include "*.parquet"
     aws s3 sync "{{ path_local_utilities_by_load_area }}" "{{ path_s3_utilities_by_load_area }}" --exclude "*" --include "*.parquet"
+    aws s3 sync "{{ path_local_utilities_by_jurisdiction }}" "{{ path_s3_utilities_by_jurisdiction }}" --exclude "*" --include "*.parquet"
     @echo "Synced zone, load-area and utility parquet to S3"
 
 # Remove local parquet dirs.
 clean:
-    rm -rf "{{ path_local_zones }}" "{{ path_local_utilities }}" "{{ path_local_load_areas }}" "{{ path_local_utilities_by_load_area }}"
-    @echo "Removed zones/, utilities/, load_areas/, utilities_by_load_area/"
+    rm -rf "{{ path_local_zones }}" "{{ path_local_utilities }}" "{{ path_local_load_areas }}" "{{ path_local_utilities_by_load_area }}" "{{ path_local_utilities_by_jurisdiction }}"
+    @echo "Removed zones/, utilities/, load_areas/, utilities_by_load_area/, utilities_by_jurisdiction/"

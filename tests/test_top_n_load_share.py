@@ -131,7 +131,7 @@ def test_state_configs_name_this_method_and_its_output() -> None:
     assert dist["inputs"]["n_hours"] == 100
     assert dist["utilities"] == ["bge", "pepco"]
     assert dist["output_base"] == "s3://data.sb/switchbox/marginal_costs/md/dist_and_sub_tx/"
-    assert dist["inputs"]["load"]["path"] == "s3://data.sb/pjm/hourly_demand/utilities_by_load_area/"
+    assert dist["inputs"]["load"]["path"] == "s3://data.sb/pjm/hourly_demand/utilities_by_jurisdiction/"
     assert bulk["method"] == "top_n_load_share"
     assert bulk["output_column"] == "bulk_tx_cost_enduse"
     assert bulk["manifest_method"] == "pjm_nits_pcaf"

@@ -383,12 +383,12 @@ Why top 100 load hours fits this evidence:
 
 - **Peak-driven.** All of the sources treat distribution capacity cost as caused by peak load, not
   energy. Top-N puts all cost on peak hours.
-- **Mostly summer, some winter, without forcing a split.** On the 2025 PJM PEPCO-zone load (`PEP`,
-  which includes SMECO), the top 100 hours fall 85 in June–July (mostly 1–7pm) and 15 in January,
-  mostly mornings. On the `PEPCO` load area alone (§5.2), they fall 93 in June–July and 7 on January
-  mornings (7–9am). On 2024 load, all 100 are June–August on either series. That lands close to EmPOWER's 90/10 summer/winter split for Pepco
-  in 2025, so a separate seasonal-split method is not needed to stay consistent with Maryland's
-  framework. If winter peaks grow as EmPOWER projects, top-N will shift cost to winter on its own.
+- **Mostly summer, some winter, without forcing a split.** On the Maryland-only Pepco load (§5.2),
+  the top 100 hours are all in summer in 2021, 2023 and 2024 (94 in 2022, with the rest in
+  shoulder months). In 2025 they split 82 summer and 18 winter, the winter hours on mornings
+  (hour ending 7–10). That is close to EmPOWER's 90/10 summer/winter split for Pepco in 2025, so a separate
+  seasonal-split method is not needed to stay consistent with Maryland's framework. If winter peaks
+  grow as EmPOWER projects, top-N will shift cost to winter on its own.
 - **The same hours as Pepco's TOU peak.** The summer top hours sit inside R-TOU-P's 2–7pm summer
   on-peak window, and the January hours sit in its 6–9am winter window.
 - **Consistency.** BGE uses the same method and N, so both Maryland utilities are treated alike.
@@ -399,22 +399,124 @@ phasing out seasonal residential rates (Order No. 92607, PDF pp. 131–132). Tha
 design for embedded costs, not about when marginal distribution capacity cost is incurred, so it
 does not change this choice.
 
-### 5.2 Load data: the PJM `PEPCO` load area
+### 5.2 Load data: Maryland-only Pepco load (PJM `PEPCO` load area − 1.06 × Pepco DC)
 
-The top 100 hours come from the PJM `PEPCO` load area, at
-`s3://data.sb/pjm/hourly_demand/utilities_by_load_area/utility=pepco/` (built by
-`data/pjm/hourly_demand/`, `aggregate-all-utility-loads-by-load-area`). The options considered:
+**Decision.** The top 100 hours come from an hourly Maryland-only Pepco load, built as
 
-| Option                                      | What it is                                                                                                                                                                                       | Status                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                       |
-| ------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Current S3 `pepco` series                   | PJM `hrl_load_metered`, transmission zone `PEP`, at `s3://data.sb/pjm/hourly_demand/utilities/utility=pepco/`. Covers Pepco DC, Pepco MD and SMECO.                                              | Available. Weakest fit: SMECO is winter-leaning (only 21% of its substations are more loaded in summer, EmPOWER Table 6), which inflates winter hours, and DC is included.                                                                                                                                                                                                                                                                                                                                                                                                   |
-| PJM `PEPCO` load area                       | The same PJM feed reports the `PEP` zone as two load areas, `PEPCO` and `SMECO`. Using `PEPCO` alone drops SMECO.                                                                                | Chosen. On S3 for 2024 and 2025 at `s3://data.sb/pjm/hourly_demand/utilities_by_load_area/utility=pepco/`; the load areas sum exactly to the `PEP` zone every hour. Still includes Pepco DC; PJM does not split DC from MD.                                                                                                                                                                                                                                                                                                                                                  |
-| Pepco MD hourly class load ("Settlement B") | Pepco's Maryland SOS RFP data room posts historic Settlement B hourly load for all SOS-eligible customers, in aggregate, by service type and customer class (Maryland utilities' joint SOS RFP). | Best fit: Maryland only and from Pepco's own settlement data. It may not cover the largest commercial customers. Not publicly available: the Maryland utilities' September 2026 notice to prospective suppliers lists Pepco's RFP site as `www.pepco.com/mdrfp` (which returned "404 not found" in December 2026) and says only prospective bidders who submit an Expression of Interest, or retail suppliers qualified in Pepco's Maryland territory, "will be given access to that utility's password-protected RFP material". Obtaining it would take a request to Pepco. |
+```text
+Pepco MD load (MW) = PJM PEPCO load area − 1.06 × Pepco DC retail sales
+```
 
-Decision: use the PJM `PEPCO` load area, the best public option. `pepco` is listed under
-`dist_and_sub_tx.utilities` in `rate_design/hp_rates/md/config/marginal_costs/allocation.yaml`, whose
-distribution load path is `s3://data.sb/pjm/hourly_demand/utilities_by_load_area/` (BGE's `BC` zone is
-a single load area, so its series there is identical to the zone series). Bulk transmission keeps
-the full `PEP` zone, since PJM bills NITS on the zone peak. If Pepco MD Settlement B data becomes
-available, compare its top 100 hours with the PJM `PEPCO` load area's and switch if they differ
-materially.
+It is at `s3://data.sb/pjm/hourly_demand/utilities_by_jurisdiction/utility=pepco/` for load years
+2021–2025, built by `build_md_jurisdiction_utility_loads.py` (`just -f data/pjm/hourly_demand/Justfile
+build-md-jurisdiction-loads`). `allocation.yaml`'s `dist_and_sub_tx` block reads that directory
+(`load_source: pjm_md_jurisdiction`). BGE's series there is its PJM `BC` load area copied unchanged,
+because `BC` lies wholly in Maryland. Bulk transmission keeps the full `PEP` zone, since PJM bills
+NITS on the zone peak.
+
+#### Why total load, not residential load
+
+The `$26` is dollars per kW of peak load at distribution substations (§2.1). Substations and
+feeders carry every customer's load, so the hours that drive the investment are the hours when
+total load on that equipment peaks. A residential kWh at 6pm costs money because it adds to that
+total peak. The load series should therefore be total Pepco MD load, not residential load alone.
+Brattle's check that substation peaks line up with the system peak (§5.1) and Maryland's UBCA
+method, which places distribution peaks at the seasonal system peaks, point the same way.
+
+The grid level the load is measured at (meter, substation or transmission) does not matter for
+choosing hours. The allocator uses only the shape of the top 100 hours, and multiplying the load by
+a constant leaves the result unchanged ([top_n_load_share_allocation.md](top_n_load_share_allocation.md)
+§3). Losses scale roughly with load, so the three levels give nearly the same hours and weights.
+
+The case for residential load alone is lower in the grid: line transformers and residential feeders
+peak when homes peak, and Pepco's cost of service study allocates distribution capacity on each
+class's own peak (§5.1). That reasoning fits transformer and feeder costs, but the `$26` comes from
+substation projects. Residential-only load is a sensitivity. On the PHI portal's Pepco MD
+residential series, the 2025 top 100 hours split 76 summer and 24 winter (against 82/18), and fall
+later in the day (summer median hour ending 18.5); about 75 of the 100 hours are the same.
+
+#### Why remove Pepco DC
+
+PJM reports the `PEP` transmission zone as two load areas, `PEPCO` and `SMECO`, and publishes no
+split of `PEPCO` between the District of Columbia and Maryland. Pepco DC is about 43% of Pepco's
+retail sales (EIA-861, 2024) and is more commercial (24% residential, against 41% in Maryland).
+Pepco's own Maryland-only loads show the bias this creates. At the monthly peak hours in Case
+No. 9820, Schedule (LCS-SD)-6, Maryland's January 22, 2025 peak (3,162 MW) was 97% of its July 16,
+2024 peak (3,260 MW). On the combined `PEPCO` load area the same ratio was 90%. Maryland's share of
+the load area also rises from 61% at the summer peaks to 65–66% at the winter peaks. Combined load
+therefore understates Maryland's winter hours.
+
+#### Where the Pepco DC load comes from
+
+Pepco Holdings' public Supplier Relations portal, "Sales Without UFE"
+(<https://supplierrt.pepcoholdings.com/login/suppliersupport/SalesWithoutUFE.aspx>), posts hourly
+retail sales by jurisdiction and service type from March 2020. The `data/phi/sales_without_ufe/`
+pipeline downloads it to `s3://data.sb/phi/sales_without_ufe/`; see
+[phi_sales_without_ufe.md](../../code/data/phi_sales_without_ufe.md). Its Pepco DC series is
+complete: 9,885 GWh in 2024 against 10,129 GWh in EIA-861. Because the portal starts in March
+2020, the Maryland-only series covers full load years 2021–2025.
+
+The portal also posts a Pepco MD series, but it cannot be used directly. Its residential part
+matches EIA-861, but its non-residential part is about 3.5 TWh a year short (4,409 GWh against
+7,906 GWh in 2024), and at Pepco's 2024 monthly peaks it totals only 74–80% of Pepco's own Maryland
+load. Subtracting DC from PJM keeps every Maryland customer, including the large ones the portal
+leaves out.
+
+#### How the series is built
+
+- **PJM side:** the `PEPCO` load area (`utilities_by_load_area/utility=pepco`), metered at the
+  transmission level, so it includes line losses and unaccounted-for energy.
+- **DC side:** the portal's `PEPCO DC` sales summed over service types, kWh per hour = MW.
+- **Loss factor 1.06:** lifts DC's meter-level sales to the transmission level, so the subtraction
+  removes DC's losses too. Pepco's tariff loss factors are 1.061 for energy and 1.069 for demand; at
+  the peak, the difference between them moves the result by about 15 MW, under 1%.
+- **Daylight saving:** the portal omits the repeated 01:00 hour on the fall-back day. That one DC
+  hour is filled by linear interpolation and flagged `interpolated`. The build raises if more than
+  one DC hour is missing in a year or if any result is nonpositive.
+
+#### Checks
+
+- **Pepco's own Maryland load.** At the six monthly peak hours from July to December 2024 in
+  Schedule (LCS-SD)-6, the series is 99–103% of Pepco's Maryland load at the power-supply level.
+  For January–June 2025 it is 86–94%. The portal's Maryland residential series is also lower against
+  Pepco's residential figures in those months (85–88%, against 95–97% in 2024), so the gap appears
+  to lie in how Pepco built its 2025 figures. It is not explained.
+- **Energy share.** The series is 56–60% of the `PEPCO` load area's annual energy in 2021–2025,
+  close to Maryland's 57% share of Pepco's 2024 retail sales.
+
+#### Effect on the top 100 hours
+
+| Load year | Maryland-only: summer / winter | `PEPCO` load area: summer / winter | Same hours |
+| --------- | ------------------------------ | ---------------------------------- | ---------- |
+| 2021      | 100 / 0                        | 100 / 0                            | 85         |
+| 2022      | 94 / 0                         | 97 / 0                             | 82         |
+| 2023      | 100 / 0                        | 100 / 0                            | 85         |
+| 2024      | 100 / 0                        | 100 / 0                            | 84         |
+| 2025      | 82 / 18                        | 93 / 7                             | 80         |
+
+Summer is June–September and winter is November–March; the remaining hours are in shoulder months.
+
+#### Caveats
+
+- **Errors land on Maryland.** Any error in the DC series, the 1.06 factor or unaccounted-for energy
+  shows up in the Maryland estimate. The remainder of PJM load not covered by the portal's MD and DC
+  sales averages about 390 MW and is nearly flat across hours, consistent with large customers.
+- **Winter split.** Pepco's own data puts Maryland's January 2025 peak at 90% of its June 2025 peak;
+  this series gives 94% and the portal's partial Maryland series 87%. The true number of 2025 winter
+  hours is probably between 7 and 18.
+- **Better data exists but is not public.** Pepco's Maryland SOS RFP data room posts historic
+  Settlement B hourly load, and Pepco's Case No. 9820 workpapers hold hourly Maryland system and
+  class loads for 2022–2024. Both are available only to bidders or case parties. The Maryland
+  utilities' September 2026 notice lists Pepco's RFP site as `www.pepco.com/mdrfp`, which showed
+  "Page Not Found" in December 2026. If either becomes available, compare its top 100 hours with
+  this series and switch if they differ materially.
+- **The portal may disappear.** It was posted "in response to the COVID-19 pandemic event" and is
+  provided as is. The S3 snapshot keeps the series reproducible.
+
+Other load series considered:
+
+| Option                                     | Status                                                                                                                                          |
+| ------------------------------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------- |
+| PJM `PEP` zone (`utilities/utility=pepco`) | Rejected: includes SMECO, which is winter-leaning (only 21% of its substations are more loaded in summer, EmPOWER Table 6), and Pepco DC.       |
+| PJM `PEPCO` load area                      | Used until December 2026. Drops SMECO but still includes Pepco DC, which understates Maryland's winter hours.                                   |
+| PHI portal Pepco MD series                 | Rejected as the primary series: missing about 3.5 TWh a year of non-residential load. Its residential part is the residential-only sensitivity. |

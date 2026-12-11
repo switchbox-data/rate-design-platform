@@ -120,6 +120,9 @@ Local staging (gitignored), then `aws s3 sync` to S3:
   → `s3://data.sb/pjm/hourly_demand/load_areas/`
 - Utilities by load area: `utility={slug}/year=YYYY/month=MM/data.parquet`
   → `s3://data.sb/pjm/hourly_demand/utilities_by_load_area/`
+- Maryland-only utilities (`bge`, `pepco`; load years 2021–2025):
+  `utility={slug}/year=YYYY/month=MM/data.parquet`
+  → `s3://data.sb/pjm/hourly_demand/utilities_by_jurisdiction/`
 
 Year/month are Eastern wall-clock (`year`/`month` of the local `timestamp`),
 matching the NYISO/ISO-NE/EIA partition convention so all ISO load layouts agree.
@@ -136,6 +139,9 @@ Output schema:
   area).
 - Utilities by load area: same columns as utilities; `interpolated` marks hours
   built from an interpolated load-area hour.
+- Maryland-only utilities: `timestamp`, `load_mw`, `interpolated` (`utility` in
+  the path). `interpolated` also marks the fall-back hour whose Pepco DC value
+  was interpolated.
 
 Utility aggregation maps each utility to its zone(s) via
 `data/pjm/zone_mapping/csv/pjm_utility_zone_mapping.csv` and sums zone loads by
@@ -167,13 +173,17 @@ with the crosswalk `data/pjm/zone_mapping/csv/pjm_utility_load_area_mapping.csv`
 
 Which root each marginal-cost component reads:
 
-- **Distribution (`dist_and_sub_tx`) reads `utilities_by_load_area/`.**
+- **Distribution (`dist_and_sub_tx`) reads `utilities_by_jurisdiction/`.**
   Distribution peaks are local, so a utility's series should exclude other
-  distribution companies in the zone. For Pepco this drops SMECO, which is
-  winter-leaning and otherwise adds January hours to Pepco's top 100. PJM does
-  not split the `PEPCO` load area into DC and MD, so Pepco's series still
-  includes DC. `BC` is a single load area, so `bge` is identical in both roots
-  (checked row for row for 2024 and 2025). See
+  distribution companies and jurisdictions. The `PEPCO` load area drops SMECO,
+  which is winter-leaning, but PJM does not split it into DC and MD.
+  `build_md_jurisdiction_utility_loads.py` removes DC:
+  `pepco = PEPCO load area − 1.06 × Pepco DC retail sales`, with the DC sales
+  from PHI's supplier portal (`s3://data.sb/phi/sales_without_ufe/`, see
+  [phi_sales_without_ufe.md](phi_sales_without_ufe.md)). The portal starts in
+  March 2020, so the build covers load years 2021–2025. `BC` lies wholly in
+  Maryland, so `bge` is copied from `utilities_by_load_area/` unchanged (and
+  `BC` is a single load area, so that equals the zone series). See
   `context/methods/marginal_costs/md_pepco_dist_mc_methodology.md` §5.2.
 - **Bulk transmission (`bulk_tx`) reads `utilities/`** (full zones), because
   PJM bills NITS on the zone peak.
@@ -234,15 +244,16 @@ just -f data/pjm/hourly_demand/Justfile prepare 2025          # fetch + both agg
 just -f data/pjm/hourly_demand/Justfile fetch-zone-data 2025  # zones and load areas
 just -f data/pjm/hourly_demand/Justfile aggregate-all-utility-loads 2025
 just -f data/pjm/hourly_demand/Justfile aggregate-all-utility-loads-by-load-area 2025
+just -f data/pjm/hourly_demand/Justfile build-md-jurisdiction-loads  # MD-only bge/pepco, 2021-2025 (reads S3)
 just -f data/pjm/hourly_demand/Justfile validate
-just -f data/pjm/hourly_demand/Justfile upload                # aws s3 sync of all four roots to S3
+just -f data/pjm/hourly_demand/Justfile upload                # aws s3 sync of all five roots to S3
 ```
 
 ## Scope
 
 This pipeline produces the loads only. The MD marginal-cost workflow consumes these
 PJM-native utility loads via the `load.path` entries in `md/config/marginal_costs/allocation.yaml`
-(`s3://data.sb/pjm/hourly_demand/utilities_by_load_area/` for distribution,
+(`s3://data.sb/pjm/hourly_demand/utilities_by_jurisdiction/` for distribution,
 `s3://data.sb/pjm/hourly_demand/utilities/` for bulk transmission) and the ISO-native-path handling in
 `run_allocation.py` via `hive_load` (the region filter applies only to EIA paths; all
 ISO-native paths, including PJM, skip it).

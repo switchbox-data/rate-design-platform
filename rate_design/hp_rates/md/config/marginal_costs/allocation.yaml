@@ -1,10 +1,12 @@
 # Maryland already uses top-N load-share for both components: distribution
 # (N = 100) and PJM bulk transmission (N = 150). BAT runs still set
 # UTILITIES=bge; pepco is listed under dist_and_sub_tx so its MC can be built.
-# Distribution reads utility loads built from PJM load areas, so pepco is the
-# PEPCO load area without SMECO (bge's BC zone is one load area, so its series
-# is unchanged). The bulk-tx list is every MD slug that shares a NITS zone, and
-# bulk tx keeps the full zone loads, since PJM bills NITS on the zone peak.
+# Distribution reads Maryland-only utility loads (utilities_by_jurisdiction):
+# pepco is the PJM PEPCO load area (no SMECO) minus 1.06 x Pepco DC retail
+# sales from the PHI supplier portal; bge's BC load area is wholly in Maryland
+# and is copied unchanged. Built for load years 2021-2025 by
+# data/pjm/hourly_demand (build-md-jurisdiction-loads). The bulk-tx list is
+# every MD slug that shares a NITS zone, and bulk tx keeps the full zone loads, since PJM bills NITS on the zone peak.
 state: md
 dist_and_sub_tx:
   method: top_n_load_share
@@ -23,7 +25,8 @@ dist_and_sub_tx:
       cpi_s3_base: s3://data.sb/fred/cpi/
     load:
       from: hive_load
-      path: s3://data.sb/pjm/hourly_demand/utilities_by_load_area/
+      path: s3://data.sb/pjm/hourly_demand/utilities_by_jurisdiction/
+      load_source: pjm_md_jurisdiction
       load_year: "{load_year}"
 bulk_tx:
   method: top_n_load_share

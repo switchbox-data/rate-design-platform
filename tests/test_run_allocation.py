@@ -64,8 +64,8 @@ def test_substitute_turns_a_whole_string_integer_into_an_int() -> None:
         substitute("{season}", {"year": 2025})
 
 
-def test_md_dist_allocation_reads_pepco_from_the_load_area_root() -> None:
-    """MD distribution reads pepco (PEPCO load area, no SMECO) from utilities_by_load_area/.
+def test_md_dist_allocation_reads_maryland_only_loads() -> None:
+    """MD distribution reads utilities_by_jurisdiction/ (pepco = PEPCO load area − 1.06 × Pepco DC).
 
     Bulk transmission keeps the full PEP zone under utilities/.
     """
@@ -77,7 +77,8 @@ def test_md_dist_allocation_reads_pepco_from_the_load_area_root() -> None:
     assert set(dist["utilities"]) == {"bge", "pepco"}
     assert dist["inputs"]["load"] == {
         "from": "hive_load",
-        "path": "s3://data.sb/pjm/hourly_demand/utilities_by_load_area/",
+        "path": "s3://data.sb/pjm/hourly_demand/utilities_by_jurisdiction/",
+        "load_source": "pjm_md_jurisdiction",
         "load_year": 2025,
     }
 
