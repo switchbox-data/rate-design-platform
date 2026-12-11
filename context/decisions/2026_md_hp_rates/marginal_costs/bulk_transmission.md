@@ -89,7 +89,7 @@ The canonical files above have naive timestamps on the daylight-saving clock. Th
 
 - Config: `alternatives.top150_2025` under `bulk_tx` in `allocation.yaml` (`method: top_n_load_share`, `history_years: [2025]`, `output_tz: standard`).
 - Recipe: `just -f rate_design/hp_rates/md/Justfile create-mc-data bulk_tx <utility> 2025 top150_2025 [--upload]`.
-- Output: `s3://data.sb/switchbox/marginal_costs_v2/md/bulk_tx/utility={bge,pepco}/year=2025/data.parquet`, uploaded from tag `mc/TAG`.
+- Output: `s3://data.sb/switchbox/marginal_costs_v2/md/bulk_tx/utility={bge,pepco}/year=2025/data.parquet`, uploaded from tag `mc/f722ddf2bb69` (data unchanged from the first upload at `mc/e2060e0135e5`; the manifest is append-only, so both entries are there).
 
 ## Variant: 3-year top-150 by cell (BGE, Pepco)
 
