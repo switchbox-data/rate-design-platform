@@ -83,6 +83,14 @@ Checked against the S3 objects on 2026-12-02. Timestamps are hour-beginning. Win
 
 BGE, PEPCO, and DPL peak in summer, and most of their cost lands in June and July. APS (Potomac Edison) peaks in winter, and about two-thirds of its cost lands in winter hours, where heat pump heating load sits.
 
+## Zone-aware export (BGE, Pepco)
+
+The canonical files above have naive timestamps on the daylight-saving clock. The same single-year allocation is also written zone-aware in local standard time (`EST`), under the `marginal_costs_v2/` prefix that holds zone-aware marginal costs. Hours and dollars are identical to the canonical file (checked hour by hour: same sums, 150 nonzero hours, zero difference); only the clock label differs, so the summer peak reads one hour earlier.
+
+- Config: `alternatives.top150_2025` under `bulk_tx` in `allocation.yaml` (`method: top_n_load_share`, `history_years: [2025]`, `output_tz: standard`).
+- Recipe: `just -f rate_design/hp_rates/md/Justfile create-mc-data bulk_tx <utility> 2025 top150_2025 [--upload]`.
+- Output: `s3://data.sb/switchbox/marginal_costs_v2/md/bulk_tx/utility={bge,pepco}/year=2025/data.parquet`, uploaded from tag `mc/e2060e0135e5`.
+
 ## Variant: 3-year top-150 by cell (BGE, Pepco)
 
 Considered and rejected for the 2026 MD report (RDP-302). It stays in the repo as an unused alternative and no scenario points at it. It keeps the 2025 NITS blend and E3's top-150 rule, but weights hours by the top 150 of each of 2023, 2024 and 2025 instead of 2025 alone, so one year's weather sets less of the shape. Years cannot be averaged date by date (weekdays and holidays move), so each year's top-150 load shares are summed into month × day-type × hour cells, the cells are averaged with each year counting one third, and the result is spread over the 2025 calendar. Formula: [top_n_pop_allocation.md](../../../methods/marginal_costs/top_n_pop_allocation.md).
