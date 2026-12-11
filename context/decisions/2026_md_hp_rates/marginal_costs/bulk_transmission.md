@@ -33,6 +33,8 @@ with $d_{\text{Jan}} = 151$ and $d_{\text{year}} = 365$ in a non-leap year (152 
 | DPL   | 61.897                | 65.833             | 64.204                 |
 | APS   | 25.052                | 25.052             | 25.052                 |
 
+**BGE and Pepco use the same method.** Each takes its own zone's published NITS rates and blends them by days in effect, so the transmission values are BGE `$57.74` and Pepco `$58.10` (2025). They are close but separate rates, not one number reused. This is the transmission half of the 2026-12-10 decision to use separate transmission and distribution values instead of Empower's pooled number; distribution is documented elsewhere. Both are upper bounds. The PEPCO zone rate covers Pepco and SMECO, and the zone load includes Pepco DC, which PJM does not split out.
+
 The rates are transcribed into `data/pjm/bulk_tx/nits/sources/nits_{year}.md` and generated into `data/pjm/bulk_tx/nits/nits_rates.csv` (`just -f data/pjm/bulk_tx/nits/Justfile convert`). The blend is computed at run time by `pjm_nits` in `utils/data_prep/marginal_costs/inputs/pjm.py`. The CSV holds 2021 through 2026. This project uses 2025.
 
 ## Hourly allocation: top-150 load-share
@@ -83,7 +85,7 @@ BGE, PEPCO, and DPL peak in summer, and most of their cost lands in June and Jul
 
 ## Variant: 3-year top-150 by cell (BGE, Pepco)
 
-A candidate, not yet used by any scenario (RDP-302). It keeps the 2025 NITS blend and E3's top-150 rule, but weights hours by the top 150 of each of 2023, 2024 and 2025 instead of 2025 alone, so one year's weather sets less of the shape. Years cannot be averaged date by date (weekdays and holidays move), so each year's top-150 load shares are summed into month × day-type × hour cells, the cells are averaged with each year counting one third, and the result is spread over the 2025 calendar. Formula: [top_n_pop_allocation.md](../../../methods/marginal_costs/top_n_pop_allocation.md).
+Considered and rejected for the 2026 MD report (RDP-302). It stays in the repo as an unused alternative and no scenario points at it. It keeps the 2025 NITS blend and E3's top-150 rule, but weights hours by the top 150 of each of 2023, 2024 and 2025 instead of 2025 alone, so one year's weather sets less of the shape. Years cannot be averaged date by date (weekdays and holidays move), so each year's top-150 load shares are summed into month × day-type × hour cells, the cells are averaged with each year counting one third, and the result is spread over the 2025 calendar. Formula: [top_n_pop_allocation.md](../../../methods/marginal_costs/top_n_pop_allocation.md).
 
 Loads are converted to local standard time before the hours are labelled. The canonical file above ranks hours on daylight-saving clock time, so its summer peak hours sit one hour later.
 
@@ -102,6 +104,8 @@ The "2025 only" rows separate the two effects. Spreading top hours over their ce
 - Recipe: `just -f rate_design/hp_rates/md/Justfile create-mc-data bulk_tx <utility> 2025 top150_hist3yr [--upload]`.
 - Output: `s3://data.sb/switchbox/marginal_costs_v2/md/bulk_tx_top150_hist3yr/utility={bge,pepco}/year=2025/data.parquet`, column `bulk_tx_cost_enduse`, timestamps zone-aware `EST`. Manifest key `pjm_nits_top150_pop_hist2023to2025_nits2025`.
 
+**Why rejected (decided 2026-12-10).** The report keeps the canonical single-year 2025 allocation, the E3 approach, because the report is due in the second week of January and there is no time to keep developing the method. What matters most here is the winter/summer split, which should track the share of constrained feeders that peak in winter. BGE's data puts that near 40%. The canonical files give about 16–18% winter, the closest of the options tried; the 3-year variant gives about 6%, which moves the wrong way. The canonical split is close for the wrong reasons (one cold snap in January 2025), so it is not the default for other jurisdictions.
+
 ## Choices not taken
 
 | Alternative                                           | Why not                                                                                                                         |
@@ -110,6 +114,7 @@ The "2025 only" rows separate the two effects. Spreading top hours over their ce
 | N = 100 (the NY and RI distribution convention)       | No PJM-territory precedent. E3 uses 150 for transmission and distribution.                                                      |
 | Restrict to the season of the zone's NSPL peak        | Inconsistent with departing from PJM's single-hour billing. E3 uses the full year.                                              |
 | Exceedance weighting (E3 Figure 42)                   | Concentrates far more cost on the top few hours. We follow E3's Appendix C prose.                                               |
+| 3-year top-150 by cell (variant above)                | Cuts winter share to about 6% against roughly 40% of constrained BGE feeders peaking in winter. Wrong direction.                |
 | Scale multi-state zones (APS, PEPCO, DPL) to Maryland | Answers a jurisdictional revenue question, not what an added kW costs. Understates the marginal cost a Maryland customer faces. |
 
 ## Where it is configured
