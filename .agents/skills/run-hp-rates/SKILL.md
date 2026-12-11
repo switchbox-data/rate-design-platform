@@ -85,6 +85,8 @@ just s <state> build-all-master-prefect <batch>
 
 `build-master-bills-prefect` and `build-master-bat-prefect` are the two steps. Builders discover runs from `.runs/` and the pipeline YAML. They do not take run numbers. A segment missing one of delivery or supply raises. A segment missing both is skipped.
 
+The builders refuse to start if any table they would write already exists, so a filed batch is never overwritten by accident. Use a new batch name. Overwrite on purpose only when the user asks: `--force` on either step, or `just s <state> build-all-master-prefect <batch> true`. Tables carry `rdp_timestamp_convention` in their parquet key-value metadata (`pl.read_parquet_metadata`). Without it, `elec_grid_kwh` months were taken in UTC, not the billing months, and are off by five hours at each month edge.
+
 6. **Read the tables with these rules.**
    - Delivery figures (and gas, oil, propane) come from the delivery run. Electric supply comes from the supply run. Supply BAT is total minus delivery.
    - `baseline_elec_fixed_charge`, `baseline_elec_delivery_bill`, and `baseline_elec_supply_bill` are the `bill_change_baseline` segment, usually `default` + `precalc`. The builders raise if that key is missing from the pipeline YAML.
