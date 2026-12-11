@@ -60,6 +60,9 @@ data/pjm/hourly_demand/zones/
 data/pjm/hourly_demand/utilities/
 data/pjm/hourly_demand/load_areas/
 data/pjm/hourly_demand/utilities_by_load_area/
+data/pjm/hourly_demand/utilities_by_jurisdiction/
+data/phi/sales_without_ufe/html/
+data/phi/sales_without_ufe/parquet/
 # Generated zone-mapping CSVs (the canonical crosswalk is committed via the
 # *.csv exception below, since the PJM hourly_demand aggregate step needs it).
 data/pjm/zone_mapping/csv/*
