@@ -41,6 +41,7 @@ from utils.data_prep.marginal_costs.methods.pop_kde import (
 from utils.data_prep.marginal_costs.methods.seasonal_scr_exceedance import seasonal_scr_exceedance
 from utils.data_prep.marginal_costs.methods.top_n_exceedance import top_n_exceedance
 from utils.data_prep.marginal_costs.methods.top_n_load_share import top_n_load_share
+from utils.data_prep.marginal_costs.methods.top_n_pop import top_n_pop
 from utils.data_prep.marginal_costs.supply_utils import (
     build_cairo_8760_timestamps,
     output_base_for_load_year,
@@ -48,6 +49,7 @@ from utils.data_prep.marginal_costs.supply_utils import (
 )
 from utils.file_io import get_aws_storage_options
 from utils.pre.season_config import derive_summer_months
+from utils.utility_codes import standard_tz
 
 METHODS = {
     "top_n_load_share": top_n_load_share,
@@ -55,7 +57,13 @@ METHODS = {
     "seasonal_scr_exceedance": seasonal_scr_exceedance,
     "pop_kde": pop_kde,
     "month_hour": month_hour,
+    "top_n_pop": top_n_pop,
 }
+
+# Files under this prefix carry zone-aware timestamps (RDP-290). Legacy naive
+# files stay under ``marginal_costs/``; the two never share a prefix.
+ZONE_AWARE_MC_PREFIX = "marginal_costs_v2/"
+OUTPUT_TZ_CHOICES = ("standard",)
 
 _ANNUAL_SUM_TOLERANCE_PCT = 0.01
 _HOLIDAY_RULE = "5 USC 6103, Sat->Fri, Sun->Mon"
@@ -340,10 +348,28 @@ def manifest_params(
         }
     if manifest_method == "pjm_nits_pcaf":
         nits_year = resolved["annual_cost_kw_year"].meta.get("nits_dollar_year", year)
-        return {
+        params = {
             "k_peak_hours": int(resolved["n_hours"].value),
             "load_year": load.get("load_year", load_year),
             "nits_dollar_year": nits_year,
+        }
+        # Hours ranked on standard time (history_years) differ from the prevailing-clock
+        # canonical file; record the zone so the two manifests are distinguishable.
+        if load.get("load_tz") is not None:
+            params["load_tz"] = load["load_tz"]
+        return params
+    if manifest_method == "pjm_nits_top_n_pop":
+        nits_year = resolved["annual_cost_kw_year"].meta.get("nits_dollar_year", year)
+        calendar_year = resolved["calendar_year"].value if "calendar_year" in resolved else year
+        return {
+            "n_hours": int(resolved["n_hours"].value),
+            "history_years": list(load.get("history_years", [load.get("load_year", load_year)])),
+            "load_tz": load.get("load_tz"),
+            "nits_dollar_year": nits_year,
+            "calendar_year": int(calendar_year),
+            "timestamp_year": year,
+            "weighting": "top_n_load_share_by_cell_equal_year",
+            "holiday_rule": "5 USC 6103, Sat->Fri, Sun->Mon, Juneteenth from 2021",
         }
     if manifest_method == "nyiso_scr":
         winter = [int(month) for month in resolved["winter_months"].value]
@@ -361,6 +387,11 @@ def manifest_params(
 def _default_source(component: str, manifest_method: str, params: dict[str, Any]) -> str | None:
     if (component, manifest_method) == ("bulk_tx", "pjm_nits_pcaf"):
         return "PJM NITS network service rates, blended by zone"
+    if manifest_method == "pjm_nits_top_n_pop":
+        return (
+            "PJM NITS network service rates, blended by zone; top-N load shares averaged "
+            "over history years on month x day-type x hour cells"
+        )
     if manifest_method == "nyiso_scr":
         return "NYISO bulk TX constraint-group costs"
     if manifest_method == "isone_aesc_ptf":
@@ -380,6 +411,36 @@ def _default_source(component: str, manifest_method: str, params: dict[str, Any]
             f"CPI to {params['target_dollar_year']}$, scaled so the 8760 sums to that inflated annual total"
         )
     return None
+
+
+def _output_tz(chosen: dict[str, Any], utility: str, state: str | None) -> str | None:
+    """The zone to stamp on output timestamps, from the block's ``output_tz``, or None (naive)."""
+    setting = chosen.get("output_tz")
+    if setting is None:
+        return None
+    if setting not in OUTPUT_TZ_CHOICES:
+        raise ValueError(f"output_tz must be one of {OUTPUT_TZ_CHOICES}, got {setting!r}")
+    if state is None:
+        raise ValueError("output_tz: standard needs the state: set a top-level state in allocation.yaml")
+    return standard_tz(utility, state)
+
+
+def check_zone_aware_prefix(output_base: str, output_tz: str | None) -> None:
+    """Refuse a naive output under ``marginal_costs_v2/`` before any work is done."""
+    if ZONE_AWARE_MC_PREFIX in output_base and output_tz is None:
+        raise ValueError(
+            f"{output_base} is under {ZONE_AWARE_MC_PREFIX}, where timestamps must be zone-aware. "
+            "Set output_tz: standard on this allocation block."
+        )
+
+
+def _assert_zone_aware_if_v2(frame: pl.DataFrame, path: str) -> None:
+    """Last check before writing: no naive timestamp is written under ``marginal_costs_v2/``."""
+    dtype = frame.schema["timestamp"]
+    if ZONE_AWARE_MC_PREFIX in path and not (isinstance(dtype, pl.Datetime) and dtype.time_zone is not None):
+        raise ValueError(
+            f"Refusing to write naive timestamps ({dtype}) to {path}: {ZONE_AWARE_MC_PREFIX} is zone-aware"
+        )
 
 
 def _output_frame(df: pl.DataFrame, component: str, utility: str, year: int, column: str) -> pl.DataFrame:
@@ -410,6 +471,7 @@ def _write(
     if upload:
         path_partition = f"{output_base.rstrip('/')}/utility={utility}/year={year}"
         output_path = f"{path_partition}/data.parquet"
+        _assert_zone_aware_if_v2(frame, output_path)
         warn_if_multiple_partition_parquets(
             path_partition=path_partition,
             expected_filename="data.parquet",
@@ -425,6 +487,7 @@ def _write(
         record_mc_write(output_path, spec, frame, column)
     if path_local_base:
         path_local = Path(path_local_base) / f"utility={utility}" / f"year={year}" / "data.parquet"
+        _assert_zone_aware_if_v2(frame, str(path_local))
         path_local.parent.mkdir(parents=True, exist_ok=True)
         frame.write_parquet(path_local)
         print(f"✓ Saved local copy to {path_local}")
@@ -468,11 +531,14 @@ def run(
     source: str | None = None,
     sets: list[str] | None = None,
     storage_options: dict[str, str] | None = None,
+    state: str | None = None,
 ) -> pl.DataFrame:
     """Resolve ``allocation.yaml`` and return the 8760. Writes only when asked."""
     load_year = year if load_year is None else load_year
     document = load_document(path_config)
     chosen = select_block(document, component, variant, utility)
+    # The config's top-level ``state`` (e.g. ``md``) locates the utility record for standard_tz.
+    state = state if state is not None else (str(document["state"]) if "state" in document else None)
     method_name = str(chosen["method"])
     if method_name not in METHODS:
         known = ", ".join(sorted(METHODS))
@@ -480,6 +546,8 @@ def run(
     column = str(chosen["output_column"])
     manifest_method = str(chosen["manifest_method"])
     output_base = output_base_for_load_year(str(chosen["output_base"]), year, load_year)
+    output_tz = _output_tz(chosen, utility, state)
+    check_zone_aware_prefix(output_base, output_tz)
     placeholders = {"utility": utility, "year": year, "load_year": load_year}
     inputs = substitute(chosen["inputs"], placeholders)
     if not isinstance(inputs, dict):
@@ -494,6 +562,7 @@ def run(
         year=year,
         load_year=load_year,
         storage_options=storage_options if storage_options is not None else get_aws_storage_options(),
+        state=state,
     )
     resolved = _resolve_inputs(inputs, ctx)
     result, expected, pop = _run_method(method_name, resolved, column, combine=chosen.get("combine"))
@@ -501,6 +570,10 @@ def run(
         print_pop_summary(pop)
     result = align_8760(result, year, column)
     _check_annual_sum(result, column, expected)
+    if output_tz is not None:
+        # The 8760 is local standard wall time; the label records which zone.
+        result = result.with_columns(pl.col("timestamp").dt.replace_time_zone(output_tz))
+        print(f"Output timestamps: zone-aware {output_tz}")
     _print_summary(result, column)
 
     params = manifest_params(component, manifest_method, resolved, year, load_year, pop=pop)

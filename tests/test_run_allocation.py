@@ -8,9 +8,11 @@ import polars as pl
 import pytest
 import yaml
 
+from utils.data_prep.marginal_costs.inputs.context import Resolved
 from utils.data_prep.marginal_costs.mc_manifest import UnpublishedCodeError
 from utils.data_prep.marginal_costs.run_allocation import (
     METHODS,
+    manifest_params,
     run,
     select_block,
     substitute,
@@ -302,3 +304,111 @@ def test_upload_refuses_unpublished_code(tmp_path: Path, monkeypatch: pytest.Mon
 
     with pytest.raises(UnpublishedCodeError):
         run(config, "dist_and_sub_tx", "acme", 2025, upload=True, storage_options={})
+
+
+def _write_pjm_aware(base: Path, utility: str, year: int) -> None:
+    ts = pl.datetime_range(
+        pl.datetime(year, 1, 1, time_zone="America/New_York"),
+        pl.datetime(year, 12, 31, 23, time_zone="America/New_York"),
+        "1h",
+        eager=True,
+    )
+    partition = base / f"utility={utility}" / f"year={year}"
+    partition.mkdir(parents=True)
+    frame = pl.DataFrame({"timestamp": ts}).with_columns(
+        (pl.int_range(0, len(ts)) % 997).cast(pl.Float64).alias("load_mw")
+    )
+    frame.write_parquet(partition / "data.parquet")
+
+
+def _bulk_top_n_pop(load_base: Path, output_base: str, *, output_tz: str | None = "standard") -> dict:
+    block: dict = {
+        "method": "top_n_pop",
+        "manifest_method": "pjm_nits_top_n_pop",
+        "output_column": "bulk_tx_cost_enduse",
+        "output_base": output_base,
+        "utilities": ["bge"],
+        "inputs": {
+            "n_hours": 150,
+            "year": "{year}",
+            "calendar_year": "{year}",
+            "annual_cost_kw_year": {"from": "pjm_nits", "year": "{year}"},
+            "load": {"from": "pjm_hive_load", "path": str(load_base), "history_years": [2023, 2024, 2025]},
+        },
+    }
+    if output_tz is not None:
+        block["output_tz"] = output_tz
+    return {"state": "md", "bulk_tx": block}
+
+
+def test_top_n_pop_variant_writes_zone_aware_v2(tmp_path: Path, capsys: pytest.CaptureFixture[str]) -> None:
+    for year in (2023, 2024, 2025):
+        _write_pjm_aware(tmp_path / "loads", "bge", year)
+    config = _write_config(
+        tmp_path / "allocation.yaml",
+        _bulk_top_n_pop(tmp_path / "loads", "s3://bucket/marginal_costs_v2/md/bulk_tx_top150_hist3yr/"),
+    )
+    out = tmp_path / "marginal_costs_v2" / "out"
+    result = run(config, "bulk_tx", "bge", 2025, storage_options={}, path_local_base=str(out))
+
+    assert result.schema["timestamp"] == pl.Datetime("us", "EST")
+    written = pl.read_parquet(out / "utility=bge" / "year=2025" / "data.parquet")
+    assert written.schema["timestamp"] == pl.Datetime("us", "EST")
+    assert written["timestamp"].dt.year().unique().to_list() == [2025]
+    assert written.height == 8760
+    printed = capsys.readouterr().out
+    assert "pjm_nits_top150_pop_hist2023to2025_nits2025" in printed
+
+
+def test_v2_output_base_requires_output_tz(tmp_path: Path) -> None:
+    config = _write_config(
+        tmp_path / "allocation.yaml",
+        _bulk_top_n_pop(tmp_path / "loads", "s3://bucket/marginal_costs_v2/md/x/", output_tz=None),
+    )
+    with pytest.raises(ValueError, match="must be zone-aware"):
+        run(config, "bulk_tx", "bge", 2025, storage_options={})
+
+
+def test_output_tz_rejects_unknown_value_and_missing_state(tmp_path: Path) -> None:
+    document = _bulk_top_n_pop(tmp_path / "loads", "s3://bucket/marginal_costs_v2/md/x/", output_tz="utc")
+    with pytest.raises(ValueError, match="output_tz must be one of"):
+        run(_write_config(tmp_path / "a.yaml", document), "bulk_tx", "bge", 2025, storage_options={})
+    document = _bulk_top_n_pop(tmp_path / "loads", "s3://bucket/marginal_costs_v2/md/x/")
+    del document["state"]
+    with pytest.raises(ValueError, match="needs the state"):
+        run(_write_config(tmp_path / "b.yaml", document), "bulk_tx", "bge", 2025, storage_options={})
+
+
+def test_naive_frame_is_never_written_under_v2(tmp_path: Path) -> None:
+    from utils.data_prep.marginal_costs.run_allocation import _assert_zone_aware_if_v2
+
+    naive = _clock(2025).select("timestamp")
+    with pytest.raises(ValueError, match="Refusing to write naive"):
+        _assert_zone_aware_if_v2(naive, "s3://data.sb/switchbox/marginal_costs_v2/md/x/data.parquet")
+    _assert_zone_aware_if_v2(naive, "s3://data.sb/switchbox/marginal_costs/md/x/data.parquet")
+
+
+def test_pjm_nits_pcaf_params_record_load_tz_only_when_set() -> None:
+    """Standard-time ranking records its zone; the prevailing-clock canonical params are unchanged."""
+    annual = Resolved(58.104, [], {"nits_dollar_year": 2025})
+    n_hours = Resolved(150, [], {})
+    canonical = manifest_params(
+        "bulk_tx",
+        "pjm_nits_pcaf",
+        {"annual_cost_kw_year": annual, "n_hours": n_hours, "load": Resolved(None, [], {"load_year": 2025})},
+        2025,
+        2025,
+    )
+    assert canonical == {"k_peak_hours": 150, "load_year": 2025, "nits_dollar_year": 2025}
+    standard = manifest_params(
+        "bulk_tx",
+        "pjm_nits_pcaf",
+        {
+            "annual_cost_kw_year": annual,
+            "n_hours": n_hours,
+            "load": Resolved(None, [], {"load_year": 2025, "history_years": [2025], "load_tz": "EST"}),
+        },
+        2025,
+        2025,
+    )
+    assert standard == {**canonical, "load_tz": "EST"}

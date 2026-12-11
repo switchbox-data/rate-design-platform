@@ -17,6 +17,9 @@ class InputContext:
     year: int
     load_year: int
     storage_options: dict[str, str]
+    # Two-letter state code. Needed only by inputs that convert to the utility's
+    # standard time zone (``standard_tz(utility, state)``).
+    state: str | None = None
 
 
 @dataclass
