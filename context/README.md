@@ -78,26 +78,26 @@ Cost-reflective TOU design: theory and window optimization.
 
 Allocation formulas and the state files that choose their inputs. The catalog is [methods/marginal_costs/README.md](methods/marginal_costs/README.md). Open that, then the one file it names.
 
-| File                                      | Purpose                                                                                                                                  |
-| ----------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------- |
-| README.md                                 | Catalog of the allocation methods and the other files in this directory. Open this first.                                                |
-| top_n_load_share_allocation.md            | Top-N load-share formula.                                                                                                                |
-| top_n_exceedance_allocation.md            | Top-N exceedance formula.                                                                                                                |
-| seasonal_scr_exceedance_allocation.md     | Seasonal SCR exceedance formula.                                                                                                         |
-| probability_of_peak_kde.md                | KDE probability-of-peak formula (`methods/pop_kde.py`).                                                                                  |
-| month_hour_allocation.md                  | Month-hour calendar expansion (`methods/month_hour.py`).                                                                                 |
-| ny_dist_mc_bat_methodology.md             | NY sub-transmission and distribution `$/kW-yr` from the MCOS workbooks.                                                                  |
-| ny_mcos_studies_comparison.md             | Comparison of the seven NY 2025 MCOS studies.                                                                                            |
-| ny_bulk_transmission_marginal_cost.md     | Choosing a NY bulk-transmission `$/kW-yr`, and the implemented seasonal SCR inputs.                                                      |
-| ri_bulk_transmission_marginal_cost.md     | RI bulk transmission: sources and the implemented exceedance inputs.                                                                     |
-| ri_rie_dist_mc_methodology.md             | RIE distribution `$/kW-yr` and its load-share inputs.                                                                                    |
-| ct_bulk_transmission_marginal_cost.md     | CT bulk transmission: `pop_kde`, `month_hour`, and `isone_aesc_ptf`.                                                                     |
-| ct_eversource_dist_mc_methodology.md      | Eversource distribution: month-hour default and the load-share alternatives.                                                             |
-| md_bulk_transmission.md                   | MD bulk transmission: NITS blend and top-150 load-share inputs.                                                                          |
-| md_bge_dist_mc_methodology.md             | BGE distribution `$/kW-yr` and its load-share inputs.                                                                                    |
-| md_pepco_dist_mc_methodology.md           | Pepco MD distribution `$/kW-yr`: the Pepco DC `$26` stand-in, dollar year, bias, sensitivities, top-100 hourly allocation and load data. |
-| dist_mc_definition_choice.md              | Which long-run marginal-cost definition each state uses for distribution.                                                                |
-| capacity_market_comparison_nyiso_isone.md | NYISO ICAP compared with the ISO-NE forward capacity market.                                                                             |
+| File                                      | Purpose                                                                                                                                                                                                         |
+| ----------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| README.md                                 | Catalog of the allocation methods and the other files in this directory. Open this first.                                                                                                                       |
+| top_n_load_share_allocation.md            | Top-N load-share formula.                                                                                                                                                                                       |
+| top_n_exceedance_allocation.md            | Top-N exceedance formula.                                                                                                                                                                                       |
+| seasonal_scr_exceedance_allocation.md     | Seasonal SCR exceedance formula.                                                                                                                                                                                |
+| probability_of_peak_kde.md                | KDE probability-of-peak formula (`methods/pop_kde.py`).                                                                                                                                                         |
+| month_hour_allocation.md                  | Month-hour calendar expansion (`methods/month_hour.py`).                                                                                                                                                        |
+| ny_dist_mc_bat_methodology.md             | NY sub-transmission and distribution `$/kW-yr` from the MCOS workbooks.                                                                                                                                         |
+| ny_mcos_studies_comparison.md             | Comparison of the seven NY 2025 MCOS studies.                                                                                                                                                                   |
+| ny_bulk_transmission_marginal_cost.md     | Choosing a NY bulk-transmission `$/kW-yr`, and the implemented seasonal SCR inputs.                                                                                                                             |
+| ri_bulk_transmission_marginal_cost.md     | RI bulk transmission: sources and the implemented exceedance inputs.                                                                                                                                            |
+| ri_rie_dist_mc_methodology.md             | RIE distribution `$/kW-yr` and its load-share inputs.                                                                                                                                                           |
+| ct_bulk_transmission_marginal_cost.md     | CT bulk transmission: `pop_kde`, `month_hour`, and `isone_aesc_ptf`.                                                                                                                                            |
+| ct_eversource_dist_mc_methodology.md      | Eversource distribution: month-hour default and the load-share alternatives.                                                                                                                                    |
+| md_bulk_transmission.md                   | MD bulk transmission: NITS blend and top-150 load-share inputs.                                                                                                                                                 |
+| md_bge_dist_mc_methodology.md             | BGE distribution `$/kW-yr` and its load-share inputs.                                                                                                                                                           |
+| md_pepco_dist_mc_methodology.md           | Pepco MD distribution `$/kW-yr`: the Pepco DC `$26` stand-in, dollar year, bias, why EmPOWER, PHI `$44.56`, BGE `$32` and DC 2025 values were rejected, sensitivities, top-100 hourly allocation and load data. |
+| dist_mc_definition_choice.md              | Which long-run marginal-cost definition each state uses for distribution.                                                                                                                                       |
+| capacity_market_comparison_nyiso_isone.md | NYISO ICAP compared with the ISO-NE forward capacity market.                                                                                                                                                    |
 
 ### methods/ (root)
 

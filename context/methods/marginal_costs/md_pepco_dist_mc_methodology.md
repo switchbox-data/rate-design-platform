@@ -2,8 +2,8 @@
 
 How we set the `sub_tx_and_dist` BAT marginal-cost input for Potomac Electric Power Company's Maryland
 service territory (Pepco MD, PJM). This note records the decision, the source and its exact wording,
-the dollar year, the known bias, the values to use for sensitivity runs, and how the annual value is
-spread over hours (§5). For the cross-state choice of marginal-cost definition, see
+the dollar year, the known bias, why the alternatives were rejected (§3.5), the values to use for
+sensitivity runs, and how the annual value is spread over hours (§5). For the cross-state choice of marginal-cost definition, see
 [dist_mc_definition_choice.md](dist_mc_definition_choice.md). For the BGE counterpart, see
 [md_bge_dist_mc_methodology.md](md_bge_dist_mc_methodology.md).
 
@@ -13,16 +13,28 @@ spread over hours (§5). For the cross-state choice of marginal-cost definition,
 
 Pepco MD's `sub_tx_and_dist` marginal cost is **`$26/kW-yr`, entered as 2022 dollars**. It is the
 Brattle Group's load-weighted marginal distribution cost for **Pepco's District of Columbia system**,
-which we use as a stand-in for Pepco MD.
+which we use as a stand-in for Pepco MD. Bulk transmission is covered separately by PJM NITS
+([md_bulk_transmission.md](md_bulk_transmission.md)).
+
+`$26` is not a perfect value. It comes from Pepco's DC system, not Maryland. It covers only DC's
+2022–2026 load-growth projects. Brattle does not state its dollar year. We use it because it is the
+most defensible value available:
+
+1. **It is the only candidate with all three of these properties.** It is built from Pepco data, it
+   is distribution only (Brattle excludes transmission, §2.3), and it has a stated method and explicit
+   `$/kW-yr` units.
+2. **Every alternative has a worse flaw** (§3.5). The EmPOWER figure combines transmission and
+   distribution and is BGE's series shifted two years. PHI's `$44.56` has no method, time unit or
+   dollar year. BGE's `$32` contains no Pepco data. The Pepco DC 2025 values (`$119`, `$145`) are
+   our own calculations from Brattle's generic unit costs and DC's growth forecast.
+3. **It is likely higher than Pepco MD's true value, even though it is a near-term value** (§3.2).
+   Pepco MD's ten-year plan fixes every forecast overload with low-cost load transfers. Applied to
+   that plan, Brattle's own method would give close to `$0`. The input therefore errs toward
+   overstating the cost of peak load on Pepco MD's system, not understating it.
 
 No Maryland-specific value with a stated method exists. Pepco MD has not published a marginal cost
-study. The EmPOWER Maryland avoided-cost figure combines transmission and distribution. Maryland's
-UBCA framework (Case No. 9674) has not yet produced a distribution-only value for PHI; PHI's is
-scheduled for 2028. Of the available figures, `$26` is the only one that is:
-
-- built from Pepco data,
-- distribution only (Brattle excludes transmission, §2.3), and
-- backed by a stated method and explicit `$/kW-yr` units.
+study. Maryland's UBCA framework (Case No. 9674) has not yet produced a distribution-only value for
+PHI; PHI's is scheduled for 2028.
 
 Stored at `rate_design/hp_rates/md/config/marginal_costs/md_marginal_costs_2025.csv`:
 
@@ -33,9 +45,11 @@ pepco,26.0,2022
 ```
 
 The allocator CPI-inflates the value from 2022 to the target dollar year, as it does for BGE (see
-[md_bge_dist_mc_methodology.md](md_bge_dist_mc_methodology.md) §2). For a 2025 run that is roughly
-`$29/kW-yr`. No carrying-charge math is applied on our side, because Brattle already annualized the
-value.
+[md_bge_dist_mc_methodology.md](md_bge_dist_mc_methodology.md) §2). For a 2025 run that is
+**`$28.61/kW-yr`**: CPI-U factor 1.1002 (2022 CPI 292.63, 2025 CPI 321.96), from the FRED CPIAUCSL
+snapshot dated 2026-10-09 under `s3://data.sb/fred/cpi/`. That figure was checked by running
+`resolve_annual_mc` on the CSV (December 2026). No carrying-charge math is applied on our side,
+because Brattle already annualized the value.
 
 ---
 
@@ -129,15 +143,31 @@ We expect any value calculated from DC data to overstate Pepco MD's marginal dis
   but its pages are marked "Preliminary and confidential draft. Not for citation or distribution";
   the underlying load-transfer plan is in Pepco's 2026 system plan update, pp. 11–12, which Brattle
   cites.
+- **Brattle's own method, applied to Pepco MD, gives close to `$0`.** The `$26` is `$142/kW-yr` at the
+  three DC substations with load-growth projects (19% of DC load) and `$0` for the rest of the system
+  (§2.1). Pepco MD's plan has no load-growth substation projects over ten years, only load transfers,
+  so the same steps would put nearly all Pepco MD load in the `$0` group.
 - **Cost per project.** Downtown DC relies heavily on underground network systems, which cost more
   to build than suburban overhead lines. We expect DC upgrade costs per MW to be higher than in
   Pepco MD, though we have not seen Pepco data that quantifies the difference.
 
-Among the DC-derived values, `$26` is the lowest because it reflects only DC's near-term
-(2022–2026) load-growth projects. DC's longer-horizon outlook is higher (`$119–145/kW-yr`, §4.1).
-We keep `$26` as the primary value because Maryland's near-term plans show far less load-driven
-investment than DC's; even `$26` is more likely to overstate Pepco MD's marginal distribution cost
-than to understate it.
+**A near-term value, but still likely high.** Among the DC-derived values, `$26` is the lowest
+because it reflects only DC's near-term (2022–2026) load-growth projects. A BAT input is arguably
+better as a long-run marginal cost, and DC's long-horizon outlook is higher (`$119–145/kW-yr`,
+§4.1). We still keep `$26`, for two reasons:
+
+- The long-run case for a higher number is specific to DC. It rests on DC's forecast 48% growth in
+  residential customers and new DC substations.
+- Pepco MD's own evidence is not limited to the near term either. Its system plan looks ten years
+  ahead and still finds only overloads that load transfers can fix.
+
+So even as a near-term value, `$26` is more likely to overstate Pepco MD's marginal distribution
+cost than to understate it.
+
+Two figures that could apply to Pepco MD are higher than `$26`: PHI's `$44.56` and BGE's `$32`
+(§3.5). Neither changes this conclusion, because neither reflects Pepco MD's planned investment.
+The case that `$26` is high rests on Pepco MD's planning evidence, not on a comparison with other
+published numbers.
 
 **Conservative, in what sense.** As elsewhere in these docs (e.g.
 [ny_bulk_transmission_marginal_cost.md](ny_bulk_transmission_marginal_cost.md)), "conservative"
@@ -163,6 +193,84 @@ figure (§4) or Pepco MD distribution plant and peak data to apply the BGE metho
 ÷ peak × carrying charge, MD PSC Case No. 9692). Either requires a data request. Until then, `$26` is
 the best-documented Pepco figure.
 
+### 3.5 Why not the other values
+
+Each value below was considered as the primary input and rejected. The ones that make useful
+sensitivity runs are listed in §4.
+
+**EmPOWER Maryland avoided T&D cost (~`$76/kW-yr`, `$207.90/MW-day` at the premise, 2025).** This is
+the only published avoided-cost figure labeled for Pepco in Maryland. It is rejected for three
+reasons:
+
+- **It combines transmission and distribution.** The EmPOWER Seasonal Capacity Working Group Report
+  (April 2025, PDF p. 14) says: "While transmission and distribution are different grid functions,
+  EmPOWER pools them in their avoided cost calculations". No split is published. Using it in
+  `sub_tx_and_dist` would count transmission twice, because PJM NITS already covers it.
+- **It is not a Pepco-specific value.** The Pepco/SMECO series is BGE's series shifted two years
+  later, matching to the cent. In other words, it is BGE's value with two years of 2.33% inflation
+  taken out. Compare the working group's Table 5 (PDF p. 14) with Pepco's 2024–2026 EmPOWER plan
+  (MD PSC Case No. 9705, Attachment 3, PDF p. 145):
+
+  | Value (`$/MW-day`, premise) | BGE year | Pepco year |
+  | --------------------------- | -------- | ---------- |
+  | `$217.70`                   | 2025     | 2027       |
+  | `$244.27`                   | 2030     | 2032       |
+  | `$274.09`                   | 2035     | 2037       |
+  | `$307.54`                   | 2040     | 2042       |
+
+  The 2027–2029 plans keep roughly the same gap, but not to the cent: in 2027 the figures are BGE
+  `$76.41` and Pepco `$72.48/kW-yr` at generator level, a ratio of 1.054, close to two years at
+  those plans' 2.64%. No source explains why Pepco's value is BGE's shifted. The working group says
+  only that the values "come from a range of sources, including the Pennsylvania Statewide Evaluator
+  for Potomac Edison" (PDF p. 14).
+- **It is old and is only adjusted for inflation.** The working group says (PDF p. 17): "The current
+  forecast for the avoided cost of T&D Capacity is based on data that is over a decade old and simply
+  rises at a 2.33% annual rate of inflation." It recommends a dedicated T&D avoided cost study.
+
+**PHI transformer report (`$44.56` per kW).** This is PHI's current company-wide planning value
+(§4.2). It is rejected because nothing about it can be checked or interpreted:
+
+- **No method.** The DC rule that requires the report (15 DCMR §4302.1) asks only for the values
+  used, not how they were derived, and no derivation is public.
+- **No time unit and no dollar year.** The report gives "per kilowatt (kW)" only. It does not say
+  whether this is an annual cost or a one-time cost per kW. Treating it as `$/kW-yr` is our inference
+  from its nearness to the NITS rate.
+- **No explanation of changes.** The value is the same in the 2023, 2024 and 2025 editions, and it
+  rose from `$30.78` in 2017 without explanation.
+- **Different purpose and scope.** It is an input to transformer purchase decisions, and Pepco
+  Holdings uses it across all of its utilities. It is not an estimate of growth-driven distribution
+  cost in Pepco MD.
+
+**BGE (`$32/kW-yr`, 2022$).** This is Brattle's avoided distribution cost for BGE, which the MD PSC
+accepted in Case No. 9692 ([md_bge_dist_mc_methodology.md](md_bge_dist_mc_methodology.md)). The
+method is sound, but the value contains no Pepco data. It is BGE's distribution plant replacement
+value divided by BGE's peak, times a 12% carrying charge. Pepco's plant, peak and costs are
+different, so using BGE's number swaps one stand-in utility (Pepco DC) for another (BGE). The method
+also measures the average replacement cost of the whole existing system, which does not depend on
+whether Pepco MD needs new capacity. Pepco MD's plan suggests it does not. We keep it as the Maryland
+cross-check sensitivity (§4).
+
+**Pepco DC 2025 electrification study (`$119` and `$145/kW-yr`, 2025$).** These are rejected because
+they describe DC's long-run future, not Pepco MD's:
+
+- **DC's growth forecast.** Both rest on DC peak growth of 26% (no additional electrification) or
+  52% (full electrification) by 2040. That growth is driven by a forecast 48% rise in DC residential
+  customers and requires new 210 MVA substations. Pepco MD's plan shows nothing like this (§3.2).
+- **Generic costs.** Brattle estimated capex from standard unit costs. It notes that the baseline
+  capex "is unlikely to match the figures in any of Pepco's distribution system planning filings"
+  (§4.1).
+- **Our calculation, not Brattle's.** The study publishes no `$/kW-yr` value. We divided 15 years of
+  undiscounted capex by peak growth and applied 10%. The scenarios assume no grid flexibility, which
+  Brattle finds could cut capex by 4% to 54%.
+- **The `$145` assumes the result we are testing.** The full-electrification scenario builds
+  heat-pump load growth into the marginal cost that is then used to test heat-pump rates.
+
+**Other figures.** Brattle's 2022 `$142/kW-yr` (§2.1) applies only to the three DC substations short of
+capacity, not to the whole system. Brattle's 2022 high case (`$50/kW-yr`, §2.2) is a generic "higher
+end" figure from other utilities' studies, with no Pepco data. `$0` (Brattle's low case) would say
+peak load imposes no distribution cost at all. That is the right bound for a sensitivity run, but
+not a defensible central value.
+
 ---
 
 ## 4. Sensitivity values
@@ -180,11 +288,10 @@ literal `annual_cost_kw_year` (`from: cpi`, `value: …`, as the CT config does)
 | Mid sensitivity             | `$44.56 per kW`                       | Not stated; unchanged 2023–2025 | Pepco Annual Distribution Transformer Report, DC PSC Formal Case Nos. 766 and PEPADTR, Appendix A item (b), PDF p. 3 (2023, 2024 and 2025 editions; the 2025 edition was filed April 30, 2026) | PHI's own current planning value, used company-wide, so it applies to Pepco MD as much as DC. The report gives no method and no time unit; we treat it as `$/kW-yr` because Pepco's transmission figure there (`$45.38`) is close to its 2023 PJM NITS rate (`$37.20`–`$42.67/kW-yr`). |
 | **Maryland cross-check**    | `$32/kW-yr`                           | 2022                            | BGE, Brattle avoided distribution cost, MD PSC Case No. 9692 ([md_bge_dist_mc_methodology.md](md_bge_dist_mc_methodology.md))                                                                  | Run to put both Maryland utilities on the same value and the method the MD PSC accepted for BGE. It contains no Pepco data.                                                                                                                                                            |
 | Low bound                   | `$0/kW-yr`                            | —                               | Brattle's 2022 low case (§2.2)                                                                                                                                                                 | Run to show results if Pepco MD's near-term load growth needs no new distribution capacity, which its 2026 system plan suggests is close to true for now (§3.2).                                                                                                                       |
-| Not for use                 | ~`$76/kW-yr` (`$207.90/MW-day`, 2025) | 2025                            | EmPOWER Maryland avoided T&D cost, Pepco, premise level (2024–2026 EmPOWER plan, MD PSC Case No. 9705, PDF p. 145)                                                                             | Ceiling only. It combines transmission and distribution, so using it in `sub_tx_and_dist` double-counts the PJM NITS bulk-transmission bucket.                                                                                                                                         |
+| Not for use                 | ~`$76/kW-yr` (`$207.90/MW-day`, 2025) | 2025                            | EmPOWER Maryland avoided T&D cost, Pepco, premise level (2024–2026 EmPOWER plan, MD PSC Case No. 9705, PDF p. 145)                                                                             | Ceiling only. It combines transmission and distribution, so using it in `sub_tx_and_dist` double-counts the PJM NITS bulk-transmission bucket. It is also BGE's series shifted two years, not a Pepco-specific value (§3.5).                                                           |
 
-Two figures are left out of the table. Brattle's 2022 `$142/kW-yr` (§2.1) is the cost only in
-substations short of capacity, not a system-wide value. Brattle's 2022 high case (`$50/kW-yr`, §2.2)
-is a generic "higher end of other utility studies" figure, not Pepco data.
+Two figures are left out of the table: Brattle's 2022 `$142/kW-yr` and its `$50/kW-yr` high case.
+§3.5 gives the reasons, along with why each value in the table was not chosen as the primary value.
 
 ### 4.1 The 2025 Pepco DC electrification study
 
@@ -298,11 +405,11 @@ The top 100 hours come from the PJM `PEPCO` load area, at
 `s3://data.sb/pjm/hourly_demand/utilities_by_load_area/utility=pepco/` (built by
 `data/pjm/hourly_demand/`, `aggregate-all-utility-loads-by-load-area`). The options considered:
 
-| Option                                      | What it is                                                                                                                                                                                       | Status                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                     |
-| ------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Current S3 `pepco` series                   | PJM `hrl_load_metered`, transmission zone `PEP`, at `s3://data.sb/pjm/hourly_demand/utilities/utility=pepco/`. Covers Pepco DC, Pepco MD and SMECO.                                              | Available. Weakest fit: SMECO is winter-leaning (only 21% of its substations are more loaded in summer, EmPOWER Table 6), which inflates winter hours, and DC is included.                                                                                                                                                                                                                                                                                                                                                                                                 |
-| PJM `PEPCO` load area                       | The same PJM feed reports the `PEP` zone as two load areas, `PEPCO` and `SMECO`. Using `PEPCO` alone drops SMECO.                                                                                | Chosen. On S3 for 2024 and 2025 at `s3://data.sb/pjm/hourly_demand/utilities_by_load_area/utility=pepco/`; the load areas sum exactly to the `PEP` zone every hour. Still includes Pepco DC; PJM does not split DC from MD.                                                                                                                                                                                                                                                                                                                                                |
-| Pepco MD hourly class load ("Settlement B") | Pepco's Maryland SOS RFP data room posts historic Settlement B hourly load for all SOS-eligible customers, in aggregate, by service type and customer class (Maryland utilities' joint SOS RFP). | Best fit: Maryland only and from Pepco's own settlement data. It may not cover the largest commercial customers. Not publicly available: the Maryland utilities' September 2026 notice to prospective suppliers lists Pepco's RFP site as www.pepco.com/mdrfp (which returned "404 not found" in December 2026) and says only prospective bidders who submit an Expression of Interest, or retail suppliers qualified in Pepco's Maryland territory, "will be given access to that utility's password-protected RFP material". Obtaining it would take a request to Pepco. |
+| Option                                      | What it is                                                                                                                                                                                       | Status                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                       |
+| ------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Current S3 `pepco` series                   | PJM `hrl_load_metered`, transmission zone `PEP`, at `s3://data.sb/pjm/hourly_demand/utilities/utility=pepco/`. Covers Pepco DC, Pepco MD and SMECO.                                              | Available. Weakest fit: SMECO is winter-leaning (only 21% of its substations are more loaded in summer, EmPOWER Table 6), which inflates winter hours, and DC is included.                                                                                                                                                                                                                                                                                                                                                                                                   |
+| PJM `PEPCO` load area                       | The same PJM feed reports the `PEP` zone as two load areas, `PEPCO` and `SMECO`. Using `PEPCO` alone drops SMECO.                                                                                | Chosen. On S3 for 2024 and 2025 at `s3://data.sb/pjm/hourly_demand/utilities_by_load_area/utility=pepco/`; the load areas sum exactly to the `PEP` zone every hour. Still includes Pepco DC; PJM does not split DC from MD.                                                                                                                                                                                                                                                                                                                                                  |
+| Pepco MD hourly class load ("Settlement B") | Pepco's Maryland SOS RFP data room posts historic Settlement B hourly load for all SOS-eligible customers, in aggregate, by service type and customer class (Maryland utilities' joint SOS RFP). | Best fit: Maryland only and from Pepco's own settlement data. It may not cover the largest commercial customers. Not publicly available: the Maryland utilities' September 2026 notice to prospective suppliers lists Pepco's RFP site as `www.pepco.com/mdrfp` (which returned "404 not found" in December 2026) and says only prospective bidders who submit an Expression of Interest, or retail suppliers qualified in Pepco's Maryland territory, "will be given access to that utility's password-protected RFP material". Obtaining it would take a request to Pepco. |
 
 Decision: use the PJM `PEPCO` load area, the best public option. `pepco` is listed under
 `dist_and_sub_tx.utilities` in `rate_design/hp_rates/md/config/marginal_costs/allocation.yaml`, whose
