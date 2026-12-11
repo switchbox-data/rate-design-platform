@@ -115,9 +115,9 @@ Documents that answer **"What did this project choose?"** One directory per proj
 
 ### decisions/2026_md_hp_rates/marginal_costs/
 
-| File                 | Purpose                                                                                                                                                                                |
-| -------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| bulk_transmission.md | MD bulk transmission: blended PJM NITS rate per zone, top-150 load-share on unscaled zone load, 2025 outputs for all four zones (BGE, PEPCO, DPL, APS), choices not taken, open items. |
+| File                 | Purpose                                                                                                                                                                                                                                      |
+| -------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| bulk_transmission.md | MD bulk transmission: blended PJM NITS rate per zone, top-150 load-share on unscaled zone load, 2025 outputs for all four zones (BGE, PEPCO, DPL, APS), zone-aware BGE/Pepco export, rejected 3-year variant, choices not taken, open items. |
 
 ## code/
 

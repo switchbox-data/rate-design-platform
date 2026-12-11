@@ -8,9 +8,11 @@ import polars as pl
 import pytest
 import yaml
 
+from utils.data_prep.marginal_costs.inputs.context import Resolved
 from utils.data_prep.marginal_costs.mc_manifest import UnpublishedCodeError
 from utils.data_prep.marginal_costs.run_allocation import (
     METHODS,
+    manifest_params,
     run,
     select_block,
     substitute,
@@ -384,3 +386,29 @@ def test_naive_frame_is_never_written_under_v2(tmp_path: Path) -> None:
     with pytest.raises(ValueError, match="Refusing to write naive"):
         _assert_zone_aware_if_v2(naive, "s3://data.sb/switchbox/marginal_costs_v2/md/x/data.parquet")
     _assert_zone_aware_if_v2(naive, "s3://data.sb/switchbox/marginal_costs/md/x/data.parquet")
+
+
+def test_pjm_nits_pcaf_params_record_load_tz_only_when_set() -> None:
+    """Standard-time ranking records its zone; the prevailing-clock canonical params are unchanged."""
+    annual = Resolved(58.104, [], {"nits_dollar_year": 2025})
+    n_hours = Resolved(150, [], {})
+    canonical = manifest_params(
+        "bulk_tx",
+        "pjm_nits_pcaf",
+        {"annual_cost_kw_year": annual, "n_hours": n_hours, "load": Resolved(None, [], {"load_year": 2025})},
+        2025,
+        2025,
+    )
+    assert canonical == {"k_peak_hours": 150, "load_year": 2025, "nits_dollar_year": 2025}
+    standard = manifest_params(
+        "bulk_tx",
+        "pjm_nits_pcaf",
+        {
+            "annual_cost_kw_year": annual,
+            "n_hours": n_hours,
+            "load": Resolved(None, [], {"load_year": 2025, "history_years": [2025], "load_tz": "EST"}),
+        },
+        2025,
+        2025,
+    )
+    assert standard == {**canonical, "load_tz": "EST"}

@@ -348,11 +348,16 @@ def manifest_params(
         }
     if manifest_method == "pjm_nits_pcaf":
         nits_year = resolved["annual_cost_kw_year"].meta.get("nits_dollar_year", year)
-        return {
+        params = {
             "k_peak_hours": int(resolved["n_hours"].value),
             "load_year": load.get("load_year", load_year),
             "nits_dollar_year": nits_year,
         }
+        # Hours ranked on standard time (history_years) differ from the prevailing-clock
+        # canonical file; record the zone so the two manifests are distinguishable.
+        if load.get("load_tz") is not None:
+            params["load_tz"] = load["load_tz"]
+        return params
     if manifest_method == "pjm_nits_top_n_pop":
         nits_year = resolved["annual_cost_kw_year"].meta.get("nits_dollar_year", year)
         calendar_year = resolved["calendar_year"].value if "calendar_year" in resolved else year

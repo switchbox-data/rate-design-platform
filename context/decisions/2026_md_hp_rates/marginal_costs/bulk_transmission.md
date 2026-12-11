@@ -33,7 +33,7 @@ with $d_{\text{Jan}} = 151$ and $d_{\text{year}} = 365$ in a non-leap year (152 
 | DPL   | 61.897                | 65.833             | 64.204                 |
 | APS   | 25.052                | 25.052             | 25.052                 |
 
-**BGE and Pepco use the same method.** Each takes its own zone's published NITS rates and blends them by days in effect, so the transmission values are BGE `$57.74` and Pepco `$58.10` (2025). They are close but separate rates, not one number reused. This is the transmission half of the 2026-12-10 decision to use separate transmission and distribution values instead of Empower's pooled number; distribution is documented elsewhere. Pepco's load series is the PJM `PEP` transmission-zone load (`utility=pepco` under `hourly_demand/utilities/`), the same kind of series BGE uses (its `BC` zone), decided 2026-12-11. It includes SMECO, which matches the zonal NITS rate that includes SMECO's revenue requirement. Pepco distribution uses the `PEPCO` load area instead, which drops SMECO. Both are upper bounds. The PEPCO zone rate covers Pepco and SMECO, and the zone load includes Pepco DC, which PJM does not split out.
+**BGE and Pepco use the same method.** Each takes its own zone's published NITS rates and blends them by days in effect, so the transmission values are BGE `$57.74` and Pepco `$58.10` (2025). They are close but separate rates, not one number reused. This is the transmission half of the 2026-12-10 decision to use separate transmission and distribution values instead of EmPOWER Maryland's pooled number; distribution is documented elsewhere. Pepco's load series is the PJM `PEP` transmission-zone load (`utility=pepco` under `hourly_demand/utilities/`), the same kind of series BGE uses (its `BC` zone), decided 2026-12-11. It includes SMECO, which matches the zonal NITS rate that includes SMECO's revenue requirement. Pepco distribution uses the `PEPCO` load area instead, which drops SMECO. Both are upper bounds. The PEPCO zone rate covers Pepco and SMECO, and the zone load includes Pepco DC, which PJM does not split out.
 
 The rates are transcribed into `data/pjm/bulk_tx/nits/sources/nits_{year}.md` and generated into `data/pjm/bulk_tx/nits/nits_rates.csv` (`just -f data/pjm/bulk_tx/nits/Justfile convert`). The blend is computed at run time by `pjm_nits` in `utils/data_prep/marginal_costs/inputs/pjm.py`. The CSV holds 2021 through 2026. This project uses 2025.
 
@@ -85,11 +85,11 @@ BGE, PEPCO, and DPL peak in summer, and most of their cost lands in June and Jul
 
 ## Zone-aware export (BGE, Pepco)
 
-The canonical files above have naive timestamps on the daylight-saving clock. The same single-year allocation is also written zone-aware in local standard time (`EST`), under the `marginal_costs_v2/` prefix that holds zone-aware marginal costs. Hours and dollars are identical to the canonical file (checked hour by hour: same sums, 150 nonzero hours, zero difference); only the clock label differs, so the summer peak reads one hour earlier.
+The canonical files above have naive timestamps on the daylight-saving clock. The same single-year allocation is also written zone-aware in local standard time (`EST`), under the `marginal_costs_v2/` prefix that holds zone-aware marginal costs. Hours and dollars are identical to the canonical file (checked 2026-12-11 on every hour present in both: same sums, 150 nonzero hours, zero difference); only the clock label differs, so the summer peak reads one hour earlier. The load is converted to standard time before the top hours are ranked (`history_years: [2025]` in `pjm_hive_load`), so the manifest records `load_tz: EST` alongside the canonical key `pjm_nits_pcaf_150h_load2025`. The alternative is pinned to 2025: run for another year it stops with an annual-sum error instead of writing a file.
 
 - Config: `alternatives.top150_2025` under `bulk_tx` in `allocation.yaml` (`method: top_n_load_share`, `history_years: [2025]`, `output_tz: standard`).
 - Recipe: `just -f rate_design/hp_rates/md/Justfile create-mc-data bulk_tx <utility> 2025 top150_2025 [--upload]`.
-- Output: `s3://data.sb/switchbox/marginal_costs_v2/md/bulk_tx/utility={bge,pepco}/year=2025/data.parquet`, uploaded from tag `mc/e2060e0135e5`.
+- Output: `s3://data.sb/switchbox/marginal_costs_v2/md/bulk_tx/utility={bge,pepco}/year=2025/data.parquet`, uploaded from tag `mc/TAG`.
 
 ## Variant: 3-year top-150 by cell (BGE, Pepco)
 
@@ -129,8 +129,10 @@ The "2025 only" rows separate the two effects. Spreading top hours over their ce
 
 - Config: the `bulk_tx` block of `rate_design/hp_rates/md/config/marginal_costs/allocation.yaml` (`method: top_n_load_share`, `n_hours: 150`, `from: pjm_nits`, `from: pjm_hive_load`).
 - Recipe: `just -f rate_design/hp_rates/md/Justfile create-bulk-tx-mc-data <utility> 2025 [--upload]`, or `create-bulk-tx-mc-data-all` for every utility.
-- Scenarios: `rate_design/hp_rates/md/config/scenarios/pipeline_bge.yaml` and `scenarios_bge.yaml` point `bulk_tx` at the `utility=bge/year=2025` object.
+- Scenarios: `rate_design/hp_rates/md/config/scenarios/pipeline_bge.yaml` and `scenarios_bge.yaml` point `bulk_tx` at the canonical naive `utility=bge/year=2025` object. No scenario reads the `marginal_costs_v2/` files yet, and there are no Pepco scenarios yet.
 
 ## Open items
 
+- **Weather adjustment.** Whether to weather-adjust the 2025 load, as E3 did, came up on 2026-12-10 and was not decided. The files use 2025 metered load as is.
+- **Winter-peaking feeders.** The winter share is judged against the share of constrained feeders and substations that peak in winter (about 40% in BGE's data). Pepco has not been asked for this; the longer-term plan is to ask every utility for those counts and customer numbers.
 - **2026 rates.** The January and June 2026 rates for all four zones are in `nits_rates.csv` (`sources/nits_2026.md`), but no 8760 uses them. Whether to move the dollar year to 2026 is undecided, and no 2026 hourly load is on S3.

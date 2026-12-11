@@ -53,6 +53,7 @@ bulk_tx:
     # hours and dollars as md/bulk_tx/, but with the load converted to local
     # standard time (history_years: [2025]) so the zone-aware EST stamp is
     # correct. Written under marginal_costs_v2/ beside the 3-year variant.
+    # 2025 only: history_years is fixed, so another --year fails the sum check.
     top150_2025:
       method: top_n_load_share
       manifest_method: pjm_nits_pcaf
@@ -71,7 +72,8 @@ bulk_tx:
           from: pjm_hive_load
           path: s3://data.sb/pjm/hourly_demand/utilities/
           history_years: [2025]
-    # BGE and Pepco (RDP-302): the same 2025 NITS dollars, weighted by the top
+    # BGE and Pepco (RDP-302), considered and rejected for the 2026 MD report;
+    # kept unused. The same 2025 NITS dollars, weighted by the top
     # 150 load hours of each of 2023-2025 on month x day-type x hour cells,
     # each year counting one third. Loads in local standard time. Written
     # zone-aware under marginal_costs_v2/ beside the canonical md/bulk_tx/.

@@ -1,6 +1,6 @@
 # Top-N probability of peak over several years
 
-The top-N load-share rule ([top_n_load_share_allocation.md](top_n_load_share_allocation.md)) applied to several years of load, with the years combined on month × day-type × hour cells. Code: `utils/data_prep/marginal_costs/methods/top_n_pop.py`. First used for the MD BGE and Pepco bulk transmission variant `top150_hist3yr` (RDP-302).
+The top-N load-share rule ([top_n_load_share_allocation.md](top_n_load_share_allocation.md)) applied to several years of load, with the years combined on month × day-type × hour cells. Code: `utils/data_prep/marginal_costs/methods/top_n_pop.py`. Built for the MD BGE and Pepco bulk transmission variant `top150_hist3yr` (RDP-302), which was considered and rejected for the 2026 MD report and is not used by any scenario ([decision](../../decisions/2026_md_hp_rates/marginal_costs/bulk_transmission.md#variant-3-year-top-150-by-cell-bge-pepco)).
 
 ## Why cells
 
