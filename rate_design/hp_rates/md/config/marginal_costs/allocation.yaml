@@ -49,6 +49,28 @@ bulk_tx:
       path: s3://data.sb/pjm/hourly_demand/utilities/
       load_year: "{load_year}"
   alternatives:
+    # BGE and Pepco: the canonical single-year 2025 top-150 allocation, the same
+    # hours and dollars as md/bulk_tx/, but with the load converted to local
+    # standard time (history_years: [2025]) so the zone-aware EST stamp is
+    # correct. Written under marginal_costs_v2/ beside the 3-year variant.
+    top150_2025:
+      method: top_n_load_share
+      manifest_method: pjm_nits_pcaf
+      utilities:
+        - bge
+        - pepco
+      output_base: s3://data.sb/switchbox/marginal_costs_v2/md/bulk_tx/
+      output_tz: standard
+      inputs:
+        n_hours: 150
+        annual_cost_kw_year:
+          from: pjm_nits
+          path: data/pjm/bulk_tx/nits/nits_rates.csv
+          year: "{year}"
+        load:
+          from: pjm_hive_load
+          path: s3://data.sb/pjm/hourly_demand/utilities/
+          history_years: [2025]
     # BGE and Pepco (RDP-302): the same 2025 NITS dollars, weighted by the top
     # 150 load hours of each of 2023-2025 on month x day-type x hour cells,
     # each year counting one third. Loads in local standard time. Written
