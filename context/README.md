@@ -119,6 +119,12 @@ Documents that answer **"What did this project choose?"** One directory per proj
 | -------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | bulk_transmission.md | MD bulk transmission: blended PJM NITS rate per zone, top-150 load-share on unscaled zone load, 2025 outputs for all four zones (BGE, PEPCO, DPL, APS), zone-aware BGE/Pepco export, rejected 3-year variant, choices not taken, open items. |
 
+### decisions/2026_md_hp_rates/rev_requirement/
+
+| File     | Purpose                                                                                                                                                                                                                                                                                                                    |
+| -------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| pepco.md | Pepco residential delivery revenue requirement from MD PSC Case No. 9820 (Order No. 92607 compliance filing): $419,999,922 for Schedules R and R-TM on the test year ending September 2025, with bills, kWh and customer charges by schedule, what the number excludes, choices not taken, open items (top-ups, Phase II). |
+
 ## code/
 
 How a tool works, what its pitfalls are, and how it is wired: CAIRO behavior, orchestration, data sources, marginal-cost pipelines. Run procedures are skills (`run-hp-rates`, `polars-parquet`, `data-pipeline`, `resstock-sb-release`). Subdirs group by theme.
