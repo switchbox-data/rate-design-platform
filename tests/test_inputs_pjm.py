@@ -127,6 +127,16 @@ def test_pjm_hive_load_history_years(tmp_path: Path) -> None:
     assert len(resolved.inputs) == 3
 
 
+def test_pjm_hive_load_labels_load_source(tmp_path: Path) -> None:
+    """``load_source`` relabels the manifest for another tree with the same layout."""
+    _write_aware_year(tmp_path, "pepco", 2025)
+    ctx = InputContext(utility="pepco", year=2025, load_year=2025, storage_options={}, state="md")
+    entry = {"path": str(tmp_path), "history_years": [2025], "load_source": "pjm_md_jurisdiction"}
+    assert pjm_hive_load(entry, ctx, "load").meta["load_source"] == "pjm_md_jurisdiction"
+    single = pjm_hive_load({"path": str(tmp_path), "load_year": 2025, "load_source": "x"}, ctx, "load")
+    assert single.meta == {"load_year": 2025, "load_source": "x"}
+
+
 def test_pjm_hive_load_history_needs_state(tmp_path: Path) -> None:
     ctx = InputContext(utility="bge", year=2025, load_year=2025, storage_options={})
     with pytest.raises(ValueError, match="state"):

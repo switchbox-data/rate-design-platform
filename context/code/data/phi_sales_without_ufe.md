@@ -30,6 +30,7 @@ Output: `s3://data.sb/phi/sales_without_ufe/jurisdiction=<pepco_md|pepco_dc>/yea
 - `HOUR_n` is the hour ending at n:00 Eastern Prevailing Time, so `timestamp` is (n − 1):00. Checked against PJM's PEPCO load area: the correlation is highest at zero offset (0.980, against 0.96 at ±1 hour).
 - Spring forward: `HOUR_3` (02:00–03:00) does not exist. The portal prints 0, and the converter drops it (it raises if the value is nonzero).
 - Fall back: the day has 25 hours but the portal prints 24 values, and none is doubled. The converter takes `HOUR_2` as the first (EDT) 01:00 hour, so the repeated EST 01:00 hour is absent. A full year therefore has 8,759 rows per service type (8,783 in a leap year). Consumers that need every hour fill that one.
+- Against the repo's timestamp convention (RDP-290): this is raw source data, so it is stored tz-aware in the prevailing zone (`America/New_York`), hour-beginning, like the PJM loads it is combined with. Marginal-cost 8760s built from it are converted to the utility's standard zone (`EST`) before ranking and written under `marginal_costs_v2/`.
 - `SMALL` in Pepco MD goes negative on some sunny spring middays (net metering; 15 hours in 2026, down to −27 MWh). The loads are net of customer generation. The validator reports these hours but does not fail.
 
 ## Coverage: what is complete and what is not

@@ -139,8 +139,9 @@ Output schema:
   area).
 - Utilities by load area: same columns as utilities; `interpolated` marks hours
   built from an interpolated load-area hour.
-- Maryland-only utilities: `timestamp`, `load_mw`, `interpolated` (`utility` in
-  the path). `interpolated` also marks the fall-back hour whose Pepco DC value
+- Maryland-only utilities: `timestamp` (tz-aware `America/New_York`, the PJM
+  instants, so both fall-back hours are present), `load_mw`, `interpolated`
+  (`utility` in the path). `interpolated` also marks the fall-back hour whose Pepco DC value
   was interpolated.
 
 Utility aggregation maps each utility to its zone(s) via

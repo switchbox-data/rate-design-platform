@@ -28,6 +28,32 @@ dist_and_sub_tx:
       path: s3://data.sb/pjm/hourly_demand/utilities_by_jurisdiction/
       load_source: pjm_md_jurisdiction
       load_year: "{load_year}"
+  alternatives:
+    # BGE and Pepco: the same top-100 load-share allocation on the same
+    # Maryland-only loads, but with the load converted to local standard time
+    # (history_years: [2025]) before ranking, so the zone-aware EST stamp is
+    # correct (RDP-290). Written under marginal_costs_v2/, like bulk_tx
+    # top150_2025. 2025 only: history_years is fixed, so pass --year 2025.
+    top100_2025:
+      method: top_n_load_share
+      manifest_method: pop
+      utilities: [bge, pepco]
+      output_base: s3://data.sb/switchbox/marginal_costs_v2/md/dist_and_sub_tx/
+      output_tz: standard
+      inputs:
+        n_hours: 100
+        annual_cost_kw_year:
+          from: mc_table
+          path: rate_design/hp_rates/md/config/marginal_costs/md_marginal_costs_2025.csv
+          column: sub_tx_and_dist_mc_kw_yr
+          dollar_year_column: dollar_year
+          target_dollar_year: "{year}"
+          cpi_s3_base: s3://data.sb/fred/cpi/
+        load:
+          from: pjm_hive_load
+          path: s3://data.sb/pjm/hourly_demand/utilities_by_jurisdiction/
+          load_source: pjm_md_jurisdiction
+          history_years: [2025]
 bulk_tx:
   method: top_n_load_share
   output_column: bulk_tx_cost_enduse

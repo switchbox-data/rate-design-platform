@@ -119,3 +119,10 @@ the top 100 hours of BGE's PJM hourly demand
 peak N load hours allocation. The formula and its properties are in
 [top_n_load_share_allocation.md](top_n_load_share_allocation.md). The inputs are recorded in
 `rate_design/hp_rates/md/config/marginal_costs/allocation.yaml`.
+
+The zone-aware 8760 (RDP-290 convention: load converted to Eastern Standard Time before ranking,
+`timestamp` stamped `EST`) is the `top100_2025` alternative, written to
+`s3://data.sb/switchbox/marginal_costs_v2/md/dist_and_sub_tx/utility=bge/year=2025/`. It reads
+`utilities_by_jurisdiction/`, where BGE's series is a copy of its `BC` load area, and it has the
+same 100 hours and dollars as the naive file under `marginal_costs/md/dist_and_sub_tx/`
+([md_pepco_dist_mc_methodology.md](md_pepco_dist_mc_methodology.md) §5.3).

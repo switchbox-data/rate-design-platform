@@ -520,3 +520,31 @@ Other load series considered:
 | PJM `PEP` zone (`utilities/utility=pepco`) | Rejected: includes SMECO, which is winter-leaning (only 21% of its substations are more loaded in summer, EmPOWER Table 6), and Pepco DC.       |
 | PJM `PEPCO` load area                      | Used until December 2026. Drops SMECO but still includes Pepco DC, which understates Maryland's winter hours.                                   |
 | PHI portal Pepco MD series                 | Rejected as the primary series: missing about 3.5 TWh a year of non-residential load. Its residential part is the residential-only sensitivity. |
+
+### 5.3 Output files and time convention
+
+The 8760 we use is the `top100_2025` alternative of `dist_and_sub_tx` in `allocation.yaml`, written
+to `s3://data.sb/switchbox/marginal_costs_v2/md/dist_and_sub_tx/utility=pepco/year=2025/` (BGE
+beside it). It follows the RDP-290 timestamp convention, the same way as the zone-aware bulk
+transmission files (`bulk_tx` alternative `top150_2025`):
+
+- The load is read with `pjm_hive_load` and `history_years: [2025]`, which converts the stored
+  `America/New_York` stamps to Eastern Standard Time before ranking the top 100 hours.
+- The output `timestamp` is zone-aware `EST`, hour-beginning, 8,760 rows, summing to the
+  CPI-adjusted `$/kW-yr` (`$28.61` in 2025 dollars for Pepco, `$35.21` for BGE).
+- The manifest key is `pop_pjm_md_jurisdiction_100h_load2025_2025usd`; its params carry
+  `load_tz: EST`.
+
+The 100 hours and their dollars are the same as the naive default block's output, checked hour by
+hour. Only the clock label differs: the naive file stamps the hours in prevailing time, which CAIRO
+reads as standard, so its summer hours land one hour late. The naive
+`marginal_costs/md/dist_and_sub_tx/utility=pepco/` file (December 8, 2026, built on the `PEPCO` load
+area) is left as it was and is superseded.
+
+Run it with:
+
+```bash
+uv run python -m utils.data_prep.marginal_costs.run_allocation \
+  --config rate_design/hp_rates/md/config/marginal_costs/allocation.yaml \
+  --component dist_and_sub_tx --variant top100_2025 --utility pepco --year 2025 --upload
+```

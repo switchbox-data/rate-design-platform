@@ -274,7 +274,7 @@ def manifest_params(
     annual = _annual_meta(resolved["annual_cost_kw_year"], year) if "annual_cost_kw_year" in resolved else {}
     load = _load_meta(resolved, load_year)
     if manifest_method == "pop":
-        return {
+        params = {
             "load_source": load.get("load_source", "load"),
             "load_year": load.get("load_year", load_year),
             "n_hours": int(resolved["n_hours"].value),
@@ -285,6 +285,11 @@ def manifest_params(
             "cpi_factor": annual["cpi_factor"],
             "mc_kw_yr_allocated": annual["allocated"],
         }
+        # Hours ranked on standard time (history_years) differ from the prevailing-clock
+        # canonical file; record the zone so the two manifests are distinguishable.
+        if load.get("load_tz") is not None:
+            params["load_tz"] = load["load_tz"]
+        return params
     if (component, manifest_method) == ("dist_and_sub_tx", "month_hour"):
         weekday = str(resolved["weekday"].meta.get("path", ""))
         weekend = str(resolved["weekend"].meta.get("path", ""))
