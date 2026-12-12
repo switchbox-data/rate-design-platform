@@ -16,12 +16,14 @@ from typing import Any
 import polars as pl
 
 from utils.data_prep.marginal_costs.inputs.context import InputContext, Resolved, resolve_path
+from utils.data_prep.marginal_costs.inputs.isone import _as_years
 from utils.data_prep.marginal_costs.mc_manifest import input_file, input_partition, partition_file_path
 from utils.data_prep.marginal_costs.supply_utils import (
     PJM_UTILITY_ZONES,
     build_cairo_8760_timestamps,
     remap_year_if_needed,
 )
+from utils.utility_codes import standard_tz
 
 # Jun 1 – Dec 31 is 214 days in both leap and non-leap years.
 _DAYS_JUN_TO_DEC: int = 214
@@ -110,6 +112,67 @@ def load_hourly_demand(
     return aligned.select("timestamp", "load_mw")
 
 
+def load_hourly_demand_standard(
+    utility: str,
+    year: int,
+    s3_base: str,
+    tz: str,
+    storage_options: dict[str, str] | None = None,
+) -> pl.DataFrame:
+    """PJM utility load for ``year`` on naive local standard time, on its own dates.
+
+    Unlike :func:`load_hourly_demand`, which drops the stored zone and so keeps
+    prevailing (daylight-saving) clock time, this converts the zone-aware stamps
+    to ``tz`` (the utility's standard zone, ``standard_tz``) first. The year is
+    then the local standard year: every hour of ``year`` and no other. The
+    leap-day hours of a leap year are kept (8,784 rows), because the caller
+    labels each year on its own calendar.
+
+    Duplicate timestamps are averaged. Gaps are interpolated, and a null that
+    remains is filled with 0, as in :func:`load_hourly_demand`.
+    """
+    base = s3_base.rstrip("/") + "/"
+    scan_kwargs: dict[str, Any] = {"hive_partitioning": True}
+    if base.startswith("s3://") and storage_options:
+        scan_kwargs["storage_options"] = storage_options
+    raw = (
+        pl.scan_parquet(base, **scan_kwargs)
+        # Neighbouring partitions too: a partition's year may be another zone's year.
+        .filter(pl.col("utility") == utility, pl.col("year").is_between(year - 1, year + 1))
+        .select("timestamp", "load_mw")
+        .collect()
+    )
+    ts_dtype = raw.schema.get("timestamp")
+    if not isinstance(ts_dtype, pl.Datetime) or ts_dtype.time_zone is None:
+        raise ValueError(
+            f"PJM hourly demand for {utility!r} under {base} has naive timestamps ({ts_dtype}); "
+            "a zone is needed to convert to standard time"
+        )
+    local = (
+        raw.with_columns(
+            pl.col("timestamp").dt.convert_time_zone(tz).dt.replace_time_zone(None).cast(pl.Datetime("us"))
+        )
+        .filter(pl.col("timestamp").dt.year() == year)
+        .group_by("timestamp")
+        .agg(pl.col("load_mw").mean())
+    )
+    if local.is_empty():
+        raise FileNotFoundError(
+            f"No PJM hourly demand data for utility={utility!r}, year={year} under {base}. "
+            "Check that the data has been uploaded."
+        )
+    clock = pl.datetime_range(
+        pl.datetime(year, 1, 1), pl.datetime(year, 12, 31, 23), "1h", time_unit="us", eager=True
+    ).to_frame("timestamp")
+    aligned = (
+        clock.join(local, on="timestamp", how="left")
+        .sort("timestamp")
+        .with_columns(pl.col("load_mw").interpolate())
+        .with_columns(pl.col("load_mw").fill_null(0.0))
+    )
+    return aligned.select("timestamp", "load_mw")
+
+
 def pjm_nits(entry: Mapping[str, Any], ctx: InputContext, role: str) -> Resolved:
     """Blended NITS ``$/kW-yr`` for the utility's zone in ``year``."""
     del role
@@ -125,8 +188,34 @@ def pjm_nits(entry: Mapping[str, Any], ctx: InputContext, role: str) -> Resolved
 
 
 def pjm_hive_load(entry: Mapping[str, Any], ctx: InputContext, role: str) -> Resolved:
-    """PJM utility load on the output year's clock."""
+    """PJM utility load on the output year's clock, or a stacked ``history_years``.
+
+    A single year keeps the existing behaviour: prevailing clock time, remapped
+    onto the output year. A history converts each year to the utility's standard
+    time and keeps each year on its own dates, for methods that label hours by
+    month, day type and hour.
+    """
     base = str(entry["path"])
+    if "history_years" in entry:
+        if ctx.state is None:
+            raise ValueError(
+                "pjm_hive_load with history_years needs the state: set a top-level state in allocation.yaml"
+            )
+        years = _as_years(entry["history_years"])
+        tz = standard_tz(ctx.utility, ctx.state)
+        frame = pl.concat(
+            [load_hourly_demand_standard(ctx.utility, year, base, tz, ctx.storage_options) for year in years]
+        )
+        return Resolved(
+            frame,
+            [input_partition(role, partition_file_path(base, ctx.utility, year, "")) for year in years],
+            {
+                "history_years": list(years),
+                "load_year": years[-1],
+                "load_source": "pjm_utility",
+                "load_tz": tz,
+            },
+        )
     load_year = int(entry.get("load_year", ctx.load_year))
     frame = load_hourly_demand(ctx.utility, load_year, base, ctx.storage_options)
     frame = remap_year_if_needed(frame, "timestamp", load_year, ctx.year)

@@ -94,6 +94,10 @@ class TestKeys:
         }
         assert build_key("bulk_tx", "month_hour", params) == "month_hour_occ863att2_aesc_ptf69_holidays_cal2025_2026usd"
 
+    def test_bulk_tx_pjm_top_n_pop(self) -> None:
+        params = {"n_hours": 150, "history_years": [2023, 2024, 2025], "nits_dollar_year": 2025}
+        assert build_key("bulk_tx", "pjm_nits_top_n_pop", params) == "pjm_nits_top150_pop_hist2023to2025_nits2025"
+
     @pytest.mark.parametrize("mc_type", sorted(mc_manifest.MC_TYPES))
     def test_zero_for_every_type(self, mc_type: str) -> None:
         assert build_key(mc_type, "zero", {}) == "zero"

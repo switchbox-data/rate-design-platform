@@ -63,7 +63,8 @@ def _return_loads_combined(
     target_year: int,
     building_ids: list[int],
     load_filepath_key: dict[int, Path],
-    force_tz: str | None = "EST",
+    *,
+    force_tz: str | None,
 ) -> tuple[pd.DataFrame, pd.DataFrame]:
     """Read electricity and gas loads for all buildings via Arrow-native processing.
 

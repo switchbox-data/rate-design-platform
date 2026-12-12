@@ -65,6 +65,7 @@ def test_scripts_are_valid_bash() -> None:
         ENSURE_WORKSPACE,
         INFRA / "dev-login.sh",
         INFRA / "install-ollama.sh",
+        INFRA / "install-playwright-mcp.sh",
         INFRA / "dev-setup.sh",
     ]:
         result = subprocess.run(["bash", "-n", str(script)], capture_output=True, text=True, check=False)
@@ -293,6 +294,8 @@ def run_ensure(
         "OLLAMA_URL": "http://127.0.0.1:9",
         "LOGIN_SHELL_OVERRIDE": "/usr/bin/zsh",
         "PATH": f"{stub_bin}:{os.environ['PATH']}",
+        # Hermetic: the dev server itself has the real launcher installed.
+        "PLAYWRIGHT_MCP_LAUNCHER": str(home.parent / "no-playwright-mcp"),
     }
     env.update(extra_env or {})
     return run_bash(f'bash "{ENSURE_WORKSPACE}"', home, env)
@@ -408,9 +411,10 @@ def fake_bin(tmp_path: Path) -> Path:
     _fake_executable(
         bin_dir / "claude",
         f"""#!/bin/sh
+# `mcp get <name>` / `mcp add --scope user <name> -- ...`
 case "$2" in
-  get) [ -e "{tmp_path}/registered" ] && exit 0 || exit 1 ;;
-  add) echo "$@" >> "{log}"; touch "{tmp_path}/registered"; exit 0 ;;
+  get) [ -e "{tmp_path}/registered-$3" ] && exit 0 || exit 1 ;;
+  add) echo "$@" >> "{log}"; touch "{tmp_path}/registered-$5"; exit 0 ;;
 esac
 exit 0
 """,
@@ -459,11 +463,58 @@ def test_positron_mode_never_overwrites_user_files(
     run_ensure(home, remotes, "positron", positron_env(fake_bin, fake_ollama))
     run_ensure(home, remotes, "positron", positron_env(fake_bin, fake_ollama))
 
-    assert (home / ".claude/CLAUDE.md").read_text() == "mine"
+    # CLAUDE.md is the exception: the user's text is kept and the managed block is added once.
+    claude_md = (home / ".claude/CLAUDE.md").read_text()
+    assert claude_md.startswith("mine\n")
+    assert claude_md.count("<!-- switchbox:start") == 1
     assert (home / ".continue/config.yaml").read_text() == "mine"
     assert json.loads(machine.read_text())["terminal.integrated.defaultProfile.linux"] == "bash"
     # Registered once even though the script ran twice.
     assert (tmp_path / "claude.log").read_text().count("mcp add") == 1
+
+
+def test_positron_mode_refreshes_the_managed_claude_md_block(
+    home: Path, remotes: Path, fake_bin: Path, fake_ollama: str
+) -> None:
+    claude_md = home / ".claude/CLAUDE.md"
+    claude_md.parent.mkdir()
+    claude_md.write_text(
+        "# Mine\n\n<!-- switchbox:start (old) -->\nstale guidance\n<!-- switchbox:end -->\n\n# Also mine\n"
+    )
+
+    run_ensure(home, remotes, "positron", positron_env(fake_bin, fake_ollama))
+
+    text = claude_md.read_text()
+    assert "stale guidance" not in text
+    assert "evaluate_code" in text
+    assert text.startswith("# Mine\n")
+    assert text.rstrip().endswith("# Also mine")
+    assert text.count("<!-- switchbox:start") == 1
+
+
+@pytest.fixture
+def fake_launcher(tmp_path: Path) -> Path:
+    launcher = tmp_path / "switchbox-playwright-mcp"
+    _fake_executable(launcher)
+    return launcher
+
+
+@pytest.mark.parametrize("editor", ["positron", "vscode"])
+def test_playwright_mcp_is_registered_once_in_either_editor(
+    home: Path, remotes: Path, fake_bin: Path, fake_launcher: Path, tmp_path: Path, editor: str
+) -> None:
+    env = {**positron_env(fake_bin, "http://127.0.0.1:9"), "PLAYWRIGHT_MCP_LAUNCHER": str(fake_launcher)}
+    first = run_ensure(home, remotes, editor, env)
+    run_ensure(home, remotes, editor, env)
+    assert "Registered Playwright MCP" in first.stdout
+    log = (tmp_path / "claude.log").read_text()
+    assert log.count(f"mcp add --scope user playwright -- {fake_launcher}") == 1
+
+
+def test_playwright_mcp_waits_for_the_server_install(home: Path, remotes: Path, fake_bin: Path, tmp_path: Path) -> None:
+    run_ensure(home, remotes, "vscode", positron_env(fake_bin, "http://127.0.0.1:9"))
+    log = tmp_path / "claude.log"
+    assert not log.exists() or "playwright" not in log.read_text()
 
 
 def test_positron_mode_skips_continue_when_ollama_is_absent(home: Path, remotes: Path, fake_bin: Path) -> None:

@@ -2,7 +2,7 @@
 
 Reference docs and research notes. **When you add or remove a file under `context/`, update this index.**
 
-Procedures live in `.agents/skills/`. Open a file here when a skill or a task names it. Top-level dirs: **domain/** (how does this work in the real world?), **methods/** (how do we justify and operationalize this?), **code/** (how does this tool work?), **docs/** (extracted technical docs), **sources/** (PDF-extracted source material).
+Procedures live in `.agents/skills/`. Open a file here when a skill or a task names it. Top-level dirs: **domain/** (how does this work in the real world?), **methods/** (how do we justify and operationalize this?), **decisions/** (what did this project choose?), **code/** (how does this tool work?), **docs/** (extracted technical docs), **sources/** (PDF-extracted source material).
 
 ## domain/
 
@@ -85,6 +85,7 @@ Allocation formulas and the state files that choose their inputs. The catalog is
 | top_n_exceedance_allocation.md            | Top-N exceedance formula.                                                                                                                                                                                                                                                                   |
 | seasonal_scr_exceedance_allocation.md     | Seasonal SCR exceedance formula.                                                                                                                                                                                                                                                            |
 | probability_of_peak_kde.md                | KDE probability-of-peak formula (`methods/pop_kde.py`).                                                                                                                                                                                                                                     |
+| top_n_pop_allocation.md                   | Multi-year top-N probability of peak on month × day-type × hour cells (`methods/top_n_pop.py`).                                                                                                                                                                                             |
 | month_hour_allocation.md                  | Month-hour calendar expansion (`methods/month_hour.py`).                                                                                                                                                                                                                                    |
 | ny_dist_mc_bat_methodology.md             | NY sub-transmission and distribution `$/kW-yr` from the MCOS workbooks.                                                                                                                                                                                                                     |
 | ny_mcos_studies_comparison.md             | Comparison of the seven NY 2025 MCOS studies.                                                                                                                                                                                                                                               |
@@ -108,6 +109,16 @@ ResStock load-curve methodology: infiltration correction, MF adjustment, non-HP 
 | ach50_infiltration_correction.md | ACH50 infiltration correction: why ResStock overestimates infiltration, Chan et al. (2013) benchmark regression, within-ResStock WLS fit, two correction methods (voucher and fitted-ratio), formulas, empirical comparison (MD BGE), hourly application mechanics, what is and isn't corrected. Releases `_sb_ach` (voucher) and `_sb_ach_ratio` (fitted-ratio). |
 | adjust_mf_electricity_loads.md   | MF non-HVAC electricity adjustment methodology and implementation                                                                                                                                                                                                                                                                                                 |
 | approximate_non_hp_loads.md      | Non-HP load approximation: nearest-neighbour replacement of HVAC columns for MF highrise buildings                                                                                                                                                                                                                                                                |
+
+## decisions/
+
+Documents that answer **"What did this project choose?"** One directory per project, named `<year>_<state>_<topic>` (e.g. `2026_md_hp_rates`), with subdirs by component (e.g. `marginal_costs/`). Each file records the finalized choice for one component: the inputs and their sources, the method applied, the outputs on S3, the alternatives not taken, and open items. A decision file links to the method writeup in `methods/` for the formula rather than restating it.
+
+### decisions/2026_md_hp_rates/marginal_costs/
+
+| File                 | Purpose                                                                                                                                                                                                                                      |
+| -------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| bulk_transmission.md | MD bulk transmission: blended PJM NITS rate per zone, top-150 load-share on unscaled zone load, 2025 outputs for all four zones (BGE, PEPCO, DPL, APS), zone-aware BGE/Pepco export, rejected 3-year variant, choices not taken, open items. |
 
 ## code/
 

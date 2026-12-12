@@ -77,6 +77,7 @@ from utils.pre.season_config import (
     resolve_winter_summer_months,
 )
 from utils.scenario_config import get_residential_customer_count_from_utility_stats
+from utils.utility_codes import standard_tz
 
 log = logging.getLogger(__name__)
 
@@ -129,19 +130,22 @@ def load_tou_inputs(
         path_supply_energy_mc,
         path_supply_capacity_mc,
     )
+    # MCs and load share the utility's local standard time.
+    run_tz = standard_tz(utility, state)
     bulk_mc = _load_supply_marginal_costs(
         path_supply_energy_mc,
         path_supply_capacity_mc,
         year,
+        tz=run_tz,
     )
 
     log.info("Loading dist+sub-tx marginal costs from %s", path_dist_and_sub_tx_mc)
-    dist_mc = load_dist_and_sub_tx_marginal_costs(path_dist_and_sub_tx_mc)
+    dist_mc = load_dist_and_sub_tx_marginal_costs(path_dist_and_sub_tx_mc, tz=run_tz)
 
     bulk_tx_mc: pd.Series | None = None
     if path_bulk_tx_mc:
         log.info("Loading bulk transmission marginal costs from %s", path_bulk_tx_mc)
-        bulk_tx_mc = load_bulk_tx_marginal_costs(path_bulk_tx_mc)
+        bulk_tx_mc = load_bulk_tx_marginal_costs(path_bulk_tx_mc, tz=run_tz)
 
     # -- Building metadata from utility_assignment.parquet -------------------
     # Weight rescaling must happen on ALL utility buildings before any
@@ -218,6 +222,7 @@ def load_tou_inputs(
         loads_lf,
         weights_df,
         load_col=ELECTRIC_LOAD_COL,
+        tz=run_tz,
     )
 
     return bulk_mc, dist_mc, bulk_tx_mc, hourly_resstock_load

@@ -66,7 +66,7 @@ A production run leaves `--sample` at 0. `--sample N` is a development run: the 
    3. Metadata on `_sb`: heat-pump customers, heating type, natural-gas connection (annual read from the raw release), and vulnerability columns when that state's config says so.
    4. Utility assignment from upgrade 00, written to `metadata_utility` and uploaded immediately. A state runs only when `state_configs.yaml` has a `utility_assignment` entry. Adding a state is [utility_assignment_resstock.md](../../../context/code/data/utility_assignment_resstock.md).
    5. Non-HP load approximation for `approx_upgrade_ids` (01 and 02 today).
-   6. Multifamily non-HVAC electricity adjustment for `mf_adj_upgrade_ids` (00 and 02 today).
+   6. Multifamily non-HVAC electricity adjustment for `mf_adj_upgrade_ids` (00, 01 and 02 today).
    7. One statewide gas scale: EIA-176 residential sales plus transport, divided by weighted upgrade-00 raw gas, applied to the hourly gas of every requested upgrade.
    8. Monthly and annual loads from the modified hourly, then upload those aggregates. How the annual file is built is [resstock_sb_annual_load_curves.md](../../../context/code/data/resstock_sb_annual_load_curves.md).
    9. Upload the raw release and the cloned `_sb` file types. The aggregates are already on S3 from the previous step.

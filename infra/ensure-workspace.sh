@@ -13,7 +13,7 @@
 #      uninstall retired ones
 #   5. install the `claude` CLI; (Positron) register Positron's MCP server with
 #      it, so Claude Code can see live Python/R sessions, and add a global
-#      CLAUDE.md
+#      CLAUDE.md; register the server's Playwright MCP (headless browser)
 #   6. point Continue (local Tab autocomplete) at the server's Ollama
 #
 # Inputs (environment):
@@ -24,6 +24,8 @@
 #   SWITCHBOX_SOURCES_DIR parent of the inbox dir (default ~/.cache/switchbox_sources)
 #   LOGIN_SHELL_OVERRIDE  test hook: pretend the login shell is this path
 #   OLLAMA_URL            test hook: Ollama API base (default http://127.0.0.1:11434)
+#   PLAYWRIGHT_MCP_LAUNCHER  test hook: launcher path (default
+#                         /usr/local/bin/switchbox-playwright-mcp)
 
 set -uo pipefail
 
@@ -35,6 +37,8 @@ SOURCES_DIR="${SWITCHBOX_SOURCES_DIR:-$HOME/.cache/switchbox_sources}"
 INBOX_DIR="$SOURCES_DIR/inbox"
 WORKSPACE_FILE="$HOME/hp_rates.code-workspace"
 OLLAMA_URL="${OLLAMA_URL:-http://127.0.0.1:11434}"
+# Installed for everyone by infra/install-playwright-mcp.sh (`just dev-setup`).
+PLAYWRIGHT_MCP_LAUNCHER="${PLAYWRIGHT_MCP_LAUNCHER:-/usr/local/bin/switchbox-playwright-mcp}"
 POSITRON_DATA="$HOME/.positron-server/data"
 # Positron regenerates this launcher on every start, and since 2026.11 keeps it
 # at a stable path across upgrades, so a registration pointing here survives them.
@@ -65,13 +69,17 @@ mkdir -p "$INBOX_DIR"
 
 #-----------------------------------------------------------------------------
 # 2. Workspace file (created, or merged without touching anything else in it)
+#    Also defaults the console to reports2's Python: with no setting, Positron
+#    starts the .venv of the first folder (rate-design-platform), but most
+#    console work (EDA, notebooks) happens in reports2. A value the user set
+#    is kept, and nothing is set until reports2/.venv exists.
 #-----------------------------------------------------------------------------
-python3 - "$WORKSPACE_FILE" "$HOME/rate-design-platform" "$HOME/reports2" "$INBOX_DIR" <<'PY' || say "⚠️  Could not update $WORKSPACE_FILE"
+python3 - "$WORKSPACE_FILE" "$HOME/reports2/.venv/bin/python" "$HOME/rate-design-platform" "$HOME/reports2" "$INBOX_DIR" <<'PY' || say "⚠️  Could not update $WORKSPACE_FILE"
 import json
 import os
 import sys
 
-ws_path, *wanted = sys.argv[1:]
+ws_path, default_python, *wanted = sys.argv[1:]
 ws_dir = os.path.dirname(ws_path)
 wanted = [p for p in wanted if os.path.isdir(p)]
 
@@ -96,6 +104,11 @@ for path in wanted:
     if os.path.realpath(path) not in have:
         folders.append({"path": os.path.relpath(path, ws_dir)})
         added.append(os.path.relpath(path, ws_dir))
+
+settings = data.setdefault("settings", {})
+if "python.defaultInterpreterPath" not in settings and os.path.exists(default_python):
+    settings["python.defaultInterpreterPath"] = default_python
+    added.append("default Python (reports2)")
 
 if added or not os.path.exists(ws_path):
     tmp = ws_path + ".tmp"
@@ -226,11 +239,65 @@ if [ -n "$CLAUDE_BIN" ] && [ "$EDITOR_CHOICE" = "positron" ]; then
   fi
 fi
 
+# Playwright MCP: a headless Chrome Claude Code can drive, in either editor. The
+# launcher holds the flags, so registering it once is enough. Skipped until the
+# server has it (`just dev-setup`); the next login registers it.
+if [ -n "$CLAUDE_BIN" ] && [ -x "$PLAYWRIGHT_MCP_LAUNCHER" ]; then
+  if "$CLAUDE_BIN" mcp get playwright >/dev/null 2>&1; then
+    :
+  elif "$CLAUDE_BIN" mcp add --scope user playwright -- "$PLAYWRIGHT_MCP_LAUNCHER" >/dev/null 2>&1; then
+    say "Registered Playwright MCP (headless browser) with Claude Code (user scope)"
+  else
+    say "⚠️  Could not register Playwright MCP with Claude Code"
+  fi
+fi
+
 CLAUDE_MD="$HOME/.claude/CLAUDE.md"
-if [ "$EDITOR_CHOICE" = "positron" ] && [ ! -e "$CLAUDE_MD" ]; then
+# A managed block, rewritten on every login so guidance updates reach everyone.
+# Anything outside the markers is the user's and is kept. A file that is still
+# exactly the old unmarked template is replaced; any other unmarked file gets
+# the block appended.
+if [ "$EDITOR_CHOICE" = "positron" ]; then
   mkdir -p "$HOME/.claude"
-  cat >"$CLAUDE_MD" <<'MD'
+  CLAUDE_MD_BLOCK="$(
+    cat <<'MD'
 # Positron conventions
+
+Repo-specific conventions live in each repo's `AGENTS.md`, which its `CLAUDE.md`
+symlinks to, so Claude Code loads them automatically.
+
+- EDA (looking at data, profiling it, trying a chart) happens in a Positron
+  session through the `positron` MCP tools, not with `uv run python -c` or
+  throwaway scripts from the shell. The tools are often deferred: load them
+  with ToolSearch (`select:mcp__positron__list_sessions,...`) first.
+- `list_sessions` shows the live Python/R sessions. If none runs the right
+  project's environment (usually reports2's), start one: `run_positron_command`
+  with `workbench.action.language.runtime.getRegisteredRuntimes`, then
+  `positron.languageRuntime.startNewAgentConsoleSession` with that runtime's id.
+- `evaluate_code` inspects objects (DataFrame schema, `.head()`, row counts)
+  without adding to the console history; `execute_code` runs code visibly in
+  the console. Use `get_plot` to look at a figure you just made; it can lag one
+  plot behind, so call it again if it shows the previous figure.
+- Freestyle or notebook is your call: quick questions stay in the console;
+  analysis that should persist goes in a Quarto notebook. Write the `.qmd`, run
+  its chunks one at a time in the session with `execute_code`, and render once
+  at the end as the clean top-to-bottom check.
+- Print summaries (`head()`, shapes), never whole data frames: tool output is
+  truncated at 32 KB.
+- Quarto (`.qmd`): keep the YAML frontmatter and `#|` chunk options (`label`,
+  `fig-cap`, ...) intact. When a chunk fails, inspect session state through MCP
+  before running `quarto render`.
+MD
+  )"
+  CLAUDE_MD_BLOCK="$CLAUDE_MD_BLOCK" python3 - "$CLAUDE_MD" <<'PY' || say "⚠️  Could not update ~/.claude/CLAUDE.md"
+import os
+import sys
+
+path = sys.argv[1]
+start = "<!-- switchbox:start (rewritten by just dev-login; edit outside these markers) -->"
+end = "<!-- switchbox:end -->"
+block = f"{start}\n{os.environ['CLAUDE_MD_BLOCK'].strip()}\n{end}\n"
+legacy = """# Positron conventions
 
 Repo-specific conventions live in each repo's `AGENTS.md`, which its `CLAUDE.md`
 symlinks to, so Claude Code loads them automatically.
@@ -246,9 +313,26 @@ symlinks to, so Claude Code loads them automatically.
   truncated at 32 KB.
 - Quarto (`.qmd`): keep the YAML frontmatter and `#|` chunk options (`label`,
   `fig-cap`, ...) intact. When a chunk fails, inspect session state through MCP
-  before running `quarto render`.
-MD
-  say "Wrote ~/.claude/CLAUDE.md"
+  before running `quarto render`."""
+
+text = open(path).read() if os.path.exists(path) else ""
+# Match the start marker by prefix, so rewording it later still finds old blocks.
+prefix = start.split(" (", 1)[0]
+if prefix in text and end in text:
+    head, rest = text.split(prefix, 1)
+    tail = rest.split(end, 1)[1].lstrip("\n")
+    new = head + block + ("\n" + tail if tail else "")
+elif not text.strip() or text.strip() == legacy.strip():
+    new = block
+else:
+    new = text.rstrip("\n") + "\n\n" + block
+if new != text:
+    tmp = path + ".tmp"
+    with open(tmp, "w") as f:
+        f.write(new)
+    os.replace(tmp, path)
+    print("   Updated ~/.claude/CLAUDE.md (Positron conventions)")
+PY
 fi
 
 #-----------------------------------------------------------------------------

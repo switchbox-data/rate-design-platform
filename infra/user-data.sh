@@ -453,4 +453,13 @@ OLLAMA_INSTALL_SCRIPT
 chmod +x /usr/local/sbin/install-ollama.sh
 /usr/local/sbin/install-ollama.sh || echo "WARNING: Ollama install failed; re-run 'just dev-setup' to retry"
 
+# Playwright MCP (headless browser for Claude Code), on Node.js and the Google
+# Chrome installed above. Embedded from infra/install-playwright-mcp.sh like the
+# Ollama installer; non-fatal.
+cat >/usr/local/sbin/install-playwright-mcp.sh <<'PLAYWRIGHT_MCP_INSTALL_SCRIPT'
+${playwright_mcp_install_script}
+PLAYWRIGHT_MCP_INSTALL_SCRIPT
+chmod +x /usr/local/sbin/install-playwright-mcp.sh
+/usr/local/sbin/install-playwright-mcp.sh || echo "WARNING: Playwright MCP install failed; re-run 'just dev-setup' to retry"
+
 echo "User-data script completed successfully!"
