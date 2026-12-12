@@ -5,7 +5,9 @@ Pulls the `hrl_load_metered`
 (https://dataminer2.pjm.com/feed/hrl_load_metered/definition) feed for the
 Maryland transmission zones, aggregates the per-`load_area` rows up to the
 zone level, and writes local partitioned parquet (uploaded to S3 via the
-Justfile `upload` recipe).
+Justfile `upload` recipe). With ``--path-local-load-areas`` it also writes the
+per-load-area series before summing (e.g. ``PEP`` split into ``PEPCO`` and
+``SMECO``), flagged by the same spike rule.
 
 Why PJM-native (not EIA-930): EIA only re-publishes the demand PJM submits and
 has recurring ~24-hour gaps around DST transitions for PJM subregions. Data
@@ -27,11 +29,14 @@ Output schema:
 
 Output layout:
     <path_local_zones>/zone={CODE}/year=YYYY/month=MM/data.parquet
+    <path_local_load_areas>/load_area={NAME}/year=YYYY/month=MM/data.parquet
+        (timestamp, zone, load_mw, value_flag; load_area from the path)
 
 Usage:
-    uv run python data/pjm/hourly_demand/fetch_pjm_zone_loads.py \\
+    uv run python -m data.pjm.hourly_demand.fetch_pjm_zone_loads \\
         --year 2025 \\
-        --path-local-zones data/pjm/hourly_demand/zones/
+        --path-local-zones data/pjm/hourly_demand/zones/ \\
+        --path-local-load-areas data/pjm/hourly_demand/load_areas/
 """
 
 from __future__ import annotations
@@ -89,6 +94,23 @@ def fetch_zone_loads(
     reported a bad value). Values are NOT altered here — the zone dataset is a
     faithful mirror of PJM; interpolation happens when building utilities.
     """
+    area_rows = fetch_load_area_rows(year, zones, api_key=api_key, page_delay_seconds=page_delay_seconds)
+    return sum_load_areas_to_zone(area_rows, year)
+
+
+def fetch_load_area_rows(
+    year: int,
+    zones: list[str],
+    *,
+    api_key: str | None = None,
+    page_delay_seconds: float = 11.0,
+) -> pl.DataFrame:
+    """Fetch the raw ``load_area`` rows for *zones* over calendar *year*.
+
+    Returns ``timestamp`` (tz-aware Eastern), ``zone``, ``load_area``, ``mw``,
+    including the boundary hours outside *year* that the spike rule uses as
+    neighbours. Logs the zone -> load-area pairs seen in the feed.
+    """
 
     def build_params(chunk_start: date, chunk_end: date, is_archive: bool) -> dict[str, str | int]:
         # The load feed has no `type`/`pnode_id`; filter to zones client-side so
@@ -133,7 +155,62 @@ def fetch_zone_loads(
         pl.col("mw").cast(pl.Float64),
     )
 
-    return sum_load_areas_to_zone(df, year)
+    pairs = df.select("zone", "load_area").unique().sort("zone", "load_area")
+    print("\nZone -> load areas in feed:")
+    for zone, areas in pairs.group_by("zone", maintain_order=True).agg(pl.col("load_area")).iter_rows():
+        print(f"  {zone}: {', '.join(areas)}")
+
+    return df.select("timestamp", "zone", "load_area", "mw")
+
+
+def _flag_load_area_spikes(df: pl.DataFrame) -> pl.DataFrame:
+    """Add ``_area_bad``: a load-area hour that is an isolated single-hour spike.
+
+    Down: below ``_SPIKE_DOWN_FRACTION`` of the lower neighbour (e.g. a hard
+    0.0). Up: above ``_SPIKE_UP_FACTOR`` of the higher neighbour. The first and
+    last hours of each load area are never flagged.
+    """
+    df = df.sort("zone", "load_area", "timestamp").with_columns(
+        pl.col("mw").shift(1).over("zone", "load_area").alias("_prev"),
+        pl.col("mw").shift(-1).over("zone", "load_area").alias("_next"),
+    )
+    return df.with_columns(
+        (
+            pl.col("_prev").is_not_null()
+            & pl.col("_next").is_not_null()
+            & (
+                (pl.col("mw") < _SPIKE_DOWN_FRACTION * pl.min_horizontal("_prev", "_next"))
+                | (pl.col("mw") > _SPIKE_UP_FACTOR * pl.max_horizontal("_prev", "_next"))
+            )
+        ).alias("_area_bad")
+    )
+
+
+def load_area_series(df: pl.DataFrame, year: int) -> pl.DataFrame:
+    """One series per load area, flagged by the same spike rule as the zone sum.
+
+    Input columns: ``timestamp`` (tz-aware), ``zone``, ``load_area``, ``mw``.
+    Output columns: ``timestamp``, ``zone``, ``load_area``, ``load_mw``,
+    ``value_flag``. Values are not altered.
+    """
+    out = (
+        _flag_load_area_spikes(df)
+        .filter(pl.col("timestamp").dt.year() == year)
+        .select(
+            "timestamp",
+            "zone",
+            "load_area",
+            pl.col("mw").alias("load_mw"),
+            pl.col("_area_bad").alias("value_flag"),
+        )
+        .sort("load_area", "timestamp")
+    )
+    flagged = out.filter(pl.col("value_flag"))
+    if flagged.height:
+        print(f"\n  Flagged {flagged.height} load-area-hour(s) with bad values:")
+        for r in flagged.select("load_area", "timestamp", "load_mw").iter_rows(named=True):
+            print(f"    {r['load_area']} {r['timestamp']}: {r['load_mw']:.1f} MW (value_flag=True)")
+    return out
 
 
 def sum_load_areas_to_zone(df: pl.DataFrame, year: int) -> pl.DataFrame:
@@ -152,20 +229,7 @@ def sum_load_areas_to_zone(df: pl.DataFrame, year: int) -> pl.DataFrame:
     Input columns: ``timestamp`` (tz-aware), ``zone``, ``load_area``, ``mw``.
     Output columns: ``timestamp``, ``zone``, ``load_mw``, ``value_flag``.
     """
-    df = df.sort("zone", "load_area", "timestamp").with_columns(
-        pl.col("mw").shift(1).over("zone", "load_area").alias("_prev"),
-        pl.col("mw").shift(-1).over("zone", "load_area").alias("_next"),
-    )
-    df = df.with_columns(
-        (
-            pl.col("_prev").is_not_null()
-            & pl.col("_next").is_not_null()
-            & (
-                (pl.col("mw") < _SPIKE_DOWN_FRACTION * pl.min_horizontal("_prev", "_next"))
-                | (pl.col("mw") > _SPIKE_UP_FACTOR * pl.max_horizontal("_prev", "_next"))
-            )
-        ).alias("_area_bad")
-    )
+    df = _flag_load_area_spikes(df)
 
     zone_hours = (
         df.group_by("zone", "timestamp")
@@ -215,6 +279,29 @@ def write_zone_data_local(df: pl.DataFrame, local_base: str) -> None:
     print(f"Wrote partitioned zone data to {base}")
 
 
+def write_load_area_data_local(df: pl.DataFrame, local_base: str) -> None:
+    """Write load-area series to local Hive parquet.
+
+    Layout: load_area={NAME}/year=YYYY/month=MM/data.parquet. The file holds
+    ``timestamp``, ``zone``, ``load_mw``, ``value_flag``; ``load_area``,
+    ``year`` and ``month`` are in the path.
+    """
+    df = df.with_columns(
+        pl.col("timestamp").dt.year().alias("year"),
+        pl.col("timestamp").dt.month().alias("month"),
+    )
+    base = Path(local_base)
+    partitions = df.partition_by(["load_area", "year", "month"], as_dict=True)
+    print(f"\nWriting {len(partitions)} partitions ({len(df):,} rows) to {base}")
+    for (load_area, year, month), part_df in partitions.items():
+        part_dir = base / f"load_area={load_area}" / f"year={year}" / f"month={month:02d}"
+        part_dir.mkdir(parents=True, exist_ok=True)
+        part_df.select("timestamp", "zone", "load_mw", "value_flag").write_parquet(
+            part_dir / "data.parquet", compression="zstd"
+        )
+    print(f"Wrote partitioned load-area data to {base}")
+
+
 def main() -> None:
     parser = argparse.ArgumentParser(description="Fetch PJM zonal hourly metered load from Data Miner 2.")
     parser.add_argument("--year", type=int, required=True, help="Calendar year to fetch (Eastern).")
@@ -224,6 +311,13 @@ def main() -> None:
         type=str,
         required=True,
         help="Local directory for zone parquet output.",
+    )
+    parser.add_argument(
+        "--path-local-load-areas",
+        dest="path_local_load_areas",
+        type=str,
+        default=None,
+        help="Optional local directory for per-load-area parquet output.",
     )
     parser.add_argument(
         "--zones",
@@ -248,6 +342,8 @@ def main() -> None:
 
     args = parser.parse_args()
     _reject_just_placeholders(args.path_local_zones)
+    if args.path_local_load_areas is not None:
+        _reject_just_placeholders(args.path_local_load_areas)
     year = args.year
     zones = [z.strip() for z in args.zones.split(",")] if args.zones else md_zone_codes()
 
@@ -258,14 +354,17 @@ def main() -> None:
     print(f"Feed: {_FEED}")
     print(f"Zones: {zones}")
     print(f"Output: {args.path_local_zones}")
+    if args.path_local_load_areas is not None:
+        print(f"Load-area output: {args.path_local_load_areas}")
     print("=" * 60)
 
-    df = fetch_zone_loads(
+    area_rows = fetch_load_area_rows(
         year,
         zones,
         api_key=args.pjm_api_key,
         page_delay_seconds=args.page_delay,
     )
+    df = sum_load_areas_to_zone(area_rows, year)
 
     print(f"\nFetched {len(df):,} zone-hour rows across {df['zone'].n_unique()} zones")
     print("\nLoad statistics (MW):")
@@ -280,7 +379,20 @@ def main() -> None:
     if not ok:
         sys.exit("\nERROR: validation failed; not writing output.")
 
+    areas_df: pl.DataFrame | None = None
+    if args.path_local_load_areas is not None:
+        areas_df = load_area_series(area_rows, year)
+        load_areas = sorted(areas_df["load_area"].unique().to_list())
+        print("\nValidating load-area completeness...")
+        ok, msgs = validate_zone_loads(areas_df, load_areas, year, key="load_area")
+        for m in msgs:
+            print(f"  {m}")
+        if not ok:
+            sys.exit("\nERROR: load-area validation failed; not writing output.")
+
     write_zone_data_local(df, args.path_local_zones)
+    if areas_df is not None and args.path_local_load_areas is not None:
+        write_load_area_data_local(areas_df, args.path_local_load_areas)
 
     print("\n" + "=" * 60)
     print(f"PJM {year} zonal load fetch complete")

@@ -194,8 +194,13 @@ def pjm_hive_load(entry: Mapping[str, Any], ctx: InputContext, role: str) -> Res
     onto the output year. A history converts each year to the utility's standard
     time and keeps each year on its own dates, for methods that label hours by
     month, day type and hour.
+
+    ``load_source`` (default ``pjm_utility``) labels the manifest, e.g.
+    ``pjm_md_jurisdiction`` for the Maryland-only ``utilities_by_jurisdiction``
+    tree, which has the same layout and schema.
     """
     base = str(entry["path"])
+    load_source = str(entry.get("load_source", "pjm_utility"))
     if "history_years" in entry:
         if ctx.state is None:
             raise ValueError(
@@ -212,7 +217,7 @@ def pjm_hive_load(entry: Mapping[str, Any], ctx: InputContext, role: str) -> Res
             {
                 "history_years": list(years),
                 "load_year": years[-1],
-                "load_source": "pjm_utility",
+                "load_source": load_source,
                 "load_tz": tz,
             },
         )
@@ -223,5 +228,5 @@ def pjm_hive_load(entry: Mapping[str, Any], ctx: InputContext, role: str) -> Res
     return Resolved(
         frame,
         [input_partition(role, partition)],
-        {"load_year": load_year, "load_source": "pjm_utility"},
+        {"load_year": load_year, "load_source": load_source},
     )

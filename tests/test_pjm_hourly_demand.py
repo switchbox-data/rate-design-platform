@@ -19,12 +19,18 @@ from data.pjm.hourly_demand.aggregate_pjm_utility_loads import (
     aggregate_utility_load,
     get_utility_zone_mapping,
     interpolate_flagged_zone_hours,
+    load_load_area_data,
+    load_load_area_mapping,
+    load_zone_mapping,
 )
 from data.pjm.hourly_demand.fetch_pjm_zone_loads import (
+    load_area_series,
     md_zone_codes,
     sum_load_areas_to_zone,
+    write_load_area_data_local,
 )
 from data.pjm.hourly_demand.validate_pjm_demand_parquet import (
+    check_load_areas_sum_to_zones,
     expected_hours_in_year,
     validate_zone_loads,
 )
@@ -319,3 +325,109 @@ def test_validate_zone_loads_missing_zone_fails():
     ok, msgs = validate_zone_loads(df, ["BC", "PEP"], 2025)
     assert not ok
     assert any("missing" in m for m in msgs)
+
+
+# ── Load areas ───────────────────────────────────────────────────────────────
+
+_REPO = Path(__file__).resolve().parents[1]
+_LOAD_AREA_CSV = _REPO / "data/pjm/zone_mapping/csv/pjm_utility_load_area_mapping.csv"
+_ZONE_CSV = _REPO / "data/pjm/zone_mapping/csv/pjm_utility_zone_mapping.csv"
+
+
+def _pep_rows() -> pl.DataFrame:
+    """PEP = PEPCO + SMECO, with a SMECO spike-down at the second hour."""
+    ts = _four_hours()
+    return pl.concat(
+        [
+            pl.DataFrame(
+                {"timestamp": ts, "zone": "PEP", "load_area": "PEPCO", "mw": [3000.0, 3100.0, 3200.0, 3300.0]}
+            ),
+            pl.DataFrame({"timestamp": ts, "zone": "PEP", "load_area": "SMECO", "mw": [500.0, 0.0, 520.0, 530.0]}),
+        ]
+    )
+
+
+def test_load_area_series_keeps_pepco_and_smeco_separate():
+    """Load-area output keeps PEPCO and SMECO apart, and they sum to the PEP zone."""
+    rows = _pep_rows()
+    areas = load_area_series(rows, 2025)
+    assert set(areas.columns) == {"timestamp", "zone", "load_area", "load_mw", "value_flag"}
+    pepco = areas.filter(pl.col("load_area") == "PEPCO").sort("timestamp")
+    smeco = areas.filter(pl.col("load_area") == "SMECO").sort("timestamp")
+    assert pepco["load_mw"].to_list() == [3000.0, 3100.0, 3200.0, 3300.0]
+    assert smeco["load_mw"].to_list() == [500.0, 0.0, 520.0, 530.0]
+    # The spike rule flags the load area that spiked, not its neighbour.
+    assert pepco["value_flag"].to_list() == [False, False, False, False]
+    assert smeco["value_flag"].to_list() == [False, True, False, False]
+
+    zone = sum_load_areas_to_zone(rows, 2025)
+    ok, msgs = check_load_areas_sum_to_zones(zone, areas)
+    assert ok, msgs
+
+
+def test_zone_output_unchanged_by_load_area_series():
+    """Building the load-area series does not change the zone sums or flags."""
+    rows = _pep_rows()
+    before = sum_load_areas_to_zone(rows, 2025)
+    load_area_series(rows, 2025)
+    after = sum_load_areas_to_zone(rows, 2025)
+    assert before.equals(after)
+    assert before.columns == ["timestamp", "zone", "load_mw", "value_flag"]
+    assert before.sort("timestamp")["load_mw"].to_list() == [3500.0, 3100.0, 3720.0, 3830.0]
+    assert before.sort("timestamp")["value_flag"].to_list() == [False, True, False, False]
+
+
+def test_check_load_areas_sum_to_zones_catches_mismatch():
+    rows = _pep_rows()
+    zone = sum_load_areas_to_zone(rows, 2025)
+    areas = load_area_series(rows, 2025).filter(pl.col("load_area") == "PEPCO")
+    ok, msgs = check_load_areas_sum_to_zones(zone, areas)
+    assert not ok
+    assert any("FAIL PEP" in m for m in msgs)
+
+
+def test_validate_load_areas_by_key():
+    df = _full_year_zone_df(2025, "BC").rename({"zone": "load_area"})
+    ok, msgs = validate_zone_loads(df, ["BC"], 2025, key="load_area")
+    assert ok, msgs
+    ok, msgs = validate_zone_loads(df, ["BC", "PEPCO"], 2025, key="load_area")
+    assert not ok
+    assert any("missing" in m for m in msgs)
+
+
+def test_load_area_mapping_pepco_is_pepco_only():
+    """The crosswalk maps pepco to PEPCO alone and covers every zone-mapped utility."""
+    mapping = load_load_area_mapping(str(_LOAD_AREA_CSV))
+    area_map = get_utility_zone_mapping(mapping, "load_area")
+    assert area_map["pepco"] == ["PEPCO"]
+    assert area_map["smeco"] == ["SMECO"]
+    assert len(area_map["bge"]) == 1
+    zone_utilities = set(load_zone_mapping(str(_ZONE_CSV))["utility"].to_list())
+    assert set(area_map) == zone_utilities
+    # Each utility's load areas sit in the zone the zone crosswalk gives it.
+    zone_map = get_utility_zone_mapping(load_zone_mapping(str(_ZONE_CSV)))
+    assert get_utility_zone_mapping(mapping) == zone_map
+
+
+def test_load_area_aggregation_maps_pepco_to_pepco_only(tmp_path: Path):
+    """Written load-area parquet aggregates to pepco = PEPCO (interpolated), without SMECO."""
+    ts = _four_hours()
+    rows = pl.concat(
+        [
+            pl.DataFrame({"timestamp": ts, "zone": "PEP", "load_area": "PEPCO", "mw": [3000.0, 0.0, 3200.0, 3300.0]}),
+            pl.DataFrame({"timestamp": ts, "zone": "PEP", "load_area": "SMECO", "mw": [500.0, 510.0, 520.0, 530.0]}),
+        ]
+    )
+    write_load_area_data_local(load_area_series(rows, 2025), str(tmp_path))
+    assert (tmp_path / "load_area=PEPCO" / "year=2025" / "month=06" / "data.parquet").exists()
+
+    mapping = load_load_area_mapping(str(_LOAD_AREA_CSV))
+    area_map = get_utility_zone_mapping(mapping, "load_area")
+    df = load_load_area_data(str(tmp_path), 2025, area_map["pepco"]).drop("zone")
+    assert df["load_area"].unique().to_list() == ["PEPCO"]
+
+    df = interpolate_flagged_zone_hours(df, key="load_area")
+    pepco = aggregate_utility_load(df, "pepco", area_map["pepco"], key="load_area").sort("timestamp")
+    assert pepco["load_mw"].to_list() == [3000.0, 3100.0, 3200.0, 3300.0]
+    assert pepco["interpolated"].to_list() == [False, True, False, False]
+    assert pepco["utility"].unique().to_list() == ["pepco"]

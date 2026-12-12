@@ -66,6 +66,40 @@ def test_substitute_turns_a_whole_string_integer_into_an_int() -> None:
         substitute("{season}", {"year": 2025})
 
 
+def test_md_dist_allocation_reads_maryland_only_loads() -> None:
+    """MD distribution reads utilities_by_jurisdiction/ (pepco = PEPCO load area − 1.06 × Pepco DC).
+
+    Bulk transmission keeps the full PEP zone under utilities/.
+    """
+    path = Path(__file__).resolve().parents[1] / "rate_design/hp_rates/md/config/marginal_costs/allocation.yaml"
+    document = yaml.safe_load(path.read_text())
+    placeholders = {"utility": "pepco", "year": 2025, "load_year": 2025}
+
+    dist = substitute(select_block(document, "dist_and_sub_tx", None, "pepco"), placeholders)
+    assert set(dist["utilities"]) == {"bge", "pepco"}
+    assert dist["inputs"]["load"] == {
+        "from": "hive_load",
+        "path": "s3://data.sb/pjm/hourly_demand/utilities_by_jurisdiction/",
+        "load_source": "pjm_md_jurisdiction",
+        "load_year": 2025,
+    }
+
+    bulk = substitute(select_block(document, "bulk_tx", None, "pepco"), placeholders)
+    assert bulk["inputs"]["load"]["path"] == "s3://data.sb/pjm/hourly_demand/utilities/"
+
+    v2 = substitute(select_block(document, "dist_and_sub_tx", "top100_2025", "pepco"), placeholders)
+    assert set(v2["utilities"]) == {"bge", "pepco"}
+    assert v2["output_tz"] == "standard"
+    assert v2["output_base"] == "s3://data.sb/switchbox/marginal_costs_v2/md/dist_and_sub_tx/"
+    assert v2["output_column"] == "mc_total_per_kwh"
+    assert v2["inputs"]["load"] == {
+        "from": "pjm_hive_load",
+        "path": "s3://data.sb/pjm/hourly_demand/utilities_by_jurisdiction/",
+        "load_source": "pjm_md_jurisdiction",
+        "history_years": [2025],
+    }
+
+
 def test_select_block_variant_utility_and_unknowns() -> None:
     document = {
         "bulk_tx": {
@@ -386,6 +420,30 @@ def test_naive_frame_is_never_written_under_v2(tmp_path: Path) -> None:
     with pytest.raises(ValueError, match="Refusing to write naive"):
         _assert_zone_aware_if_v2(naive, "s3://data.sb/switchbox/marginal_costs_v2/md/x/data.parquet")
     _assert_zone_aware_if_v2(naive, "s3://data.sb/switchbox/marginal_costs/md/x/data.parquet")
+
+
+def test_pop_params_record_load_tz_only_when_set() -> None:
+    """Distribution ``pop`` params gain ``load_tz`` only when the load was ranked on standard time."""
+    annual = Resolved(
+        28.6065,
+        [],
+        {"as_filed": 26.0, "dollar_year": 2022, "target_dollar_year": 2025, "cpi_factor": 1.1, "allocated": 28.6065},
+    )
+    resolved = {"annual_cost_kw_year": annual, "n_hours": Resolved(100, [], {})}
+    prevailing = {"load_year": 2025, "load_source": "pjm_md_jurisdiction"}
+    canonical = manifest_params(
+        "dist_and_sub_tx", "pop", {**resolved, "load": Resolved(None, [], prevailing)}, 2025, 2025
+    )
+    assert "load_tz" not in canonical
+    assert canonical["load_source"] == "pjm_md_jurisdiction"
+    standard = manifest_params(
+        "dist_and_sub_tx",
+        "pop",
+        {**resolved, "load": Resolved(None, [], {**prevailing, "history_years": [2025], "load_tz": "EST"})},
+        2025,
+        2025,
+    )
+    assert standard == {**canonical, "load_tz": "EST"}
 
 
 def test_pjm_nits_pcaf_params_record_load_tz_only_when_set() -> None:

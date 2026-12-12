@@ -58,6 +58,11 @@ data/pjm/capacity/rpm/parquet/
 data/pjm/capacity/5cp/parquet/
 data/pjm/hourly_demand/zones/
 data/pjm/hourly_demand/utilities/
+data/pjm/hourly_demand/load_areas/
+data/pjm/hourly_demand/utilities_by_load_area/
+data/pjm/hourly_demand/utilities_by_jurisdiction/
+data/phi/sales_without_ufe/html/
+data/phi/sales_without_ufe/parquet/
 # Generated zone-mapping CSVs (the canonical crosswalk is committed via the
 # *.csv exception below, since the PJM hourly_demand aggregate step needs it).
 data/pjm/zone_mapping/csv/*
@@ -87,10 +92,11 @@ build/
 !data/nyiso/gold_book/2025_proposed_transmission_facilities_raw.csv
 !data/isone/capacity/fca/fca_clearing_prices.csv
 !data/isone/hourly_demand/ct_eversource_ciec020_kwh_ty2025.csv
-o,k!data/pjm/bulk_tx/nits/nits_rates.csv
+!data/pjm/bulk_tx/nits/nits_rates.csv
 !data/pjm/capacity/rpm/rpm_capacity_prices.csv
 !data/pjm/capacity/5cp/fivecp_peaks.csv
 !data/pjm/zone_mapping/csv/pjm_utility_zone_mapping.csv
+!data/pjm/zone_mapping/csv/pjm_utility_load_area_mapping.csv
 !data/isone/zone_mapping/csv/isone_utility_zone_mapping.csv
 *.json
 *.png

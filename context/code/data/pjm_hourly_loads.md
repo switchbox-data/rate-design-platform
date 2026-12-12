@@ -1,8 +1,8 @@
 # PJM hourly zonal loads (Data Miner 2 `hrl_load_metered`)
 
 How the PJM-native hourly zonal load pipeline (`data/pjm/hourly_demand/`) works:
-where the data comes from, the Data Miner 2 quirks it handles, how zones map to
-utilities, and the timezone/completeness conventions for the output.
+where the data comes from, the Data Miner 2 quirks it handles, how zones and load
+areas map to utilities, and the timezone/completeness conventions for the output.
 
 ## Why PJM-native (not EIA-930)
 
@@ -38,7 +38,8 @@ precedent, where the shared EIA default is overridden to use NYISO-native loads.
 2. **The feed is `load_area`-grained, not `zone`-grained.** A single zone can
    span several load areas (e.g. `PEP -> {PEPCO, SMECO}`, `DPL -> {DPLCO,
    EASTON}`; `BC` and `AP` are single-area). A zone series is therefore the
-   **sum of `mw` over its load areas, per hour**.
+   **sum of `mw` over its load areas, per hour**. The fetch also keeps each load
+   area's own series (see "Load-area outputs" below).
 
 ### Bad values and the raw-zone / clean-utility split
 
@@ -115,6 +116,13 @@ Local staging (gitignored), then `aws s3 sync` to S3:
   → `s3://data.sb/pjm/hourly_demand/zones/`
 - Utilities: `utility={slug}/year=YYYY/month=MM/data.parquet`
   → `s3://data.sb/pjm/hourly_demand/utilities/`
+- Load areas: `load_area={NAME}/year=YYYY/month=MM/data.parquet`
+  → `s3://data.sb/pjm/hourly_demand/load_areas/`
+- Utilities by load area: `utility={slug}/year=YYYY/month=MM/data.parquet`
+  → `s3://data.sb/pjm/hourly_demand/utilities_by_load_area/`
+- Maryland-only utilities (`bge`, `pepco`; load years 2021–2025):
+  `utility={slug}/year=YYYY/month=MM/data.parquet`
+  → `s3://data.sb/pjm/hourly_demand/utilities_by_jurisdiction/`
 
 Year/month are Eastern wall-clock (`year`/`month` of the local `timestamp`),
 matching the NYISO/ISO-NE/EIA partition convention so all ISO load layouts agree.
@@ -126,6 +134,15 @@ Output schema:
 - Utilities: `timestamp`, `utility`, `load_mw` (`Float64`, flagged hours
   interpolated), `interpolated` (`Boolean`, marks hours built from an
   interpolated zone-hour).
+- Load areas: `timestamp`, `zone`, `load_area`, `load_mw` (`Float64`, raw),
+  `value_flag` (`Boolean`, the same single-hour spike rule, applied per load
+  area).
+- Utilities by load area: same columns as utilities; `interpolated` marks hours
+  built from an interpolated load-area hour.
+- Maryland-only utilities: `timestamp` (tz-aware `America/New_York`, the PJM
+  instants, so both fall-back hours are present), `load_mw`, `interpolated`
+  (`utility` in the path). `interpolated` also marks the fall-back hour whose Pepco DC value
+  was interpolated.
 
 Utility aggregation maps each utility to its zone(s) via
 `data/pjm/zone_mapping/csv/pjm_utility_zone_mapping.csv` and sums zone loads by
@@ -133,6 +150,44 @@ timestamp. Each MD utility maps to exactly one zone (bge→BC, pepco→PEP, dpl�
 poted→AP), so a utility series equals its zone series. The
 `capacity_weight` column is for capacity-cost allocation and is **not** applied
 to load.
+
+## Load-area outputs (distribution) vs zone outputs (bulk transmission)
+
+`fetch_pjm_zone_loads.py --path-local-load-areas` writes each load area's series
+before summing to zones, flagging spikes per load area. The validator checks
+that each zone's load areas sum exactly to the zone series every hour.
+
+`aggregate_pjm_utility_loads.py` in load-area mode
+(`--path-load-area-mapping-csv`, `--path-local-load-areas`,
+`--path-local-utilities-by-load-area`) builds utility series from load areas
+with the crosswalk `data/pjm/zone_mapping/csv/pjm_utility_load_area_mapping.csv`
+(`utility,dataminer_zone,load_area`), interpolating flagged hours per load area:
+
+| Utility                                    | Load area |
+| ------------------------------------------ | --------- |
+| `bge`                                      | `BC`      |
+| `pepco`                                    | `PEPCO`   |
+| `smeco`                                    | `SMECO`   |
+| `dpl`, `choptank`, `berlin_muni`           | `DPLCO`   |
+| `easton_muni`                              | `EASTON`  |
+| `poted`, `somerset_rec`, `hagerstown_muni` | `AP`      |
+
+Which root each marginal-cost component reads:
+
+- **Distribution (`dist_and_sub_tx`) reads `utilities_by_jurisdiction/`.**
+  Distribution peaks are local, so a utility's series should exclude other
+  distribution companies and jurisdictions. The `PEPCO` load area drops SMECO,
+  which is winter-leaning, but PJM does not split it into DC and MD.
+  `build_md_jurisdiction_utility_loads.py` removes DC:
+  `pepco = PEPCO load area − 1.06 × Pepco DC retail sales`, with the DC sales
+  from PHI's supplier portal (`s3://data.sb/phi/sales_without_ufe/`, see
+  [phi_sales_without_ufe.md](phi_sales_without_ufe.md)). The portal starts in
+  March 2020, so the build covers load years 2021–2025. `BC` lies wholly in
+  Maryland, so `bge` is copied from `utilities_by_load_area/` unchanged (and
+  `BC` is a single load area, so that equals the zone series). See
+  `context/methods/marginal_costs/md_pepco_dist_mc_methodology.md` §5.2.
+- **Bulk transmission (`bulk_tx`) reads `utilities/`** (full zones), because
+  PJM bills NITS on the zone peak.
 
 ## Zone vs utility load (shared zones, scale-invariance, multi-state zones)
 
@@ -186,17 +241,20 @@ NY precedent.
 From the repo root (scripts run as modules because they import `data.pjm`):
 
 ```sh
-just -f data/pjm/hourly_demand/Justfile prepare 2025          # fetch + aggregate-all + validate
-just -f data/pjm/hourly_demand/Justfile fetch-zone-data 2025
+just -f data/pjm/hourly_demand/Justfile prepare 2025          # fetch + both aggregations + validate
+just -f data/pjm/hourly_demand/Justfile fetch-zone-data 2025  # zones and load areas
 just -f data/pjm/hourly_demand/Justfile aggregate-all-utility-loads 2025
+just -f data/pjm/hourly_demand/Justfile aggregate-all-utility-loads-by-load-area 2025
+just -f data/pjm/hourly_demand/Justfile build-md-jurisdiction-loads  # MD-only bge/pepco, 2021-2025 (reads S3)
 just -f data/pjm/hourly_demand/Justfile validate
-just -f data/pjm/hourly_demand/Justfile upload                # aws s3 sync to S3
+just -f data/pjm/hourly_demand/Justfile upload                # aws s3 sync of all five roots to S3
 ```
 
 ## Scope
 
-This pipeline produces the loads only. The MD sub-TX/DX workflow consumes these
-PJM-native utility loads via the `load.path` in `md/config/marginal_costs/allocation.yaml`
-(`s3://data.sb/pjm/hourly_demand/utilities/`) and the ISO-native-path handling in
+This pipeline produces the loads only. The MD marginal-cost workflow consumes these
+PJM-native utility loads via the `load.path` entries in `md/config/marginal_costs/allocation.yaml`
+(`s3://data.sb/pjm/hourly_demand/utilities_by_jurisdiction/` for distribution,
+`s3://data.sb/pjm/hourly_demand/utilities/` for bulk transmission) and the ISO-native-path handling in
 `run_allocation.py` via `hive_load` (the region filter applies only to EIA paths; all
 ISO-native paths, including PJM, skip it).

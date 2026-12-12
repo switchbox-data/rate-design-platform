@@ -1,0 +1,65 @@
+# PHI "Sales Without UFE" hourly load pipeline
+#
+# Pepco Holdings' public Supplier Relations portal posts hourly retail sales by
+# jurisdiction (PEPCO MD, PEPCO DC, DPL MD, DPL DE) and service type (LARGE,
+# RESIDENTIAL, SMALL), in kWh, from 3/1/2020 to a few days ago:
+#   https://supplierrt.pepcoholdings.com/login/suppliersupport/SalesWithoutUFE.aspx
+#
+# fetch saves one raw HTML response per jurisdiction-year; convert parses them
+# into hourly parquet (jurisdiction=<slug>/year=YYYY/data.parquet, hour-start
+# timestamps in America/New_York); validate checks the parquet; upload syncs it
+# to S3.
+#
+# Coverage caveat: PEPCO DC and PEPCO MD residential match EIA-861 annual sales,
+# but PEPCO MD non-residential (LARGE + SMALL) is ~3.5 TWh/yr short of EIA-861.
+# See context/code/data/phi_sales_without_ufe.md.
+#
+# No `update` recipe: the portal may revise recent days, so prepare re-pulls
+# whole years. A full refresh is ~2 MB of HTML per jurisdiction-year.
+#
+# Usage (from project root):
+#   just -f data/phi/sales_without_ufe/Justfile prepare
+#   just -f data/phi/sales_without_ufe/Justfile prepare 2024 2025 "PEPCO MD,PEPCO DC"
+#   just -f data/phi/sales_without_ufe/Justfile upload
+#   just -f data/phi/sales_without_ufe/Justfile clean
+
+path_local_repo := `git rev-parse --show-toplevel`
+path_local_base := justfile_directory()
+path_local_html := path_local_base + "/html/"
+path_local_parquet := path_local_base + "/parquet/"
+path_s3_parquet := "s3://data.sb/phi/sales_without_ufe/"
+
+# Download one HTML table per jurisdiction-year (end_year defaults to the current year).
+fetch start_year="2020" end_year="" jurisdictions="PEPCO MD,PEPCO DC":
+    uv run python "{{ path_local_repo }}/data/phi/sales_without_ufe/fetch_sales_without_ufe_html.py" \
+        --start-year {{ start_year }} \
+        {{ if end_year != "" { "--end-year " + end_year } else { "" } }} \
+        --jurisdictions "{{ jurisdictions }}" \
+        --path-local-html "{{ path_local_html }}"
+
+# Parse every downloaded HTML file into hourly Hive parquet.
+convert:
+    uv run python "{{ path_local_repo }}/data/phi/sales_without_ufe/convert_sales_without_ufe_html_to_parquet.py" \
+        --path-local-html "{{ path_local_html }}" \
+        --path-local-parquet "{{ path_local_parquet }}"
+
+# Check schema, service types, hours per day, and gaps in the local parquet.
+validate:
+    uv run python "{{ path_local_repo }}/data/phi/sales_without_ufe/validate_sales_without_ufe_parquet.py" \
+        --path-local-parquet "{{ path_local_parquet }}"
+
+# fetch, then convert, then validate (no upload).
+prepare start_year="2020" end_year="" jurisdictions="PEPCO MD,PEPCO DC": (fetch start_year end_year jurisdictions) convert validate
+
+# Sync local parquet to S3.
+upload:
+    aws s3 sync "{{ path_local_parquet }}" "{{ path_s3_parquet }}" --exclude "*" --include "*.parquet"
+
+# Download the S3 parquet to local.
+download:
+    aws s3 sync "{{ path_s3_parquet }}" "{{ path_local_parquet }}" --exclude "*" --include "*.parquet"
+
+# Remove local html/ and parquet/.
+clean:
+    rm -rf "{{ path_local_html }}" "{{ path_local_parquet }}"
+    @echo "Removed {{ path_local_html }} and {{ path_local_parquet }}"
