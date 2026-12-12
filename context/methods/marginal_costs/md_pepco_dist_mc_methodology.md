@@ -540,8 +540,9 @@ zone-aware bulk transmission files (`bulk_tx` alternative `top150_2025`):
 The 100 hours and their dollars are the same as the naive default block's output, checked hour by
 hour. Only the clock label differs: the naive file stamps the hours in prevailing time, which CAIRO
 reads as standard, so its summer hours land one hour late. The naive
-`marginal_costs/md/dist_and_sub_tx/utility=pepco/` file on S3 (December 8, 2026) predates the
-Maryland-only load: it was built on the `PEPCO` load area and has not been regenerated.
+`marginal_costs/md/dist_and_sub_tx/utility=pepco/` file was rebuilt on the Maryland-only load on
+December 12, 2026 (tag `mc/7333f51b5868`); it replaced a December 8 build on the `PEPCO` load area,
+whose entry remains in the partition's `manifest.yaml`.
 
 Run the zone-aware alternative with:
 
