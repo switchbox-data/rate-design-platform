@@ -523,10 +523,12 @@ Other load series considered:
 
 ### 5.3 Output files and time convention
 
-The 8760 we use is the `top100_2025` alternative of `dist_and_sub_tx` in `allocation.yaml`, written
-to `s3://data.sb/switchbox/marginal_costs_v2/md/dist_and_sub_tx/utility=pepco/year=2025/` (BGE
-beside it). It follows the RDP-290 timestamp convention, the same way as the zone-aware bulk
-transmission files (`bulk_tx` alternative `top150_2025`):
+The default `dist_and_sub_tx` block in `allocation.yaml` still writes naive (zone-less) stamps to
+`s3://data.sb/switchbox/marginal_costs/md/dist_and_sub_tx/`. A zone-aware version is available as
+the `top100_2025` alternative, written to
+`s3://data.sb/switchbox/marginal_costs_v2/md/dist_and_sub_tx/utility=pepco/year=2025/` (BGE beside
+it). No scenario reads it yet. It follows the RDP-290 timestamp convention, the same way as the
+zone-aware bulk transmission files (`bulk_tx` alternative `top150_2025`):
 
 - The load is read with `pjm_hive_load` and `history_years: [2025]`, which converts the stored
   `America/New_York` stamps to Eastern Standard Time before ranking the top 100 hours.
@@ -538,10 +540,10 @@ transmission files (`bulk_tx` alternative `top150_2025`):
 The 100 hours and their dollars are the same as the naive default block's output, checked hour by
 hour. Only the clock label differs: the naive file stamps the hours in prevailing time, which CAIRO
 reads as standard, so its summer hours land one hour late. The naive
-`marginal_costs/md/dist_and_sub_tx/utility=pepco/` file (December 8, 2026, built on the `PEPCO` load
-area) is left as it was and is superseded.
+`marginal_costs/md/dist_and_sub_tx/utility=pepco/` file on S3 (December 8, 2026) predates the
+Maryland-only load: it was built on the `PEPCO` load area and has not been regenerated.
 
-Run it with:
+Run the zone-aware alternative with:
 
 ```bash
 uv run python -m utils.data_prep.marginal_costs.run_allocation \
