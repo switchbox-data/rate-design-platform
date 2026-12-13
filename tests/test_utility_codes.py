@@ -52,7 +52,7 @@ def test_get_eia_utility_id_to_std_name_ny():
 
 
 def test_get_eia176_operator_id_to_std_name_ct():
-    """EIA-176 operator ids map to CT gas utilities; other states have none yet."""
+    """EIA-176 operator ids map to CT gas utilities; NY has none yet."""
     assert get_eia176_operator_id_to_std_name("ct") == {
         "17602792CT": "yankee_gas",
         "17619018CT": "ct_natural_gas",

@@ -132,16 +132,20 @@ After the draw, compare each utility's ResStock energy use with EIA as well. The
 
 ## Code
 
-The shared helpers in `utils/data_prep/resstock/utility_assignment/utils.py` are keyed on PUMA alone (`puma_id`). The existing state wrappers use them that way. Keying on cells is not implemented yet.
+The cell-keyed helpers are in `utils/data_prep/resstock/utility_assignment/utils.py`, next to the older helpers that key on PUMA alone (`puma_id`).
 
-| Step                          | Function today                                                       | Change needed for cells                                          |
-| ----------------------------- | -------------------------------------------------------------------- | ---------------------------------------------------------------- |
-| Probabilities and fallback    | `calculate_utility_probabilities`, `fill_missing_puma_probabilities` | Key on the three columns; fall back from cell to PUMA when empty |
-| Draw per building             | `sample_utility_per_building`                                        | Join buildings on `in.puma`, `in.county` and `in.city`           |
-| Expected against drawn shares | `calculate_prior_distributions`, `print_comparison_summary`          | Key on the three columns                                         |
-| Check against customer counts | `data/resstock/validations/real_world_checks.py`                     | None                                                             |
+| Step                                    | Function                                                         |
+| --------------------------------------- | ---------------------------------------------------------------- |
+| A building's cell                       | `select_cell_metadata` in `data/resstock/utils.py`               |
+| A census block's cell                   | `load_census_places`, `resstock_named_cities`, `add_block_cells` |
+| Probabilities and fallback              | `calculate_cell_utility_probabilities`                           |
+| Draw per building                       | `sample_utility_per_cell`                                        |
+| Fallback levels, expected against drawn | `print_cell_assignment_summary`                                  |
+| Check against customer counts           | `data/resstock/validations/real_world_checks.py`                 |
 
-Each state has a thin wrapper in `data/resstock/utility_assignment/assign_utility_<state>.py` that picks the territory source and the weights.
+The code stops at the third fallback level. A cell with no probabilities even in its whole PUMA raises an error; borrowing from the nearest PUMA is not implemented.
+
+Each state has a thin wrapper in `data/resstock/utility_assignment/assign_utility_<state>.py` that picks the territory source and the weights. New Jersey's draws by cell. The New York, Maryland and Connecticut wrappers predate cells and draw by PUMA.
 
 ## Figure data
 

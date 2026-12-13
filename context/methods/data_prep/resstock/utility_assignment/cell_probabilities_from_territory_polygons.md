@@ -62,6 +62,21 @@ Report how many homes each rule handled. A gap of more than a percent or two of 
 
 In New Jersey the gap is small: 0.1% of homes (3,888 of 3.76 million) are outside every electric polygon, nearly all on barrier islands and waterfronts where the drawn coastline stops short of the homes. All but 3 of those homes are in towns with one utility on the list, so the first rule assigns them. The gas polygons leave the same blocks out. The largest gap in any one cell is a single 696-home waterfront block, 24% of a small Jersey City cell.
 
+## Blocks inside more than one polygon
+
+A home has one utility, so a block inside two polygons means one of them is drawn wrong. Handle such a block with the first rule that applies:
+
+1. **One territory lies inside the other.** When at least 90% of a territory's area is inside another utility's territory, the inner utility takes every block the two share. This is a utility drawn on top of the one around it, most often a municipal utility whose town was never cut out of the surrounding polygon.
+2. **Any other overlap.** The block's weight is split equally among the utilities that contain it.
+
+The threshold is below 100% because the two outlines rarely match where they should, for example at a shoreline. Two territories that each lie 90% inside the other are near copies of each other, not one inside the other, so the second rule applies to them.
+
+Report how many homes each rule handled. Heavy overlap is a sign of bad territory data, not something to average away.
+
+In New Jersey, 8,402 homes (0.22%) are inside two electric polygons, and every case is a municipal utility or co-op drawn over an investor-owned utility. Two municipal polygons are 93% and 94% inside the surrounding utility. With an equal split they would get half their homes, about half their reported customers. The first rule gives them all 5,170. The other 3,232 homes are in partial overlaps and are split.
+
+Giving the block to whichever polygon covers more of the block's own area does not work for a territory inside another: both polygons cover the whole block.
+
 ## Checking polygons against a town list
 
 When a state has both, use the polygons to do the assignment and the town list to check them:
@@ -73,21 +88,26 @@ When a state has both, use the polygons to do the assignment and the town list t
 ## Limits
 
 - **A block is placed whole.** A block that straddles a territory line goes entirely to the utility that contains its internal point. Blocks are small, so this matters little.
-- **Overlapping polygons split a block's weight equally** among the utilities that contain it. Heavy overlap is a sign of bad territory data, not something to average away.
+- **A partial overlap is split equally.** The 90% rule settles only the case of one territory inside another. Where two territories overlap along an edge, the split is a guess, and the customer-count check is the way to see whether it was a good one.
 - **A polygon can be wrong without leaving a gap.** A territory drawn too small or too large still covers every block. Only the customer-count check or a town list will show it.
 
 ## Code
 
-The shared helpers in `utils/data_prep/resstock/utility_assignment/utils.py` are keyed on PUMA alone (`puma_id`). Keying on cells is not implemented yet.
+The helpers are in `utils/data_prep/resstock/utility_assignment/utils.py`.
 
-| Step                             | Function today                                                            | Change needed for cells                                         |
-| -------------------------------- | ------------------------------------------------------------------------- | --------------------------------------------------------------- |
-| Load PUMAs and census blocks     | `load_pumas`, `load_census_blocks`                                        | Also load Census places and give each block a county and a city |
-| Gas-heated homes per block       | `fetch_acs_gas_heated_homes_by_block_group`, `add_block_gas_heated_homes` | None                                                            |
-| Overlap by land area             | `calculate_puma_utility_overlap`                                          | Not used with cells                                             |
-| Overlap by homes (steps 1 and 2) | `calculate_puma_utility_housing_overlap`                                  | Group by cell instead of PUMA                                   |
+| Step                                          | Function                                                                  |
+| --------------------------------------------- | ------------------------------------------------------------------------- |
+| Load and save a state agency's polygon layer  | `load_arcgis_territories`                                                 |
+| Load PUMAs, places and census blocks          | `load_pumas`, `load_census_places`, `load_census_blocks`                  |
+| Gas-heated homes per block                    | `fetch_acs_gas_heated_homes_by_block_group`, `add_block_gas_heated_homes` |
+| Give each block its cell                      | `add_block_cells`                                                         |
+| Cut a territory out of the one it lies inside | `carve_out_contained_territories`                                         |
+| Steps 1 and 2: weight by cell and utility     | `calculate_cell_utility_weights`                                          |
+| Step 3: probabilities                         | `calculate_cell_utility_probabilities`                                    |
 
-Checking polygons against a town list, and filling polygon gaps from it, are not in the shared helpers yet.
+`calculate_cell_utility_weights` leaves out blocks outside every polygon (the second rule under "Blocks outside every polygon"), applies both overlap rules, and prints each cut and how much weight was left out or split. The 90% threshold is `CONTAINED_TERRITORY_MIN_AREA_SHARE`. Checking polygons against a town list, and filling polygon gaps from it, are not in the shared helpers.
+
+`calculate_puma_utility_overlap` (land area) and `calculate_puma_utility_housing_overlap` (homes) do the same job keyed on PUMA alone, for the wrappers that predate cells.
 
 ## Figure data
 

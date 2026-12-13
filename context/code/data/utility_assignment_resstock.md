@@ -1,6 +1,6 @@
 # ResStock utility assignment
 
-How electric and gas utilities are assigned to ResStock buildings — generic architecture, state-specific implementations (NY, MD, RI), and instructions for adding new states.
+How electric and gas utilities are assigned to ResStock buildings — generic architecture, state-specific implementations (NY, MD, NJ, RI), and instructions for adding new states.
 
 **Use when:** Working on utility assignment for any state, adding a new state, excluded gas utility handling, PUMA–utility overlap, nearest-neighbor PUMA fill, or ResStock metadata columns `sb.electric_utility` / `sb.gas_utility`.
 
@@ -9,7 +9,7 @@ How electric and gas utilities are assigned to ResStock buildings — generic ar
 ## Overview
 
 - **Dispatcher:** `data/resstock/utility_assignment/assign_utility.py` — reads `state_configs.yaml`, dynamically imports the state-specific module, and calls its `assign_utility(metadata, **kwargs)` entry point. No `if state == "XX":` branches; adding a config entry and a module is enough.
-- **State modules:** `assign_utility_ny.py` (GIS-based, HIFLD electric + gas, name crosswalk, excluded utilities), `assign_utility_md.py` (GIS-based, national HIFLD electric + gas filtered to MD utilities, nearest-neighbor PUMA fill), `assign_utility_ct.py` (GIS-based, national HIFLD; gas overlap weighted by gas-heated homes per Census block), `assign_utility_ri.py` (rule-based, no GIS).
+- **State modules:** `assign_utility_ny.py` (GIS-based, HIFLD electric + gas, name crosswalk, excluded utilities), `assign_utility_md.py` (GIS-based, national HIFLD electric + gas filtered to MD utilities, nearest-neighbor PUMA fill), `assign_utility_ct.py` (GIS-based, national HIFLD; gas overlap weighted by gas-heated homes per Census block), `assign_utility_nj.py` (GIS-based, NJDEP polygons, drawn by PUMA-county-city cell; see [New Jersey (NJ)](#new-jersey-nj)), `assign_utility_ri.py` (rule-based, no GIS).
 - **Inputs:** ResStock metadata (with `in.puma`, `in.heating_fuel`, `has_natgas_connection`), electric and gas utility service-territory polygons (CSV with WKT), Census PUMAs (pygris).
 - **Outputs:** Same metadata with `sb.electric_utility` and `sb.gas_utility` added (or overwritten).
 - **Logic:** PUMA–utility overlap → PUMA-level probability tables → per-building sampling (deterministic seed). Electric: every building gets an electric utility. Gas: only buildings with `has_natgas_connection` get a gas utility; others get null.
@@ -151,9 +151,67 @@ Utility assignment runs as step 2b of `data/resstock/main.py` (see [Invocation a
 
 ---
 
+## New Jersey (NJ)
+
+NJ is the first state assigned by **cell** (PUMA, county and city) instead of PUMA alone. The module is `data/resstock/utility_assignment/assign_utility_nj.py`. The method is in `context/methods/data_prep/resstock/utility_assignment/`, and the choices and results are in `context/decisions/2026_nj_hp_rates/resstock/utility_assignment.md`.
+
+### Data flow
+
+```text
+NJDEP electric (layer 10) and gas (layer 11) territory polygons
+  → load_njdep_territories()   — local cache → S3 → NJDEP ArcGIS, saved as njdep_{fuel}_territories.parquet
+  → standardize_njdep_electric() / standardize_njdep_gas()   — NJDEP LABEL / NAME → std_name
+2020 census blocks + ACS gas-heated homes + 2019 Census places + 2010-def PUMAs
+  → add_block_cells()                        — every block gets puma, county, city
+  → calculate_cell_utility_weights()         — housing units (electric) or gas-heated homes (gas) by cell and utility;
+                                               cuts a territory out of the one it lies inside, splits other overlaps
+  → calculate_cell_utility_probabilities()   — shares per cell; falls back to PUMA+county, then PUMA
+  → sample_utility_per_cell()                — one draw per building in bldg_id order, seed 42
+  → print_cell_assignment_summary()
+```
+
+`assign_utility()` loads the inputs and calls `assign_utility_nj()`, which takes preloaded GeoDataFrames. Tests and one-off checks call `assign_utility_nj()` directly.
+
+### What differs from the PUMA-keyed states
+
+- **No area overlap.** Both fuels use block weights. Blocks outside every polygon are left out. A territory at least 90% inside another is cut out of it (`carve_out_contained_territories`), and a block still inside two polygons splits its weight.
+- **No `utility_name_map` or `hifld_names`.** The NJDEP label maps live in the module (`ELECTRIC_LABEL_TO_STD_NAME`, `MUNICIPAL_NAME_TO_STD_NAME`, `GAS_LABEL_TO_STD_NAME`). An unmapped label raises. The one municipal polygon with a blank `NAME` is identified by the Census place that contains it (`UNNAMED_MUNICIPAL_PLACE_TO_STD_NAME`).
+- **No excluded gas utilities and no nearest-PUMA fill.** A cell with no probabilities at any of the three levels raises.
+- **Buildings come from `select_cell_metadata`** (`bldg_id`, `puma`, `county`, `city`, `has_natgas_connection`), not `select_puma_and_heating_fuel_metadata`.
+
+### State_configs.yaml kwargs for NJ
+
+```yaml
+state_crs: 3424
+puma_year: 2019
+place_year: 2019
+```
+
+`place_year` is the Census place vintage used to give blocks an `in.city` value. It must be the vintage whose cells match ResStock's.
+
+### Running it
+
+Utility assignment runs as step 2b of `data/resstock/main.py` (see [Invocation and data flow](#invocation-and-data-flow)). To run it alone, reading the `_sb` metadata from S3 and writing the assignment to S3:
+
+```bash
+uv run python -m data.resstock.utility_assignment.assign_utility --state NJ
+```
+
+It needs `CENSUS_API_KEY` in the project `.env`. The first run uploads the two NJDEP snapshots to `s3://data.sb/gis/utility_boundaries/` and the NJ PUMA shapefile to `s3://data.sb/gis/pumas/state=NJ/`.
+
+### Tests
+
+`tests/test_cell_utility_assignment.py` covers the shared cell helpers: block tagging, weights with overlaps and gaps, the cut for a territory inside another, fallback levels, and the draw (reproducible, equal to one `RandomState.choice` per building, gas gated on the connection). `tests/test_assign_utility_nj.py` covers the NJDEP label maps against `utils/utility_codes.py` and an end-to-end run on synthetic geometry.
+
+### Output
+
+`metadata_utility/state=NJ/utility_assignment.parquet` — `bldg_id`, `sb.electric_utility`, `sb.gas_utility`.
+
+---
+
 ## Adding a new state
 
-There are two patterns: **GIS-based** (like NY — PUMA overlap + probabilistic sampling) and **rule-based** (like RI — deterministic assignment, no GIS). Follow the checklist for the appropriate pattern.
+There are two patterns: **GIS-based** (like NY — PUMA overlap + probabilistic sampling) and **rule-based** (like RI — deterministic assignment, no GIS). A new GIS-based state should draw by cell, as NJ does: copy `assign_utility_nj.py` and its `state_configs.yaml` entry instead of the PUMA-keyed NY template below. Follow the checklist for the appropriate pattern.
 
 Routing is fully dynamic: `assign_utility.py` reads the `module` from `state_configs.yaml`, imports it via `importlib`, and calls `mod.assign_utility(metadata, **kwargs)`. No `if state == "XX":` branches are needed — just a config entry and a module.
 

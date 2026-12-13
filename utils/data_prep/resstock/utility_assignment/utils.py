@@ -14,6 +14,10 @@ state-generic *fetch and cache* utilities for GIS data (PUMA shapefiles,
 national HIFLD utility boundaries).  State-specific modules (e.g.
 ``assign_utility_md.py``) import these and pass state-specific constants
 (state code, CRS, PUMA year, etc.).
+
+The last section keys the assignment on *cells* (PUMA, county and city)
+instead of PUMA alone.  The method is in
+``context/methods/data_prep/resstock/utility_assignment/``.
 """
 
 from __future__ import annotations
@@ -24,6 +28,7 @@ import os
 import subprocess
 import time
 import zipfile
+from collections.abc import Iterable
 from pathlib import Path
 from typing import cast
 
@@ -36,6 +41,7 @@ import yaml
 from cloudpathlib import S3Path
 from dotenv import load_dotenv
 from pygris import blocks as pygris_blocks
+from pygris import places as pygris_places
 from pygris import pumas as pygris_pumas
 
 from data.resstock.constants import CONFIG_PATH
@@ -1544,3 +1550,415 @@ def filter_hifld_for_state(
         flush=True,
     )
     return cast(gpd.GeoDataFrame, filtered)
+
+
+# ---------------------------------------------------------------------------
+# State-published territory layers (local cache → S3 → ArcGIS)
+# ---------------------------------------------------------------------------
+
+
+def load_arcgis_territories(
+    url: str,
+    filename: str,
+    cache_subdir: str,
+    cache_dir: Path | None = None,
+    upload: bool = True,
+) -> gpd.GeoDataFrame:
+    """Load one ArcGIS territory layer: local cache -> S3 -> fetch from source.
+
+    The first run fetches every feature from the layer's ``/query`` endpoint,
+    saves it as GeoParquet and copies that file to ``S3_GIS_DIR``. Later runs
+    read the saved copy, so the assignment does not change when the agency
+    edits its layer. Delete both copies to take a new snapshot.
+
+    Args:
+        url: ArcGIS REST ``.../query`` endpoint for the layer.
+        filename: Parquet filename, used locally and on S3.
+        cache_subdir: Directory under ``cache_dir`` for the local copy.
+        cache_dir: Local cache root (default: ``GIS_CACHE_DIR``).
+        upload: Whether to copy a freshly fetched file to S3.
+
+    Returns:
+        GeoDataFrame of every feature in the layer (CRS: EPSG:4326).
+    """
+    cache_dir = _resolve_writable_cache_dir(Path(cache_dir or GIS_CACHE_DIR))
+    local_pq = cache_dir / cache_subdir / filename
+    s3_uri = f"{S3_GIS_DIR.rstrip('/')}/{filename}"
+
+    if local_pq.exists():
+        print(f"  Re-using cached territories: {local_pq}", flush=True)
+        return gpd.read_parquet(str(local_pq))
+
+    local_pq.parent.mkdir(parents=True, exist_ok=True)
+    print(f"  Territories not cached locally; trying S3: {s3_uri}", flush=True)
+    rc = subprocess.run(["aws", "s3", "cp", s3_uri, str(local_pq)], check=False).returncode
+    if rc == 0 and local_pq.exists():
+        print(f"    Downloaded from S3 → {local_pq}", flush=True)
+        return gpd.read_parquet(str(local_pq))
+
+    print(f"  Not on S3; fetching from {url}", flush=True)
+    gdf = paginate_arcgis_geojson(url).to_crs(epsg=4326)
+    gdf.to_parquet(local_pq)
+    print(f"    Saved {len(gdf)} features → {local_pq}", flush=True)
+    if upload:
+        print(f"    Uploading → {s3_uri}", flush=True)
+        s3_cp(local_pq, s3_uri)
+    return gdf
+
+
+# ---------------------------------------------------------------------------
+# Cell-keyed assignment (PUMA, county, city)
+# ---------------------------------------------------------------------------
+#
+# A cell is one combination of ResStock's three location columns (in.puma,
+# in.county, in.city). Census blocks get the same three values, block weights
+# are summed by cell and utility, and each building draws its utility from its
+# cell's shares. See
+# context/methods/data_prep/resstock/utility_assignment/cell_based_building_assignment.md.
+
+CELL_COLS: tuple[str, ...] = ("puma", "county", "city")
+# Where a cell's probabilities come from, in order: the cell, then its PUMA and
+# county, then its PUMA.
+CELL_FALLBACK_LEVELS: tuple[tuple[str, ...], ...] = (("puma", "county", "city"), ("puma", "county"), ("puma",))
+CITY_OTHER_PLACE = "In another census Place"
+CITY_NO_PLACE = "Not in a census Place"
+# A territory with at least this share of its area inside another utility's
+# territory is a carve-out of it, and takes every block the two share.
+CONTAINED_TERRITORY_MIN_AREA_SHARE = 0.9
+
+
+def load_census_places(state: str, year: int) -> gpd.GeoDataFrame:
+    """Fetch Census place boundaries (incorporated places and CDPs) via pygris.
+
+    Returns:
+        GeoDataFrame with the place ``NAME`` and its polygon, in the TIGER CRS.
+    """
+    raw = cast(gpd.GeoDataFrame, pygris_places(state=state, year=year, cache=True))
+    return cast(gpd.GeoDataFrame, raw[["NAME", "geometry"]])
+
+
+def resstock_named_cities(cities: Iterable[str], state: str) -> list[str]:
+    """Place names that ResStock's ``in.city`` spells out for a state.
+
+    ``in.city`` holds ``"<ST>, <place name>"`` for the larger cities and one of
+    two catch-all values for every other building.
+    """
+    prefix = f"{state}, "
+    return sorted({c[len(prefix) :] for c in cities if c is not None and c.startswith(prefix)})
+
+
+def add_block_cells(
+    blocks: gpd.GeoDataFrame,
+    pumas: gpd.GeoDataFrame,
+    places: gpd.GeoDataFrame,
+    named_cities: list[str],
+    state: str,
+    state_crs: int,
+) -> gpd.GeoDataFrame:
+    """Give every census block the three cell values a ResStock building has.
+
+    - ``puma``: the PUMA that contains the block's internal point. A block
+      whose point is outside every PUMA polygon (cartographic boundaries stop
+      at the shoreline) takes the nearest PUMA.
+    - ``county``: characters 3-5 of the block GEOID.
+    - ``city``: ``"<ST>, <name>"`` when the block is in a place ResStock names,
+      ``"In another census Place"`` in any other place, and
+      ``"Not in a census Place"`` outside every place.
+
+    Args:
+        blocks: Block internal points with ``block_geoid`` and
+            ``housing_units`` (from :func:`load_census_blocks`).
+        pumas: PUMA polygons with ``PUMACE10``.
+        places: Census place polygons with ``NAME``, of the vintage ResStock
+            used.
+        named_cities: Place names from :func:`resstock_named_cities`.
+        state: 2-letter state code, as ``in.city`` writes it.
+        state_crs: EPSG code of a projected CRS for the state.
+
+    Returns:
+        ``blocks`` projected to ``state_crs`` with ``puma``, ``county`` and
+        ``city`` added.
+    """
+    place_names = places["NAME"].tolist()
+    missing = sorted(set(named_cities) - set(place_names))
+    if missing:
+        raise ValueError(
+            f"ResStock names cities that are not among the {state} Census places: {missing}. "
+            "Check the place vintage and how in.city spells them."
+        )
+    repeated = sorted(n for n in named_cities if place_names.count(n) > 1)
+    if repeated:
+        raise ValueError(f"More than one {state} Census place is named {repeated}; in.city cannot tell them apart.")
+
+    out = cast(gpd.GeoDataFrame, blocks.to_crs(epsg=state_crs).reset_index(drop=True))
+    points = cast(gpd.GeoDataFrame, out[["geometry"]])
+    pumas_proj = cast(gpd.GeoDataFrame, pumas[["PUMACE10", "geometry"]].to_crs(epsg=state_crs))
+    places_proj = cast(gpd.GeoDataFrame, places[["NAME", "geometry"]].to_crs(epsg=state_crs))
+
+    in_puma = gpd.sjoin(points, pumas_proj, how="left", predicate="within")
+    in_puma = in_puma[~in_puma.index.duplicated()]
+    puma = in_puma["PUMACE10"]
+    outside = puma.isna()
+    if outside.any():
+        nearest = gpd.sjoin_nearest(points[outside.to_numpy()], pumas_proj, how="left")
+        nearest = nearest[~nearest.index.duplicated()]
+        puma = puma.fillna(nearest["PUMACE10"])
+        homes = int(out.loc[outside.to_numpy(), "housing_units"].sum())
+        print(
+            f"    {int(outside.sum()):,} blocks ({homes:,} homes) are outside every PUMA polygon; "
+            "each took the nearest PUMA.",
+            flush=True,
+        )
+
+    in_place = gpd.sjoin(points, places_proj, how="left", predicate="within")
+    place = in_place[~in_place.index.duplicated()]["NAME"]
+    city = np.where(
+        place.isna(),
+        CITY_NO_PLACE,
+        np.where(place.isin(named_cities), f"{state}, " + place.fillna(""), CITY_OTHER_PLACE),
+    )
+
+    out["puma"] = puma.to_numpy()
+    out["county"] = out["block_geoid"].str.slice(2, 5)
+    out["city"] = city
+    return out
+
+
+def carve_out_contained_territories(
+    territories: gpd.GeoDataFrame,
+    min_area_share: float = CONTAINED_TERRITORY_MIN_AREA_SHARE,
+    label: str = "",
+) -> gpd.GeoDataFrame:
+    """Remove a territory from the territory that contains it.
+
+    A municipal utility is often drawn on top of the utility around it, whose
+    polygon has no hole for it. When at least ``min_area_share`` of one
+    territory's area lies inside another, the inner one is cut out of the
+    outer one, so every block they share goes to the inner utility. Two
+    territories that each lie that far inside the other are near copies, and
+    are left alone.
+
+    Args:
+        territories: One row per utility, with ``utility`` and a valid
+            geometry in a projected CRS.
+        min_area_share: Share of the inner territory's area that must lie
+            inside the outer one.
+        label: Name for the printed lines.
+
+    Returns:
+        ``territories`` with the outer geometries cut.
+    """
+    out = cast(gpd.GeoDataFrame, territories.reset_index(drop=True).copy())
+    shapes = out.geometry.tolist()
+    names = out["utility"].tolist()
+    left, right = out.sindex.query(out.geometry, predicate="intersects")
+    touching = {(int(i), int(k)) for i, k in zip(left, right, strict=True) if i != k}
+
+    def share_inside(inner: int, outer: int) -> float:
+        area = shapes[inner].area
+        return shapes[inner].intersection(shapes[outer]).area / area if area > 0 else 0.0
+
+    for inner, outer in sorted(touching):
+        share = share_inside(inner, outer)
+        if share < min_area_share or share_inside(outer, inner) >= min_area_share:
+            continue
+        out.loc[outer, "geometry"] = out.geometry[outer].difference(shapes[inner])
+        print(
+            f"    {label} territory {names[inner]} is {share:.0%} inside {names[outer]}: "
+            f"{names[inner]} takes every block they share.",
+            flush=True,
+        )
+    return out
+
+
+def calculate_cell_utility_weights(
+    blocks: gpd.GeoDataFrame,
+    utility_gdf: gpd.GeoDataFrame,
+    state_crs: int,
+    weight_col: str = "housing_units",
+    label: str = "",
+    contained_min_area_share: float | None = CONTAINED_TERRITORY_MIN_AREA_SHARE,
+) -> pl.DataFrame:
+    """Sum a block weight by cell and utility.
+
+    Each block goes whole, by its internal point, to every utility polygon
+    that contains the point. A territory that lies inside another is first
+    cut out of it (:func:`carve_out_contained_territories`). A block that is
+    still inside more than one utility splits its weight equally among them.
+    A block outside every polygon is left out, so a cell's probabilities come
+    from its covered blocks.
+
+    Args:
+        blocks: Block points with the cell columns (from
+            :func:`add_block_cells`) and ``weight_col``.
+        utility_gdf: Territory polygons with a ``utility`` column.
+        state_crs: EPSG code of a projected CRS for the state.
+        weight_col: ``housing_units`` for electric, ``gas_heated_homes`` for gas.
+        label: Name for the printed coverage lines.
+        contained_min_area_share: Threshold for the cut. ``None`` skips it,
+            so every overlap is split equally.
+
+    Returns:
+        DataFrame with the cell columns, ``utility`` and ``weight``, one row
+        per cell and utility with weight above zero.
+    """
+    territories = cast(gpd.GeoDataFrame, utility_gdf[["utility", "geometry"]].to_crs(epsg=state_crs))
+    territories["geometry"] = territories.geometry.make_valid()
+    territories = cast(gpd.GeoDataFrame, territories.dissolve("utility").reset_index())
+    if contained_min_area_share is not None:
+        territories = carve_out_contained_territories(territories, contained_min_area_share, label)
+    blocks_proj = cast(gpd.GeoDataFrame, blocks[["block_geoid", *CELL_COLS, weight_col, "geometry"]]).to_crs(
+        epsg=state_crs
+    )
+
+    joined = gpd.sjoin(blocks_proj, territories, how="inner", predicate="within")
+    block_utilities = (
+        pl.from_pandas(joined[["block_geoid", *CELL_COLS, "utility", weight_col]])
+        .unique(["block_geoid", "utility"])
+        .with_columns(pl.len().over("block_geoid").alias("n_utilities"))
+        .with_columns((pl.col(weight_col) / pl.col("n_utilities")).alias("weight"))
+    )
+
+    total = float(blocks_proj[weight_col].sum())
+    covered = float(block_utilities["weight"].sum())
+    shared = float(block_utilities.filter(pl.col("n_utilities") > 1)["weight"].sum())
+    if total > 0:
+        print(
+            f"    {label} {weight_col}: {total:,.0f} in all | outside every polygon {total - covered:,.0f} "
+            f"({(total - covered) / total:.2%}, left out) | inside two or more polygons {shared:,.0f} "
+            f"({shared / total:.2%}, split equally)",
+            flush=True,
+        )
+
+    return (
+        block_utilities.group_by([*CELL_COLS, "utility"])
+        .agg(pl.col("weight").sum())
+        .filter(pl.col("weight") > 0)
+        .sort([*CELL_COLS, "utility"])
+    )
+
+
+def calculate_cell_utility_probabilities(weights: pl.DataFrame, cells: pl.DataFrame) -> pl.DataFrame:
+    """Turn cell-by-utility weights into probabilities for each building cell.
+
+    A cell takes its probabilities from the first level of
+    :data:`CELL_FALLBACK_LEVELS` that has any weight: the cell itself, its
+    PUMA and county, or its PUMA.
+
+    Args:
+        weights: Output of :func:`calculate_cell_utility_weights`.
+        cells: The cells that have buildings (the cell columns; duplicates
+            are dropped).
+
+    Returns:
+        DataFrame with the cell columns, ``utility``, ``probability`` (sums to
+        1 within a cell) and ``level`` (the columns the probabilities are
+        keyed on, joined by ``/``).
+
+    Raises:
+        ValueError: If a cell has no weight even at PUMA level.
+    """
+    remaining = cells.select(CELL_COLS).unique()
+    found: list[pl.DataFrame] = []
+    for keys in CELL_FALLBACK_LEVELS:
+        level_weights = weights.group_by([*keys, "utility"]).agg(pl.col("weight").sum()).filter(pl.col("weight") > 0)
+        matched = remaining.join(level_weights, on=list(keys), how="inner")
+        found.append(matched.select(*CELL_COLS, "utility", "weight", pl.lit("/".join(keys)).alias("level")))
+        remaining = remaining.join(level_weights.select(keys).unique(), on=list(keys), how="anti")
+    if remaining.height:
+        raise ValueError(
+            "These cells have buildings but no territory weight, even in the whole PUMA "
+            f"(borrowing from a neighboring PUMA is not implemented): {remaining.sort(CELL_COLS).rows()}"
+        )
+    return (
+        pl.concat(found)
+        .with_columns((pl.col("weight") / pl.col("weight").sum().over(CELL_COLS)).alias("probability"))
+        .drop("weight")
+        .sort([*CELL_COLS, "utility"])
+    )
+
+
+def sample_utility_per_cell(
+    bldgs: pl.DataFrame,
+    cell_probs: pl.DataFrame,
+    utility_col_name: str,
+    only_with_gas_connection: bool = False,
+    seed: int = 42,
+) -> pl.DataFrame:
+    """Draw one utility per building from its cell's probabilities.
+
+    Buildings are drawn in ``bldg_id`` order from one
+    ``numpy.random.RandomState(seed)`` stream, so a rerun gives the same
+    assignment.
+
+    Args:
+        bldgs: ``bldg_id``, the cell columns and ``has_natgas_connection``.
+        cell_probs: Output of :func:`calculate_cell_utility_probabilities`.
+        utility_col_name: Name for the output utility column.
+        only_with_gas_connection: Draw only for buildings with a gas
+            connection. The others get null and use no random number.
+        seed: Random seed.
+
+    Returns:
+        DataFrame with ``bldg_id`` and ``utility_col_name``, sorted by
+        ``bldg_id``.
+    """
+    utilities = sorted(cell_probs["utility"].unique().to_list())
+    position = {u: i for i, u in enumerate(utilities)}
+    cell_p: dict[tuple, np.ndarray] = {}
+    for *cell, utility, probability in cell_probs.select(*CELL_COLS, "utility", "probability").iter_rows():
+        cell_p.setdefault(tuple(cell), np.zeros(len(utilities)))[position[utility]] = probability
+
+    rng = np.random.RandomState(seed)
+    drawn: list[str | None] = []
+    ordered = bldgs.sort("bldg_id")
+    for *cell, has_gas in ordered.select(*CELL_COLS, "has_natgas_connection").iter_rows():
+        if only_with_gas_connection and not has_gas:
+            drawn.append(None)
+            continue
+        p = cell_p.get(tuple(cell))
+        if p is None:
+            raise ValueError(f"No probabilities for cell {tuple(cell)}.")
+        drawn.append(str(rng.choice(utilities, p=p / p.sum())))
+    return ordered.select("bldg_id").with_columns(pl.Series(utility_col_name, drawn, dtype=pl.String))
+
+
+def print_cell_assignment_summary(
+    bldgs: pl.DataFrame,
+    cell_probs: pl.DataFrame,
+    assigned: pl.DataFrame,
+    utility_col_name: str,
+    only_with_gas_connection: bool = False,
+) -> None:
+    """Print the fallback level buildings were drawn at, and expected vs drawn counts.
+
+    Expected buildings for a utility is the sum of its probability over the
+    buildings that were drawn. The draw lands near that number, not on it.
+    """
+    eligible = bldgs.filter(pl.col("has_natgas_connection")) if only_with_gas_connection else bldgs
+    levels = (
+        eligible.join(cell_probs.select(*CELL_COLS, "level").unique(), on=list(CELL_COLS), how="left")
+        .group_by("level")
+        .len("buildings")
+    )
+    by_level = {row["level"]: row["buildings"] for row in levels.iter_rows(named=True)}
+    expected = (
+        eligible.join(cell_probs, on=list(CELL_COLS), how="inner")
+        .group_by("utility")
+        .agg(pl.col("probability").sum().alias("expected"))
+    )
+    got = (
+        assigned.filter(pl.col(utility_col_name).is_not_null())
+        .group_by(pl.col(utility_col_name).alias("utility"))
+        .len("drawn")
+    )
+    table = expected.join(got, on="utility", how="full", coalesce=True).fill_null(0).sort("expected", descending=True)
+    n = eligible.height
+    print(f"\n{utility_col_name}: {n:,} buildings drawn. By level: {by_level}", flush=True)
+    print(f"  {'utility':<24} {'expected':>10} {'drawn':>8} {'expected %':>11} {'drawn %':>9}", flush=True)
+    for row in table.iter_rows(named=True):
+        print(
+            f"  {row['utility']:<24} {row['expected']:>10.1f} {row['drawn']:>8,} "
+            f"{row['expected'] / n:>11.2%} {row['drawn'] / n:>9.2%}",
+            flush=True,
+        )

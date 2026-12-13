@@ -27,6 +27,6 @@ A state with one electric and one gas utility needs none of this: every building
 
 ## Code
 
-The state wrappers in `data/resstock/utility_assignment/` predate cells and draw from one set of probabilities per PUMA. How each one works is in `context/code/data/utility_assignment_resstock.md`. Which source and weight a project chose for its state belongs in that project's decision file. Each method file here lists the shared helpers it uses and what they need to support cells.
+The state wrappers are in `data/resstock/utility_assignment/`. New Jersey's draws by cell. The older wrappers draw from one set of probabilities per PUMA. How each one works is in `context/code/data/utility_assignment_resstock.md`. Which source and weight a project chose for its state belongs in that project's decision file. Each method file here lists the shared helpers it uses.
 
 Figures are in `img/` and use New Jersey as the example.
