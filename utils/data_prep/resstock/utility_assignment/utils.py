@@ -1044,33 +1044,27 @@ S3_GIS_DIR: str = _CONFIG["paths"]["s3_gis_dir"]
 S3_PUMAS_DIR: str = _CONFIG["paths"]["s3_pumas_dir"]
 GIS_CACHE_DIR: str = _CONFIG["paths"]["gis_cache_dir"]
 
-_USER_CACHE_DIR = Path.home() / ".cache" / "switchbox" / "gis"
 
+def _require_writable_dir(target: Path) -> None:
+    """Raise unless this user can create or write *target* in the shared GIS cache.
 
-def _resolve_writable_cache_dir(configured: Path, subdir: Path | str = "") -> Path:
-    """Return *configured* if this user can write to ``configured/subdir``, else a per-user fallback.
-
-    The GIS cache directory in config.yaml may live on a shared EBS volume
-    owned by a different user.  Rather than failing on ``mkdir``, we
-    transparently fall back to ``~/.cache/switchbox/gis`` so PUMA shapefiles
-    and utility CSVs are still cached across runs.
-
-    Pass *subdir* (the folder the caller is about to write into) when the
-    cache root is writable by everyone but its subfolders may not be: a
-    subfolder made by another user is theirs alone.  The check runs on the
-    nearest existing ancestor of ``configured/subdir``.
+    Every user reads GIS inputs from the one cache in config.yaml
+    (``gis_cache_dir``), so a run never writes a private copy somewhere else.
+    A folder another user made in the shared cache may not be writable by
+    the next user; this stops before the write with the fix in the message.
+    The check runs on the nearest existing ancestor of *target*.
     """
-    target = configured / subdir
     check = target
     while not check.exists():
         check = check.parent
     if os.access(check, os.W_OK):
-        return configured
-    print(
-        f"  NOTE: configured cache dir {target} is not writable; using {_USER_CACHE_DIR} instead.",
-        flush=True,
+        return
+    raise PermissionError(
+        f"Cannot write {target}: {check} is not writable by this user. Every user reads GIS inputs from the "
+        f"shared cache {GIS_CACHE_DIR}, so the file must go there. Give the switchbox group write access "
+        f"(sudo chgrp -R switchbox {check} && sudo chmod -R g+rwX {check}), log in again so your groups "
+        "refresh, then re-run."
     )
-    return _USER_CACHE_DIR
 
 
 # ---------------------------------------------------------------------------
@@ -1275,6 +1269,7 @@ def fetch_and_sync_pumas(
         f"  Fetching {state} PUMA boundaries via pygris (year={puma_year}) ...",
         flush=True,
     )
+    _require_writable_dir(puma_dir)
     pumas = cast(gpd.GeoDataFrame, pygris_pumas(state=state, year=puma_year, cb=True))
     puma_dir.mkdir(parents=True, exist_ok=True)
     pumas.to_file(local_shp)
@@ -1317,13 +1312,8 @@ def load_pumas(
         GeoDataFrame of PUMA boundaries (unprojected; caller reprojects to
         the desired CRS).
     """
-    puma_subdir = Path("pumas") / state
-    shp_name = f"{state.lower()}_pumas.shp"
-    if not (cache_dir / puma_subdir / shp_name).exists():
-        # Nothing to read in the configured cache, so the steps below write: pick a cache this user can write to.
-        cache_dir = _resolve_writable_cache_dir(cache_dir, puma_subdir)
-    puma_dir = cache_dir / puma_subdir
-    local_shp = puma_dir / shp_name
+    puma_dir = cache_dir / "pumas" / state
+    local_shp = puma_dir / f"{state.lower()}_pumas.shp"
 
     # 1. Local cache
     if local_shp.exists():
@@ -1335,6 +1325,7 @@ def load_pumas(
     # 2. S3
     s3_src = f"{S3_PUMAS_DIR.rstrip('/')}/state={state}/"
     print(f"  Local PUMA cache missing; trying S3: {s3_src}", flush=True)
+    _require_writable_dir(puma_dir)
     puma_dir.mkdir(parents=True, exist_ok=True)
     if _s3_sync(s3_src, str(puma_dir)) and local_shp.exists():
         print(f"    Downloaded from S3 → {local_shp}", flush=True)
@@ -1387,8 +1378,9 @@ def fetch_national_hifld(
     Returns:
         GeoDataFrame with all national features (CRS: EPSG:4326).
     """
-    cache_dir = _resolve_writable_cache_dir(Path(cache_dir or GIS_CACHE_DIR))
+    cache_dir = Path(cache_dir or GIS_CACHE_DIR)
     local_pq = _national_parquet_path(cache_dir, utility_type)
+    _require_writable_dir(local_pq.parent)
     local_pq.parent.mkdir(parents=True, exist_ok=True)
 
     if utility_type == "electric":
@@ -1464,7 +1456,7 @@ def load_national_hifld(
     Returns:
         GeoDataFrame of all national features (CRS: EPSG:4326).
     """
-    cache_dir = _resolve_writable_cache_dir(Path(cache_dir or GIS_CACHE_DIR))
+    cache_dir = Path(cache_dir or GIS_CACHE_DIR)
     local_pq = _national_parquet_path(cache_dir, utility_type)
 
     # 1. Local cache
@@ -1484,6 +1476,7 @@ def load_national_hifld(
         f"  National {utility_type} HIFLD not cached locally; trying S3: {s3_src}",
         flush=True,
     )
+    _require_writable_dir(local_pq.parent)
     local_pq.parent.mkdir(parents=True, exist_ok=True)
     dl_rc = subprocess.run(["aws", "s3", "cp", s3_src, str(local_pq)], check=False).returncode
     if dl_rc == 0 and local_pq.exists():
@@ -1591,7 +1584,7 @@ def load_arcgis_territories(
     Returns:
         GeoDataFrame of every feature in the layer (CRS: EPSG:4326).
     """
-    cache_dir = _resolve_writable_cache_dir(Path(cache_dir or GIS_CACHE_DIR))
+    cache_dir = Path(cache_dir or GIS_CACHE_DIR)
     local_pq = cache_dir / cache_subdir / filename
     s3_uri = f"{S3_GIS_DIR.rstrip('/')}/{filename}"
 
@@ -1599,6 +1592,7 @@ def load_arcgis_territories(
         print(f"  Re-using cached territories: {local_pq}", flush=True)
         return gpd.read_parquet(str(local_pq))
 
+    _require_writable_dir(local_pq.parent)
     local_pq.parent.mkdir(parents=True, exist_ok=True)
     print(f"  Territories not cached locally; trying S3: {s3_uri}", flush=True)
     rc = subprocess.run(["aws", "s3", "cp", s3_uri, str(local_pq)], check=False).returncode

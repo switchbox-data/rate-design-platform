@@ -1,8 +1,9 @@
-"""Tests for the local GIS cache fallback used by the utility-assignment loaders.
+"""Tests for the shared GIS cache used by the utility-assignment loaders.
 
-The shared cache root is writable by everyone, but a subfolder made by one user is not
-writable by the next.  Reads from such a subfolder must still work, and writes must go
-to the per-user cache instead of failing.
+Every user reads GIS inputs from the one cache in config.yaml.  A cached file in a
+folder this user cannot write to is still read from there; a file that has to be
+written into such a folder stops the run with an error instead of going to a
+private copy somewhere else.
 """
 
 from __future__ import annotations
@@ -35,13 +36,10 @@ def read_only_pumas_dir(tmp_path: Path):
     (pumas_dir / "ZZ").chmod(0o755)
 
 
-def test_resolver_checks_the_subfolder_it_is_given(read_only_pumas_dir: Path, tmp_path: Path, monkeypatch):
-    user_cache = tmp_path / "user_cache"
-    monkeypatch.setattr(ua, "_USER_CACHE_DIR", user_cache)
-
-    assert ua._resolve_writable_cache_dir(read_only_pumas_dir) == read_only_pumas_dir
-    assert ua._resolve_writable_cache_dir(read_only_pumas_dir, Path("pumas") / "YY") == user_cache
-    assert ua._resolve_writable_cache_dir(read_only_pumas_dir, "other") == read_only_pumas_dir
+def test_require_writable_dir_checks_the_nearest_existing_folder(read_only_pumas_dir: Path):
+    ua._require_writable_dir(read_only_pumas_dir / "njdep")
+    with pytest.raises(PermissionError, match="pumas"):
+        ua._require_writable_dir(read_only_pumas_dir / "pumas" / "YY")
 
 
 def test_load_pumas_reads_a_cached_file_from_a_read_only_folder(read_only_pumas_dir: Path, monkeypatch):
@@ -55,23 +53,14 @@ def test_load_pumas_reads_a_cached_file_from_a_read_only_folder(read_only_pumas_
     assert pumas["PUMACE10"].to_list() == ["00100"]
 
 
-def test_load_pumas_writes_to_the_user_cache_when_the_shared_folder_is_read_only(
-    read_only_pumas_dir: Path, tmp_path: Path, monkeypatch
-):
-    user_cache = tmp_path / "user_cache"
-    fetched_into: list[Path] = []
+def test_load_pumas_stops_when_the_shared_folder_is_read_only(read_only_pumas_dir: Path, monkeypatch):
+    def _no_download(*_args, **_kwargs):
+        raise AssertionError("nothing may be downloaded when it cannot be saved in the shared cache")
 
-    def _fetch(state: str, puma_year: int, cache_dir: Path) -> gpd.GeoDataFrame:
-        fetched_into.append(cache_dir)
-        return gpd.GeoDataFrame({"PUMACE10": ["00200"]}, geometry=[box(0, 0, 1, 1)], crs="EPSG:4326")
+    monkeypatch.setattr(ua, "_s3_sync", _no_download)
+    monkeypatch.setattr(ua, "fetch_and_sync_pumas", _no_download)
 
-    monkeypatch.setattr(ua, "_USER_CACHE_DIR", user_cache)
-    monkeypatch.setattr(ua, "_s3_sync", lambda *_args, **_kwargs: False)
-    monkeypatch.setattr(ua, "fetch_and_sync_pumas", _fetch)
+    with pytest.raises(PermissionError, match="shared cache"):
+        ua.load_pumas(state="YY", puma_year=2019, cache_dir=read_only_pumas_dir)
 
-    pumas = ua.load_pumas(state="YY", puma_year=2019, cache_dir=read_only_pumas_dir)
-
-    assert fetched_into == [user_cache]
-    assert (user_cache / "pumas" / "YY").is_dir()
     assert not (read_only_pumas_dir / "pumas" / "YY").exists()
-    assert pumas["PUMACE10"].to_list() == ["00200"]
