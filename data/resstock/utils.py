@@ -215,3 +215,32 @@ def select_puma_and_heating_fuel_metadata(metadata: pl.LazyFrame) -> pl.LazyFram
         pl.col("in.heating_fuel").alias("heating_fuel"),
         pl.col("has_natgas_connection"),
     )
+
+
+def select_cell_metadata(metadata: pl.LazyFrame) -> pl.LazyFrame:
+    """Select the cell columns (PUMA, county, city) from ResStock metadata.
+
+    Expects ``bldg_id``, ``in.puma``, ``in.county``, ``in.city`` and
+    ``has_natgas_connection`` (added by ``identify_natgas_connection``).
+
+    Returns a LazyFrame with five columns:
+
+    - ``bldg_id``
+    - ``puma`` — last 5 characters of ``in.puma`` (zero-padded Census PUMA ID)
+    - ``county`` — 3-digit county FIPS from the ``in.county`` GISJOIN
+      (``G3400010`` is state 34, county 001)
+    - ``city`` — ``in.city`` as ResStock writes it
+    - ``has_natgas_connection``
+    """
+    if "has_natgas_connection" not in metadata.collect_schema().names():
+        raise ValueError(
+            "Missing required column 'has_natgas_connection'. Run identify_natgas_connection first to add this column."
+        )
+
+    return metadata.select(
+        pl.col("bldg_id"),
+        pl.col("in.puma").str.slice(-5).alias("puma"),
+        pl.col("in.county").str.slice(4, 3).alias("county"),
+        pl.col("in.city").alias("city"),
+        pl.col("has_natgas_connection"),
+    )

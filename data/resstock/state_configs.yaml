@@ -108,5 +108,19 @@ NJ:
     - "1"
     - "2"
   add_vulnerability_columns: false
-  # No utility_assignment entry yet: NJ assignment is its own ticket. Until it
-  # lands, run the pipeline with --assign-utility False.
+  utility_assignment:
+    module: data.resstock.utility_assignment.assign_utility_nj
+    kwargs:
+      # NAD83 / New Jersey State Plane (feet); used to place census blocks in
+      # PUMAs, places and utility territories.
+      state_crs: 3424
+      # Census TIGER/Line PUMA shapefile vintage.  Must match the PUMA
+      # definitions ResStock uses (2010-def for res_2024_amy2018_2: all 73 NJ
+      # PUMAs match pygris year=2019).
+      puma_year: 2019
+      # Census TIGER/Line place vintage used to give each census block the
+      # in.city value a ResStock building would have.  With 2019 places every
+      # NJ cell that has buildings has census homes.
+      place_year: 2019
+      # NJ uses the NJDEP electric and gas territory polygons.  The layer URLs
+      # and the NJDEP label -> std_name maps are in assign_utility_nj.py.

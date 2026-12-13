@@ -568,6 +568,154 @@ UTILITIES: list[UtilityRecord] = [
         "eia176_operator_ids": ["17619865CT"],  # SOUTHERN CONNECTICUT GAS COMPANY
         "rate_acuity_utility_names": ["Southern Connecticut Gas"],
     },
+    # ── New Jersey ────────────────────────────────────────────────────────────
+    # Territories come from NJDEP polygons, not HIFLD, so no hifld_names. The
+    # NJDEP labels are mapped in data/resstock/utility_assignment/assign_utility_nj.py.
+    # EIA-176 operator ids were matched on 2018 residential customer counts:
+    # PUDL's EIA-176 tables carry no company names.
+    # Electric + gas IOU
+    {
+        "std_name": "pseg",
+        "state": "NJ",
+        "timezone": "America/New_York",
+        "fuels": ["electric", "gas"],
+        "display_name": "PSE&G",
+        "eia_utility_ids": [15477],  # Public Service Elec & Gas Co
+        "eia176_operator_ids": ["17611456NJ"],
+    },
+    # Electric IOUs
+    {
+        "std_name": "jcpl",
+        "state": "NJ",
+        "timezone": "America/New_York",
+        "fuels": ["electric"],
+        "display_name": "JCP&L",
+        "eia_utility_ids": [9726],  # Jersey Central Power & Lt Co
+    },
+    {
+        "std_name": "ace",
+        "state": "NJ",
+        "timezone": "America/New_York",
+        "fuels": ["electric"],
+        "display_name": "Atlantic City Electric",
+        "eia_utility_ids": [963],  # Atlantic City Electric Co
+    },
+    {
+        "std_name": "reco",
+        "state": "NJ",
+        "timezone": "America/New_York",
+        "fuels": ["electric"],
+        "display_name": "Rockland Electric",
+        "eia_utility_ids": [16213],  # Rockland Electric Co
+    },
+    # Electric cooperative
+    {
+        "std_name": "sussex_rec",
+        "state": "NJ",
+        "timezone": "America/New_York",
+        "fuels": ["electric"],
+        "display_name": "Sussex Rural Electric Cooperative",
+        "eia_utility_ids": [40299],  # Sussex Rural Electric Coop Inc
+    },
+    # Electric municipals. The six smallest are missing from EIA-861 for 2012-2018
+    # (Milltown and Seaside Heights from 2012 on), so they have no 2018 benchmark.
+    {
+        "std_name": "vineland_muni",
+        "state": "NJ",
+        "timezone": "America/New_York",
+        "fuels": ["electric"],
+        "display_name": "City of Vineland",
+        "eia_utility_ids": [19856],
+    },
+    {
+        "std_name": "butler_muni",
+        "state": "NJ",
+        "timezone": "America/New_York",
+        "fuels": ["electric"],
+        "display_name": "Borough of Butler",
+        "eia_utility_ids": [2650],
+    },
+    {
+        "std_name": "madison_muni",
+        "state": "NJ",
+        "timezone": "America/New_York",
+        "fuels": ["electric"],
+        "display_name": "Borough of Madison",
+        "eia_utility_ids": [11476],
+    },
+    {
+        "std_name": "milltown_muni",
+        "state": "NJ",
+        "timezone": "America/New_York",
+        "fuels": ["electric"],
+        "display_name": "Borough of Milltown",
+        "eia_utility_ids": [12608],
+    },
+    {
+        "std_name": "park_ridge_muni",
+        "state": "NJ",
+        "timezone": "America/New_York",
+        "fuels": ["electric"],
+        "display_name": "Borough of Park Ridge",
+        "eia_utility_ids": [14472],
+    },
+    {
+        "std_name": "pemberton_muni",
+        "state": "NJ",
+        "timezone": "America/New_York",
+        "fuels": ["electric"],
+        "display_name": "Borough of Pemberton",
+        "eia_utility_ids": [14648],
+    },
+    {
+        "std_name": "south_river_muni",
+        "state": "NJ",
+        "timezone": "America/New_York",
+        "fuels": ["electric"],
+        "display_name": "Borough of South River",
+        "eia_utility_ids": [17571],
+    },
+    {
+        "std_name": "lavallette_muni",
+        "state": "NJ",
+        "timezone": "America/New_York",
+        "fuels": ["electric"],
+        "display_name": "Borough of Lavallette",
+        "eia_utility_ids": [10776],
+    },
+    {
+        "std_name": "seaside_heights_muni",
+        "state": "NJ",
+        "timezone": "America/New_York",
+        "fuels": ["electric"],
+        "display_name": "Borough of Seaside Heights",
+        "eia_utility_ids": [16864],
+    },
+    # Gas-only utilities
+    {
+        "std_name": "njng",
+        "state": "NJ",
+        "timezone": "America/New_York",
+        "fuels": ["gas"],
+        "display_name": "New Jersey Natural Gas",
+        "eia176_operator_ids": ["17610087NJ"],
+    },
+    {
+        "std_name": "sjg",
+        "state": "NJ",
+        "timezone": "America/New_York",
+        "fuels": ["gas"],
+        "display_name": "South Jersey Gas",
+        "eia176_operator_ids": ["17612684NJ"],
+    },
+    {
+        "std_name": "etg",
+        "state": "NJ",
+        "timezone": "America/New_York",
+        "fuels": ["gas"],
+        "display_name": "Elizabethtown Gas",
+        "eia176_operator_ids": ["17672173NJ"],
+    },
     # ── Rhode Island ──────────────────────────────────────────────────────────
     {
         "std_name": "rie",
