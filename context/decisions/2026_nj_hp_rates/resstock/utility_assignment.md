@@ -17,7 +17,7 @@ How the 2026 New Jersey heat pump rates project gives every ResStock building an
 | Draw                          | One per building in `bldg_id` order, seed 42. Gas only for buildings with `has_natgas_connection`                                          |
 | ResStock release              | `res_2024_amy2018_2_sb`, upgrade 00 metadata                                                                                               |
 | Code                          | `data/resstock/utility_assignment/assign_utility_nj.py`; config under `NJ` in `data/resstock/state_configs.yaml`                           |
-| Output                        | `s3://data.sb/nrel/resstock/res_2024_amy2018_2_sb/metadata_utility/state=NJ/utility_assignment.parquet`. **Not written yet** (see below)   |
+| Output                        | `s3://data.sb/nrel/resstock/res_2024_amy2018_2_sb/metadata_utility/state=NJ/utility_assignment.parquet`. Written 2026-12-13 (see below)    |
 
 ## Territory source: NJDEP polygons
 
@@ -182,4 +182,4 @@ uv run python -m data.resstock.utility_assignment.assign_utility --state NJ
 
 Both need `CENSUS_API_KEY` in the project `.env` for the ACS gas-heated homes.
 
-The S3 output has not been written. The results above come from running `assign_utility_nj()` on the same inputs and writing to a local scratch file. Three things land on S3 the first time the pipeline runs for NJ: the two NJDEP snapshots, the NJ PUMA shapefile under `s3://data.sb/gis/pumas/state=NJ/`, and the assignment itself.
+The assignment was written on 2026-12-13 (manifest run `20261213T214926Z-5ba86acf`) by running step 2b alone on the `_sb` release built on 2026-12-10. The file is on S3 at the path in the Decision table and on EBS at `/ebs/data/nrel/resstock/res_2024_amy2018_2_sb/metadata_utility/state=NJ/utility_assignment.parquet`, and the two copies are identical. The building counts in the Result section are the counts in that file. The same run put the two NJDEP snapshots in `s3://data.sb/gis/utility_boundaries/` and the NJ PUMA shapefile in `s3://data.sb/gis/pumas/state=NJ/`. The pipeline's real-world checks on the release with the assignment in place give 63 ok, 2 warnings and 14 skipped. Neither warning concerns the assignment (statewide propane share and 2010+ year-built share against ACS), and every per-utility electric and gas check passes. Twelve of the skipped checks are the six small municipals with no 2018 EIA-861 row.

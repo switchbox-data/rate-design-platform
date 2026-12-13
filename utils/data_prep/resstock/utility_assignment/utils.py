@@ -1047,21 +1047,27 @@ GIS_CACHE_DIR: str = _CONFIG["paths"]["gis_cache_dir"]
 _USER_CACHE_DIR = Path.home() / ".cache" / "switchbox" / "gis"
 
 
-def _resolve_writable_cache_dir(configured: Path) -> Path:
-    """Return *configured* if it (or an ancestor) is writable, else a per-user fallback.
+def _resolve_writable_cache_dir(configured: Path, subdir: Path | str = "") -> Path:
+    """Return *configured* if this user can write to ``configured/subdir``, else a per-user fallback.
 
     The GIS cache directory in config.yaml may live on a shared EBS volume
     owned by a different user.  Rather than failing on ``mkdir``, we
     transparently fall back to ``~/.cache/switchbox/gis`` so PUMA shapefiles
     and utility CSVs are still cached across runs.
+
+    Pass *subdir* (the folder the caller is about to write into) when the
+    cache root is writable by everyone but its subfolders may not be: a
+    subfolder made by another user is theirs alone.  The check runs on the
+    nearest existing ancestor of ``configured/subdir``.
     """
-    check = configured
+    target = configured / subdir
+    check = target
     while not check.exists():
         check = check.parent
     if os.access(check, os.W_OK):
         return configured
     print(
-        f"  NOTE: configured cache dir {configured} is not writable; using {_USER_CACHE_DIR} instead.",
+        f"  NOTE: configured cache dir {target} is not writable; using {_USER_CACHE_DIR} instead.",
         flush=True,
     )
     return _USER_CACHE_DIR
@@ -1311,9 +1317,13 @@ def load_pumas(
         GeoDataFrame of PUMA boundaries (unprojected; caller reprojects to
         the desired CRS).
     """
-    cache_dir = _resolve_writable_cache_dir(cache_dir)
-    puma_dir = cache_dir / "pumas" / state
-    local_shp = puma_dir / f"{state.lower()}_pumas.shp"
+    puma_subdir = Path("pumas") / state
+    shp_name = f"{state.lower()}_pumas.shp"
+    if not (cache_dir / puma_subdir / shp_name).exists():
+        # Nothing to read in the configured cache, so the steps below write: pick a cache this user can write to.
+        cache_dir = _resolve_writable_cache_dir(cache_dir, puma_subdir)
+    puma_dir = cache_dir / puma_subdir
+    local_shp = puma_dir / shp_name
 
     # 1. Local cache
     if local_shp.exists():
