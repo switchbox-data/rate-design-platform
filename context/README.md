@@ -100,6 +100,18 @@ Allocation formulas and the state files that choose their inputs. The catalog is
 | dist_mc_definition_choice.md              | Which long-run marginal-cost definition each state uses for distribution.                                                                                                                                                                                                                   |
 | capacity_market_comparison_nyiso_isone.md | NYISO ICAP compared with the ISO-NE forward capacity market.                                                                                                                                                                                                                                |
 
+### methods/data_prep/resstock/utility_assignment/
+
+How ResStock buildings get an electric and a gas utility. State-neutral; a project's choices go in `decisions/`. The catalog is [methods/data_prep/resstock/utility_assignment/README.md](methods/data_prep/resstock/utility_assignment/README.md). Open that, then the one file it names.
+
+| File                                          | Purpose                                                                                                                                                                                                                                                              |
+| --------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| README.md                                     | Catalog of the files in this directory and which probability method fits which territory data. Open this first.                                                                                                                                                      |
+| cell_based_building_assignment.md             | The part that is the same in every state: cells (`in.puma`, `in.county`, `in.city`), the cell-by-utility probability table, one draw per building, fallbacks, the customer-count check, limits.                                                                      |
+| cell_probabilities_from_territory_polygons.md | Deriving the probability table from territory polygons and census blocks: land-area, housing-unit and gas-heated-home weights; blocks outside every polygon; checking polygons against a town list.                                                                  |
+| cell_probabilities_from_town_list.md          | Deriving the probability table from a list of the utilities in each town: rules for shared towns; utilities and towns the list leaves out. Not implemented in code.                                                                                                  |
+| cell_probabilities_from_hifld_polygons.md     | Last-resort fallback: the national HIFLD polygons. What HIFLD changes in the polygon method (filter by utility name, merge duplicate features, decide each overlap), where it ranks against state polygons and a town list, and its measured accuracy in New Jersey. |
+
 ### methods/ (root)
 
 ResStock load-curve methodology: infiltration correction, MF adjustment, non-HP approximation. Customer count reweighting is in `utils/pre/rev_requirement/README.md`.
