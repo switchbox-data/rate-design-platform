@@ -77,7 +77,7 @@ Login sets up the editor so both work the same way. Each setting is added only i
   - `chat.disableAIFeatures = true` hides the GitHub Copilot chat view that appears after signing in to GitHub (in Positron, the MCP server keeps working).
   - `github.copilot.enable = {"*": false}`: Copilot's completions would compete with Continue's, and our GitHub plan has no Copilot seats.
   - Positron only: `remoteSSH.transport = native` (Positron's built-in SSH client cannot run our SSM `ProxyCommand`) and `ai.enabled` / `ai.mcp.enabled = true` (Positron's built-in MCP server, see below).
-- **On the server**: extensions from the lists that are not installed yet get installed (the defaultExtensions setting only applies when a new server starts), retired ones are uninstalled, the `claude` CLI is installed and the server's Playwright MCP registered with it (see below), and `~/.continue/config.yaml` is written if absent. Positron only: the terminal defaults to zsh (Positron defaults to bash), and the MCP server and `~/.claude/CLAUDE.md` are set up. Reload the editor window if extensions changed while it was open.
+- **On the server**: extensions from the lists that are not installed yet get installed (the defaultExtensions setting only applies when a new server starts), retired ones are uninstalled, the `claude` CLI is installed and the server's Playwright MCP registered with it (see below), and `~/.continue/config.yaml` is written if absent. Positron only: the terminal defaults to zsh (Positron defaults to bash), and the MCP server is registered. In either editor, Claude Code's configuration is installed from the `claude-config` repo (see below). Reload the editor window if extensions changed while it was open.
 
 Extensions come from three files. `editor-extensions.txt` is what everyone gets in either editor. `vscode-extensions.txt` adds, for VS Code only, what Positron ships built in (Python, Pyrefly, Jupyter, Quarto, Ruff, R, Air and GitHub Pull Requests) plus a Parquet viewer. `positron-extensions.txt` is for Positron only; it retires that Parquet viewer, which clashes with Positron's own data viewer. Pyrefly is the Python language server in both editors; VS Code's default, Pylance (which cannot run in Positron), is retired so it does not complain that Pyrefly switched it off. To take an extension away from people who already have it, keep it in the file with a leading `-` (e.g. `-hashicorp.terraform`): login then drops it from the defaultExtensions setting and uninstalls it from the server. `ty` is left out on purpose: it would overlap Pyrefly, and the pre-commit hooks run `ty` anyway.
 
@@ -88,21 +88,24 @@ Positron 2026.10+ has an experimental built-in [MCP server](https://positron.pos
 1. `ai.enabled` and `ai.mcp.enabled` are turned on (Positron starts the server only when both are on).
 2. The `claude` CLI is installed to `~/.local/bin` (Positron's own registration step shells out to it).
 3. The server is registered once at **user scope** (`claude mcp add --scope user positron -- /bin/sh <launcher>`). Positron's own auto-registration is per directory (the workspace's first folder), so it would not be visible to Claude Code started from `reports2` or the inbox. The launcher lives at a stable path and picks the right Positron workspace from Claude Code's working directory, so it survives Positron upgrades.
-4. `~/.claude/CLAUDE.md` tells Claude Code to prefer the Positron tools. Repo conventions are not duplicated there: each repo's `CLAUDE.md` is a symlink to its `AGENTS.md` (as in `reports2`), which Claude Code loads on its own.
+4. `~/.claude/CLAUDE.md` imports `instructions/positron.md` from the `claude-config` repo (see below), which tells Claude Code to prefer the Positron tools. Repo conventions are not duplicated there: each repo's `CLAUDE.md` is a symlink to its `AGENTS.md` (as in `reports2`), which Claude Code loads on its own.
 
 The one manual step per user: open the Claude Code sidebar in Positron and sign in with your Claude account. The agent can run code in your live console, so keep Claude Code's tool permission prompts on for `mcp__positron__execute_code` and `evaluate_code`.
 
-#### Claude Code output style ("Clear reasoning")
+#### Claude Code configuration (`claude-config`)
 
-Recent Claude models tend to answer in compressed, jargon-heavy prose. Login sets up a team [output style](https://code.claude.com/docs/en/output-styles), "Clear reasoning", in either editor. An output style is a set of instructions Claude Code sends with every request in the main conversation (not to subagents). This one asks for plain words, defined jargon, arguments written out step by step, and examples or diagrams where prose alone isn't enough. Its rules for documents written for other people defer to the `writing` skill in `reports2`.
+Claude Code's configuration lives in the private [`switchbox-data/claude-config`](https://github.com/switchbox-data/claude-config) repo, not on this server and not in this repo. It holds:
 
-The style and each person's "About me" (what you know well and what you don't, so Claude knows what to explain) live in the private [`switchbox-data/claude-config`](https://github.com/switchbox-data/claude-config) repo, not on this server. So a rebuilt server, even one with a new EBS volume, gets them back on the first login. On every login, `ensure-workspace.sh`:
+- the team's "Clear reasoning" [output style](https://code.claude.com/docs/en/output-styles): instructions Claude Code sends with every request in the main conversation (not to subagents), asking for plain words, defined jargon, arguments written out step by step, and examples or diagrams where prose alone isn't enough. Its rules for documents written for other people defer to the `writing` skill in `reports2`.
+- team instructions that go in everyone's `~/.claude/CLAUDE.md`, such as the Positron conventions.
+- each person's "About me": what you know well and what you don't, so Claude knows what to explain.
+- `install.py`, which puts all of that in place. It works on any machine; the repo's README says how to run it on a laptop.
 
-- Clones `claude-config` to `~/claude-config`, or pulls it. It's private, so the clone needs your GitHub login; on a brand-new server, run `gh auth login` first.
-- Links `~/.claude/output-styles/clear-reasoning.md` to the style file in the clone, and sets `"outputStyle": "Clear reasoning"` in `~/.claude/settings.json` only if you haven't set `outputStyle` yourself. To turn it off, set it to `"default"`, or run `/output-style default` in a project.
-- Imports `~/claude-config/about/<name>.md` into `~/.claude/CLAUDE.md` through its own marked block, where `<name>` is your username without `_switch_box`. Until that file exists, login prints a tip. The quickest way to write it is to ask Claude to interview you, then commit and push it to `claude-config`.
+On every login, `ensure-workspace.sh` clones `claude-config` to `~/claude-config` (or pulls it) and runs `install.py --name <your username without _switch_box>`. Because nothing lives only on this server, a rebuilt server, even one with a new EBS volume, gets it all back on the first login. The repo is private, so the clone needs your GitHub login: on a brand-new server, run `gh auth login` first.
 
-To change the style or your About me, edit the file in `~/claude-config` and push.
+`install.py` never overrides an `outputStyle` you've set (to turn the style off, set it to `"default"`) and keeps any text in `~/.claude/CLAUDE.md` outside its marked block. To change the style, the team instructions or your About me, edit the file in `~/claude-config` and push.
+
+What stays here is what depends on this server: installing the `claude` CLI and registering the Positron and Playwright MCP servers.
 
 #### Browser automation (Playwright MCP)
 
