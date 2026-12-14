@@ -92,6 +92,14 @@ Positron 2026.10+ has an experimental built-in [MCP server](https://positron.pos
 
 The one manual step per user: open the Claude Code sidebar in Positron and sign in with your Claude account. The agent can run code in your live console, so keep Claude Code's tool permission prompts on for `mcp__positron__execute_code` and `evaluate_code`.
 
+#### Claude Code output style ("Clear reasoning")
+
+Recent Claude models tend to answer in compressed, jargon-heavy prose. Login installs a team [output style](https://code.claude.com/docs/en/output-styles), `infra/claude/clear-reasoning.md`, in either editor. An output style is a set of instructions Claude Code sends with every request in the main conversation (not to subagents). This one asks for plain words, defined jargon, arguments written out step by step, and examples or diagrams where prose alone isn't enough. Its rules for documents written for other people defer to the `writing` skill in `reports2`.
+
+- `dev-login.sh` sends the file to the server as base64, and `ensure-workspace.sh` writes it to `~/.claude/output-styles/clear-reasoning.md` on every login. Edit the copy in this repo, not the installed one.
+- Login sets `"outputStyle": "Clear reasoning"` in `~/.claude/settings.json` only if you haven't set `outputStyle` yourself. To turn it off, set it to `"default"`, or run `/output-style default` in a project.
+- The style tells Claude to read an `# About me` section in your own `~/.claude/CLAUDE.md`, which says what you know well and what you don't, so it knows what to explain. Put it outside the `switchbox` markers, which login rewrites. Login prints a tip until you have one; the quickest way to write it is to ask Claude to interview you.
+
 #### Browser automation (Playwright MCP)
 
 Claude Code on the server can drive a headless Google Chrome through the [Playwright MCP server](https://github.com/microsoft/playwright-mcp): open pages, click, fill forms, run JavaScript, and take screenshots it can see. The Claude in Chrome extension cannot do this here, because it drives the Chrome on your laptop, which Claude Code on the server cannot reach.

@@ -8,6 +8,7 @@ test touches the network or the real home directory.
 
 from __future__ import annotations
 
+import base64
 import http.server
 import json
 import os
@@ -490,6 +491,76 @@ def test_positron_mode_refreshes_the_managed_claude_md_block(
     assert text.startswith("# Mine\n")
     assert text.rstrip().endswith("# Also mine")
     assert text.count("<!-- switchbox:start") == 1
+
+
+OUTPUT_STYLE_FILE = INFRA / "claude" / "clear-reasoning.md"
+
+
+def style_env(text: str | None = None) -> dict[str, str]:
+    """The env var dev-login.sh passes: the style file, base64-encoded."""
+    raw = OUTPUT_STYLE_FILE.read_bytes() if text is None else text.encode()
+    return {"CLAUDE_OUTPUT_STYLE_B64": base64.b64encode(raw).decode()}
+
+
+def test_output_style_file_names_the_style_the_script_turns_on() -> None:
+    text = OUTPUT_STYLE_FILE.read_text()
+    assert text.startswith("---\nname: Clear reasoning\n")
+    assert "keep-coding-instructions: true" in text.split("---")[1]
+
+
+@pytest.mark.parametrize("editor", ["vscode", "positron"])
+def test_output_style_is_installed_and_turned_on(home: Path, remotes: Path, fake_bin: Path, editor: str) -> None:
+    env = {"PATH": f"{fake_bin}:{os.environ['PATH']}", **style_env()}
+    result = run_ensure(home, remotes, editor, env)
+    assert result.returncode == 0, result.stderr
+
+    installed = home / ".claude/output-styles/clear-reasoning.md"
+    assert installed.read_text() == OUTPUT_STYLE_FILE.read_text()
+    settings = json.loads((home / ".claude/settings.json").read_text())
+    assert settings["outputStyle"] == "Clear reasoning"
+    assert "Tip: ask Claude to interview you" in result.stdout
+
+
+def test_output_style_is_refreshed_but_the_users_choice_is_kept(home: Path, remotes: Path) -> None:
+    claude = home / ".claude"
+    (claude / "output-styles").mkdir(parents=True)
+    (claude / "output-styles/clear-reasoning.md").write_text("stale")
+    (claude / "settings.json").write_text('{"model": "opus", "outputStyle": "default"}')
+
+    run_ensure(home, remotes, "vscode", style_env())
+    second = run_ensure(home, remotes, "vscode", style_env())
+
+    assert (claude / "output-styles/clear-reasoning.md").read_text() == OUTPUT_STYLE_FILE.read_text()
+    assert json.loads((claude / "settings.json").read_text()) == {"model": "opus", "outputStyle": "default"}
+    assert "Updated the Claude Code output style" not in second.stdout
+
+
+def test_output_style_leaves_unparseable_settings_alone(home: Path, remotes: Path) -> None:
+    settings = home / ".claude/settings.json"
+    settings.parent.mkdir()
+    settings.write_text('{"model": "opus",}')
+
+    result = run_ensure(home, remotes, "vscode", style_env())
+
+    assert result.returncode == 0
+    assert settings.read_text() == '{"model": "opus",}'
+    assert "does not parse" in result.stdout
+    assert (home / ".claude/output-styles/clear-reasoning.md").exists()
+
+
+def test_output_style_is_skipped_without_the_file(home: Path, remotes: Path) -> None:
+    run_ensure(home, remotes, "vscode")
+    assert not (home / ".claude").exists()
+
+
+def test_about_me_tip_is_shown_only_when_the_section_is_missing(home: Path, remotes: Path) -> None:
+    claude_md = home / ".claude/CLAUDE.md"
+    claude_md.parent.mkdir()
+    claude_md.write_text("# Notes\n\n# About me\n\nI'm a data scientist.\n")
+
+    result = run_ensure(home, remotes, "vscode", style_env())
+
+    assert "Tip: ask Claude to interview you" not in result.stdout
 
 
 @pytest.fixture

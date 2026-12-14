@@ -655,10 +655,16 @@ echo ""
 # this works for new users and for users who already have some of the folders.
 OPEN_TARGET="$REPO_DIR"
 WORKSPACE_FILE="$USER_HOME/hp_rates.code-workspace"
+# The team's Claude Code output style travels with the script as base64, so its
+# text needs no shell quoting. `tr` drops the line wrapping GNU base64 adds.
+CLAUDE_OUTPUT_STYLE_B64=""
+if [ -f "$SCRIPT_DIR/claude/clear-reasoning.md" ]; then
+  CLAUDE_OUTPUT_STYLE_B64="$(base64 <"$SCRIPT_DIR/claude/clear-reasoning.md" | tr -d '\n')"
+fi
 if [ "$SSH_TEST_SUCCESS" = true ]; then
   echo "🗂️  Preparing workspace on the server..."
   if ssh -T rate-design-platform \
-    "WORKSPACE_EDITOR='$EDITOR_CHOICE' WORKSPACE_EXTENSIONS='$EXTENSION_IDS' WORKSPACE_RETIRED_EXTENSIONS='$RETIRED_EXTENSION_IDS' bash -s; test -f '$WORKSPACE_FILE'" \
+    "WORKSPACE_EDITOR='$EDITOR_CHOICE' WORKSPACE_EXTENSIONS='$EXTENSION_IDS' WORKSPACE_RETIRED_EXTENSIONS='$RETIRED_EXTENSION_IDS' CLAUDE_OUTPUT_STYLE_B64='$CLAUDE_OUTPUT_STYLE_B64' bash -s; test -f '$WORKSPACE_FILE'" \
     <"$SCRIPT_DIR/ensure-workspace.sh"; then
     OPEN_TARGET="$WORKSPACE_FILE"
   else

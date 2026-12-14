@@ -13,7 +13,9 @@
 #      uninstall retired ones
 #   5. install the `claude` CLI; (Positron) register Positron's MCP server with
 #      it, so Claude Code can see live Python/R sessions, and add a global
-#      CLAUDE.md; register the server's Playwright MCP (headless browser)
+#      CLAUDE.md; register the server's Playwright MCP (headless browser);
+#      install the team's "Clear reasoning" output style and turn it on unless
+#      the user picked another style
 #   6. point Continue (local Tab autocomplete) at the server's Ollama
 #
 # Inputs (environment):
@@ -22,6 +24,8 @@
 #   WORKSPACE_RETIRED_EXTENSIONS  space-separated extension IDs to uninstall
 #   WORKSPACE_GIT_BASE    git URL prefix; repos are <base>/<name>.git
 #   SWITCHBOX_SOURCES_DIR parent of the inbox dir (default ~/.cache/switchbox_sources)
+#   CLAUDE_OUTPUT_STYLE_B64  base64 of infra/claude/clear-reasoning.md; step
+#                         skipped when unset
 #   LOGIN_SHELL_OVERRIDE  test hook: pretend the login shell is this path
 #   OLLAMA_URL            test hook: Ollama API base (default http://127.0.0.1:11434)
 #   PLAYWRIGHT_MCP_LAUNCHER  test hook: launcher path (default
@@ -332,6 +336,53 @@ if new != text:
         f.write(new)
     os.replace(tmp, path)
     print("   Updated ~/.claude/CLAUDE.md (Positron conventions)")
+PY
+fi
+
+# Output style: how Claude Code talks to the user, in either editor. The file is
+# managed (rewritten whenever the repo's copy changes); whether it is on is the
+# user's call, so "outputStyle" is set only when the user has not set it.
+if [ -n "${CLAUDE_OUTPUT_STYLE_B64:-}" ]; then
+  CLAUDE_OUTPUT_STYLE_B64="$CLAUDE_OUTPUT_STYLE_B64" python3 - "$HOME/.claude" <<'PY' || say "⚠️  Could not install the Claude Code output style"
+import base64
+import json
+import os
+import sys
+
+claude_dir = sys.argv[1]
+style = base64.b64decode(os.environ["CLAUDE_OUTPUT_STYLE_B64"]).decode()
+style_path = os.path.join(claude_dir, "output-styles", "clear-reasoning.md")
+os.makedirs(os.path.dirname(style_path), exist_ok=True)
+old = open(style_path).read() if os.path.exists(style_path) else None
+if old != style:
+    tmp = style_path + ".tmp"
+    with open(tmp, "w") as f:
+        f.write(style)
+    os.replace(tmp, style_path)
+    print("   Updated the Claude Code output style (Clear reasoning)")
+
+settings_path = os.path.join(claude_dir, "settings.json")
+try:
+    data = json.load(open(settings_path)) if os.path.exists(settings_path) else {}
+except ValueError:
+    print("   ~/.claude/settings.json does not parse; output style not turned on")
+    data = None
+if isinstance(data, dict) and "outputStyle" not in data:
+    data["outputStyle"] = "Clear reasoning"
+    tmp = settings_path + ".tmp"
+    with open(tmp, "w") as f:
+        json.dump(data, f, indent=2)
+        f.write("\n")
+    os.replace(tmp, settings_path)
+    print('   Turned on the "Clear reasoning" output style (set "outputStyle" to "default" to turn it off)')
+
+claude_md = os.path.join(claude_dir, "CLAUDE.md")
+text = open(claude_md).read() if os.path.exists(claude_md) else ""
+if not any(line.strip() == "# About me" for line in text.splitlines()):
+    print(
+        "   Tip: ask Claude to interview you and write an '# About me' section in "
+        "~/.claude/CLAUDE.md (outside the switchbox markers), so it knows what to explain"
+    )
 PY
 fi
 
