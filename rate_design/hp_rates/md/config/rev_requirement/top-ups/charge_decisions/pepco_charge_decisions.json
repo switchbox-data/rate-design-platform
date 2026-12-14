@@ -279,9 +279,9 @@
     "season": null,
     "time_of_use": null,
     "source": "base_tariff",
-    "decision": "add_to_drr",
-    "master_charge": "Demand Resource Surcharge",
-    "master_type": "Program surcharge"
+    "decision": "exclude_eligibility",
+    "master_charge": "Demand Response",
+    "master_type": "Eligibility / optional"
   },
   "20264624": {
     "rate_name": "Regional Greenhouse Gas Initiative Rate Credit",
@@ -565,9 +565,9 @@
     "season": null,
     "time_of_use": null,
     "source": "base_tariff",
-    "decision": "add_to_drr",
-    "master_charge": "Grid Resiliency Charge",
-    "master_type": "Program surcharge"
+    "decision": "exclude_eligibility",
+    "master_charge": "Electric Reliability Initiative",
+    "master_type": "Eligibility / optional"
   },
   "20264893": {
     "rate_name": "Customer Charge",
@@ -681,7 +681,7 @@
     "season": null,
     "time_of_use": null,
     "source": "rider_resolved",
-    "decision": "exclude_expired",
+    "decision": "exclude_trueup",
     "master_charge": "Revenue Deferral Mechanism",
     "master_type": "Revenue true-up"
   },
@@ -713,7 +713,7 @@
     },
     "time_of_use": null,
     "source": "rider_resolved",
-    "decision": "exclude_expired",
+    "decision": "exclude_trueup",
     "master_charge": "Revenue Deferral Mechanism",
     "master_type": "Revenue true-up"
   },
@@ -745,7 +745,7 @@
     },
     "time_of_use": null,
     "source": "rider_resolved",
-    "decision": "exclude_expired",
+    "decision": "exclude_trueup",
     "master_charge": "Revenue Deferral Mechanism",
     "master_type": "Revenue true-up"
   },

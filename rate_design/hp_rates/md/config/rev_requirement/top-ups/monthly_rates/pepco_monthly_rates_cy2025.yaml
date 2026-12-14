@@ -20,21 +20,6 @@ add_to_drr:
         2025-10: 0.02101
         2025-11: 0.02101
         2025-12: 0.02101
-    demand_resource_surcharge:
-      charge_unit: $/kWh
-      monthly_rates:
-        2025-01: 0.0
-        2025-02: 0.0
-        2025-03: 0.0
-        2025-04: 0.0
-        2025-05: 0.0
-        2025-06: 0.0
-        2025-07: 0.0
-        2025-08: 0.0
-        2025-09: 0.0
-        2025-10: 0.0
-        2025-11: 0.0
-        2025-12: 0.0
     rggi_rate_credit_residential:
       charge_unit: $/month
       monthly_rates:
@@ -95,21 +80,6 @@ add_to_drr:
         2025-10: 0.01379
         2025-11: 0.01379
         2025-12: 0.01379
-    grid_resiliency_charge:
-      charge_unit: $/kWh
-      monthly_rates:
-        2025-01: 0.0
-        2025-02: 0.0
-        2025-03: 0.0
-        2025-04: 0.0
-        2025-05: 0.0
-        2025-06: 0.0
-        2025-07: 0.0
-        2025-08: 0.0
-        2025-09: 0.0
-        2025-10: 0.0
-        2025-11: 0.0
-        2025-12: 0.0
 add_to_srr:
   rate_structure: flat
   charges:
@@ -170,6 +140,8 @@ excluded:
     decision: exclude_tax
   transmission_charge_component_gross_receipts_tax:
     decision: exclude_tax
+  demand_resource_surcharge:
+    decision: exclude_eligibility
   procurement_cost_adjustment:
     decision: exclude_trueup
   administrative_credit:
@@ -182,6 +154,8 @@ excluded:
     decision: exclude_tax
   montgomery_county_surcharge:
     decision: exclude_tax
+  grid_resiliency_charge:
+    decision: exclude_eligibility
   customer_charge:
     decision: exclude_inactive
   energy_charge_summer:
@@ -189,10 +163,10 @@ excluded:
   energy_charge_winter:
     decision: exclude_inactive
   customer_charge_1:
-    decision: exclude_expired
+    decision: exclude_trueup
   energy_charge_summer_1:
-    decision: exclude_expired
+    decision: exclude_trueup
   energy_charge_winter_1:
-    decision: exclude_expired
+    decision: exclude_trueup
   multi_year_plan_adjustment:
     decision: exclude_trueup

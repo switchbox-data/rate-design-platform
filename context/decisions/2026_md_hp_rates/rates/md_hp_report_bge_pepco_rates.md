@@ -1,0 +1,98 @@
+# MD HP report: BGE and Pepco rate inputs (DRAFT)
+
+Rate inputs for the 2026 Maryland heat pump report for legislators, which compares BGE and Pepco. This is a parallel track to the BGE rate-case analysis (filed testimony, Docket 331766). That analysis, its files (`bge_monthly_rates_2025.yaml`, `bge_charge_decisions.json`) and its research doc ([md_residential_charges_in_bat.md](../../../methods/bat_mc_residual/md_residential_charges_in_bat.md)) are unchanged. The filed testimony also pins its platform commit (`RDP_REF` in reports2 `reports/md_hp_rates/batch_config.yaml`).
+
+Files for this track, under `rate_design/hp_rates/md/config/rev_requirement/top-ups/`:
+
+- `monthly_rates/bge_monthly_rates_cy2025.yaml`: BGE Schedule R, Jan–Dec 2025, from the existing `bge_charge_decisions.json`
+- `monthly_rates/pepco_monthly_rates_cy2025.yaml`: Pepco Schedule R, Jan–Dec 2025
+- `charge_decisions/pepco_charge_decisions.json` and `pepco_discovered.json`: Pepco charge classification
+
+```bash
+cd rate_design/hp_rates
+UTILITY=pepco just -f md/Justfile discover-charges 2026-03-31   # then hand-classify
+UTILITY=bge   MONTHLY_RATES_YEAR=cy2025 just -f md/Justfile fetch-monthly-rates 2025-01 2025-12
+UTILITY=pepco MONTHLY_RATES_YEAR=cy2025 just -f md/Justfile fetch-monthly-rates 2025-01 2025-12
+```
+
+## Which rates the report uses: calendar 2025
+
+The BGE rate-case analysis (filed testimony, Docket 331766) uses, and keeps, the test-year file `bge_monthly_rates_2025.yaml` (Apr 2025–Mar 2026). That window straddles BGE's MYRP Rate Years 2 and 3: $9.65 and $0.04751/kWh through Dec 2025, then $10.00 and $0.04859/kWh from Jan 2026. Reordered to calendar months 1–12 for an 8760 tariff, that boundary looks like a Jan–Mar rate step, which is not real rate structure.
+
+The legislative report comparing BGE and Pepco instead uses **calendar 2025** rates: `bge_monthly_rates_cy2025.yaml` and `pepco_monthly_rates_cy2025.yaml` (`MONTHLY_RATES_YEAR=cy2025`). This matches the dollar and load year of every MD marginal cost, which are all 2025.
+
+- **Base rates:** one rate year per utility. BGE is Rate Year 2, $9.65 and $0.04751/kWh flat. Pepco is Case 9702 Rate Year 1, $8.44, $0.08760 summer (Jun–Oct) and $0.04328 winter.
+- **EmPOWER:** resets each January, so it is flat across the year (BGE $0.01028, Pepco $0.01379).
+- **Steps that remain within the year** are real billed changes:
+  - transmission: BGE $0.01682 → $0.02322 on Jun 1; Pepco $0.01951 → $0.02101 on Sep 1
+  - SOS generation procurement periods
+- **Calendar 2026 was not used.** Pepco's Case 9820 base rates took effect Aug 10, 2026 ($8.67, $0.08931 / $0.04667), a mid-year rate-year change, and Arcadia does not have them. It returns $0 base rates with Rider RDM values for Sep–Dec 2026.
+
+## Report default tariffs (made by hand)
+
+The report's starting tariffs were **written by hand** from the two calendar-2025 rate files, like CT's Rate Year 1 tariffs. They are not the output of `create_default_structure_tariffs.py` or a `custom_rates/` config, and no recipe regenerates them. They live in `rate_design/hp_rates/md/config/tariffs/electric/`. Scenarios use them with `tariff_base: default_cy2025`.
+
+- `bge_default_cy2025.json` / `bge_default_cy2025_supply.json`
+- `pepco_default_cy2025.json` / `pepco_default_cy2025_supply.json`
+
+The testimony's `bge_default*.json` files are unchanged.
+
+| Tariff                 | Fixed ($/mo) | Periods                               | Delivery ($/kWh)                      | Delivery + supply ($/kWh)             |
+| ---------------------- | ------------ | ------------------------------------- | ------------------------------------- | ------------------------------------- |
+| `bge_default_cy2025`   | 10.00        | Jan–May / Jun–Dec                     | 0.07476 / 0.08116                     | 0.18804 / 0.19444                     |
+| `pepco_default_cy2025` | 8.76         | Jan–May / Jun–Aug / Sep–Oct / Nov–Dec | 0.07673 / 0.12105 / 0.12255 / 0.07823 | 0.18369 / 0.22801 / 0.22951 / 0.18519 |
+
+How they were built:
+
+- **Included:** `already_in_drr` and `add_to_drr` charges. The fixed charge is the customer charge plus the Universal Service Charge ($0.32). Delivery is core delivery plus transmission, EmPOWER and the environmental surcharge. RGGI, DRS, GRC and BGE RSP Misc are $0 in 2025. Taxes and true-ups are excluded, per the charge decisions.
+- **Transmission is never averaged.** Each transmission step gets its own period (BGE Jun 1, Pepco Sep 1). Pepco's other breaks are its summer distribution season (Jun–Oct).
+- **Supply is a single annual rate:** the day-weighted 2025 average of posted SOS supply (BGE $0.11328, Pepco $0.10696), the same weighting as `create_flat_tariffs.py`.
+- **BGE fixed charge is set to a flat $10.00,** matching `bge_default.json` and the R-HP config, rather than $9.65 + $0.32 = $9.97.
+- **Pepco's environmental surcharge is held at $0.00015.** The 0.000151 in the file from July is rounding and does not get its own period.
+
+## Pepco Schedule R charges
+
+Potomac Electric Power Co (Pepco), Maryland Schedule R (Genability `masterTariffId=832`). Same taxonomy and decision rules as BGE in [md_residential_charges_in_bat.md](../../../methods/bat_mc_residual/md_residential_charges_in_bat.md); each Pepco charge is mapped to its BGE analog so the two utilities are treated consistently.
+
+**Data sources:**
+
+- Charge decisions: `charge_decisions/pepco_charge_decisions.json` (28 Genability rates, discovered effective 2026-03-31)
+- Monthly rates (calendar 2025): `monthly_rates/pepco_monthly_rates_cy2025.yaml`
+- Tariff book P.S.C. Md. No. 1: [Aug 26, 2025 edition](https://www.pepco.com/cdn/assets/v3/assets/bltbb7c204688a1a6a8/blte8a580e4cc79e2c4/68b197de1030ec18d9f574de/2025-08-26_MASTER_MD_Pepco_Tariff_Book.pdf) (Schedule R p. 3–3.1, Summary Rider p. 2.3) and the current edition on [pepco.com Current Tariffs (MD)](https://www.pepco.com/my-account/my-dashboard/rates-tariffs/maryland/current-tariffs), along with its off-rider sheets (PCA, Administrative Credit, Other Non-tariff Surcharges)
+
+**Regulatory context:** Pepco's distribution rates come from the Case 9702 MYP (Rate Year 1 effective Apr 1, 2024; Order No. 91181 rejected the later rate years). For all of calendar 2025, Schedule R distribution rates are the RY1 rates: **$8.44/month** customer charge, plus **$0.08760/kWh** summer and **$0.04328/kWh** winter. Summer means billing months Jun–Oct. New Case 9820 rates took effect Aug 10, 2026, after the year modeled. Default supply is Rider SOS. Unlike BGE, Pepco's transmission charge is a separate SOS line item, not a rider adjustment.
+
+| Charge (master)                | Genability name(s)                             | Rider        | Unit    | 2025 rate                              | Decision              | BGE analog                                |
+| ------------------------------ | ---------------------------------------------- | ------------ | ------- | -------------------------------------- | --------------------- | ----------------------------------------- |
+| Customer Charge                | Customer Charge                                | Sch. R       | $/mo    | $8.44                                  | `already_in_drr`      | Customer Charge                           |
+| Core Delivery Rate             | Energy Charge - Summer / Winter                | Sch. R       | $/kWh   | $0.08760 (Jun–Oct) / $0.04328          | `already_in_drr`      | Delivery Service Charge                   |
+| Transmission Rate Adjustment   | Transmission Charge                            | SOS          | $/kWh   | $0.01951 → $0.02101 (Sep 1, 2025)      | `add_to_drr`          | Transmission Rate Adjustments             |
+| EmPOWER Maryland Charge        | Empower MD Charge                              | E-MD         | $/kWh   | $0.01379                               | `add_to_drr`          | EmPOWER (Rider 2)                         |
+| Environmental Surcharge        | Maryland Environmental Surcharge               | MES          | $/kWh   | $0.00015                               | `add_to_drr`          | Envir Srchg                               |
+| Universal Service Charge       | Universal Service Charge Recovery              | USC          | $/mo    | $0.32                                  | `add_to_drr`          | Universal Service Charge                  |
+| RGGI Rate Credit (Residential) | Regional Greenhouse Gas Initiative Rate Credit | RRC          | $/mo    | $0                                     | `add_to_drr`          | RGGI Rate Credit                          |
+| Demand Resource Surcharge      | Demand Resource Surcharge                      | DRS          | $/kWh   | $0                                     | `exclude_eligibility` | Dmd Res Chg/Cr                            |
+| Grid Resiliency Charge         | Grid Resiliency Charge                         | GRC          | $/kWh   | $0                                     | `exclude_eligibility` | Electric Reliability Initiative Surcharge |
+| Supply commodity (bundled)     | Generation Service Charge                      | SOS          | $/kWh   | $0.10506 / 0.10704 / 0.10397 / 0.11145 | `add_to_srr`          | Generation Charge                         |
+| Procurement Cost Adjustment    | Procurement Cost Adjustment                    | SOS (PCA)    | $/kWh   | monthly                                | `exclude_trueup`      | Energy Cost Adjustment (Rider 8)          |
+| Administrative Credit          | Administrative Credit                          | AC           | $/kWh   | monthly                                | `exclude_trueup`      | Administrative Cost Adjustment (10)       |
+| Bill Stabilization Adjustment  | Bill Stabilization Adjustment                  | BSA          | $/kWh   | monthly                                | `exclude_trueup`      | Monthly Rate Adjustment (25)              |
+| Multi-Year Plan Adjustment     | Multi-Year Plan Adjustment                     | MYP ADJ.     | $/kWh   | $0.00020 → $0.00091 (Apr 2025)         | `exclude_trueup`      | Multi-Year Plan Adjustment (16)           |
+| Revenue Deferral Mechanism     | Customer / Energy Charge (rider 3488636)       | RDM          | mixed   | recovery Sep 2024 – Mar 31, 2025       | `exclude_trueup`      | —                                         |
+| Economic Relief and Recovery   | Customer / Energy Charge (rider 3481408)       | ERR          | mixed   | $0 ("Pepco Federal Tax Credit")        | `exclude_inactive`    | Base Distribution Revenue Offset (34)     |
+| Gross Receipts Tax             | ... Component - Gross Receipts Tax (4 rates)   | Sch. R (GRT) | 2.0408% | applied to T&D                         | `exclude_tax`         | Franchise Tax (Rider 3)                   |
+| Delivery Tax Surcharge         | Delivery Tax Surcharge                         | DT           | $/kWh   | $0.00062                               | `exclude_tax`         | Franchise Tax (Rider 3)                   |
+| Montgomery County Surcharge    | Montgomery County Surcharge                    | MCS          | $/kWh   | ~$0.0113 (Montgomery County only)      | `exclude_tax`         | Local Tax                                 |
+| Prince George's County Tax     | Prince George County Tax                       | —            | $/kWh   | ~$0.0137–0.0164 (PG County only)       | `exclude_tax`         | Local Tax                                 |
+
+**Notes:**
+
+- **Transmission** is a fixed FERC/PJM pool recovered volumetrically. It follows the BGE choice (`add_to_drr`) and shares the BGE open question on delivery vs supply RR.
+- **PCA** trues up SOS revenue against actual SOS cost by month. **Administrative Credit** returns SOS administrative-charge revenue to all distribution customers. Both are cost reconciliations with no fixed pool, like BGE Riders 8 and 10.
+- **BSA** is Pepco's revenue decoupling: actual vs test-year revenue per customer. It is a revenue true-up (`exclude_trueup`), like BGE Rider 25.
+- **ERR/RDM:** Rider ERR offsets base-rate increases. It is $0 for Schedule R throughout 2025. Rider RDM recovered the Case 9702 deferral (Apr–Jul 2024) from Sep 2024 to Mar 2025, so it was still billed in Jan–Mar of the modeled year. It recovers a revenue deferral, so it is excluded as a true-up (`exclude_trueup`), not as expired. Genability still reports the stale RDM recovery rates. Both riders reuse the base-tariff rate names ("Customer Charge", "Energy Charge - Summer/Winter"). `fetch_monthly_rates.py` therefore never name-matches an excluded tariffRateId onto an active charge (`_match_charge_slug`).
+- **GRT (2.0408%)** is the DC/MD gross-receipts gross-up on T&D charges. Genability models it as four companion rates with a calculation factor. It is excluded as a tax; the platform does not model taxes. **Note:** the older `config/tariffs/electric/pepco_default*.json` (the URDB fetch, not used by this report) is not comparable to these rates. Its delivery rate runs about 1.7–3.5¢/kWh (roughly 20–35%) above `pepco_default_cy2025` depending on the month, and its fixed charge is $8.98 instead of $8.76. The gap comes from charges this analysis excludes, not GRT alone: the GRT gross-up and true-ups such as BSA, PCA and RDM (the fixed charge is $8.44 × 1.020408 + $0.32 USC + $0.05 RDM). It also covers a different 12-month window.
+- **DRS / GRC** are $0 throughout 2025. They follow their BGE analogs, Dmd Res Chg/Cr and the Electric Reliability Initiative Surcharge, which BGE classifies `exclude_eligibility`. Either way, the 2025 tariffs are unchanged.
+- **Schedule R riders not in Arcadia:** the tariff book's list of applicable Schedule R riders (p. 3.1) also includes Residential Direct Load Control, the Peak Energy Savings Credit, the $0.61 consolidated-billing credit and the smart-meter opt-out fees. Arcadia's 28 Schedule R rates leave them out. They apply only to customers who enroll, opt out or choose consolidated billing, and their BGE analogs (Competitive Billing, Smart Meter Opt-Out) are `exclude_eligibility`, so leaving them out matches BGE. The calendar-2025 fetch flagged no unrecognized rates.
+- **Summer season:** the tariff defines summer by billing month (Jun–Oct). The YAML and tariffs apply the summer rate to calendar months, as for BGE.
+- **Supply** for Oct–Dec 2025 ($0.11145) comes from Genability. It is not cross-checked against a tariff-book page, because the archived book covering 10/01/25–01/31/26 was not retrieved. Every other generation, transmission, EmPOWER and distribution value matches the tariff book.
