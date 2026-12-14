@@ -68,15 +68,12 @@ PUDL changed its column types: customer counts are now Int64, and MWh and revenu
 
 The report uses its own files in `rate_design/hp_rates/md/config/rev_requirement/`. The testimony files (`*_rate_case_test_year.yaml`) are not changed.
 
-| File                                    | Customer count | Built from                                                                                                                        |
-| --------------------------------------- | -------------- | --------------------------------------------------------------------------------------------------------------------------------- |
-| `bge_large_number_report_cy2025.yaml`   | 1,220,644      | `bge_large_number_rate_case_test_year.yaml`, count swapped                                                                        |
-| `pepco_large_number_report_cy2025.yaml` | 558,809        | Same structure, `utility: pepco`                                                                                                  |
-| `bge_report_cy2025.yaml`                | 1,220,644      | `bge_rate_case_test_year.yaml`: RR, top-ups, kWh and bill determinants unchanged; customer scale factor and scaled kWh recomputed |
+| File                                    | Customer count | Built from                                                 |
+| --------------------------------------- | -------------- | ---------------------------------------------------------- |
+| `bge_large_number_report_cy2025.yaml`   | 1,220,644      | `bge_large_number_rate_case_test_year.yaml`, count swapped |
+| `pepco_large_number_report_cy2025.yaml` | 558,809        | Same structure, `utility: pepco`                           |
 
-`bge_report_cy2025.yaml` is **not** calendar 2025 despite its name: only the customer count is. Its revenue requirement, top-ups and kWh are the Karas test year (Apr 2025–Mar 2026). No report run reads it.
-
-There is no `pepco_report_cy2025.yaml`. PR #618's `pepco_rate_case_test_year.yaml` (Case 9820) has a test year of Oct 2024–Sep 2025, revenue at post-increase rates, an $8.67 customer charge (the 2025 tariff has $8.44) and no riders or supply, so swapping in the EIA count would not make it a 2025 figure. If Pepco is ever calibrated, start from the $392.5M current revenue, reconcile it with the 2025 rates, and add the riders and supply.
+Every report run uses the `single_rate_uncalibrated` quartet: the posted 2025 tariffs are billed as is against the large number, so the report has no calendar-2025 revenue requirement for either utility. Cross-subsidy figures that depend on a revenue requirement are not meaningful in these runs.
 
 ## Why not the rate case customer counts
 
