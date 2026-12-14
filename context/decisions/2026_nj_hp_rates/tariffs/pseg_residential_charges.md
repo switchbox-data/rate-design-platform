@@ -55,15 +55,52 @@ Rates are before New Jersey Sales and Use Tax, as in the monthly-rate file (see 
 | Tax Adjustment Credit                      | Tax Adjustment Credit                                   | $/kWh | −0.007281                                                                  | −0.007281                                              | `exclude_trueup`    | Revenue offset       | Pepco Rider ERR; BGE Revenue Offset |
 | Electric Generation/Capacity Cost Deferral | Electric Generation/Capacity Cost Deferral              | $/mo  | −28.14 (Jul–Aug 2025), +9.38 (Sep 2025–Feb 2026)                           | none                                                   | `exclude_trueup`    | Cost recon           | Pepco Revenue Deferral Mechanism    |
 
+### Why each charge has its decision
+
+Each charge answers two questions.
+
+1. **Is it a top-up?** A top-up recovers its own cost pool, set outside the base rate case, and spreads it over kWh: a program surcharge or a sunk-cost recovery in the [taxonomy](../../../methods/bat_mc_residual/ny_residential_charges_in_bat.md#charge-type-taxonomy). That spreading is a cross-subsidy the Bill Alignment Test should see. A true-up only corrects the error on a cost or revenue that another charge already recovers, or passes a temporary balance back and forth. It moves every bill by the same amount per kWh and is reset toward zero, so it is excluded (`exclude_trueup`). Most PSE&G riders reconcile their own balance with interest (SBC, NGC, GPRC, COVID-19). That does not make them true-ups: the test is whether the charge recovers its own cost pool.
+2. **If it is a top-up, delivery or supply?** Step 1 or 2 of [charge_decisions.md](../../../methods/data_prep/tariffs/charge_decisions.md).
+
+Sheet numbers are in Tariff No. 17 (see [Checks against the tariff book](#checks-against-the-tariff-book)). Rates are before tax.
+
+**Base rates (`already_in_drr`)**
+
+- **Service Charge.** Set in PSE&G's 2024 base rate case (ER23120924; Sheet 93). It is part of the delivery revenue requirement that CAIRO calibrates, so it is already in, not topped up.
+- **Distribution Charges.** Same reason. One caution for the revenue requirement: the distribution rate on Sheet 93 includes two infrastructure riders approved after the rate case, the Clean Energy Future–EV program and the Infrastructure Advancement Program (Sheet 70: about $0.0009/kWh in winter and $0.0015/kWh in summer). If the revenue requirement is taken from the 2024 rate case, it leaves out the revenue from these riders.
+
+**Excluded as redundant**
+
+- **Minimum Charge.** Equal to the Service Charge (Sheet 95). Every customer already pays the Service Charge, so the floor never adds to a bill.
+
+**Delivery top-ups (`add_to_drr`)**
+
+All of these are step 2: Sheets 93–94 list them under "Delivery Charges", combined with distribution for billing, and every RS customer pays them whoever supplies their energy.
+
+- **Societal Benefits Charge** (program surcharge). Recovers state-mandated public-policy programs: social programs, the Universal Service Fund and Lifeline, energy efficiency and renewable energy programs, and manufactured gas plant remediation (Sheet 57). The costs are set by the Board outside the base rate case. Analogs: NY System Benefits Charge, BGE Universal Service Charge.
+- **Green Programs Recovery Charge** (program surcharge). Recovers the revenue requirements of PSE&G's Board-approved solar, energy efficiency and Clean Energy Future programs, listed by component on Sheet 65. Analog: EmPOWER Maryland.
+- **Solar Pilot Recovery Charge** (program surcharge). Recovers the revenue requirement of PSE&G's Solar Pilot Program, net of the proceeds from its solar renewable energy certificates (Sheet 93). It has been about zero since May 2025 and is zero from Apr 2026, so the decision does not change any bill.
+- **Zero Emission Certificate Recovery Charge** (program surcharge). The ZEC Law sets it at $0.004/kWh, "non-bypassable ... for all customers", to buy zero emission certificates from selected nuclear plants (Sheet 61). The statute's "non-bypassable" settles step 2. The Jun 2026 refund stays in; see the ZEC note below.
+- **Non-utility Generation Charge** (sunk-cost recovery). Recovers the above-market cost of long-term power purchase contracts that the Board approved or that PURPA required, net of the St. Lawrence NYPA credit (Sheet 60). These are legacy contract costs, not the cost of today's default supply. Analog: Connecticut's Competitive Transition Assessment.
+- **COVID-19 Cost Recovery Charge** (sunk-cost recovery). Recovers Board-approved costs from the COVID-19 cost recovery proceeding (GR23070448), a fixed pool spread over kWh (Sheet 67). Analog: NY arrears recovery.
+- **Transmission Rate** (transmission service, step 1). Recovers PSE&G's share of PJM transmission costs for the Public Service zone (Sheet 76). It is the full transmission cost, not a correction to one, so it is a top-up. PSE&G bills it inside Basic Generation Service and Arcadia labels it `SUPPLY`. Step 1 makes it delivery anyway, as for Pepco and BGE, because the bulk transmission marginal cost is a delivery marginal cost.
+
+**Supply top-up (`add_to_srr`)**
+
+- **BGS energy, Summer and Winter** (supply commodity, step 2). The price of PSE&G's default supply, set by the annual BGS auction (Sheet 75, which applies it to "Default electric supply service"). A customer of a third-party supplier "will not be charged for electric supply by Public Service" (Sheet 94). Analog: Pepco Standard Offer Service generation.
+
+**Excluded true-ups and temporary balances (`exclude_trueup`)**
+
+- **BGS-RSCP Reconciliation Charge** (cost reconciliation). Reconciles what PSE&G pays BGS suppliers against what BGS energy charges collected (Sheet 81 points to a monthly schedule). The cost itself is already in the BGS energy rate, and the charge swings between surcharge and credit. Analog: Pepco Procurement Cost Adjustment.
+- **Conservation Incentive Program** (revenue true-up). Collects or refunds the difference between actual and allowed revenue per customer (Sheet 66). That is revenue decoupling. Analogs: Pepco Bill Stabilization Adjustment and the NY decoupling mechanisms. Rhode Island's methods doc also excludes its decoupling factor, but `rie_charge_decisions.json` has it as `add_to_drr`; the two disagree.
+- **Tax Adjustment Credit** (revenue offset). Returns net tax benefits from the 2017 Tax Cuts and Jobs Act and other income tax adjustments, reset each year with interest on the balance (Sheet 94). It passes back past tax collections and is not a cost of serving customers. Analogs: Pepco Rider ERR, BGE revenue offset. It is not a tax pass-through, so the tax rule in charge_decisions.md does not apply. At −$0.007281/kWh it is the largest excluded line: leaving it out makes modeled delivery bills higher than actual bills by that amount.
+- **Electric Generation/Capacity Cost Deferral** (temporary balance). A $28.14/month credit in Jul–Aug 2025, collected back at $9.38/month over Sep 2025–Feb 2026. The Board order calls it "a temporary measure ... [that does] not increase rates", and any remaining balance moved into the GPRC after Feb 2026 (Sheet 68). Over the period it nets to about zero, and it is gone from Mar 2026.
+
 Notes:
 
-- **Transmission sits on the BGS sheet** (Sheet 76) in PSE&G's tariff, and Arcadia classes it `SUPPLY`. It is `add_to_drr` by step 1 of the rule, as for Pepco and BGE, so the delivery-only tariff carries it.
 - **ZEC.** The ZEC charge is set by the ZEC Law (L. 2018, c. 16) at $0.004/kWh, non-bypassable, for all customers; the Board implemented it in Docket EO18091004 (order of Nov 19, 2018) and EO18080899 (Apr 2019). Proceeds go to a separate account used only to buy ZECs from the selected nuclear plants, and unspent proceeds are refunded by rate schedule (Sheet 61). The charge is $0 from June 2025. From June 2026 the same tariffRateId carries the "Return of Excess Collections" (−$0.004000 before SUT), under the Board order of May 21, 2026 in EO18080899. That is a refund of past collections, not a program cost. Decision (Dec 14, 2026): the line stays `add_to_drr` in every month, refund included, so from Jun 2026 it lowers the delivery top-up by $0.004/kWh.
 - **Tiers.** Both the summer distribution charge and the summer BGS energy charge step up above 600 kWh. Winter has two bands at the same rate. The fetch keeps the tiers, so `already_in_drr` and `add_to_srr` are both `seasonal_tiered`.
 - **Seasons** are billing months: summer is June–September, winter is October–May.
-- **CIP** is PSE&G's conservation incentive program: it recovers lost revenue when revenue per customer falls below the approved baseline. That is decoupling, so it is a revenue true-up.
-- **TAC** returns Tax Cuts and Jobs Act benefits and is reset each year with interest on over- or under-recovery, so it is a revenue offset like Pepco's Rider ERR.
-- **Capacity Cost Deferral** is the Board's mechanism to "mitigate the impacts of higher supply costs" after the June 2025 BGS increase: a $30/month credit in Jul–Aug 2025, recovered at $10/month over Sep 2025–Feb 2026. The credit and the recovery net to zero, and the tariff bills them separately from the delivery charges (Sheet 94).
 - **All 13 RS charges are in Arcadia.** Sheets 93–95 list Service, Distribution, SBC, NGC, Solar Pilot, GPRC, TAC, ZEC, CIP, COVID-19, the Capacity Cost Deferral, BGS energy and the BGS reconciliation charge; BGS transmission is on Sheet 76. Every one of them has an Arcadia rate.
 
 ## Charge list across tariff versions
