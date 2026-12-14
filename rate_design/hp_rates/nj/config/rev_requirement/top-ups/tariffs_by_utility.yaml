@@ -1,0 +1,9 @@
+# Genability/Arcadia default electric tariffs by utility (std_name).
+# Pass this file to fetch_electric_tariffs_genability.py with --state NJ.
+# Identifier: "default" | masterTariffId (int) | "tariff name" (substring match).
+#
+# pseg: Rate Schedule RS (masterTariffId 577, lse_id 918). Other PSE&G residential
+# schedules in Arcadia: RS-TOU 3P 3574473 (optional), RLM 580 and RHS 578 (closed),
+# WH 80666 (closed), WHS 80669 (water-heating circuit). Not fetched; see
+# context/decisions/2026_nj_hp_rates/tariffs/pseg_residential_charges.md.
+pseg: default
