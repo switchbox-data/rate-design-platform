@@ -79,7 +79,8 @@ with a `decision` label:
 An entry may also carry `"exclude_from": "YYYY-MM"` and `"exclude_from_reason"`.
 Its decision then holds before that month only, and the fetch writes zero from
 that month on. Use it when one Arcadia tariffRateId changes meaning partway
-through the window (PSE&G's ZEC charge becomes a refund from June 2026).
+through the window, for example a program charge that later becomes a refund
+of past collections on the same rate ID.
 
 The rule for `add_to_drr` versus `add_to_srr` is in
 [charge_decisions.md](../../methods/data_prep/tariffs/charge_decisions.md):

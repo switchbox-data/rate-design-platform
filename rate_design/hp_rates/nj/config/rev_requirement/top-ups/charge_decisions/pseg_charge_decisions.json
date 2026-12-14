@@ -73,9 +73,8 @@
     "season": null,
     "time_of_use": null,
     "source": "rider_resolved",
-    "decision": "add_to_drr",
-    "exclude_from": "2026-06",
-    "exclude_from_reason": "From Jun 2026 this rate is the Return of Excess Collections (Sheet 61), a refund of past ZEC collections; excluded like other returns of past collections.",
+    "decision": "exclude_expired",
+    "_exclude_reason": "ZEC charge ended after May 2025; from Jun 2026 the same rate is a refund of past collections. Excluded in every month (decision of Dec 14, 2026).",
     "master_charge": "Zero Emission Certificate Recovery Charge",
     "master_type": "Program surcharge"
   },
