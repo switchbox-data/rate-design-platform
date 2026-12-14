@@ -9,6 +9,7 @@ from utils.pre.rev_requirement.fetch_monthly_rates import (
     _collapse_redundant_bands,
     _determine_rate_structure,
     _extract_bands,
+    _match_charge_slug,
     _season_contains_month,
     _signed_rate,
 )
@@ -488,3 +489,30 @@ class TestSeasonalTouMerge:
         }
         assert rates["summer_on_peak"]["2025-01"] == pytest.approx(0.20)
         assert rates["winter_off_peak"]["2025-01"] == pytest.approx(0.09)
+
+
+class TestMatchChargeSlug:
+    """Excluded rider rates must not borrow an active base rate's slug by name."""
+
+    @staticmethod
+    def _match(trid: int, info: dict, excluded: set[int]) -> str | None:
+        return _match_charge_slug(
+            trid,
+            info,
+            {100: "customer_charge"},
+            excluded,
+            {"empowerKey": "empower_maryland_charge"},
+            {"customer charge": "customer_charge"},
+        )
+
+    def test_trid_match(self):
+        assert self._match(100, {"rateName": "Customer Charge"}, set()) == "customer_charge"
+
+    def test_excluded_rider_with_same_name_is_unmatched(self):
+        assert self._match(200, {"rateName": "Customer Charge"}, {200}) is None
+
+    def test_unclassified_new_trid_falls_back_to_name(self):
+        assert self._match(300, {"rateName": "Customer Charge"}, set()) == "customer_charge"
+
+    def test_variable_rate_key_fallback(self):
+        assert self._match(400, {"rateName": "x", "variableRateKey": "empowerKey"}, set()) == "empower_maryland_charge"

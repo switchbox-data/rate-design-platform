@@ -1,0 +1,778 @@
+{
+  "20264614": {
+    "rate_name": "Customer Charge",
+    "charge_type": "FIXED_PRICE",
+    "charge_class": "DISTRIBUTION",
+    "charge_period": "MONTHLY",
+    "variable_rate_key": null,
+    "rate_group_name": "Distribution Service Charge",
+    "rider_tariff_id": null,
+    "master_tariff_rate_id": 17002219,
+    "charge_unit": "$/month",
+    "sample_rate": 8.44,
+    "is_credit": false,
+    "is_tiered": false,
+    "rate_bands": [
+      {
+        "rate_amount": 8.44,
+        "upper_limit": null
+      }
+    ],
+    "season": null,
+    "time_of_use": null,
+    "source": "base_tariff",
+    "decision": null,
+    "master_charge": null,
+    "master_type": null
+  },
+  "20264615": {
+    "rate_name": "Energy Charge - Summer",
+    "charge_type": "CONSUMPTION_BASED",
+    "charge_class": "DISTRIBUTION",
+    "charge_period": "MONTHLY",
+    "variable_rate_key": null,
+    "rate_group_name": "Distribution Service Charge",
+    "rider_tariff_id": null,
+    "master_tariff_rate_id": 17002221,
+    "charge_unit": "$/kWh",
+    "sample_rate": 0.0876,
+    "is_credit": false,
+    "is_tiered": false,
+    "rate_bands": [
+      {
+        "rate_amount": 0.0876,
+        "upper_limit": null
+      }
+    ],
+    "season": {
+      "name": "Summer",
+      "from_month": 6,
+      "from_day": 1,
+      "to_month": 10,
+      "to_day": 31
+    },
+    "time_of_use": null,
+    "source": "base_tariff",
+    "decision": null,
+    "master_charge": null,
+    "master_type": null
+  },
+  "20264616": {
+    "rate_name": "Energy Charge - Winter",
+    "charge_type": "CONSUMPTION_BASED",
+    "charge_class": "DISTRIBUTION",
+    "charge_period": "MONTHLY",
+    "variable_rate_key": null,
+    "rate_group_name": "Distribution Service Charge",
+    "rider_tariff_id": null,
+    "master_tariff_rate_id": 17002222,
+    "charge_unit": "$/kWh",
+    "sample_rate": 0.04328,
+    "is_credit": false,
+    "is_tiered": false,
+    "rate_bands": [
+      {
+        "rate_amount": 0.04328,
+        "upper_limit": null
+      }
+    ],
+    "season": {
+      "name": "Winter",
+      "from_month": 11,
+      "from_day": 1,
+      "to_month": 5,
+      "to_day": 31
+    },
+    "time_of_use": null,
+    "source": "base_tariff",
+    "decision": null,
+    "master_charge": null,
+    "master_type": null
+  },
+  "20264617": {
+    "rate_name": "Customer Charge Component - Gross Receipts Tax",
+    "charge_type": "FIXED_PRICE",
+    "charge_class": "DISTRIBUTION",
+    "charge_period": "MONTHLY",
+    "variable_rate_key": null,
+    "rate_group_name": "Distribution Service Charge",
+    "rider_tariff_id": null,
+    "master_tariff_rate_id": 17002223,
+    "charge_unit": "$/month",
+    "sample_rate": 8.44,
+    "is_credit": false,
+    "is_tiered": false,
+    "rate_bands": [
+      {
+        "rate_amount": 8.44,
+        "upper_limit": null
+      }
+    ],
+    "season": null,
+    "time_of_use": null,
+    "source": "base_tariff",
+    "decision": null,
+    "master_charge": null,
+    "master_type": null
+  },
+  "20264618": {
+    "rate_name": "Energy Charge Component - Gross Receipts Tax - Summer",
+    "charge_type": "CONSUMPTION_BASED",
+    "charge_class": "DISTRIBUTION",
+    "charge_period": "MONTHLY",
+    "variable_rate_key": null,
+    "rate_group_name": "Distribution Service Charge",
+    "rider_tariff_id": null,
+    "master_tariff_rate_id": 17002224,
+    "charge_unit": "$/kWh",
+    "sample_rate": 0.0876,
+    "is_credit": false,
+    "is_tiered": false,
+    "rate_bands": [
+      {
+        "rate_amount": 0.0876,
+        "upper_limit": null
+      }
+    ],
+    "season": {
+      "name": "Summer",
+      "from_month": 6,
+      "from_day": 1,
+      "to_month": 10,
+      "to_day": 31
+    },
+    "time_of_use": null,
+    "source": "base_tariff",
+    "decision": null,
+    "master_charge": null,
+    "master_type": null
+  },
+  "20264619": {
+    "rate_name": "Energy Charge Component - Gross Receipts Tax - Winter",
+    "charge_type": "CONSUMPTION_BASED",
+    "charge_class": "DISTRIBUTION",
+    "charge_period": "MONTHLY",
+    "variable_rate_key": null,
+    "rate_group_name": "Distribution Service Charge",
+    "rider_tariff_id": null,
+    "master_tariff_rate_id": 17002225,
+    "charge_unit": "$/kWh",
+    "sample_rate": 0.04328,
+    "is_credit": false,
+    "is_tiered": false,
+    "rate_bands": [
+      {
+        "rate_amount": 0.04328,
+        "upper_limit": null
+      }
+    ],
+    "season": {
+      "name": "Winter",
+      "from_month": 11,
+      "from_day": 1,
+      "to_month": 5,
+      "to_day": 31
+    },
+    "time_of_use": null,
+    "source": "base_tariff",
+    "decision": null,
+    "master_charge": null,
+    "master_type": null
+  },
+  "20264620": {
+    "rate_name": "Transmission Charge",
+    "charge_type": "CONSUMPTION_BASED",
+    "charge_class": "TRANSMISSION,CONTRACTED",
+    "charge_period": "MONTHLY",
+    "variable_rate_key": "transmissionServiceChargeR",
+    "rate_group_name": "Transmission Charge",
+    "rider_tariff_id": null,
+    "master_tariff_rate_id": 17002226,
+    "charge_unit": "$/kWh",
+    "sample_rate": 0.02101,
+    "is_credit": false,
+    "is_tiered": false,
+    "rate_bands": [
+      {
+        "rate_amount": 0.02101,
+        "upper_limit": null
+      }
+    ],
+    "season": null,
+    "time_of_use": null,
+    "source": "base_tariff",
+    "decision": null,
+    "master_charge": null,
+    "master_type": null
+  },
+  "20264621": {
+    "rate_name": "Transmission Charge Component - Gross Receipts Tax",
+    "charge_type": "CONSUMPTION_BASED",
+    "charge_class": "TRANSMISSION",
+    "charge_period": "MONTHLY",
+    "variable_rate_key": "transmissionServiceChargeR",
+    "rate_group_name": "Transmission Charge",
+    "rider_tariff_id": null,
+    "master_tariff_rate_id": 17002227,
+    "charge_unit": "$/kWh",
+    "sample_rate": 0.02101,
+    "is_credit": false,
+    "is_tiered": false,
+    "rate_bands": [
+      {
+        "rate_amount": 0.02101,
+        "upper_limit": null
+      }
+    ],
+    "season": null,
+    "time_of_use": null,
+    "source": "base_tariff",
+    "decision": null,
+    "master_charge": null,
+    "master_type": null
+  },
+  "20264622": {
+    "rate_name": "Generation Service Charge",
+    "charge_type": "CONSUMPTION_BASED",
+    "charge_class": "SUPPLY,CONTRACTED",
+    "charge_period": "MONTHLY",
+    "variable_rate_key": "GenerationServiceCharge876",
+    "rate_group_name": "Generation Service Charge",
+    "rider_tariff_id": null,
+    "master_tariff_rate_id": 17002228,
+    "charge_unit": "$/kWh",
+    "sample_rate": 0.1112,
+    "is_credit": false,
+    "is_tiered": false,
+    "rate_bands": [
+      {
+        "rate_amount": 0.1112,
+        "upper_limit": null
+      }
+    ],
+    "season": null,
+    "time_of_use": null,
+    "source": "base_tariff",
+    "decision": null,
+    "master_charge": null,
+    "master_type": null
+  },
+  "20264623": {
+    "rate_name": "Demand Resource Surcharge",
+    "charge_type": "CONSUMPTION_BASED",
+    "charge_class": "DISTRIBUTION",
+    "charge_period": "MONTHLY",
+    "variable_rate_key": "demandResourceSurchargeRRTM",
+    "rate_group_name": "Demand Resource Surcharge",
+    "rider_tariff_id": null,
+    "master_tariff_rate_id": 17002220,
+    "charge_unit": "$/kWh",
+    "sample_rate": 0.0,
+    "is_credit": false,
+    "is_tiered": false,
+    "rate_bands": [
+      {
+        "rate_amount": 0.0,
+        "upper_limit": null
+      }
+    ],
+    "season": null,
+    "time_of_use": null,
+    "source": "base_tariff",
+    "decision": null,
+    "master_charge": null,
+    "master_type": null
+  },
+  "20264624": {
+    "rate_name": "Regional Greenhouse Gas Initiative Rate Credit",
+    "charge_type": "FIXED_PRICE",
+    "charge_class": "DISTRIBUTION",
+    "charge_period": "MONTHLY",
+    "variable_rate_key": "regionalGreenhouseGasInitiative",
+    "rate_group_name": "Regional Greenhouse Gas Initiative Rate Credit",
+    "rider_tariff_id": null,
+    "master_tariff_rate_id": 17002229,
+    "charge_unit": "$/month",
+    "sample_rate": 0.0,
+    "is_credit": false,
+    "is_tiered": false,
+    "rate_bands": [
+      {
+        "rate_amount": 0.0,
+        "upper_limit": null
+      }
+    ],
+    "season": null,
+    "time_of_use": null,
+    "source": "base_tariff",
+    "decision": null,
+    "master_charge": null,
+    "master_type": null
+  },
+  "20264625": {
+    "rate_name": "Procurement Cost Adjustment",
+    "charge_type": "CONSUMPTION_BASED",
+    "charge_class": "SUPPLY,CONTRACTED",
+    "charge_period": "MONTHLY",
+    "variable_rate_key": "procurementCostAdjustmentResidential",
+    "rate_group_name": "Procurement Cost Adjustment",
+    "rider_tariff_id": null,
+    "master_tariff_rate_id": 17002230,
+    "charge_unit": "$/kWh",
+    "sample_rate": 0.0056051,
+    "is_credit": false,
+    "is_tiered": false,
+    "rate_bands": [
+      {
+        "rate_amount": 0.0056051,
+        "upper_limit": null
+      }
+    ],
+    "season": null,
+    "time_of_use": null,
+    "source": "base_tariff",
+    "decision": null,
+    "master_charge": null,
+    "master_type": null
+  },
+  "20264626": {
+    "rate_name": "Administrative Credit",
+    "charge_type": "CONSUMPTION_BASED",
+    "charge_class": "DISTRIBUTION",
+    "charge_period": "MONTHLY",
+    "variable_rate_key": "administrativeCredit",
+    "rate_group_name": "Administrative Credit",
+    "rider_tariff_id": null,
+    "master_tariff_rate_id": 17002231,
+    "charge_unit": "$/kWh",
+    "sample_rate": 0.00122,
+    "is_credit": false,
+    "is_tiered": false,
+    "rate_bands": [
+      {
+        "rate_amount": 0.00122,
+        "upper_limit": null
+      }
+    ],
+    "season": null,
+    "time_of_use": null,
+    "source": "base_tariff",
+    "decision": null,
+    "master_charge": null,
+    "master_type": null
+  },
+  "20264627": {
+    "rate_name": "Delivery Tax Surcharge",
+    "charge_type": "CONSUMPTION_BASED",
+    "charge_class": "DISTRIBUTION",
+    "charge_period": "MONTHLY",
+    "variable_rate_key": "deliveryTax",
+    "rate_group_name": "Delivery Tax Surcharge",
+    "rider_tariff_id": null,
+    "master_tariff_rate_id": 17002232,
+    "charge_unit": "$/kWh",
+    "sample_rate": 0.00062,
+    "is_credit": false,
+    "is_tiered": false,
+    "rate_bands": [
+      {
+        "rate_amount": 0.00062,
+        "upper_limit": null
+      }
+    ],
+    "season": null,
+    "time_of_use": null,
+    "source": "base_tariff",
+    "decision": null,
+    "master_charge": null,
+    "master_type": null
+  },
+  "20264628": {
+    "rate_name": "Bill Stabilization Adjustment",
+    "charge_type": "CONSUMPTION_BASED",
+    "charge_class": "DISTRIBUTION",
+    "charge_period": "MONTHLY",
+    "variable_rate_key": "BillStabilizationAdjustmentScheduleR",
+    "rate_group_name": "Bill Stabilization Adjustment",
+    "rider_tariff_id": null,
+    "master_tariff_rate_id": 17002233,
+    "charge_unit": "$/kWh",
+    "sample_rate": 0.001119,
+    "is_credit": false,
+    "is_tiered": false,
+    "rate_bands": [
+      {
+        "rate_amount": 0.001119,
+        "upper_limit": null
+      }
+    ],
+    "season": null,
+    "time_of_use": null,
+    "source": "base_tariff",
+    "decision": null,
+    "master_charge": null,
+    "master_type": null
+  },
+  "20264629": {
+    "rate_name": "Prince George County Tax",
+    "charge_type": "CONSUMPTION_BASED",
+    "charge_class": "TAX",
+    "charge_period": "MONTHLY",
+    "variable_rate_key": "princeGeorgeCountyTax",
+    "rate_group_name": "Prince George County Tax",
+    "rider_tariff_id": null,
+    "master_tariff_rate_id": 17002234,
+    "charge_unit": "$/kWh",
+    "sample_rate": 0.013663,
+    "is_credit": false,
+    "is_tiered": false,
+    "rate_bands": [
+      {
+        "rate_amount": 0.013663,
+        "upper_limit": null
+      }
+    ],
+    "season": null,
+    "time_of_use": null,
+    "source": "base_tariff",
+    "decision": null,
+    "master_charge": null,
+    "master_type": null
+  },
+  "20264630": {
+    "rate_name": "Maryland Environmental Surcharge",
+    "charge_type": "CONSUMPTION_BASED",
+    "charge_class": "DISTRIBUTION",
+    "charge_period": "MONTHLY",
+    "variable_rate_key": "marylandEnvironmentalSurcharge",
+    "rate_group_name": "Maryland Environmental Surcharge",
+    "rider_tariff_id": null,
+    "master_tariff_rate_id": 17002235,
+    "charge_unit": "$/kWh",
+    "sample_rate": 0.000151,
+    "is_credit": false,
+    "is_tiered": false,
+    "rate_bands": [
+      {
+        "rate_amount": 0.000151,
+        "upper_limit": null
+      }
+    ],
+    "season": null,
+    "time_of_use": null,
+    "source": "base_tariff",
+    "decision": null,
+    "master_charge": null,
+    "master_type": null
+  },
+  "20264631": {
+    "rate_name": "Montgomery County Surcharge",
+    "charge_type": "CONSUMPTION_BASED",
+    "charge_class": "TAX",
+    "charge_period": "MONTHLY",
+    "variable_rate_key": "montgomeryCountyResidentialSurcharge",
+    "rate_group_name": "Montgomery County Surcharge",
+    "rider_tariff_id": null,
+    "master_tariff_rate_id": 17002236,
+    "charge_unit": "$/kWh",
+    "sample_rate": 0.0113227,
+    "is_credit": false,
+    "is_tiered": false,
+    "rate_bands": [
+      {
+        "rate_amount": 0.0113227,
+        "upper_limit": null
+      }
+    ],
+    "season": null,
+    "time_of_use": null,
+    "source": "base_tariff",
+    "decision": null,
+    "master_charge": null,
+    "master_type": null
+  },
+  "20264632": {
+    "rate_name": "Universal Service Charge Recovery",
+    "charge_type": "FIXED_PRICE",
+    "charge_class": "DISTRIBUTION",
+    "charge_period": "MONTHLY",
+    "variable_rate_key": "mDUniversalServiceChargeRecoveryRRTM",
+    "rate_group_name": "Universal Service Charge Recovery",
+    "rider_tariff_id": null,
+    "master_tariff_rate_id": 17002237,
+    "charge_unit": "$/month",
+    "sample_rate": 0.32,
+    "is_credit": false,
+    "is_tiered": false,
+    "rate_bands": [
+      {
+        "rate_amount": 0.32,
+        "upper_limit": null
+      }
+    ],
+    "season": null,
+    "time_of_use": null,
+    "source": "base_tariff",
+    "decision": null,
+    "master_charge": null,
+    "master_type": null
+  },
+  "20264633": {
+    "rate_name": "Empower MD Charge",
+    "charge_type": "CONSUMPTION_BASED",
+    "charge_class": "DISTRIBUTION",
+    "charge_period": "MONTHLY",
+    "variable_rate_key": "emPowerMDCharge876",
+    "rate_group_name": "Empower MD Charge",
+    "rider_tariff_id": null,
+    "master_tariff_rate_id": 17002238,
+    "charge_unit": "$/kWh",
+    "sample_rate": 0.020618,
+    "is_credit": false,
+    "is_tiered": false,
+    "rate_bands": [
+      {
+        "rate_amount": 0.020618,
+        "upper_limit": null
+      }
+    ],
+    "season": null,
+    "time_of_use": null,
+    "source": "base_tariff",
+    "decision": null,
+    "master_charge": null,
+    "master_type": null
+  },
+  "20264634": {
+    "rate_name": "Grid Resiliency Charge",
+    "charge_type": "CONSUMPTION_BASED",
+    "charge_class": "DISTRIBUTION",
+    "charge_period": "MONTHLY",
+    "variable_rate_key": "gridResiliencyChargeR876",
+    "rate_group_name": "Grid Resiliency Charge",
+    "rider_tariff_id": null,
+    "master_tariff_rate_id": 17725576,
+    "charge_unit": "$/kWh",
+    "sample_rate": 0.0,
+    "is_credit": false,
+    "is_tiered": false,
+    "rate_bands": [
+      {
+        "rate_amount": 0.0,
+        "upper_limit": null
+      }
+    ],
+    "season": null,
+    "time_of_use": null,
+    "source": "base_tariff",
+    "decision": null,
+    "master_charge": null,
+    "master_type": null
+  },
+  "20264893": {
+    "rate_name": "Customer Charge",
+    "charge_type": "FIXED_PRICE",
+    "charge_class": "DISTRIBUTION",
+    "charge_period": "MONTHLY",
+    "variable_rate_key": null,
+    "rate_group_name": "Economic Relief and Recovery Rider",
+    "rider_tariff_id": 3481408,
+    "master_tariff_rate_id": 20264893,
+    "charge_unit": "$/month",
+    "sample_rate": 0.0,
+    "is_credit": false,
+    "is_tiered": false,
+    "rate_bands": [
+      {
+        "rate_amount": 0.0,
+        "upper_limit": null
+      }
+    ],
+    "season": null,
+    "time_of_use": null,
+    "source": "rider_resolved",
+    "decision": null,
+    "master_charge": null,
+    "master_type": null
+  },
+  "20264894": {
+    "rate_name": "Energy Charge - Summer",
+    "charge_type": "CONSUMPTION_BASED",
+    "charge_class": "DISTRIBUTION",
+    "charge_period": "MONTHLY",
+    "variable_rate_key": null,
+    "rate_group_name": "Economic Relief and Recovery Rider",
+    "rider_tariff_id": 3481408,
+    "master_tariff_rate_id": 20264894,
+    "charge_unit": "$/kWh",
+    "sample_rate": 0.0,
+    "is_credit": false,
+    "is_tiered": false,
+    "rate_bands": [
+      {
+        "rate_amount": 0.0,
+        "upper_limit": null
+      }
+    ],
+    "season": {
+      "name": "Summer",
+      "from_month": 6,
+      "from_day": 1,
+      "to_month": 10,
+      "to_day": 31
+    },
+    "time_of_use": null,
+    "source": "rider_resolved",
+    "decision": null,
+    "master_charge": null,
+    "master_type": null
+  },
+  "20264895": {
+    "rate_name": "Energy Charge - Winter",
+    "charge_type": "CONSUMPTION_BASED",
+    "charge_class": "DISTRIBUTION",
+    "charge_period": "MONTHLY",
+    "variable_rate_key": null,
+    "rate_group_name": "Economic Relief and Recovery Rider",
+    "rider_tariff_id": 3481408,
+    "master_tariff_rate_id": 20264895,
+    "charge_unit": "$/kWh",
+    "sample_rate": 0.0,
+    "is_credit": false,
+    "is_tiered": false,
+    "rate_bands": [
+      {
+        "rate_amount": 0.0,
+        "upper_limit": null
+      }
+    ],
+    "season": {
+      "name": "Winter",
+      "from_month": 11,
+      "from_day": 1,
+      "to_month": 5,
+      "to_day": 31
+    },
+    "time_of_use": null,
+    "source": "rider_resolved",
+    "decision": null,
+    "master_charge": null,
+    "master_type": null
+  },
+  "20363641": {
+    "rate_name": "Customer Charge",
+    "charge_type": "FIXED_PRICE",
+    "charge_class": null,
+    "charge_period": "MONTHLY",
+    "variable_rate_key": null,
+    "rate_group_name": "Revenue Deferral Mechanism",
+    "rider_tariff_id": 3488636,
+    "master_tariff_rate_id": 20362895,
+    "charge_unit": "$/month",
+    "sample_rate": 0.05,
+    "is_credit": false,
+    "is_tiered": false,
+    "rate_bands": [
+      {
+        "rate_amount": 0.05,
+        "upper_limit": null
+      }
+    ],
+    "season": null,
+    "time_of_use": null,
+    "source": "rider_resolved",
+    "decision": null,
+    "master_charge": null,
+    "master_type": null
+  },
+  "20363642": {
+    "rate_name": "Energy Charge - Summer",
+    "charge_type": "CONSUMPTION_BASED",
+    "charge_class": null,
+    "charge_period": "MONTHLY",
+    "variable_rate_key": null,
+    "rate_group_name": "Revenue Deferral Mechanism",
+    "rider_tariff_id": 3488636,
+    "master_tariff_rate_id": 20362896,
+    "charge_unit": "$/kWh",
+    "sample_rate": 0.004,
+    "is_credit": false,
+    "is_tiered": false,
+    "rate_bands": [
+      {
+        "rate_amount": 0.004,
+        "upper_limit": null
+      }
+    ],
+    "season": {
+      "name": "Summer",
+      "from_month": 6,
+      "from_day": 1,
+      "to_month": 10,
+      "to_day": 31
+    },
+    "time_of_use": null,
+    "source": "rider_resolved",
+    "decision": null,
+    "master_charge": null,
+    "master_type": null
+  },
+  "20363643": {
+    "rate_name": "Energy Charge - Winter",
+    "charge_type": "CONSUMPTION_BASED",
+    "charge_class": null,
+    "charge_period": "MONTHLY",
+    "variable_rate_key": null,
+    "rate_group_name": "Revenue Deferral Mechanism",
+    "rider_tariff_id": 3488636,
+    "master_tariff_rate_id": 20362897,
+    "charge_unit": "$/kWh",
+    "sample_rate": 0.00238,
+    "is_credit": false,
+    "is_tiered": false,
+    "rate_bands": [
+      {
+        "rate_amount": 0.00238,
+        "upper_limit": null
+      }
+    ],
+    "season": {
+      "name": "Winter",
+      "from_month": 11,
+      "from_day": 1,
+      "to_month": 5,
+      "to_day": 31
+    },
+    "time_of_use": null,
+    "source": "rider_resolved",
+    "decision": null,
+    "master_charge": null,
+    "master_type": null
+  },
+  "20696134": {
+    "rate_name": "Multi-Year Plan Adjustment",
+    "charge_type": "CONSUMPTION_BASED",
+    "charge_class": "DISTRIBUTION",
+    "charge_period": "MONTHLY",
+    "variable_rate_key": null,
+    "rate_group_name": "Multi-Year Plan Adjustment",
+    "rider_tariff_id": 3519016,
+    "master_tariff_rate_id": 19105310,
+    "charge_unit": "$/kWh",
+    "sample_rate": 0.00091,
+    "is_credit": false,
+    "is_tiered": false,
+    "rate_bands": [
+      {
+        "rate_amount": 0.00091,
+        "upper_limit": null
+      }
+    ],
+    "season": null,
+    "time_of_use": null,
+    "source": "rider_resolved",
+    "decision": null,
+    "master_charge": null,
+    "master_type": null
+  }
+}
