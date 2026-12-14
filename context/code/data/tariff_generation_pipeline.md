@@ -76,6 +76,11 @@ with a `decision` label:
 | `add_to_srr`     | Supply charges (commodity, merchant function charge, CES supply). Used for `_supply.json` tariffs.                                                                 |
 | `exclude_*`      | Excluded charges (true-ups, taxes, zonal adjustments, percentage-of-bill). Not included in tariffs.                                                                |
 
+An entry may also carry `"exclude_from": "YYYY-MM"` and `"exclude_from_reason"`.
+Its decision then holds before that month only, and the fetch writes zero from
+that month on. Use it when one Arcadia tariffRateId changes meaning partway
+through the window (PSE&G's ZEC charge becomes a refund from June 2026).
+
 The rule for `add_to_drr` versus `add_to_srr` is in
 [charge_decisions.md](../../methods/data_prep/tariffs/charge_decisions.md):
 transmission is delivery, and every other top-up is delivery if all customers

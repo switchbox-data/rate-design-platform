@@ -13,6 +13,7 @@ from utils.pre.rev_requirement.fetch_monthly_rates import (
     _remove_embedded_tax,
     _season_contains_month,
     _signed_rate,
+    _zero_months_from,
 )
 
 MONTHS = [f"2025-{m:02d}" for m in range(1, 13)]
@@ -716,3 +717,61 @@ class TestEmbeddedSalesTax:
         assert "embedded_sales_tax_removed" not in out
         assert out["add_to_drr"]["charges"]["societal_benefits_charge"]["monthly_rates"]["2026-10"] == 0.010443
         assert out["already_in_drr"]["charges"]["customer_charge"]["monthly_rates"]["2026-10"] == 6.00
+
+
+class TestExcludeFrom:
+    """A charge list entry's ``exclude_from`` zeroes its months from that date."""
+
+    def test_zero_months_from(self):
+        rates = {"2026-04": 0.0, "2026-05": 0.004, "2026-06": -0.004, "2026-07": -0.004}
+        _zero_months_from(rates, "2026-06")
+        assert rates == {"2026-04": 0.0, "2026-05": 0.004, "2026-06": 0.0, "2026-07": 0.0}
+
+    def test_main_zeroes_refund_months_and_keeps_earlier_ones(self, tmp_path, monkeypatch):
+        import json
+        import sys
+
+        import yaml
+
+        from utils.pre.rev_requirement import fetch_monthly_rates as fmr
+
+        name = "Zero Emission Certificate Recovery Charge"
+        charge_list = {
+            "1": {
+                "decision": "add_to_drr",
+                "master_charge": name,
+                "rate_name": name,
+                "charge_unit": "$/kWh",
+                "exclude_from": "2026-06",
+                "exclude_from_reason": "refund of past collections",
+            }
+        }
+        path_charges = tmp_path / "charges.json"
+        path_charges.write_text(json.dumps(charge_list))
+        path_out = tmp_path / "out.yaml"
+
+        def fake_fetch(_base_url, _auth, _tariff_id, from_dt):
+            amount = 0.004 if from_dt < "2026-06" else -0.004
+            rate = {
+                "rateName": name,
+                "chargeType": "CONSUMPTION_BASED",
+                "variableRateKey": None,
+                "season": None,
+                "timeOfUse": None,
+                "rateBands": [],
+                "entries": [{"rateAmount": amount, "fromDateTime": "", "toDateTime": ""}],
+            }
+            return {1: rate}, set()
+
+        monkeypatch.setenv("ARCADIA_APP_ID", "x")
+        monkeypatch.setenv("ARCADIA_APP_KEY", "y")
+        monkeypatch.setattr(fmr, "_fetch_tariff_rates", fake_fetch)
+        monkeypatch.setattr(fmr, "UTILITY_EMBEDDED_SALES_TAX_RATES", {})
+        monkeypatch.setattr(fmr.time, "sleep", lambda _s: None)
+        argv = ["x", "--utility", "pseg", "--start", "2026-05", "--end", "2026-07"]
+        argv += ["--path-charge-list", str(path_charges), "--output", str(path_out)]
+        monkeypatch.setattr(sys, "argv", argv)
+        fmr.main()
+        out = yaml.safe_load(path_out.read_text())
+        rates = out["add_to_drr"]["charges"]["zero_emission_certificate_recovery_charge"]["monthly_rates"]
+        assert rates == {"2026-05": 0.004, "2026-06": 0.0, "2026-07": 0.0}

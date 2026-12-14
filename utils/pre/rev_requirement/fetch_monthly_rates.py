@@ -157,6 +157,18 @@ def _match_charge_slug(
     return None
 
 
+def _zero_months_from(monthly_rates: dict[str, float], exclude_from: str) -> None:
+    """Set every month at or after ``exclude_from`` (YYYY-MM) to 0.0, in place.
+
+    For a charge whose decision holds only until a date: an Arcadia rate ID
+    that changes meaning partway through the window, such as PSE&G's ZEC
+    charge, which carries a refund of past collections from June 2026.
+    """
+    for month_key in monthly_rates:
+        if month_key >= exclude_from:
+            monthly_rates[month_key] = 0.0
+
+
 def _remove_embedded_tax(rate: float, tax_rate: float, charge_unit: str) -> float:
     """Return ``rate`` with a tax of ``tax_rate`` divided out, at tariff precision."""
     return round(rate / (1.0 + tax_rate), _PRE_TAX_DECIMALS.get(charge_unit, 10))
@@ -1035,6 +1047,7 @@ def main() -> None:
                 "rate_bands": info.get("rate_bands", []),
                 "season": info.get("season"),
                 "time_of_use": info.get("time_of_use"),
+                "exclude_from": info.get("exclude_from"),
             }
             rider_tid = info.get("rider_id") or info.get("rider_tariff_id")
             if rider_tid:
@@ -1090,6 +1103,7 @@ def main() -> None:
             "band_monthly_rates": None,
             "season_meta": ci.get("season"),
             "tou_meta": ci.get("time_of_use"),
+            "exclude_from": ci.get("exclude_from"),
         }
         if ci.get("is_tiered") and ci.get("rate_bands"):
             entry["band_monthly_rates"] = [
@@ -1256,6 +1270,20 @@ def main() -> None:
             for band in info["band_monthly_rates"]:
                 if not band["monthly_rates"]:
                     band["monthly_rates"] = dict.fromkeys(all_months, 0.0)
+
+    # A charge list entry may carry "exclude_from": "YYYY-MM" (with
+    # "exclude_from_reason"): its decision holds before that month only, and
+    # later months are zeroed.
+    for info in charges_data.values():
+        exclude_from = info.get("exclude_from")
+        if not exclude_from:
+            continue
+        if not re.fullmatch(r"\d{4}-\d{2}", str(exclude_from)):
+            raise SystemExit(f"exclude_from must be YYYY-MM, got {exclude_from!r} for {info['master_charge']!r}")
+        log.info("Zeroing %s from %s (exclude_from)", info["master_charge"], exclude_from)
+        _zero_months_from(info["monthly_rates"], exclude_from)
+        for band in info["band_monthly_rates"] or []:
+            _zero_months_from(band["monthly_rates"], exclude_from)
 
     # Divide out a sales tax that is inside every rate, one tariff rate at a
     # time, before rates sharing a master charge are summed.
