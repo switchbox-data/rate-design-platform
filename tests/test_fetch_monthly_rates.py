@@ -7,6 +7,7 @@ import pytest
 from utils.pre.rev_requirement.fetch_monthly_rates import (
     _build_grouped_output,
     _collapse_redundant_bands,
+    _day_weighted_month_rate,
     _determine_rate_structure,
     _extract_bands,
     _match_charge_slug,
@@ -14,6 +15,8 @@ from utils.pre.rev_requirement.fetch_monthly_rates import (
     _season_contains_month,
     _signed_rate,
     _zero_months_from,
+    apply_rate_corrections,
+    load_rate_corrections,
 )
 
 MONTHS = [f"2025-{m:02d}" for m in range(1, 13)]
@@ -775,3 +778,175 @@ class TestExcludeFrom:
         out = yaml.safe_load(path_out.read_text())
         rates = out["add_to_drr"]["charges"]["zero_emission_certificate_recovery_charge"]["monthly_rates"]
         assert rates == {"2026-05": 0.004, "2026-06": 0.0, "2026-07": 0.0}
+
+
+class TestRateCorrections:
+    """A rate corrections file replaces Arcadia's rate for a charge in one month."""
+
+    @staticmethod
+    def _out(rates: dict[str, float]) -> dict:
+        charge = {"charge_unit": "$/kWh", "monthly_rates": dict(rates)}
+        return {
+            "utility": "pseg",
+            "add_to_drr": {"rate_structure": "flat", "charges": {"transmission": charge}},
+            "add_to_srr": {"rate_structure": "flat", "charges": {}},
+            "already_in_drr": {"rate_structure": "flat", "charges": {}},
+        }
+
+    @staticmethod
+    def _correction(month: str, arcadia_rate: float, segments: list[tuple[str, float]]) -> dict:
+        return {
+            "charge": "transmission",
+            "month": month,
+            "arcadia_rate": arcadia_rate,
+            "rate_segments": [{"from": d, "rate": r} for d, r in segments],
+            "reason": "Arcadia starts the new rate a month late",
+            "sources": [{"document": "Tariff", "sheet": "76", "url": "https://example.org"}],
+        }
+
+    def test_one_rate_for_the_whole_month(self):
+        assert _day_weighted_month_rate("2025-05", [{"from": "2025-05-01", "rate": 0.061784}]) == 0.061784
+
+    def test_mid_month_change_is_day_weighted(self):
+        # PSE&G September 2025: 14 days at the old rate, 16 at the new one.
+        segments = [{"from": "2025-09-01", "rate": 0.061784}, {"from": "2025-09-15", "rate": 0.060016}]
+        expected = (14 * 0.061784 + 16 * 0.060016) / 30
+        assert _day_weighted_month_rate("2025-09", segments) == pytest.approx(expected)
+
+    def test_dates_from_unquoted_yaml(self):
+        import datetime
+
+        segments = [{"from": datetime.date(2025, 2, 1), "rate": 1.0}, {"from": datetime.date(2025, 2, 15), "rate": 2.0}]
+        assert _day_weighted_month_rate("2025-02", segments) == pytest.approx(1.5)
+
+    @pytest.mark.parametrize(
+        "segments",
+        [
+            [],
+            [{"from": "2025-09-02", "rate": 1.0}],
+            [{"from": "2025-09-01", "rate": 1.0}, {"from": "2025-10-01", "rate": 2.0}],
+            [{"from": "2025-09-01", "rate": 1.0}, {"from": "2025-09-01", "rate": 2.0}],
+            [
+                {"from": "2025-09-01", "rate": 1.0},
+                {"from": "2025-09-20", "rate": 2.0},
+                {"from": "2025-09-10", "rate": 3.0},
+            ],
+        ],
+    )
+    def test_bad_segments_raise(self, segments):
+        with pytest.raises(ValueError):
+            _day_weighted_month_rate("2025-09", segments)
+
+    def test_replaces_the_month_and_rounds_to_tariff_precision(self):
+        out = self._out({"2025-08": 0.061784, "2025-09": 0.061784, "2025-10": 0.060016})
+        c = self._correction("2025-09", 0.061784, [("2025-09-01", 0.061784), ("2025-09-15", 0.060016)])
+        applied = apply_rate_corrections(out, [c])
+        rates = out["add_to_drr"]["charges"]["transmission"]["monthly_rates"]
+        assert rates == {"2025-08": 0.061784, "2025-09": 0.060841, "2025-10": 0.060016}
+        assert applied == [{"charge": "transmission", "month": "2025-09", "arcadia_rate": 0.061784, "rate": 0.060841}]
+
+    def test_stops_when_arcadia_no_longer_gives_the_rate_it_corrects(self):
+        out = self._out({"2025-05": 0.061784})
+        c = self._correction("2025-05", 0.056688, [("2025-05-01", 0.061784)])
+        with pytest.raises(ValueError, match="Arcadia now gives"):
+            apply_rate_corrections(out, [c])
+
+    def test_month_outside_the_window_is_skipped(self):
+        out = self._out({"2026-01": 0.064531})
+        c = self._correction("2025-05", 0.056688, [("2025-05-01", 0.061784)])
+        assert apply_rate_corrections(out, [c]) == []
+        assert out["add_to_drr"]["charges"]["transmission"]["monthly_rates"] == {"2026-01": 0.064531}
+
+    def test_unknown_charge_raises(self):
+        out = self._out({"2025-05": 0.056688})
+        c = {**self._correction("2025-05", 0.056688, [("2025-05-01", 0.061784)]), "charge": "nope"}
+        with pytest.raises(ValueError, match="found in 0 sections"):
+            apply_rate_corrections(out, [c])
+
+    def test_tiered_charge_raises(self):
+        out = self._out({})
+        out["add_to_drr"]["charges"]["transmission"] = {"charge_unit": "$/kWh", "tiers": []}
+        c = self._correction("2025-05", 0.056688, [("2025-05-01", 0.061784)])
+        with pytest.raises(ValueError, match="only flat charges"):
+            apply_rate_corrections(out, [c])
+
+    def test_load_requires_reason_and_sources(self, tmp_path):
+        import yaml
+
+        c = self._correction("2025-05", 0.056688, [("2025-05-01", 0.061784)])
+        path = tmp_path / "pseg_rate_corrections.yaml"
+        path.write_text(yaml.safe_dump({"utility": "pseg", "corrections": [c]}))
+        assert load_rate_corrections(path, "pseg") == [c]
+        with pytest.raises(ValueError, match="not 'coned'"):
+            load_rate_corrections(path, "coned")
+        path.write_text(yaml.safe_dump({"utility": "pseg", "corrections": [{**c, "sources": []}]}))
+        with pytest.raises(ValueError, match="missing sources"):
+            load_rate_corrections(path, "pseg")
+
+    def test_pseg_file_is_complete(self):
+        from pathlib import Path
+
+        path = Path(__file__).resolve().parents[1] / (
+            "rate_design/hp_rates/nj/config/rev_requirement/top-ups/rate_corrections/pseg_rate_corrections.yaml"
+        )
+        corrections = load_rate_corrections(path, "pseg")
+        assert [(c["charge"], c["month"]) for c in corrections] == [
+            ("transmission_rate_adjustment", "2025-05"),
+            ("transmission_rate_adjustment", "2025-09"),
+        ]
+        for c in corrections:
+            assert all(src.get("url", "").startswith("https://nj.pseg.com/") for src in c["sources"])
+
+    def test_main_applies_corrections_after_tax_removal(self, tmp_path, monkeypatch):
+        import json
+        import sys
+
+        import yaml
+
+        from utils.pre.rev_requirement import fetch_monthly_rates as fmr
+
+        name = "Transmission Rate"
+        path_charges = tmp_path / "charges.json"
+        path_charges.write_text(
+            json.dumps(
+                {"1": {"decision": "add_to_drr", "master_charge": name, "rate_name": name, "charge_unit": "$/kWh"}}
+            )
+        )
+        corrections = {
+            "utility": "pseg",
+            "corrections": [
+                {**self._correction("2025-05", 0.056688, [("2025-05-01", 0.061784)]), "charge": "transmission_rate"}
+            ],
+        }
+        path_corrections = tmp_path / "pseg_rate_corrections.yaml"
+        path_corrections.write_text(yaml.safe_dump(corrections))
+        path_out = tmp_path / "out.yaml"
+
+        def fake_fetch(_base_url, _auth, _tariff_id, from_dt):
+            with_tax = 0.060444 if from_dt < "2025-06" else 0.065877  # Arcadia: new rate from June
+            rate = {
+                "rateName": name,
+                "chargeType": "CONSUMPTION_BASED",
+                "variableRateKey": None,
+                "season": None,
+                "timeOfUse": None,
+                "rateBands": [],
+                "entries": [{"rateAmount": with_tax, "fromDateTime": "", "toDateTime": ""}],
+            }
+            return {1: rate}, set()
+
+        monkeypatch.setenv("ARCADIA_APP_ID", "x")
+        monkeypatch.setenv("ARCADIA_APP_KEY", "y")
+        monkeypatch.setattr(fmr, "_fetch_tariff_rates", fake_fetch)
+        monkeypatch.setattr(fmr.time, "sleep", lambda _s: None)
+        argv = ["x", "--utility", "pseg", "--start", "2025-04", "--end", "2025-06"]
+        argv += ["--path-charge-list", str(path_charges), "--output", str(path_out)]
+        monkeypatch.setattr(sys, "argv", [*argv, "--path-rate-corrections", str(path_corrections)])
+        fmr.main()
+        out = yaml.safe_load(path_out.read_text())
+        rates = out["add_to_drr"]["charges"]["transmission_rate"]["monthly_rates"]
+        assert rates == {"2025-04": 0.056688, "2025-05": 0.061784, "2025-06": 0.061784}
+        assert out["rate_corrections"] == [
+            {"charge": "transmission_rate", "month": "2025-05", "arcadia_rate": 0.056688, "rate": 0.061784}
+        ]
+        assert list(out).index("rate_corrections") < list(out).index("add_to_drr")

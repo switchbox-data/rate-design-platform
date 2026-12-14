@@ -3,6 +3,15 @@ master_tariff_id: 577
 start_month: 2025-01
 end_month: 2026-12
 embedded_sales_tax_removed: 0.06625
+rate_corrections:
+  - charge: transmission_rate_adjustment
+    month: 2025-05
+    arcadia_rate: 0.056688
+    rate: 0.061784
+  - charge: transmission_rate_adjustment
+    month: 2025-09
+    arcadia_rate: 0.061784
+    rate: 0.060841
 add_to_drr:
   rate_structure: flat
   charges:
@@ -121,11 +130,11 @@ add_to_drr:
         2025-02: 0.056688
         2025-03: 0.056688
         2025-04: 0.056688
-        2025-05: 0.056688
+        2025-05: 0.061784
         2025-06: 0.061784
         2025-07: 0.061784
         2025-08: 0.061784
-        2025-09: 0.061784
+        2025-09: 0.060841
         2025-10: 0.060016
         2025-11: 0.060016
         2025-12: 0.060016

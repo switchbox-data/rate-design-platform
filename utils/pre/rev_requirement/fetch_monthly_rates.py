@@ -32,7 +32,8 @@ import re
 import time
 from collections import defaultdict
 from collections.abc import Collection
-from datetime import datetime
+from datetime import date, datetime
+from itertools import pairwise
 from pathlib import Path
 
 import requests
@@ -172,6 +173,98 @@ def _zero_months_from(monthly_rates: dict[str, float], exclude_from: str) -> Non
 def _remove_embedded_tax(rate: float, tax_rate: float, charge_unit: str) -> float:
     """Return ``rate`` with a tax of ``tax_rate`` divided out, at tariff precision."""
     return round(rate / (1.0 + tax_rate), _PRE_TAX_DECIMALS.get(charge_unit, 10))
+
+
+_CORRECTION_SECTIONS = ("already_in_drr", "add_to_drr", "add_to_srr")
+_CORRECTION_FIELDS = ("charge", "month", "arcadia_rate", "rate_segments", "reason", "sources")
+
+
+def load_rate_corrections(path: Path, utility: str) -> list[dict]:
+    """Read a utility's rate corrections file and check that every entry is complete.
+
+    A corrections file replaces Arcadia's rate for one charge in one month with
+    the rate the utility's tariff prints, where Arcadia has the rate wrong. Every
+    entry must give the reason and at least one source.
+    """
+    with open(path) as f:
+        data = yaml.safe_load(f) or {}
+    if data.get("utility") != utility:
+        raise ValueError(f"{path.name} is for utility {data.get('utility')!r}, not {utility!r}")
+    corrections = data.get("corrections") or []
+    for i, c in enumerate(corrections):
+        missing = [k for k in _CORRECTION_FIELDS if not c.get(k) and c.get(k) != 0]
+        if missing:
+            raise ValueError(f"{path.name}: correction {i + 1} is missing {', '.join(missing)}")
+        if not re.fullmatch(r"\d{4}-\d{2}", str(c["month"])):
+            raise ValueError(f"{path.name}: correction {i + 1} month must be YYYY-MM, got {c['month']!r}")
+    return corrections
+
+
+def _day_weighted_month_rate(month: str, segments: list[dict]) -> float:
+    """Day-weighted rate for ``month`` (YYYY-MM) from the rates in force during it.
+
+    Each segment has ``from`` (YYYY-MM-DD, inside the month) and ``rate``, and
+    runs until the next segment's ``from`` or the end of the month. The first
+    segment starts on the 1st, so every day of the month has a rate. This is
+    how the fetch weights a rate change inside a month.
+    """
+    year, mon = (int(x) for x in month.split("-"))
+    month_start, month_end = (date.fromisoformat(d) for d in _month_range(year, mon))
+    starts = [date.fromisoformat(str(seg["from"])) for seg in segments]
+    if not starts or starts[0] != month_start:
+        raise ValueError(f"{month}: the first rate segment must start on {month_start}")
+    if any(b <= a for a, b in pairwise(starts)):
+        raise ValueError(f"{month}: rate segments must be in date order, one per date")
+    if starts[-1] >= month_end:
+        raise ValueError(f"{month}: rate segment starting {starts[-1]} is after the month")
+    ends = [*starts[1:], month_end]
+    weighted = sum(
+        (end - start).days * float(seg["rate"]) for start, end, seg in zip(starts, ends, segments, strict=True)
+    )
+    return weighted / (month_end - month_start).days
+
+
+def apply_rate_corrections(out: dict, corrections: list[dict]) -> list[dict]:
+    """Replace Arcadia's monthly rates in ``out`` with the corrections, in place.
+
+    ``out`` is the grouped output of ``_build_grouped_output``, already before
+    tax, and every correction rate is a before-tax tariff figure. Each
+    correction names the rate Arcadia gave (``arcadia_rate``); if the fetched
+    rate differs, Arcadia's data has changed and the correction stops the run
+    for review instead of overwriting it. Months outside the fetched window
+    are skipped. Only flat charges can be corrected. Returns the corrections
+    applied, as recorded in the output.
+    """
+    applied: list[dict] = []
+    for c in corrections:
+        name, month = str(c["charge"]), str(c["month"])
+        found = [
+            out[sec]["charges"][name] for sec in _CORRECTION_SECTIONS if name in (out.get(sec) or {}).get("charges", {})
+        ]
+        if len(found) != 1:
+            raise ValueError(f"Rate correction for {name!r}: found in {len(found)} sections, expected 1")
+        charge = found[0]
+        rates = charge.get("monthly_rates")
+        if not isinstance(rates, dict) or not all(isinstance(v, (int, float)) for v in rates.values()):
+            raise ValueError(f"Rate correction for {name!r}: only flat charges can be corrected")
+        if month not in rates:
+            log.info("Rate correction for %s %s: month outside the window, skipped", name, month)
+            continue
+        expected = float(c["arcadia_rate"])
+        if abs(rates[month] - expected) > 5e-7:
+            raise ValueError(
+                f"Rate correction for {name!r} {month}: Arcadia now gives {rates[month]}, not "
+                f"{expected} as when the correction was written. Check whether Arcadia fixed "
+                "its data, then update or remove the correction."
+            )
+        rate = round(
+            _day_weighted_month_rate(month, c["rate_segments"]),
+            _PRE_TAX_DECIMALS.get(charge.get("charge_unit", ""), 10),
+        )
+        log.info("Rate correction for %s %s: %s -> %s", name, month, expected, rate)
+        rates[month] = rate
+        applied.append({"charge": name, "month": month, "arcadia_rate": expected, "rate": rate})
+    return applied
 
 
 def _month_range(year: int, month: int) -> tuple[str, str]:
@@ -954,6 +1047,14 @@ def main() -> None:
         type=Path,
         help="Path to <utility>_charge_decisions.json",
     )
+    parser.add_argument(
+        "--path-rate-corrections",
+        type=Path,
+        help=(
+            "Optional <utility>_rate_corrections.yaml: before-tax tariff rates that replace "
+            "Arcadia's rate for a charge in a given month, where Arcadia has it wrong"
+        ),
+    )
     parser.add_argument("--output", type=Path, required=True, help="Output path")
     args = parser.parse_args()
 
@@ -1309,6 +1410,15 @@ def main() -> None:
         excluded_entries,
         embedded_sales_tax_removed=tax_rate,
     )
+
+    # Replace rates Arcadia has wrong with the tariff's figures, after tax
+    # removal, and record what was replaced next to the window.
+    if args.path_rate_corrections:
+        applied = apply_rate_corrections(out, load_rate_corrections(args.path_rate_corrections, utility))
+        if applied:
+            items = list(out.items())
+            at = next(i for i, (k, _v) in enumerate(items) if k in _CORRECTION_SECTIONS)
+            out = dict([*items[:at], ("rate_corrections", applied), *items[at:]])
 
     args.output.parent.mkdir(parents=True, exist_ok=True)
     with open(args.output, "w") as f:

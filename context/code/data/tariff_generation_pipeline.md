@@ -87,6 +87,19 @@ The rule for `add_to_drr` versus `add_to_srr` is in
 transmission is delivery, and every other top-up is delivery if all customers
 pay it and supply if only default-supply customers do.
 
+**Rate corrections (optional).** Where Arcadia has a utility's rate wrong for a
+month, for example a rate change applied a month late, a
+`rate_corrections/<utility>_rate_corrections.yaml` file next to
+`charge_decisions/` replaces that month's rate with the tariff's. Each entry
+gives `charge` (the charge key in the output), `month`, `arcadia_rate` (the
+before-tax rate Arcadia gave), `rate_segments` (each `from` date in the month
+and its before-tax `rate`, weighted by days), `reason` and `sources`. The fetch
+applies them after removing embedded tax, records them under `rate_corrections`
+in the output, skips months outside the window, and stops if Arcadia no longer
+returns `arcadia_rate`. Only flat charges can be corrected. The
+`fetch-monthly-rates` recipe passes the file when it exists. The one in use is
+PSE&G's (see `context/decisions/2026_nj_hp_rates/tariffs/pseg_residential_charges.md`).
+
 ### Output: monthly_rates YAML
 
 Path: `config/rev_requirement/top-ups/monthly_rates/{utility}_monthly_rates_{year}.yaml`
