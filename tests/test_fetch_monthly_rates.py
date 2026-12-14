@@ -528,3 +528,71 @@ class TestMatchChargeSlug:
             "variableRateKey": "transmissionServiceChargeR",
         }
         assert self._match(500, info, {500}) is None
+
+
+class TestRiderFallbackAcrossVersions:
+    """A charge list spanning tariff versions must not double-count a rider.
+
+    PSE&G's COVID-19 Cost Recovery Charge has one tariffRateId per rider
+    version. Once the base tariff resolves the new version's rate, the old
+    version's rider is still "unresolved", and fetching it returns the current
+    rate again. Both land under one master_charge and would be summed.
+    """
+
+    @staticmethod
+    def _run(tmp_path, monkeypatch, base_resolves_new: bool) -> float:
+        import json
+        import sys
+
+        import yaml
+
+        from utils.pre.rev_requirement import fetch_monthly_rates as fmr
+
+        entry = {
+            "decision": "add_to_drr",
+            "master_charge": "COVID-19 Cost Recovery Charge",
+            "rate_name": "COVID-19 Cost Recovery charge including SUT",
+            "charge_unit": "$/kWh",
+        }
+        charge_list = {
+            "1": {**entry, "rider_tariff_id": 10},  # old rider version
+            "2": {**entry, "rider_tariff_id": 20},  # new rider version
+        }
+        path_charges = tmp_path / "charges.json"
+        path_charges.write_text(json.dumps(charge_list))
+        path_out = tmp_path / "out.yaml"
+
+        def rate(amount: float) -> dict:
+            return {
+                "rateName": entry["rate_name"],
+                "chargeType": "CONSUMPTION_BASED",
+                "variableRateKey": None,
+                "season": None,
+                "timeOfUse": None,
+                "rateBands": [],
+                "entries": [{"rateAmount": amount, "fromDateTime": "", "toDateTime": ""}],
+            }
+
+        def fake_fetch(_base_url, _auth, tariff_id, _from_dt):
+            if tariff_id == fmr.UTILITY_MASTER_TARIFF_IDS["pseg"]:
+                if base_resolves_new:
+                    return {2: rate(0.000429)}, {10}
+                return {}, {10}
+            return {99: rate(0.000429)}, set()
+
+        monkeypatch.setenv("ARCADIA_APP_ID", "x")
+        monkeypatch.setenv("ARCADIA_APP_KEY", "y")
+        monkeypatch.setattr(fmr, "_fetch_tariff_rates", fake_fetch)
+        monkeypatch.setattr(fmr.time, "sleep", lambda _s: None)
+        argv = ["x", "--utility", "pseg", "--start", "2026-06", "--end", "2026-06"]
+        argv += ["--path-charge-list", str(path_charges), "--output", str(path_out)]
+        monkeypatch.setattr(sys, "argv", argv)
+        fmr.main()
+        out = yaml.safe_load(path_out.read_text())
+        return out["add_to_drr"]["charges"]["covid_19_cost_recovery_charge"]["monthly_rates"]["2026-06"]
+
+    def test_base_resolved_version_is_not_refetched(self, tmp_path, monkeypatch):
+        assert self._run(tmp_path, monkeypatch, base_resolves_new=True) == pytest.approx(0.000429)
+
+    def test_fallback_still_fills_when_base_resolves_nothing(self, tmp_path, monkeypatch):
+        assert self._run(tmp_path, monkeypatch, base_resolves_new=False) == pytest.approx(0.000429)

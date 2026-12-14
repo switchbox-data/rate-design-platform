@@ -57,6 +57,7 @@ UTILITY_MASTER_TARIFF_IDS: dict[str, int] = {
     "ct_eversource_elecheat": 616,  # Rate 5, Residential Electric Heating Service (ALTERNATIVE, tariff_code "5"), lse_id 2250
     "ct_eversource_tou": 615,  # Rate 7, Residential Time-of-Day Electric Service (ALTERNATIVE, tariff_code "7"), lse_id 2250
     "ct_ui": 3153052,  # Genability masterTariffId (EIA 19497 / United Illuminating)
+    "pseg": 577,  # NJ PSE&G Rate Schedule RS (Residential, DEFAULT), EIA 15477, lse_id 918. Not PSEG-LI (psegli).
 }
 
 
@@ -1147,10 +1148,19 @@ def main() -> None:
 
         # --- Rider fallback for slugs not populated by the base tariff ---
         riders_to_fetch = unresolved_riders & rider_ids_needed_set
+        # A charge list built across tariff versions has one tariffRateId per
+        # rider version, all under the same master_charge. When the base tariff
+        # already resolved one version's rate this month, fetching an older
+        # version's rider returns the current rate again, and the two are summed.
+        resolved_by_base = {
+            (cd["decision"], cd["master_charge"]) for cd in charges_data.values() if month_key in cd["monthly_rates"]
+        }
         fetched_count = 0
         for rid in riders_to_fetch:
             slug = rider_id_to_slug[rid]
             if month_key in charges_data[slug]["monthly_rates"]:
+                continue
+            if (charges_data[slug]["decision"], charges_data[slug]["master_charge"]) in resolved_by_base:
                 continue
             try:
                 rider_rates, _ = _fetch_tariff_rates(base_url, auth, rid, from_dt)
