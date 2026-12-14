@@ -132,6 +132,12 @@ Documents that answer **"What did this project choose?"** One directory per proj
 | -------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | bulk_transmission.md | MD bulk transmission: blended PJM NITS rate per zone, top-150 load-share on unscaled zone load, 2025 outputs for all four zones (BGE, PEPCO, DPL, APS), zone-aware BGE/Pepco export, rejected 3-year variant, choices not taken, open items. |
 
+### decisions/2026_md_hp_rates/rates/
+
+| File                            | Purpose                                                                                                                                                                                                                                                                                               |
+| ------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| md_hp_report_bge_pepco_rates.md | MD HP legislative report (BGE + Pepco), separate from the BGE rate-case testimony: calendar-2025 rates (one rate year per utility, matching 2025 marginal costs), the cy2025 monthly-rate files, the hand-made `default_cy2025` tariffs, and Pepco Schedule R charge decisions mapped to BGE analogs. |
+
 ### decisions/2026_nj_hp_rates/resstock/
 
 | File                  | Purpose                                                                                                                                                                                                                                                                                                                                                |

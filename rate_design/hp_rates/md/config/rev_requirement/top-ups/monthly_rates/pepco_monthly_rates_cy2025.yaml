@@ -1,0 +1,172 @@
+utility: pepco
+master_tariff_id: 832
+start_month: 2025-01
+end_month: 2025-12
+add_to_drr:
+  rate_structure: flat
+  charges:
+    transmission_rate_adjustment:
+      charge_unit: $/kWh
+      monthly_rates:
+        2025-01: 0.01951
+        2025-02: 0.01951
+        2025-03: 0.01951
+        2025-04: 0.01951
+        2025-05: 0.01951
+        2025-06: 0.01951
+        2025-07: 0.01951
+        2025-08: 0.01951
+        2025-09: 0.02101
+        2025-10: 0.02101
+        2025-11: 0.02101
+        2025-12: 0.02101
+    rggi_rate_credit_residential:
+      charge_unit: $/month
+      monthly_rates:
+        2025-01: 0.0
+        2025-02: 0.0
+        2025-03: 0.0
+        2025-04: 0.0
+        2025-05: 0.0
+        2025-06: 0.0
+        2025-07: 0.0
+        2025-08: 0.0
+        2025-09: 0.0
+        2025-10: 0.0
+        2025-11: 0.0
+        2025-12: 0.0
+    environmental_surcharge:
+      charge_unit: $/kWh
+      monthly_rates:
+        2025-01: 0.00015
+        2025-02: 0.00015
+        2025-03: 0.00015
+        2025-04: 0.00015
+        2025-05: 0.00015
+        2025-06: 0.00015
+        2025-07: 0.000151
+        2025-08: 0.000151
+        2025-09: 0.000151
+        2025-10: 0.000151
+        2025-11: 0.000151
+        2025-12: 0.000151
+    universal_service_charge:
+      charge_unit: $/month
+      monthly_rates:
+        2025-01: 0.32
+        2025-02: 0.32
+        2025-03: 0.32
+        2025-04: 0.32
+        2025-05: 0.32
+        2025-06: 0.32
+        2025-07: 0.32
+        2025-08: 0.32
+        2025-09: 0.32
+        2025-10: 0.32
+        2025-11: 0.32
+        2025-12: 0.32
+    empower_maryland_charge:
+      charge_unit: $/kWh
+      monthly_rates:
+        2025-01: 0.01379
+        2025-02: 0.01379
+        2025-03: 0.01379
+        2025-04: 0.01379
+        2025-05: 0.01379
+        2025-06: 0.01379
+        2025-07: 0.01379
+        2025-08: 0.01379
+        2025-09: 0.01379
+        2025-10: 0.01379
+        2025-11: 0.01379
+        2025-12: 0.01379
+add_to_srr:
+  rate_structure: flat
+  charges:
+    supply_commodity_bundled:
+      charge_unit: $/kWh
+      monthly_rates:
+        2025-01: 0.10506
+        2025-02: 0.10704
+        2025-03: 0.10704
+        2025-04: 0.10704
+        2025-05: 0.10704
+        2025-06: 0.10397
+        2025-07: 0.10397
+        2025-08: 0.10397
+        2025-09: 0.10397
+        2025-10: 0.11145
+        2025-11: 0.11145
+        2025-12: 0.11145
+already_in_drr:
+  rate_structure: flat
+  charges:
+    customer_charge:
+      charge_unit: $/month
+      monthly_rates:
+        2025-01: 8.44
+        2025-02: 8.44
+        2025-03: 8.44
+        2025-04: 8.44
+        2025-05: 8.44
+        2025-06: 8.44
+        2025-07: 8.44
+        2025-08: 8.44
+        2025-09: 8.44
+        2025-10: 8.44
+        2025-11: 8.44
+        2025-12: 8.44
+    core_delivery_rate:
+      charge_unit: $/kWh
+      monthly_rates:
+        2025-01: 0.04328
+        2025-02: 0.04328
+        2025-03: 0.04328
+        2025-04: 0.04328
+        2025-05: 0.04328
+        2025-06: 0.0876
+        2025-07: 0.0876
+        2025-08: 0.0876
+        2025-09: 0.0876
+        2025-10: 0.0876
+        2025-11: 0.04328
+        2025-12: 0.04328
+excluded:
+  customer_charge_component_gross_receipts_tax:
+    decision: exclude_tax
+  energy_charge_component_gross_receipts_tax_summer:
+    decision: exclude_tax
+  energy_charge_component_gross_receipts_tax_winter:
+    decision: exclude_tax
+  transmission_charge_component_gross_receipts_tax:
+    decision: exclude_tax
+  demand_resource_surcharge:
+    decision: exclude_eligibility
+  procurement_cost_adjustment:
+    decision: exclude_trueup
+  administrative_credit:
+    decision: exclude_trueup
+  delivery_tax_surcharge:
+    decision: exclude_tax
+  bill_stabilization_adjustment:
+    decision: exclude_trueup
+  prince_george_county_tax:
+    decision: exclude_tax
+  montgomery_county_surcharge:
+    decision: exclude_tax
+  grid_resiliency_charge:
+    decision: exclude_eligibility
+  customer_charge:
+    decision: exclude_trueup
+  energy_charge_summer:
+    decision: exclude_trueup
+  energy_charge_winter:
+    decision: exclude_trueup
+  customer_charge_1:
+    decision: exclude_trueup
+  energy_charge_summer_1:
+    decision: exclude_trueup
+  energy_charge_winter_1:
+    decision: exclude_trueup
+  multi_year_plan_adjustment:
+    decision: exclude_trueup

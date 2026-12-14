@@ -31,6 +31,7 @@ import os
 import re
 import time
 from collections import defaultdict
+from collections.abc import Collection
 from datetime import datetime
 from pathlib import Path
 
@@ -51,6 +52,7 @@ UTILITY_MASTER_TARIFF_IDS: dict[str, int] = {
     "cenhud": 85880,
     "rie": 859,
     "bge": 674,
+    "pepco": 832,
     "ct_eversource": 614,  # Genability masterTariffId (EIA 4176 / historical CL&P), Rate 1 (Residential, DEFAULT)
     "ct_eversource_elecheat": 616,  # Rate 5, Residential Electric Heating Service (ALTERNATIVE, tariff_code "5"), lse_id 2250
     "ct_eversource_tou": 615,  # Rate 7, Residential Time-of-Day Electric Service (ALTERNATIVE, tariff_code "7"), lse_id 2250
@@ -107,6 +109,36 @@ def _resolve_effective_rate(entries: list[dict], month_start: str, month_end: st
     if counted_days == 0:
         return entries[0]["rateAmount"]
     return weighted_sum / counted_days
+
+
+def _match_charge_slug(
+    api_trid: int,
+    info: dict,
+    trid_to_slug: dict[int, str],
+    excluded_trids: Collection[int],
+    vrk_to_slug: dict[str, str],
+    name_to_slug: dict[str, str],
+) -> str | None:
+    """Map an API rate to an active charge slug: by tariffRateId, then variableRateKey, then name.
+
+    A rate classified as excluded never falls through to the key/name match:
+    riders reuse base-tariff names (e.g. Pepco's Rider ERR "Customer Charge")
+    and would otherwise overwrite the base rate's monthly values.
+    """
+    slug = trid_to_slug.get(api_trid)
+    if slug:
+        return slug
+    if api_trid in excluded_trids:
+        return None
+    vrk = info.get("variableRateKey")
+    if vrk:
+        slug = vrk_to_slug.get(vrk)
+        if slug:
+            return slug
+    rn = (info.get("rateName") or "").lower().strip()
+    if rn:
+        return name_to_slug.get(rn)
+    return None
 
 
 def _month_range(year: int, month: int) -> tuple[str, str]:
@@ -1056,18 +1088,7 @@ def main() -> None:
 
         # --- Match API entries to charge_decisions ---
         def _match_slug(api_trid: int, info: dict) -> str | None:
-            slug = trid_to_slug.get(api_trid)
-            if slug:
-                return slug
-            vrk = info.get("variableRateKey")
-            if vrk:
-                slug = vrk_to_slug.get(vrk)
-                if slug:
-                    return slug
-            rn = info.get("rateName", "").lower().strip()
-            if rn:
-                return name_to_slug.get(rn)
-            return None
+            return _match_charge_slug(api_trid, info, trid_to_slug, excluded_entries.keys(), vrk_to_slug, name_to_slug)
 
         for api_trid, info in rate_map.items():
             if info.get("chargeType") != "CONSUMPTION_BASED":
