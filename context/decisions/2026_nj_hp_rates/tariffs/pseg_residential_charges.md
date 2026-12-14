@@ -1,0 +1,112 @@
+# 2026 NJ heat pump rates: PSE&G residential electric charges
+
+Which PSE&G residential schedule the NJ project models, how each Arcadia charge on it is classified, and what the Jan 2025 – Dec 2026 monthly-rate file holds. The taxonomy and decision rules are the ones in [md_residential_charges_in_bat.md](../../../methods/bat_mc_residual/md_residential_charges_in_bat.md) and [ny_residential_charges_in_bat.md](../../../methods/bat_mc_residual/ny_residential_charges_in_bat.md); each PSE&G charge is mapped to its MD or NY analog. Whether a top-up is delivery or supply follows [charge_decisions.md](../../../methods/data_prep/tariffs/charge_decisions.md). The tariff-building pipeline is [tariff_generation_pipeline.md](../../../code/data/tariff_generation_pipeline.md).
+
+## Decision
+
+| Item                | Choice                                                                                                                                       |
+| ------------------- | -------------------------------------------------------------------------------------------------------------------------------------------- |
+| Utility key         | `pseg` (the `std_name` in `utils/utility_codes.py`, EIA 15477). Not `psegli`.                                                                |
+| Schedule            | Rate Schedule RS only. Arcadia `masterTariffId` 577, LSE 918.                                                                                |
+| Default supply      | BGS-RSCP (Basic Generation Service, Residential Small Commercial Pricing), the RS rows of Sheet 75                                           |
+| Monthly-rate window | Jan 2025 – Dec 2026, `monthly_rates/pseg_monthly_rates_2025-2026.yaml` (`MONTHLY_RATES_YEAR=2025-2026` in `nj/state.env`)                    |
+| Tariff window       | Not chosen. Pick a 12-month window when the marginal-cost year is set; the default-structure builder takes 12 months (see Open items).       |
+| Charge decisions    | `charge_decisions/pseg_charge_decisions.json`, 59 tariffRateIds under 19 rate names, from a union of discovery runs on the 1st of each month |
+
+```bash
+cd rate_design/hp_rates
+just s nj discover-charges 2026-10-01          # one date; see "Charge list" for the 24-month union
+just s nj fetch-monthly-rates 2025-01 2026-12
+```
+
+## Schedule choice: RS only
+
+| Schedule  | Arcadia ID    | Status                                                                             | Modeled? | Why                                                                                                                                                                                                                    |
+| --------- | ------------- | ---------------------------------------------------------------------------------- | -------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| RS        | 577           | Default residential schedule                                                       | Yes      | Covers every residential customer not on a closed or optional schedule.                                                                                                                                                |
+| RS-TOU 3P | 3574473       | Optional, opt-in. Rates in place since Dec 8, 2025; approved in the 2023 rate case | No       | Opt-in, so ResStock cannot say who is on it. Our own HP TOU designs are built from marginal costs, not from this rate. Fetch later only if a scenario compares against it.                                             |
+| RHS       | 578           | Closed since 1993 (Arcadia `closedDate` 1993-01-01), being eliminated              | No       | Grandfathered electric-heat premises only; ResStock cannot identify them. Its lower BGS rates (Sheet 75: 10.49¢ winter vs 12.11¢ for RS) are a precedent for a heating discount worth citing, not a baseline schedule. |
+| RLM       | 580           | Closed to new customers once RS-TOU 3P became available (Swetz P-9E, 2023 case)    | No       | Legacy TOU; same reason as RHS.                                                                                                                                                                                        |
+| WH / WHS  | 80666 / 80669 | WH closed; WHS open                                                                | No       | Separately metered controlled water-heating circuits, billed alongside RS. ResStock loads are whole-home.                                                                                                              |
+| HS        | none          | Closed                                                                             | No       | Separately metered space-heating equipment; not in Arcadia's residential list.                                                                                                                                         |
+
+## Charge decisions
+
+**Delivery or supply.** Each top-up's side follows the cross-state rule in [charge_decisions.md](../../../methods/data_prep/tariffs/charge_decisions.md). Step 1 (transmission is delivery) decides the BGS transmission charge, which PSE&G bills inside Basic Generation Service on Sheet 76. Step 2 (who pays) decides the rest. The Societal Benefits, Green Programs Recovery, Solar Pilot Recovery, ZEC, Non-utility Generation and COVID-19 charges are `add_to_drr`: Sheets 93–94 list them under "Delivery Charges", combined with distribution for billing, and every RS customer pays them whoever supplies their energy. Several of them fund generation-related costs; that does not decide the side. The BGS energy charge is `add_to_srr`: Sheet 75 applies it to "Default electric supply service", so a customer of a third-party supplier does not pay it. Arcadia's `charge_class` field is not used.
+
+Rates are Arcadia's, which include New Jersey Sales and Use Tax (see Open items). Oct 2026 values; "2025" gives the calendar-2025 range.
+
+| Master charge                              | Arcadia name                                            | Unit  | 2025                                                                     | Oct 2026                                              | Decision            | Type                 | Analog                              |
+| ------------------------------------------ | ------------------------------------------------------- | ----- | ------------------------------------------------------------------------ | ----------------------------------------------------- | ------------------- | -------------------- | ----------------------------------- |
+| Customer Charge                            | Service Charge                                          | $/mo  | 6.00                                                                     | 6.00                                                  | `already_in_drr`    | Base delivery        | BGE/Pepco Customer Charge           |
+| Core Delivery Rate                         | Distribution Charges (including SUT), Oct–May / Jun–Sep | $/kWh | 0.047773→0.047989 (May); summer 0.082225/0.086299→0.082602/0.086677      | 0.048706; summer 0.083859 (≤600 kWh) / 0.087934       | `already_in_drr`    | Base delivery        | Pepco Energy Charge Summer/Winter   |
+| Minimum Charge                             | Minimum Charge                                          | $/mo  | 6.00                                                                     | 6.00                                                  | `exclude_redundant` | Bill floor           | BGE/Pepco Minimum Charge            |
+| Societal Benefits Charge                   | Societal Benefits Charge including SUT (Secondary)      | $/kWh | 0.009911→0.009822 (Feb 15)→0.011361 (Oct)                                | 0.010443                                              | `add_to_drr`        | Program surcharge    | NY SBC; BGE Universal Service       |
+| Green Programs Recovery Charge             | Green Programs Recovery Charge                          | $/kWh | 0.006599→0.008049 (Jun)                                                  | 0.008049                                              | `add_to_drr`        | Program surcharge    | EmPOWER Maryland                    |
+| Solar Pilot Recovery Charge                | Solar Pilot Recovery Charge including SUT               | $/kWh | 0.000061→0.000002 (May)                                                  | 0                                                     | `add_to_drr`        | Program surcharge    | NY program surcharges               |
+| Zero Emission Certificate Recovery Charge  | Zero Emission Certificate Recovery Charge               | $/kWh | 0.004265 to May, then 0                                                  | −0.004265 (from Jun 2026)                             | `add_to_drr`        | Program surcharge    | NY CES (see Open items)             |
+| Non-Utility Generation Charge              | Non-Utility Generation Charge                           | $/kWh | 0.000026                                                                 | −0.000065 (from Jun 2026)                             | `add_to_drr`        | Sunk-cost recovery   | NY sunk-cost recovery               |
+| COVID-19 Cost Recovery Charge              | COVID-19 Cost Recovery charge including SUT             | $/kWh | 0.000518 (from Jun)                                                      | 0.000429 (from Jun 2026)                              | `add_to_drr`        | Sunk-cost recovery   | NY Arrears / COVID forgiveness      |
+| Transmission Rate Adjustment               | Transmission Rate (2026: - Summer / - Winter)           | $/kWh | 0.060444→0.065877 (Jun)→0.063992 (Oct)                                   | 0.068806                                              | `add_to_drr`        | Transmission service | Pepco Transmission Charge           |
+| Supply commodity (bundled)                 | Summer / Winter (BGS-RSCP rider)                        | $/kWh | winter 0.093408→0.134599 (Jun); summer 0.090186/0.099714→0.1318/0.141148 | winter 0.12912; summer 0.126743 (≤600 kWh) / 0.136239 | `add_to_srr`        | Supply commodity     | Pepco Generation Service Charge     |
+| BGS Reconciliation Charge                  | BGS-RSCP Reconciliation Charge                          | $/kWh | −0.00479 to 0.005408, −0.020523 (Oct)                                    | 0                                                     | `exclude_trueup`    | Cost recon           | Pepco Procurement Cost Adjustment   |
+| Conservation Incentive Program             | Conservation Incentive Program                          | $/kWh | 0.001546→−0.000229 (Jun)                                                 | −0.000229                                             | `exclude_trueup`    | Revenue true-up      | Pepco Bill Stabilization Adjustment |
+| Tax Adjustment Credit                      | Tax Adjustment Credit                                   | $/kWh | −0.007763                                                                | −0.007763                                             | `exclude_trueup`    | Revenue offset       | Pepco Rider ERR; BGE Revenue Offset |
+| Electric Generation/Capacity Cost Deferral | Electric Generation/Capacity Cost Deferral              | $/mo  | −30 (Jul–Aug 2025), +10 (Sep 2025–Feb 2026)                              | none                                                  | `exclude_trueup`    | Cost recon           | Pepco Revenue Deferral Mechanism    |
+
+Notes:
+
+- **Transmission sits on the BGS sheet** (Sheet 76) in PSE&G's tariff, and Arcadia classes it `SUPPLY`. It is `add_to_drr` by step 1 of the rule, as for Pepco and BGE, so the delivery-only tariff carries it.
+- **Tiers.** Both the summer distribution charge and the summer BGS energy charge step up above 600 kWh. Winter has two bands at the same rate. The fetch keeps the tiers, so `already_in_drr` and `add_to_srr` are both `seasonal_tiered`.
+- **Seasons** are billing months: summer is June–September, winter is October–May.
+- **CIP** is PSE&G's conservation incentive program: it recovers lost revenue when revenue per customer falls below the approved baseline. That is decoupling, so it is a revenue true-up.
+- **TAC** returns Tax Cuts and Jobs Act benefits and is reset each year with interest on over- or under-recovery, so it is a revenue offset like Pepco's Rider ERR.
+- **Capacity Cost Deferral** is the Board's mechanism to "mitigate the impacts of higher supply costs" after the June 2025 BGS increase: a $30/month credit in Jul–Aug 2025, recovered at $10/month over Sep 2025–Feb 2026. The credit and the recovery net to zero, and the tariff bills them separately from the delivery charges (Sheet 94).
+- **All 13 RS charges are in Arcadia.** Sheets 93–95 list Service, Distribution, SBC, NGC, Solar Pilot, GPRC, TAC, ZEC, CIP, COVID-19, the Capacity Cost Deferral, BGS energy and the BGS reconciliation charge; BGS transmission is on Sheet 76. Every one of them has an Arcadia rate.
+
+## Charge list across tariff versions
+
+Arcadia gives each tariff or rider version new tariffRateIds. A charge list discovered on one date misses the IDs of other versions, and rate names change between versions too (2025 "Transmission Rate", 2026 "Transmission Rate - Summer/Winter"). The fetch would then drop or misreport those months. `pseg_discovered.json` is therefore the union of 24 discovery runs, one on the 1st of each month from Jan 2025 to Dec 2026, and every ID gets the decision of its rate name.
+
+RS base versions in the window: 3486912 (from Oct 15, 2024), 3508968 (May 1, 2025), 3514901 (Jul 1, 2025), 3571736 (Oct 1, 2026). Riders (BGS, SBC, COVID-19, CIP) version on their own dates.
+
+The fetch sums all IDs that share a master charge in a month. That is correct only when each ID has values in its own months. The rider fallback in `fetch_monthly_rates.py` broke this: once the base tariff resolved the new COVID-19 rider (Jun 2026), the old version's rider was still "unresolved", so the fallback fetched it, got the current rate, and the month came out doubled (0.000858). The fallback now skips a master charge that the base response already filled that month (test: `TestRiderFallbackAcrossVersions`).
+
+## Checks against the tariff book
+
+Checked against Tariff No. 17 effective Oct 1, 2026 (rates including SUT): Service Charge, both distribution tiers, BGS-RSCP RS winter and both summer tiers (Sheet 75), BGS transmission (Sheet 76), SBC, NGC, ZEC, Solar Pilot and COVID-19 all match Arcadia's Oct 2026 values. Not yet checked: the 2025 values against the 2025 tariff versions.
+
+Where each charge is in that tariff ([PSE&G Tariff No. 17, effective Oct 1, 2026](https://nj.pseg.com/-/media/pseg/public-site/documents/current-electric-tariff/electric-tariff-17-cefev-iap-nits-usf-effective-20261001.ashx); earlier versions on the [Tariff No. 17 page](https://nj.pseg.com/aboutpseg/regulatorypage/electrictariffs/bpunjno17)). The RS sheets name every charge and say what it recovers; each rider sheet prints the rate before and including SUT.
+
+| Charge                               | Sheet | PDF page | What the sheet says                                                                                                                                                                                              |
+| ------------------------------------ | ----- | -------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Service Charge, Distribution Charges | 93    | 84       | $5.63 ($6.00 incl. SUT); distribution by season and 600 kWh block, before and including SUT                                                                                                                      |
+| List and purpose of every RS charge  | 93–95 | 84–86    | SBC, NGC, Solar Pilot, GPRC, TAC, ZEC, CIP, COVID-19, Capacity Cost Deferral, BGS; minimum charge = Service Charge                                                                                               |
+| Societal Benefits Charge             | 57    | 51       | Components (social programs, EE and RE programs, MGP remediation); $0.010443 incl. SUT for secondary service                                                                                                     |
+| Non-Utility Generation Charge        | 60    | 54       | ($0.000065) incl. SUT for RS, RHS, RLM                                                                                                                                                                           |
+| ZEC Recovery Charge                  | 61    | 55       | Charge $0; Return of Excess Collections ($0.004000); ($0.004265) incl. SUT                                                                                                                                       |
+| Solar Pilot Recovery Charge          | 64    | 57       | $0 incl. SUT                                                                                                                                                                                                     |
+| Green Programs Recovery Charge       | 65    | 58       | Program components; $0.008049 incl. SUT                                                                                                                                                                          |
+| Conservation Incentive Program       | 66    | 59       | RS & RHS ($0.000215), ($0.000229) incl. SUT; based on actual vs allowed revenue per customer                                                                                                                     |
+| COVID-19 Cost Recovery Charge        | 67    | 64       | $0.000402, $0.000429 incl. SUT                                                                                                                                                                                   |
+| Generation/Capacity Cost Deferral    | 68    | 65       | ($28.14)/mo Jul–Aug 2025, $9.38/mo Sep 2025–Feb 2026; ($30.00) and $10.00 incl. SUT                                                                                                                              |
+| Tax Adjustment Credit                | 69    | 66       | RS ($0.007281), ($0.007763) incl. SUT; returns TCJA tax benefits, reset annually                                                                                                                                 |
+| BGS-RSCP energy (RS rows)            | 75    | 72       | By season and 600 kWh block, before and including SUT                                                                                                                                                            |
+| BGS transmission                     | 76    | 73       | RS $0.064531, $0.068806 incl. SUT                                                                                                                                                                                |
+| BGS-RSCP Reconciliation Charge       | 81    | 77       | Points to PSE&G's [reconciliation charge summary](https://nj.pseg.com/-/media/pseg/public-site/documents/current-electric-tariff/2026-12-01-electric-reconciliation-charge.ashx), which lists the monthly values |
+
+The decisions themselves are in `charge_decisions/pseg_charge_decisions.json` (one entry per tariffRateId, with `decision`, `master_charge` and `master_type`). The values the fetch produced are in `monthly_rates/pseg_monthly_rates_2025-2026.yaml`.
+
+Known timing gap: the tariff changes BGS transmission on Sep 15, 2025 (NITS/TEC update) and Jul 15, 2026, but Arcadia's series steps on Oct 1, 2025 and Aug 1, 2026. The second half of each of those months carries the old rate. Check the Sep 15, 2025 and Jul 15, 2026 tariff versions before using a window that includes either month.
+
+## Open items
+
+- **Sales and Use Tax.** Every Arcadia rate includes New Jersey SUT (6.625%): $5.63 × 1.06625 = $6.00, 0.078649 × 1.06625 = 0.083859. SUT is part of each rate, not a separate charge, so a decision cannot exclude it. The platform does not model taxes (Pepco's gross receipts tax is `exclude_tax`), so divide by 1.06625 when building the tariffs, unless the project decides to show bills with tax.
+- **ZEC refund.** The ZEC charge is set by the ZEC Law (L. 2018, c. 16) at $0.004/kWh, non-bypassable, for all customers; the Board implemented it in Docket EO18091004 (order of Nov 19, 2018) and EO18080899 (Apr 2019). Proceeds go to a separate account used only to buy ZECs from the selected nuclear plants, and unspent proceeds are refunded by rate schedule (Sheet 61). The charge is $0 from June 2025. From June 2026 the same tariffRateId carries the "Return of Excess Collections" (−$0.004000 before SUT), under the Board order of May 21, 2026 in EO18080899. That is a refund of past collections, not a program cost. Keep Jan–May 2025 as a program surcharge (`add_to_drr`); if the tariff window includes Jun 2026 or later, set ZEC to zero for those months.
+- **The default-structure builder cannot build these tariffs yet.** `create_default_structure_tariffs.py`:
+  - reads supply only through `_extract_flat_kwh_rates`, which skips tiered charges. PSE&G's `add_to_srr` is `seasonal_tiered`, so supply would be dropped and the "supply" tariff would equal the delivery tariff, without an error;
+  - averages each tier's rate over every month in the file and averages `add_to_drr` per season in the delivery tariff, which spreads transmission steps across the season;
+  - maps month keys to month numbers, so a 24-month file overwrites one year with the other, and `--year` must be an integer.
+
+  Cut a 12-month file and either extend the seasonal-tiered builder to tiered supply and per-month periods, or write the tariffs by hand as MD did for `default_cy2025`.
+- **Other NJ utilities.** JCP&L, ACE and RECO still need masterTariffIds and charge decisions.

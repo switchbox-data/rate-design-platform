@@ -112,6 +112,12 @@ How ResStock buildings get an electric and a gas utility. State-neutral; a proje
 | cell_probabilities_from_town_list.md          | Deriving the probability table from a list of the utilities in each town: rules for shared towns; utilities and towns the list leaves out. Not implemented in code.                                                                                                  |
 | cell_probabilities_from_hifld_polygons.md     | Last-resort fallback: the national HIFLD polygons. What HIFLD changes in the polygon method (filter by utility name, merge duplicate features, decide each overlap), where it ranks against state polygons and a town list, and its measured accuracy in New Jersey. |
 
+### methods/data_prep/tariffs/
+
+| File                | Purpose                                                                                                                                                                                                                                                                                                                                                                                                         |
+| ------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| charge_decisions.md | The cross-state rule for whether a top-up charge is delivery (`add_to_drr`) or supply (`add_to_srr`): transmission is delivery; every other charge is delivery if all customers pay it and supply if only default-supply customers do. Why, what evidence to use, how NY, RI, CT, MD and NJ decisions map to it, and the one known departure (PSEG-LI securitization). State and utility decision docs cite it. |
+
 ### methods/ (root)
 
 ResStock load-curve methodology: infiltration correction, MF adjustment, non-HP approximation. Customer count reweighting is in `utils/pre/rev_requirement/README.md`.
@@ -137,6 +143,12 @@ Documents that answer **"What did this project choose?"** One directory per proj
 | File                            | Purpose                                                                                                                                                                                                                                                                                               |
 | ------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | md_hp_report_bge_pepco_rates.md | MD HP legislative report (BGE + Pepco), separate from the BGE rate-case testimony: calendar-2025 rates (one rate year per utility, matching 2025 marginal costs), the cy2025 monthly-rate files, the hand-made `default_cy2025` tariffs, and Pepco Schedule R charge decisions mapped to BGE analogs. |
+
+### decisions/2026_nj_hp_rates/tariffs/
+
+| File                        | Purpose                                                                                                                                                                                                                                                                                                                                                  |
+| --------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| pseg_residential_charges.md | NJ PSE&G Rate Schedule RS (Arcadia 577): why RS only (RS-TOU 3P, RHS, RLM, WH, WHS, HS not modeled), charge decisions mapped to MD/NY analogs and to the delivery-or-supply rule, the 24-month charge list unioned across tariff versions, the Jan 2025–Dec 2026 monthly-rate file, tariff-book checks, SUT, ZEC refund, builder gaps for tiered supply. |
 
 ### decisions/2026_nj_hp_rates/resstock/
 

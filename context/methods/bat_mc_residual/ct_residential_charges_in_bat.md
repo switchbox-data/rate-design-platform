@@ -37,7 +37,7 @@ Default residential supply is **Standard Service** (ISO-NE wholesale costs + byp
 
 ## Charge type taxonomy
 
-Charges are classified by **economic structure**, not tariff label. CT (like RI) sits in ISO-NE; the taxonomy below matches the RI/MD pattern.
+Charges are classified by **economic structure**, not tariff label. CT (like RI) sits in ISO-NE; the taxonomy below matches the RI/MD pattern. Whether an included charge is a delivery top-up (`add_to_drr`) or a supply top-up (`add_to_srr`) follows the cross-state rule in [charge_decisions.md](../data_prep/tariffs/charge_decisions.md).
 
 | Type                          | What it is                                                                  | Cross-subsidy?                             | Decision               |
 | ----------------------------- | --------------------------------------------------------------------------- | ------------------------------------------ | ---------------------- |

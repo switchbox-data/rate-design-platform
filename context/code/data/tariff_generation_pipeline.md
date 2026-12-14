@@ -76,6 +76,11 @@ with a `decision` label:
 | `add_to_srr`     | Supply charges (commodity, merchant function charge, CES supply). Used for `_supply.json` tariffs.                                                                 |
 | `exclude_*`      | Excluded charges (true-ups, taxes, zonal adjustments, percentage-of-bill). Not included in tariffs.                                                                |
 
+The rule for `add_to_drr` versus `add_to_srr` is in
+[charge_decisions.md](../../methods/data_prep/tariffs/charge_decisions.md):
+transmission is delivery, and every other top-up is delivery if all customers
+pay it and supply if only default-supply customers do.
+
 ### Output: monthly_rates YAML
 
 Path: `config/rev_requirement/top-ups/monthly_rates/{utility}_monthly_rates_{year}.yaml`
