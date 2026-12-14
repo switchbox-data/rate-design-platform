@@ -28,6 +28,28 @@ The legislative report comparing BGE and Pepco instead uses **calendar 2025** ra
   - SOS generation procurement periods
 - **Calendar 2026 was not used.** Pepco's Case 9820 base rates took effect Aug 10, 2026 ($8.67, $0.08931 / $0.04667), a mid-year rate-year change, and Arcadia does not have them. It returns $0 base rates with Rider RDM values for Sep–Dec 2026.
 
+## Report default tariffs (made by hand)
+
+The report's starting tariffs were **written by hand** from the two calendar-2025 rate files, like CT's Rate Year 1 tariffs. They are not the output of `create_default_structure_tariffs.py` or a `custom_rates/` config, and no recipe regenerates them. They live in `rate_design/hp_rates/md/config/tariffs/electric/`. Scenarios use them with `tariff_base: default_cy2025`.
+
+- `bge_default_cy2025.json` / `bge_default_cy2025_supply.json`
+- `pepco_default_cy2025.json` / `pepco_default_cy2025_supply.json`
+
+The testimony's `bge_default*.json` files are unchanged.
+
+| Tariff                 | Fixed ($/mo) | Periods                               | Delivery ($/kWh)                      | Delivery + supply ($/kWh)             |
+| ---------------------- | ------------ | ------------------------------------- | ------------------------------------- | ------------------------------------- |
+| `bge_default_cy2025`   | 10.00        | Jan–May / Jun–Dec                     | 0.07476 / 0.08116                     | 0.18804 / 0.19444                     |
+| `pepco_default_cy2025` | 8.76         | Jan–May / Jun–Aug / Sep–Oct / Nov–Dec | 0.07673 / 0.12105 / 0.12255 / 0.07823 | 0.18369 / 0.22801 / 0.22951 / 0.18519 |
+
+How they were built:
+
+- **Included:** `already_in_drr` and `add_to_drr` charges. The fixed charge is the customer charge plus the Universal Service Charge ($0.32). Delivery is core delivery plus transmission, EmPOWER and the environmental surcharge. RGGI, DRS, GRC and BGE RSP Misc are $0 in 2025. Taxes and true-ups are excluded, per the charge decisions.
+- **Transmission is never averaged.** Each transmission step gets its own period (BGE Jun 1, Pepco Sep 1). Pepco's other breaks are its summer distribution season (Jun–Oct).
+- **Supply is a single annual rate:** the day-weighted 2025 average of posted SOS supply (BGE $0.11328, Pepco $0.10696), the same weighting as `create_flat_tariffs.py`.
+- **BGE fixed charge is set to a flat $10.00,** matching `bge_default.json` and the R-HP config, rather than $9.65 + $0.32 = $9.97.
+- **Pepco's environmental surcharge is held at $0.00015.** The 0.000151 in the file from July is rounding and does not get its own period.
+
 ## Pepco Schedule R charges
 
 Potomac Electric Power Co (Pepco), Maryland Schedule R (Genability `masterTariffId=832`). Same taxonomy and decision rules as BGE in [md_residential_charges_in_bat.md](md_residential_charges_in_bat.md); each Pepco charge is mapped to its BGE analog so the two utilities are treated consistently.
