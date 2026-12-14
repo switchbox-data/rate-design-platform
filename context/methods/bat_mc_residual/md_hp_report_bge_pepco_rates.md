@@ -40,28 +40,28 @@ Potomac Electric Power Co (Pepco), Maryland Schedule R (Genability `masterTariff
 
 **Regulatory context:** Pepco's distribution rates come from the Case 9702 MYP (Rate Year 1 effective Apr 1, 2024; Order No. 91181 rejected the later rate years). For all of calendar 2025, Schedule R distribution rates are the RY1 rates: **$8.44/month** customer charge, plus **$0.08760/kWh** summer and **$0.04328/kWh** winter. Summer means billing months Jun–Oct. New Case 9820 rates took effect Aug 10, 2026, after the year modeled. Default supply is Rider SOS. Unlike BGE, Pepco's transmission charge is a separate SOS line item, not a rider adjustment.
 
-| Charge (master)                | Genability name(s)                             | Rider        | Unit    | 2025 rate                            | Decision           | BGE analog                            |
-| ------------------------------ | ---------------------------------------------- | ------------ | ------- | ----------------------------------------- | ------------------ | ------------------------------------- |
-| Customer Charge                | Customer Charge                                | Sch. R       | $/mo    | $8.44                                     | `already_in_drr`   | Customer Charge                       |
-| Core Delivery Rate             | Energy Charge - Summer / Winter                | Sch. R       | $/kWh   | $0.08760 (Jun–Oct) / $0.04328             | `already_in_drr`   | Delivery Service Charge               |
-| Transmission Rate Adjustment   | Transmission Charge                            | SOS          | $/kWh   | $0.01951 → $0.02101 (Sep 1, 2025)         | `add_to_drr`       | Transmission Rate Adjustments         |
-| EmPOWER Maryland Charge        | Empower MD Charge                              | E-MD         | $/kWh   | $0.01379          | `add_to_drr`       | EmPOWER (Rider 2)                     |
-| Environmental Surcharge        | Maryland Environmental Surcharge               | MES          | $/kWh   | $0.00015                                  | `add_to_drr`       | Envir Srchg                           |
-| Universal Service Charge       | Universal Service Charge Recovery              | USC          | $/mo    | $0.32                                     | `add_to_drr`       | Universal Service Charge              |
-| RGGI Rate Credit (Residential) | Regional Greenhouse Gas Initiative Rate Credit | RRC          | $/mo    | $0                                        | `add_to_drr`       | RGGI Rate Credit                      |
-| Demand Resource Surcharge      | Demand Resource Surcharge                      | DRS          | $/kWh   | $0                                        | `add_to_drr`       | — (program surcharge, as RSP Misc)    |
-| Grid Resiliency Charge         | Grid Resiliency Charge                         | GRC          | $/kWh   | $0                                        | `add_to_drr`       | — (program surcharge, as RSP Misc)    |
+| Charge (master)                | Genability name(s)                             | Rider        | Unit    | 2025 rate                              | Decision           | BGE analog                            |
+| ------------------------------ | ---------------------------------------------- | ------------ | ------- | -------------------------------------- | ------------------ | ------------------------------------- |
+| Customer Charge                | Customer Charge                                | Sch. R       | $/mo    | $8.44                                  | `already_in_drr`   | Customer Charge                       |
+| Core Delivery Rate             | Energy Charge - Summer / Winter                | Sch. R       | $/kWh   | $0.08760 (Jun–Oct) / $0.04328          | `already_in_drr`   | Delivery Service Charge               |
+| Transmission Rate Adjustment   | Transmission Charge                            | SOS          | $/kWh   | $0.01951 → $0.02101 (Sep 1, 2025)      | `add_to_drr`       | Transmission Rate Adjustments         |
+| EmPOWER Maryland Charge        | Empower MD Charge                              | E-MD         | $/kWh   | $0.01379                               | `add_to_drr`       | EmPOWER (Rider 2)                     |
+| Environmental Surcharge        | Maryland Environmental Surcharge               | MES          | $/kWh   | $0.00015                               | `add_to_drr`       | Envir Srchg                           |
+| Universal Service Charge       | Universal Service Charge Recovery              | USC          | $/mo    | $0.32                                  | `add_to_drr`       | Universal Service Charge              |
+| RGGI Rate Credit (Residential) | Regional Greenhouse Gas Initiative Rate Credit | RRC          | $/mo    | $0                                     | `add_to_drr`       | RGGI Rate Credit                      |
+| Demand Resource Surcharge      | Demand Resource Surcharge                      | DRS          | $/kWh   | $0                                     | `add_to_drr`       | — (program surcharge, as RSP Misc)    |
+| Grid Resiliency Charge         | Grid Resiliency Charge                         | GRC          | $/kWh   | $0                                     | `add_to_drr`       | — (program surcharge, as RSP Misc)    |
 | Supply commodity (bundled)     | Generation Service Charge                      | SOS          | $/kWh   | $0.10506 / 0.10704 / 0.10397 / 0.11145 | `add_to_srr`       | Generation Charge                     |
-| Procurement Cost Adjustment    | Procurement Cost Adjustment                    | SOS (PCA)    | $/kWh   | monthly                                   | `exclude_trueup`   | Energy Cost Adjustment (Rider 8)      |
-| Administrative Credit          | Administrative Credit                          | AC           | $/kWh   | monthly                                   | `exclude_trueup`   | Administrative Cost Adjustment (10)   |
-| Bill Stabilization Adjustment  | Bill Stabilization Adjustment                  | BSA          | $/kWh   | monthly                                   | `exclude_trueup`   | Monthly Rate Adjustment (25)          |
-| Multi-Year Plan Adjustment     | Multi-Year Plan Adjustment                     | MYP ADJ.     | $/kWh   | $0.00020 → $0.00091 (Apr 2025) | `exclude_trueup`   | Multi-Year Plan Adjustment (16)       |
-| Revenue Deferral Mechanism     | Customer / Energy Charge (rider 3488636)       | RDM          | mixed   | recovery Sep 2024 – Mar 31, 2025        | `exclude_expired`  | —                                     |
-| Economic Relief and Recovery   | Customer / Energy Charge (rider 3481408)       | ERR          | mixed   | $0 ("Pepco Federal Tax Credit")           | `exclude_inactive` | Base Distribution Revenue Offset (34) |
-| Gross Receipts Tax             | ... Component - Gross Receipts Tax (4 rates)   | Sch. R (GRT) | 2.0408% | applied to T&D                            | `exclude_tax`      | Franchise Tax (Rider 3)               |
-| Delivery Tax Surcharge         | Delivery Tax Surcharge                         | DT           | $/kWh   | $0.00062                                  | `exclude_tax`      | Franchise Tax (Rider 3)               |
-| Montgomery County Surcharge    | Montgomery County Surcharge                    | MCS          | $/kWh   | ~$0.0113 (Montgomery County only)         | `exclude_tax`      | Local Tax                             |
-| Prince George's County Tax     | Prince George County Tax                       | —            | $/kWh   | ~$0.0137–0.0164 (PG County only)          | `exclude_tax`      | Local Tax                             |
+| Procurement Cost Adjustment    | Procurement Cost Adjustment                    | SOS (PCA)    | $/kWh   | monthly                                | `exclude_trueup`   | Energy Cost Adjustment (Rider 8)      |
+| Administrative Credit          | Administrative Credit                          | AC           | $/kWh   | monthly                                | `exclude_trueup`   | Administrative Cost Adjustment (10)   |
+| Bill Stabilization Adjustment  | Bill Stabilization Adjustment                  | BSA          | $/kWh   | monthly                                | `exclude_trueup`   | Monthly Rate Adjustment (25)          |
+| Multi-Year Plan Adjustment     | Multi-Year Plan Adjustment                     | MYP ADJ.     | $/kWh   | $0.00020 → $0.00091 (Apr 2025)         | `exclude_trueup`   | Multi-Year Plan Adjustment (16)       |
+| Revenue Deferral Mechanism     | Customer / Energy Charge (rider 3488636)       | RDM          | mixed   | recovery Sep 2024 – Mar 31, 2025       | `exclude_expired`  | —                                     |
+| Economic Relief and Recovery   | Customer / Energy Charge (rider 3481408)       | ERR          | mixed   | $0 ("Pepco Federal Tax Credit")        | `exclude_inactive` | Base Distribution Revenue Offset (34) |
+| Gross Receipts Tax             | ... Component - Gross Receipts Tax (4 rates)   | Sch. R (GRT) | 2.0408% | applied to T&D                         | `exclude_tax`      | Franchise Tax (Rider 3)               |
+| Delivery Tax Surcharge         | Delivery Tax Surcharge                         | DT           | $/kWh   | $0.00062                               | `exclude_tax`      | Franchise Tax (Rider 3)               |
+| Montgomery County Surcharge    | Montgomery County Surcharge                    | MCS          | $/kWh   | ~$0.0113 (Montgomery County only)      | `exclude_tax`      | Local Tax                             |
+| Prince George's County Tax     | Prince George County Tax                       | —            | $/kWh   | ~$0.0137–0.0164 (PG County only)       | `exclude_tax`      | Local Tax                             |
 
 **Notes:**
 
