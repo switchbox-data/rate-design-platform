@@ -15,7 +15,7 @@ The report is aligned to calendar year 2025. Not every number on file is calenda
 | Rate case kWh                              | 13.01 TWh                                         | 5.66 TWh                                              | Same as above                                                   | No             | No                             |
 | Rate case delivery revenue requirement     | $780.4M current base distribution revenue (Karas) | $420.0M after the Case 9820 increase; $392.5M current | Same test years; Pepco's $420.0M is at rates effective Aug 2026 | No             | No                             |
 
-The rate case rows are listed so they are not mistaken for calendar-2025 values.
+The rate case rows are listed so they are not mistaken for calendar-2025 values. Sources: BGE, Karas Direct Testimony (Docket 331766), Exhibits E-2 and E-3, as transcribed with page links in `rate_design/hp_rates/md/config/rev_requirement/bge_rate_case_test_year.yaml`; Pepco, Case 9820, in `context/decisions/2026_md_hp_rates/rev_requirement/pepco.md`.
 
 ## Decision
 
@@ -57,7 +57,7 @@ EIA-176 (used by the ResStock gas scaler) moved to the same release through `dat
 
 ## Column types
 
-PUDL changed its column types: customer counts are now Int64, and MWh and revenue are Float64. The S3 partitions have all numeric columns as Float32. The fetch script now casts sales, revenue and customer inputs to Float32 before summing, and casts the output to a fixed `OUTPUT_SCHEMA`, so new partitions have the same types as the old ones. Float32 is exact for customer counts below 2^24 (16.8M; the largest utility is about 5.3M). Revenue keeps the Float32 precision S3 already has (about ±$256 at $2.5B).
+PUDL changed its column types: customer counts are now Int64, and MWh and revenue are Float64. The S3 partitions have all numeric columns as Float32. The fetch script now casts sales, revenue and customer inputs to Float32 before summing, and casts the output to a fixed `OUTPUT_SCHEMA`, so new partitions have the same types as the old ones. Float32 is exact for customer counts below 2^24 (16.8M; the largest utility is about 5.3M). Revenue keeps the Float32 precision S3 already has (rounding error up to about ±$128 at $2.5B).
 
 ## Choices not taken
 
@@ -81,4 +81,4 @@ The rate case counts differ from EIA-861 2025 by 0.13% (BGE) and 0.21% (Pepco). 
 
 ## Open items
 
-- reports2 readers that pick the latest year (`gold_book_peaks.qmd` reads the max year on S3; `investigate_resstock.qmd` pins its own `PUDL_VERSION`) will see 2025. Flag them in the PR.
+- reports2 readers that pick the latest year (`gold_book_peaks.qmd` reads the max year on S3; `investigate_resstock.qmd` pins its own `PUDL_VERSION`) will see 2025.

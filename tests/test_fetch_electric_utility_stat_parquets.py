@@ -172,6 +172,23 @@ def test_ny_csv_has_expected_schema_and_2024_data():
         assert row["total_sales_mwh"][0] > 0, f"EIA ID {eia_id} has non-positive total_sales_mwh for 2024"
 
 
+def test_base_lazy_casts_inputs_to_float32(monkeypatch: pytest.MonkeyPatch):
+    """Inputs are cast to Float32 before summing, so sums match the partitions already on S3."""
+    mod = _load_fetch_module()
+    pudl_like = pl.LazyFrame(
+        {
+            "report_date": [datetime.date(2025, 1, 1)],
+            "sales_mwh": [1000.5],
+            "sales_revenue": [250000.25],
+            "customers": [1_220_644],
+        }
+    )
+    monkeypatch.setattr(mod.pl, "scan_parquet", lambda *_args, **_kwargs: pudl_like)
+    schema = mod._base_lazy().collect_schema()
+    for column in ("sales_mwh", "sales_revenue", "customers"):
+        assert schema[column] == pl.Float32
+
+
 def test_written_partitions_match_output_schema(tmp_path: Path):
     """Partitions written from PUDL-typed input (Int64 counts, Float64 MWh/revenue) have OUTPUT_SCHEMA types."""
     mod = _load_fetch_module()
