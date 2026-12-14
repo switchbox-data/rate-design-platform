@@ -13,11 +13,13 @@ Which PSE&G residential schedule the NJ project models, how each Arcadia charge 
 | Wider fetch       | Jan 2025 – Dec 2026, `monthly_rates/pseg_monthly_rates_2025-2026.yaml`, kept so another window can be cut without a new charge list.               |
 | Sales and Use Tax | Removed. Arcadia's rates include the 6.625% tax; the monthly-rate file is before tax (`embedded_sales_tax_removed: 0.06625`).                      |
 | Charge decisions  | `charge_decisions/pseg_charge_decisions.json`, 59 tariffRateIds under 19 rate names, from a union of discovery runs on the 1st of each month       |
+| Default tariffs   | `config/tariffs/electric/pseg_default.json` (delivery) and `pseg_default_supply.json` (delivery plus BGS), month-by-month rates, before tax        |
 
 ```bash
 cd rate_design/hp_rates
 just s nj discover-charges 2026-10-01          # one date; see "Charge list" for the 24-month union
 just s nj fetch-monthly-rates                  # calendar 2025 -> pseg_monthly_rates_2025.yaml
+just s nj create-default-structure-tariffs     # -> pseg_default.json, pseg_default_supply.json
 ```
 
 ## Schedule choice: RS only
@@ -147,6 +149,32 @@ Decisions for turning the monthly rates into `pseg_default.json` and `pseg_defau
 - **Choice.** Leave the builder keying rates by month number (1–12), not by year and month.
 - **Why this is safe now.** The window is one calendar year, so each month number appears once.
 - **What it rules out.** A file longer than twelve months (the 2025–2026 file) cannot be passed to the builder: a later year's month would overwrite the earlier one. `--year` also takes an integer, so only `*_monthly_rates_<year>.yaml` files are picked up. Revisit if the window changes to something other than one calendar year.
+
+### Built tariffs
+
+`just s nj create-default-structure-tariffs` writes `nj/config/tariffs/electric/pseg_default.json` and `pseg_default_supply.json`. Both have a 5.63 $/month fixed charge, a 600 kWh tier limit and six periods. Rates are $/kWh before Sales and Use Tax.
+
+| Months           | Delivery, first 600 kWh | Delivery, above 600 kWh | Delivery + supply, first 600 kWh | Delivery + supply, above 600 kWh |
+| ---------------- | ----------------------- | ----------------------- | -------------------------------- | -------------------------------- |
+| January          | 0.117058                | 0.117058                | 0.204662                         | 0.204662                         |
+| February         | 0.117016                | 0.117016                | 0.204620                         | 0.204620                         |
+| March–April      | 0.116975                | 0.116975                | 0.204579                         | 0.204579                         |
+| May              | 0.117122                | 0.117122                | 0.204726                         | 0.204726                         |
+| June–September   | 0.156527                | 0.160348                | 0.280138                         | 0.292726                         |
+| October–December | 0.123739                | 0.123739                | 0.249975                         | 0.249975                         |
+
+- **Delivery** is the distribution charge plus the six delivery riders: SBC, GPRC, NGC, Solar Pilot, COVID-19 and BGS transmission.
+- **Delivery + supply** adds the BGS-RSCP energy charge.
+- **Winter months** have one rate, written on both tiers.
+
+Checks run on the two files:
+
+- **Against the monthly-rate file.** All 48 rates (12 months, 2 tiers, 2 tariffs) were recomputed from `pseg_monthly_rates_2025.yaml` with separate code and equal the tariffs' rates.
+- **Against the tariff book, December 2025.** Every component is the before-tax figure printed in the Dec 8, 2025 edition of Tariff No. 17: Service Charge 5.63 and distribution 0.045007 (Sheet 93), SBC 0.010655 (Sheet 57), NGC 0.000024 (Sheet 60), Solar Pilot 0.000002 (Sheet 64), GPRC 0.007549 (Sheet 65), COVID-19 0.000486 (Sheet 67), BGS energy 0.126236 (Sheet 75) and BGS transmission 0.060016 (Sheet 76). They sum to 0.123739 for delivery and 0.249975 with supply.
+- **Against the tariff book, summer 2025.** The same edition prints the summer distribution rates (0.077470 and 0.081291) and summer BGS energy rates (0.123611 and 0.132378) used for June–September. The summer transmission rate (0.061784) and the February–September SBC (0.009212) were superseded before that edition and come from Arcadia only.
+- **Against the tariff book, January 2025.** Every component matches the Oct 15, 2024 edition (see [Checks against the tariff book](#checks-against-the-tariff-book)).
+- **Format.** Same fields and tier layout as `ny/config/tariffs/electric/coned_default.json`.
+- **Not checked.** February–November 2025 against the editions in force in those months, beyond the summer rates above.
 
 ## Checks against the tariff book
 
