@@ -233,7 +233,10 @@ For each utility, reads the monthly_rates YAML and dispatches on
 
 For the `_supply.json` variant, supply rates (which vary monthly) are added
 on top, producing more period boundaries when supply rates change month to
-month.
+month. Supply may itself be tiered (PSE&G's BGS energy charge has a 600 kWh
+summer block): each month's supply tiers are added to the delivery tiers on
+the union of their breakpoints. Tiered supply with flat or TOU delivery is not
+supported and raises an error.
 
 ### Seasonal-TOU utilities (PSEGLI)
 

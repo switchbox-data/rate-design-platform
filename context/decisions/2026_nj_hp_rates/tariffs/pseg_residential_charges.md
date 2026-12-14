@@ -124,6 +124,15 @@ Decisions for turning the monthly rates into `pseg_default.json` and `pseg_defau
 - **What 2025 contains.** The 2024 rate case rates through April and the May 1, 2025 distribution change; the June 1, 2025 BGS increase (winter energy 0.087604 → 0.126236 $/kWh); the COVID-19 charge from June; transmission changes in June and October. The ZEC charge of January–May 2025 is excluded (see above), and the Capacity Cost Deferral credit and recovery of July–December 2025 are excluded as a temporary balance.
 - **September 2025 transmission.** The tariff changed BGS transmission on September 15, 2025; Arcadia changes it on October 1. September therefore carries the old rate (0.061784) for the whole month instead of half a month at 0.060016, about $0.0009/kWh too high for that one month. Not corrected.
 
+### Tiered supply
+
+- **Problem.** PSE&G's BGS energy charge has a 600 kWh summer block, so `add_to_srr` is `seasonal_tiered`. `create_default_structure_tariffs.py` read supply only as flat $/kWh charges, skipped the tiered charge, and would have written a "supply" tariff equal to the delivery tariff without an error.
+- **Choice.** Supply tiers are handled the way delivery tiers are. For each month the supply tiers of the season that month is in are added to the delivery tiers, and consecutive months with identical tiers form one period.
+- **Different breakpoints.** Delivery and supply tiers are summed on the union of their breakpoints. PSE&G uses 600 kWh for both, so the tariff keeps two tiers; a utility whose supply block differed from its delivery block would get three.
+- **Winter.** Winter has one rate, carried on both tiers, so every period has the same tier limits (the same shape ConEd's tariffs have).
+- **Unsupported cases fail.** Tiered supply with flat or time-of-use delivery raises an error instead of being dropped.
+- **Other utilities.** The tariffs the builder produces for NY, RI, MD and CT are byte-identical before and after this change.
+
 ## Checks against the tariff book
 
 Checked against three editions of Tariff No. 17, using each sheet's before-tax column: the Oct 15, 2024 edition for Jan 2025, the Feb 1, 2026 edition for Feb 2026, and the Oct 1, 2026 edition for Oct 2026. In each, every included charge in force that month matches the monthly-rate file: the Service Charge, both distribution tiers in both seasons, BGS-RSCP energy (winter and both summer tiers), BGS transmission, SBC, GPRC, NGC, ZEC (before it was excluded), Solar Pilot and, from Feb 2026, COVID-19. The Jan 2025 and Feb 2026 checks confirm that each value appears on the edition as a printed before-tax figure; the Oct 2026 check was sheet by sheet. Months between those dates are not checked against their own editions.
@@ -164,10 +173,8 @@ The monthly-rate file is before New Jersey Sales and Use Tax (SUT). The platform
 
 ## Open items
 
-- **The default-structure builder cannot build these tariffs yet.** `create_default_structure_tariffs.py`:
-  - reads supply only through `_extract_flat_kwh_rates`, which skips tiered charges. PSE&G's `add_to_srr` is `seasonal_tiered`, so supply would be dropped and the "supply" tariff would equal the delivery tariff, without an error;
+- **The default-structure builder still has two gaps.** `create_default_structure_tariffs.py`:
   - averages each tier's rate over every month in the file and averages `add_to_drr` per season in the delivery tariff, which spreads transmission steps across the season;
   - maps month keys to month numbers, so a 24-month file overwrites one year with the other, and `--year` must be an integer.
 
-  Cut a 12-month file and either extend the seasonal-tiered builder to tiered supply and per-month periods, or write the tariffs by hand as MD did for `default_cy2025`.
 - **Other NJ utilities.** JCP&L, ACE and RECO still need masterTariffIds and charge decisions.
