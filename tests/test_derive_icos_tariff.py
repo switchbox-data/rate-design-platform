@@ -13,10 +13,10 @@ import pytest
 
 from utils.mid.derive_icos_tariff import (
     _compute_icos_inputs,
-    _compute_seasonal_kwh,
+    _compute_monthly_kwh,
+    _monthly_rates,
     _weighted_avg,
     derive_icos_tariffs,
-    extract_supply_component,
 )
 
 # ---------------------------------------------------------------------------
@@ -115,20 +115,6 @@ class TestWeightedAvg:
 
 
 # ---------------------------------------------------------------------------
-# Unit tests: extract_supply_component
-# ---------------------------------------------------------------------------
-
-
-class TestExtractSupplyComponent:
-    def test_simple(self, tmp_path: Path) -> None:
-        d = tmp_path / "d.json"
-        s = tmp_path / "s.json"
-        _write_urdb_json(d, rate=0.05, fixed=6.75)
-        _write_urdb_json(s, rate=0.15, fixed=6.75)
-        assert extract_supply_component(d, s) == pytest.approx(0.10)
-
-
-# ---------------------------------------------------------------------------
 # Unit tests: _compute_icos_inputs
 # ---------------------------------------------------------------------------
 
@@ -188,39 +174,44 @@ class TestComputeIcosInputs:
 
 
 # ---------------------------------------------------------------------------
-# Unit tests: _compute_seasonal_kwh
+# Unit tests: _compute_monthly_kwh
 # ---------------------------------------------------------------------------
 
 
-class TestComputeSeasonalKwh:
-    def test_basic(self, tmp_path: Path) -> None:
-        """Winter months get their kWh summed, summer months get the rest."""
-        run_dir = tmp_path / "run"
-        run_dir.mkdir()
+def _hours_2025() -> list[datetime.datetime]:
+    start = datetime.datetime(2025, 1, 1)
+    return [start + datetime.timedelta(hours=h) for h in range(8760)]
 
-        winter_months = [11, 12, 1, 2, 3]
 
-        bldg_ids = pl.Series("bldg_id", [1])
-        weights_df = pl.DataFrame({"bldg_id": [1], "weight": [1.0]})
+class TestComputeMonthlyKwh:
+    def test_weighted(self, tmp_path: Path) -> None:
+        _write_cairo_outputs(
+            tmp_path,
+            bldg_ids=[1, 2],
+            weights=[3.0, 1.0],
+            heating_types=["natgas", "natgas"],
+            economic_burdens=[0.0, 0.0],
+            annual_kwh=[8760.0, 17520.0],
+            hourly_kwh={1: [1.0] * 8760, 2: [2.0] * 8760},
+        )
+        population = pl.DataFrame({"bldg_id": [1, 2], "weight": [3.0, 1.0]})
+        monthly = _compute_monthly_kwh(tmp_path, population)
+        assert monthly[0] == pytest.approx(1.25 * 31 * 24)
+        assert monthly[1] == pytest.approx(1.25 * 28 * 24)
 
-        rows = []
-        start = datetime.datetime(2025, 1, 1, tzinfo=datetime.UTC)
-        for h in range(8760):
-            ts = start + datetime.timedelta(hours=h)
-            month = ts.month
-            kwh = 2.0 if month in winter_months else 1.0
-            rows.append({"bldg_id": 1, "timestamp": ts, "grid_cons_kwh": kwh})
-
-        kwh_8760 = pl.DataFrame(rows).with_columns(pl.col("timestamp").cast(pl.Datetime("us")))
-        kwh_8760.write_parquet(run_dir / "billing_kwh_8760.parquet")
-
-        avg_winter, avg_summer = _compute_seasonal_kwh(run_dir, bldg_ids, weights_df, winter_months)
-
-        winter_hours = sum(1 for h in range(8760) if (start + datetime.timedelta(hours=h)).month in winter_months)
-        summer_hours = 8760 - winter_hours
-
-        assert avg_winter == pytest.approx(2.0 * winter_hours)
-        assert avg_summer == pytest.approx(1.0 * summer_hours)
+    def test_missing_building_raises(self, tmp_path: Path) -> None:
+        _write_cairo_outputs(
+            tmp_path,
+            bldg_ids=[1],
+            weights=[1.0],
+            heating_types=["natgas"],
+            economic_burdens=[0.0],
+            annual_kwh=[8760.0],
+            hourly_kwh={1: [1.0] * 8760},
+        )
+        population = pl.DataFrame({"bldg_id": [1, 2], "weight": [1.0, 1.0]})
+        with pytest.raises(ValueError, match="missing"):
+            _compute_monthly_kwh(tmp_path, population)
 
 
 # ---------------------------------------------------------------------------
@@ -436,6 +427,136 @@ class TestDeriveIcosTariffsSeasonal:
         d_tariff = json.loads(paths[0].read_text())
         rate_structure = d_tariff["items"][0]["energyratestructure"]
         assert len(rate_structure) == 2
+
+
+# ---------------------------------------------------------------------------
+# Monthly rate steps
+# ---------------------------------------------------------------------------
+
+WINTER = [10, 11, 12, 1, 2, 3, 4, 5]
+# Delivery and supply step in different months, as in the BGE CY2025 files.
+DELIVERY = [0.07] * 5 + [0.08] * 7
+SUPPLY = [0.17] + [0.18] * 4 + [0.21] * 3 + [0.22] * 3 + [0.19]
+
+
+def _write_monthly_tariff(path: Path, monthly: list[float]) -> None:
+    rates = list(dict.fromkeys(monthly))
+    schedule = [[rates.index(r)] * 24 for r in monthly]
+    item = {
+        "energyweekdayschedule": schedule,
+        "energyweekendschedule": schedule,
+        "energyratestructure": [[{"rate": r, "adj": 0.0}] for r in rates],
+        "fixedchargefirstmeter": 10.0,
+    }
+    path.write_text(json.dumps({"items": [item]}), encoding="utf-8")
+
+
+def _read_monthly(path: Path) -> list[float]:
+    item = json.loads(path.read_text())["items"][0]
+    return [item["energyratestructure"][row[0]][0]["rate"] for row in item["energyweekdayschedule"]]
+
+
+def _run_derivation(
+    tmp_path: Path,
+    delivery: list[float],
+    supply: list[float],
+    *,
+    structure: str = "seasonal",
+    delta_mc: float = 20.0,
+) -> tuple[list[Path], list[float], list[float]]:
+    """Derive from synthetic runs; return paths and monthly kWh before/after."""
+    config, mock_tjp = _make_pipeline_config(tmp_path)
+    (tmp_path / "config" / "periods" / "test_util.yaml").write_text(f"winter_months: {WINTER}\n")
+    _write_monthly_tariff(mock_tjp(config, "test_util_rate1_proposed"), delivery)
+    _write_monthly_tariff(mock_tjp(config, "test_util_rate1_proposed_supply"), supply)
+
+    hours = _hours_2025()
+    before = [1.0 + 0.5 * (ts.month in (7, 8)) for ts in hours]
+    after = [3.0 if ts.month in (12, 1, 2) else 1.2 for ts in hours]
+    for name, profile, burden in (("precalc", before, 100.0), ("calibrated", after, 100.0 + delta_mc)):
+        _write_cairo_outputs(
+            tmp_path / name,
+            bldg_ids=[1, 2],
+            weights=[3.0, 1.0],
+            heating_types=["natgas", "natgas"],
+            economic_burdens=[burden, burden],
+            annual_kwh=[sum(profile), 2 * sum(profile)],
+            hourly_kwh={1: profile, 2: [2 * v for v in profile]},
+        )
+
+    scenario = MagicMock()
+    scenario.derive_method = "icos"
+    scenario.structure = structure
+    scenario.icos = {"heating_types": ["natgas"]}
+    scenario.tariff_base = "icos_out"
+    scenario.depends_on = ["parent"]
+    with patch("rate_design.hp_rates.pipeline_config.tariff_json_path", mock_tjp):
+        paths = derive_icos_tariffs(
+            config,
+            scenario,
+            {"precalc_delivery": tmp_path / "precalc", "calibrated_delivery": tmp_path / "calibrated"},
+        )
+
+    def monthly(profile: list[float]) -> list[float]:
+        # weighted-average building uses 1.25x the profile
+        return [1.25 * sum(v for v, ts in zip(profile, hours, strict=True) if ts.month == m) for m in range(1, 13)]
+
+    return paths, monthly(before), monthly(after)
+
+
+class TestSeasonalSteps:
+    def test_bill_identity_and_steps(self, tmp_path: Path) -> None:
+        paths, before, after = _run_derivation(tmp_path, DELIVERY, SUPPLY)
+        new_d, new_s = _read_monthly(paths[0]), _read_monthly(paths[1])
+
+        bill_before = sum(r * k for r, k in zip(DELIVERY, before, strict=True))
+        bill_after = sum(r * k for r, k in zip(new_d, after, strict=True))
+        assert bill_after == pytest.approx(bill_before + 20.0, abs=0.01)
+
+        delta = new_d[0] - DELIVERY[0]
+        assert delta != pytest.approx(0.0, abs=1e-4)
+        for month in range(1, 13):
+            shift = delta if month in WINTER else 0.0
+            assert new_d[month - 1] == pytest.approx(DELIVERY[month - 1] + shift, abs=2e-6)
+            assert new_s[month - 1] == pytest.approx(SUPPLY[month - 1] + shift, abs=2e-6)
+
+        # one period per distinct rate
+        for path, rates in zip(paths, (new_d, new_s), strict=True):
+            structure = json.loads(path.read_text())["items"][0]["energyratestructure"]
+            assert len(structure) == len(set(rates))
+
+    def test_flat_delivery_averaged_supply(self, tmp_path: Path) -> None:
+        delivery = [0.16] * 12
+        supply = [0.27] * 6 + [0.26] * 6
+        paths, _, _ = _run_derivation(tmp_path, delivery, supply)
+        new_d, new_s = _read_monthly(paths[0]), _read_monthly(paths[1])
+        assert [s - d for s, d in zip(new_s, new_d, strict=True)] == pytest.approx([0.105] * 12, abs=2e-6)
+        assert len(set(new_d)) == 2
+
+    def test_flat_structure_refuses_delivery_steps(self, tmp_path: Path) -> None:
+        with pytest.raises(ValueError, match="would average"):
+            _run_derivation(tmp_path, DELIVERY, SUPPLY, structure="flat")
+
+    def test_negative_rate_raises(self, tmp_path: Path) -> None:
+        with pytest.raises(ValueError, match="negative rates"):
+            _run_derivation(tmp_path, DELIVERY, SUPPLY, delta_mc=-5000.0)
+
+    @pytest.mark.parametrize(
+        ("kind", "match"),
+        [("tiers", "tiered"), ("hourly", "hour-of-day")],
+    )
+    def test_unsupported_base_raises(self, tmp_path: Path, kind: str, match: str) -> None:
+        path = tmp_path / "t.json"
+        _write_monthly_tariff(path, DELIVERY)
+        tariff = json.loads(path.read_text())
+        item = tariff["items"][0]
+        if kind == "tiers":
+            item["energyratestructure"][0].append({"rate": 0.2})
+        else:
+            item["energyweekdayschedule"][0][17] = 1
+        path.write_text(json.dumps(tariff))
+        with pytest.raises(ValueError, match=match):
+            _monthly_rates(path)
 
 
 # ---------------------------------------------------------------------------

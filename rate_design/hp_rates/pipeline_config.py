@@ -357,6 +357,16 @@ def canonical_run_name(
     return f"{state}_{utility}_{scenario_name}_{stage}_{variant}"
 
 
+def generated_scenarios_path(config: PipelineConfig, pipeline_yaml: Path) -> Path:
+    """Where preflight writes the scenario YAML for ``pipeline_yaml``.
+
+    ``pipeline_X.yaml`` gives ``scenarios_X.yaml``, so two pipelines for one
+    utility never overwrite each other's generated file.
+    """
+    suffix = pipeline_yaml.stem.removeprefix("pipeline_")
+    return config.state_config_dir / "scenarios" / f"scenarios_{suffix}.yaml"
+
+
 def multi_rate_rr_path(config: PipelineConfig, scenario: ScenarioConfig) -> str:
     """Derive the multi-rate RR YAML path from utility + subgroup aliases.
 

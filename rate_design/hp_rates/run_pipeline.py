@@ -39,6 +39,7 @@ from rate_design.hp_rates.pipeline_config import (
     PipelineConfig,
     ScenarioConfig,
     canonical_run_name,
+    generated_scenarios_path,
     multi_rate_rr_path,
     tariff_stem,
 )
@@ -813,6 +814,7 @@ def preflight(
     config: PipelineConfig,
     batch: str,
     *,
+    pipeline_yaml: Path,
     scenarios: list[str] | None = None,
 ) -> Path:
     """Generate all artifacts needed before any CAIRO run.
@@ -820,8 +822,8 @@ def preflight(
     Steps:
 
     1. Validate that all non-derived inputs exist.
-    2. Generate the scenario YAML (``scenarios_<utility>.yaml``) from the
-       pipeline config — expands every scenario × stage × variant into the
+    2. Generate the scenario YAML (``pipeline_X.yaml`` -> ``scenarios_X.yaml``)
+       from the pipeline config — expands every scenario × stage × variant into the
        per-run format that ``run_scenario.py`` reads.
     3. Generate electric tariff maps by calling
        ``write_tariff_maps_from_scenario.main()`` on the generated YAML.
@@ -829,6 +831,8 @@ def preflight(
     Args:
         config: Loaded pipeline config.
         batch: Batch name (e.g. ``md_20260728``).
+        pipeline_yaml: The pipeline YAML ``config`` was loaded from; names the
+            generated scenario YAML.
         scenarios: Optional list of scenario names to restrict preflight to.
 
     Returns:
@@ -851,7 +855,7 @@ def preflight(
     log.info("preflight: validation passed")
 
     # Step 2: Generate scenario YAML
-    yaml_path = config.state_config_dir / "scenarios" / f"scenarios_{config.utility}.yaml"
+    yaml_path = generated_scenarios_path(config, pipeline_yaml)
     generate_scenarios_yaml(config, batch, yaml_path, scenarios=scenarios)
     log.info("preflight: wrote scenario YAML at %s", yaml_path)
 
@@ -916,7 +920,7 @@ def run_batch(
     batch_dir = Path(config.output_base) / config.state / config.utility / batch
 
     # --- Preflight (validates mount, inputs; generates YAML + tariff maps) ---
-    scenarios_yaml = preflight(config, batch, scenarios=scenarios)
+    scenarios_yaml = preflight(config, batch, pipeline_yaml=yaml_path, scenarios=scenarios)
 
     # Create batch dir only after preflight passes — avoids local dirs on
     # unmounted /data.sb.

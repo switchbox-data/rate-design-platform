@@ -73,7 +73,7 @@ just s <state> run-pipeline <batch>
 just s <state> run-pipeline <batch> <scenario>   # one scenario
 ```
 
-The state Justfile selects `config/scenarios/pipeline_<utility>.yaml`. Preflight checks marginal-cost manifests, ResStock, revenue-requirement YAMLs, and tariff JSON before any CAIRO run.
+The state Justfile selects `config/scenarios/pipeline_<utility>.yaml`, or `pipeline_<utility>_<variant>.yaml` when `PIPELINE_VARIANT=<variant>` is set (for example `report`). Set it for the runs and the master tables, and give a variant its own batch name. Preflight checks marginal-cost manifests, ResStock, revenue-requirement YAMLs, and tariff JSON before any CAIRO run.
 
 4. **Resume** by repeating step 3 with the same batch name. A run whose `{batch}/.runs/{run_name}.path` exists is skipped. A failed run has no index file and is redone. Passing a scenario limits which scenarios are considered. It is not required for a resume.
 

@@ -38,6 +38,11 @@ import '../Justfile'
 # which scenarios are considered at all -- it is not required for a fast
 # rerun of the same batch.
 #
+# PIPELINE_VARIANT=report runs and post-processes pipeline_<utility>_report.yaml.
+# This recipe covers the utilities in UTILITIES for master tables but runs only
+# UTILITY, so for two utilities call run-pipeline for each, then build once
+# (see PREFECT PIPELINE in ../Justfile).
+#
 # LMI (OHEP MEAP/EUSP) columns land only in the all_utilities master-bills
 # table, not the per-utility one -- see context/code/orchestration/
 # prefect_pipeline.md for why (LMI is applied to the concatenated table).
