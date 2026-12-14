@@ -85,6 +85,11 @@ pay it and supply if only default-supply customers do.
 
 Path: `config/rev_requirement/top-ups/monthly_rates/{utility}_monthly_rates_{year}.yaml`
 
+Rates are before taxes passed through on the bill. Where a sales tax is
+inside every rate (PSE&G: New Jersey Sales and Use Tax), the fetch divides it
+out and adds `embedded_sales_tax_removed: <rate>` after `end_month`; see
+[charge_decisions.md](../../methods/data_prep/tariffs/charge_decisions.md#taxes).
+
 Structure:
 
 ```yaml

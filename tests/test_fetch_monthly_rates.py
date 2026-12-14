@@ -10,6 +10,7 @@ from utils.pre.rev_requirement.fetch_monthly_rates import (
     _determine_rate_structure,
     _extract_bands,
     _match_charge_slug,
+    _remove_embedded_tax,
     _season_contains_month,
     _signed_rate,
 )
@@ -583,6 +584,7 @@ class TestRiderFallbackAcrossVersions:
         monkeypatch.setenv("ARCADIA_APP_ID", "x")
         monkeypatch.setenv("ARCADIA_APP_KEY", "y")
         monkeypatch.setattr(fmr, "_fetch_tariff_rates", fake_fetch)
+        monkeypatch.setattr(fmr, "UTILITY_EMBEDDED_SALES_TAX_RATES", {})
         monkeypatch.setattr(fmr.time, "sleep", lambda _s: None)
         argv = ["x", "--utility", "pseg", "--start", "2026-06", "--end", "2026-06"]
         argv += ["--path-charge-list", str(path_charges), "--output", str(path_out)]
@@ -596,3 +598,121 @@ class TestRiderFallbackAcrossVersions:
 
     def test_fallback_still_fills_when_base_resolves_nothing(self, tmp_path, monkeypatch):
         assert self._run(tmp_path, monkeypatch, base_resolves_new=False) == pytest.approx(0.000429)
+
+
+class TestEmbeddedSalesTax:
+    """PSE&G's Arcadia rates include New Jersey Sales and Use Tax (6.625%).
+
+    Expected values are the pre-tax and with-tax figures printed side by side
+    in PSE&G Tariff B.P.U.N.J. No. 17 (effective October 1, 2026).
+    """
+
+    SUT = 0.06625
+
+    @pytest.mark.parametrize(
+        ("with_tax", "unit", "pre_tax"),
+        [
+            (6.00, "$/month", 5.63),  # Service Charge, Sheet 93
+            (-30.00, "$/month", -28.14),  # Capacity Cost Deferral credit, Sheet 68
+            (10.00, "$/month", 9.38),  # Capacity Cost Deferral recovery, Sheet 68
+            (0.048706, "$/kWh", 0.045680),  # Distribution, October-May, Sheet 93
+            (0.087934, "$/kWh", 0.082470),  # Distribution, summer over 600 kWh, Sheet 93
+            (0.129120, "$/kWh", 0.121097),  # BGS energy, October-May, Sheet 75
+            (0.068806, "$/kWh", 0.064531),  # BGS transmission, Sheet 76
+            (0.010443, "$/kWh", 0.009794),  # Societal Benefits Charge, Sheet 57
+            (-0.004265, "$/kWh", -0.004000),  # ZEC return of excess collections, Sheet 61
+            (-0.000065, "$/kWh", -0.000061),  # Non-utility Generation Charge, Sheet 60
+            (0.0, "$/kWh", 0.0),
+        ],
+    )
+    def test_recovers_the_tariff_pre_tax_rate(self, with_tax, unit, pre_tax):
+        assert _remove_embedded_tax(with_tax, self.SUT, unit) == pre_tax
+
+    def test_unknown_unit_is_not_rounded_to_tariff_precision(self):
+        assert _remove_embedded_tax(1.0, self.SUT, "$/day") == pytest.approx(1 / 1.06625, abs=1e-10)
+
+    @staticmethod
+    def _run(tmp_path, monkeypatch, tax_rates: dict[str, float] | None) -> dict:
+        import json
+        import sys
+
+        import yaml
+
+        from utils.pre.rev_requirement import fetch_monthly_rates as fmr
+
+        name_dist = "Distribution Charges (including SUT)"
+        name_sbc = "Societal Benefits Charge including SUT"
+        name_service = "Service Charge"
+        charge_list = {
+            "1": {
+                "decision": "already_in_drr",
+                "master_charge": "Core Delivery Rate",
+                "rate_name": name_dist,
+                "charge_unit": "$/kWh",
+                "is_tiered": True,
+                "rate_bands": [{"upper_limit": 600.0}, {"upper_limit": None}],
+                "season": {"name": "Summer", "from_month": 6, "from_day": 1, "to_month": 9, "to_day": 30},
+            },
+            "2": {
+                "decision": "add_to_drr",
+                "master_charge": "Societal Benefits Charge",
+                "rate_name": name_sbc,
+                "charge_unit": "$/kWh",
+            },
+            "3": {
+                "decision": "already_in_drr",
+                "master_charge": "Customer Charge",
+                "rate_name": name_service,
+                "charge_unit": "$/month",
+                "charge_type": "FIXED_PRICE",
+            },
+        }
+        path_charges = tmp_path / "charges.json"
+        path_charges.write_text(json.dumps(charge_list))
+        path_out = tmp_path / "out.yaml"
+
+        def rate(name: str, charge_type: str, amounts: list[tuple[float, float | None]]) -> dict:
+            bands = [{"rateAmount": a, "consumptionUpperLimit": u} for a, u in amounts]
+            return {
+                "rateName": name,
+                "chargeType": charge_type,
+                "variableRateKey": None,
+                "season": None,
+                "timeOfUse": None,
+                "rateBands": bands if len(bands) > 1 else [],
+                "entries": [{"rateAmount": amounts[0][0], "fromDateTime": "", "toDateTime": ""}],
+            }
+
+        def fake_fetch(_base_url, _auth, _tariff_id, _from_dt):
+            return {
+                1: rate(name_dist, "CONSUMPTION_BASED", [(0.083859, 600.0), (0.087934, None)]),
+                2: rate(name_sbc, "CONSUMPTION_BASED", [(0.010443, None)]),
+                3: rate(name_service, "FIXED_PRICE", [(6.00, None)]),
+            }, set()
+
+        monkeypatch.setenv("ARCADIA_APP_ID", "x")
+        monkeypatch.setenv("ARCADIA_APP_KEY", "y")
+        monkeypatch.setattr(fmr, "_fetch_tariff_rates", fake_fetch)
+        if tax_rates is not None:
+            monkeypatch.setattr(fmr, "UTILITY_EMBEDDED_SALES_TAX_RATES", tax_rates)
+        monkeypatch.setattr(fmr.time, "sleep", lambda _s: None)
+        argv = ["x", "--utility", "pseg", "--start", "2026-10", "--end", "2026-10"]
+        argv += ["--path-charge-list", str(path_charges), "--output", str(path_out)]
+        monkeypatch.setattr(sys, "argv", argv)
+        fmr.main()
+        return yaml.safe_load(path_out.read_text())
+
+    def test_pseg_output_is_pre_tax(self, tmp_path, monkeypatch):
+        out = self._run(tmp_path, monkeypatch, tax_rates=None)
+        assert out["embedded_sales_tax_removed"] == 0.06625
+        assert out["add_to_drr"]["charges"]["societal_benefits_charge"]["monthly_rates"]["2026-10"] == 0.009794
+        base = out["already_in_drr"]["charges"]
+        assert base["customer_charge"]["monthly_rates"]["2026-10"] == 5.63
+        tiers = base["core_delivery_rate"]["tiers"]
+        assert [t["monthly_rates"]["summer"]["2026-10"] for t in tiers] == [0.078649, 0.082470]
+
+    def test_utility_without_embedded_tax_is_unchanged(self, tmp_path, monkeypatch):
+        out = self._run(tmp_path, monkeypatch, tax_rates={})
+        assert "embedded_sales_tax_removed" not in out
+        assert out["add_to_drr"]["charges"]["societal_benefits_charge"]["monthly_rates"]["2026-10"] == 0.010443
+        assert out["already_in_drr"]["charges"]["customer_charge"]["monthly_rates"]["2026-10"] == 6.00

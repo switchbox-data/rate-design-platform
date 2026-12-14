@@ -60,6 +60,21 @@ UTILITY_MASTER_TARIFF_IDS: dict[str, int] = {
     "pseg": 577,  # NJ PSE&G Rate Schedule RS (Residential, DEFAULT), EIA 15477, lse_id 918. Not PSEG-LI (psegli).
 }
 
+# Utilities whose rates in Arcadia have a sales tax inside every rate. The
+# platform does not model taxes, and a tax that is part of each rate cannot be
+# dropped with an exclude_* decision, so the fetch divides it out. See
+# context/methods/data_prep/tariffs/charge_decisions.md ("Taxes").
+UTILITY_EMBEDDED_SALES_TAX_RATES: dict[str, float] = {
+    # New Jersey Sales and Use Tax, 6.625% since 2018-01-01. PSE&G's tariff
+    # prints each rate before and including SUT; Arcadia carries the latter.
+    "pseg": 0.06625,
+}
+
+# Decimal places tariff books print, by charge unit. Rounding the pre-tax rate
+# to these places recovers the tariff's own pre-tax figure ($6.00 -> $5.63),
+# because the taxed figure was itself rounded from it.
+_PRE_TAX_DECIMALS: dict[str, int] = {"$/kWh": 6, "$/month": 2}
+
 
 def _slug(s: str) -> str:
     """Lowercase, replace non-alphanumeric with underscore, collapse underscores."""
@@ -140,6 +155,11 @@ def _match_charge_slug(
     if rn:
         return name_to_slug.get(rn)
     return None
+
+
+def _remove_embedded_tax(rate: float, tax_rate: float, charge_unit: str) -> float:
+    """Return ``rate`` with a tax of ``tax_rate`` divided out, at tariff precision."""
+    return round(rate / (1.0 + tax_rate), _PRE_TAX_DECIMALS.get(charge_unit, 10))
 
 
 def _month_range(year: int, month: int) -> tuple[str, str]:
@@ -742,8 +762,13 @@ def _build_grouped_output(
     end_month: str,
     charges_data: dict[str, dict],
     excluded_entries: dict[int, dict],
+    embedded_sales_tax_removed: float = 0.0,
 ) -> dict:
-    """Build the decision-grouped YAML output structure."""
+    """Build the decision-grouped YAML output structure.
+
+    ``embedded_sales_tax_removed`` is recorded in the output when nonzero; the
+    rates in ``charges_data`` must already be pre-tax.
+    """
 
     # Group per-trid entries by (decision, master_charge)
     groups: dict[tuple[str, str], list[dict]] = defaultdict(list)
@@ -762,6 +787,8 @@ def _build_grouped_output(
         "start_month": start_month,
         "end_month": end_month,
     }
+    if embedded_sales_tax_removed:
+        result["embedded_sales_tax_removed"] = embedded_sales_tax_removed
 
     for decision in ("add_to_drr", "add_to_srr", "already_in_drr"):
         entry_groups: list[list[dict]] = decision_sections.get(decision, [])
@@ -1230,6 +1257,18 @@ def main() -> None:
                 if not band["monthly_rates"]:
                     band["monthly_rates"] = dict.fromkeys(all_months, 0.0)
 
+    # Divide out a sales tax that is inside every rate, one tariff rate at a
+    # time, before rates sharing a master charge are summed.
+    tax_rate = UTILITY_EMBEDDED_SALES_TAX_RATES.get(utility, 0.0)
+    if tax_rate:
+        log.info("Removing embedded sales tax of %.3f%% from every rate", tax_rate * 100)
+        for info in charges_data.values():
+            unit = info["charge_unit"]
+            series = [info["monthly_rates"]] + [b["monthly_rates"] for b in info["band_monthly_rates"] or []]
+            for monthly_rates in series:
+                for month_key, rate in monthly_rates.items():
+                    monthly_rates[month_key] = _remove_embedded_tax(rate, tax_rate, unit)
+
     # -----------------------------------------------------------------------
     # Build grouped YAML output
     # -----------------------------------------------------------------------
@@ -1240,6 +1279,7 @@ def main() -> None:
         args.end,
         charges_data,
         excluded_entries,
+        embedded_sales_tax_removed=tax_rate,
     )
 
     args.output.parent.mkdir(parents=True, exist_ok=True)

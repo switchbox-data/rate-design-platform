@@ -1,10 +1,10 @@
-# Charge decisions: delivery or supply
+# Charge decisions: delivery or supply, and taxes
 
 Every charge on a utility's default residential tariff gets one decision in `{utility}_charge_decisions.json`. The state taxonomy docs in `context/methods/bat_mc_residual/` (`ny_`, `ri_`, `ct_`, `md_residential_charges_in_bat.md`) say whether a charge is included at all: base rates are `already_in_drr`, true-ups, taxes, eligibility-gated and redundant lines are `exclude_*`, and everything else is a top-up.
 
-This document gives the one rule, for every state, for which revenue requirement a top-up goes to: delivery (`add_to_drr`) or supply (`add_to_srr`). State and utility decision docs cite the step that decided each charge instead of restating the reasoning.
+This document gives two rules that hold in every state. The first decides which revenue requirement a top-up goes to: delivery (`add_to_drr`) or supply (`add_to_srr`). The second says that taxes passed through on the bill are left out ([Taxes](#taxes)). State and utility decision docs cite the rule that decided each charge instead of restating the reasoning.
 
-## The rule
+## Delivery or supply: the rule
 
 Apply the steps in order. The first one that applies decides.
 
@@ -66,3 +66,35 @@ Step 1 settles the question the Maryland doc left open (whether transmission top
 ## Known departure
 
 PSEG-LI's Securitization Charge and Securitization Offset are `add_to_srr` in `psegli_charge_decisions.json`. That decision followed Arcadia's `SUPPLY` label. The Utility Debt Securitization Authority's bond offering statements describe the charge as non-bypassable and tied to transmission and distribution service, so step 2 would make it `add_to_drr`. The decision has not been changed. Check it against LIPA's tariff before the next PSEG-LI run.
+
+## Taxes
+
+**Rule.** A tax that is charged on the customer's bill and passed through to a government is left out of every tariff and revenue requirement the platform builds. Bills from platform runs are before tax in every state.
+
+Why:
+
+- **It is not a cost of serving customers.** The utility collects the tax and remits it. It is not in the rate-case revenue requirement and it has no marginal cost, so the Bill Alignment Test has nothing to allocate.
+- **It would inflate the top-ups.** Top-up revenue is rate times load. A tax left inside a top-up rate adds the tax to the delivery or supply revenue requirement.
+- **States tax bills differently.** Leaving taxes out keeps bills comparable across states and with rate-case figures.
+
+How the tax appears decides how it is removed:
+
+| How the tax appears                    | Examples                                                                                                                                       | What we do                                                                                                                                                                                              |
+| -------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Its own line, a percentage of the bill | ConEd Gross Receipts Tax; Rhode Island Gross Earnings Tax                                                                                      | `exclude_percentage`                                                                                                                                                                                    |
+| Its own line, $/kWh or $/month         | BGE Franchise Tax and Local Tax; Pepco Gross Receipts Tax, Delivery Tax Surcharge and county surcharges; ConEd GRT $/kWh lines; PSEG-LI PILOTs | `exclude_tax` (New York's files use `exclude_trueup`, labelled tax)                                                                                                                                     |
+| Inside every rate, with no line        | New Jersey Sales and Use Tax: PSE&G's tariff multiplies each charge by 1.06625                                                                 | No decision can exclude it. `fetch_monthly_rates.py` divides every rate by one plus the tax rate (`UTILITY_EMBEDDED_SALES_TAX_RATES`) and writes `embedded_sales_tax_removed` in the monthly-rate file. |
+
+For a tax inside every rate:
+
+1. Find the tariff's own statement that the tax is in every charge and at what rate, and record it in the utility's decision doc.
+2. Add the utility to `UTILITY_EMBEDDED_SALES_TAX_RATES`. The fetch divides each tariff rate by one plus the tax rate and rounds to the precision the tariff prints (six decimals for $/kWh, cents for $/month), which recovers the tariff's printed pre-tax figure.
+3. Check the fetched rates against the pre-tax column of the tariff.
+
+The `{utility}_discovered.json` and `{utility}_charge_decisions.json` files keep Arcadia's `sample_rate` as returned, tax included. Only the monthly-rate file, and everything built from it, is before tax.
+
+Not covered by this rule:
+
+- **Taxes that are the utility's own cost.** Income, property and corporation business taxes recovered through base rates are part of the cost of service and stay in the rates. PSE&G's tariff, for example, includes New Jersey Corporation Business Tax in its service and distribution charges (Standard Terms 16.2).
+- **Credits that return tax savings.** PSE&G's Tax Adjustment Credit and Pepco's Rider ERR are revenue offsets, not taxes. The state taxonomy classifies them.
+- **Taxes inside a single supply price that cannot be separated.** Maryland's Standard Offer Service generation rate includes applicable taxes, and Arcadia gives one rate for it (`md_residential_charges_in_bat.md`). That rate is used as it is.
