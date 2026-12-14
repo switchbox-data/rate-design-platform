@@ -238,6 +238,20 @@ summer block): each month's supply tiers are added to the delivery tiers on
 the union of their breakpoints. Tiered supply with flat or TOU delivery is not
 supported and raises an error.
 
+**Month-by-month periods (`--periods month`).** By default (`--periods season`)
+the delivery tariff has one period per season: each base tier rate is averaged
+over the file's months and the `add_to_drr` riders are averaged over the
+season. With `--periods month`, steps 1–3 are done per month instead: each
+month's base tier rates (of the season that month is in) plus that month's
+riders, with consecutive months that have identical rates grouped into one
+period. A rate change inside a season then stays in the month it happened
+instead of being spread over the season. The `_supply.json` variant adds each
+month's supply to that month's delivery. Set per state with
+`DEFAULT_TARIFF_PERIODS=month` in `state.env` (NJ does); the default keeps the
+tariffs of the other states as they are. Flat tariffs are monthly either way,
+and `--periods month` raises an error for `seasonal_tou`. The fixed charge is
+one number, averaged over the file's months, in both modes.
+
 ### Seasonal-TOU utilities (PSEGLI)
 
 1. Extract per-season, per-TOU-slot delivery rates from `already_in_drr`.
@@ -305,12 +319,13 @@ all-pre:
 
 Key Justfile variables:
 
-| Variable              | Source                                   | Purpose                                                                |
-| --------------------- | ---------------------------------------- | ---------------------------------------------------------------------- |
-| `base_tariff_pattern` | `BASE_TARIFF_PATTERN` env / `state.env`  | `flat` or `default`; controls which tariff family is used in base runs |
-| `monthly_rates_year`  | `MONTHLY_RATES_YEAR` env, default `2025` | Selects which `*_monthly_rates_{year}.yaml` to use                     |
-| `path_monthly_rates`  | derived                                  | Full path to the utility's monthly_rates YAML                          |
-| `path_genability`     | derived                                  | Parent of `monthly_rates/` and `charge_decisions/` dirs                |
+| Variable                 | Source                                         | Purpose                                                                          |
+| ------------------------ | ---------------------------------------------- | -------------------------------------------------------------------------------- |
+| `base_tariff_pattern`    | `BASE_TARIFF_PATTERN` env / `state.env`        | `flat` or `default`; controls which tariff family is used in base runs           |
+| `monthly_rates_year`     | `MONTHLY_RATES_YEAR` env, default `2025`       | Selects which `*_monthly_rates_{year}.yaml` to use                               |
+| `default_tariff_periods` | `DEFAULT_TARIFF_PERIODS` env, default `season` | `season` or `month`: delivery-rate resolution of seasonal-tiered default tariffs |
+| `path_monthly_rates`     | derived                                        | Full path to the utility's monthly_rates YAML                                    |
+| `path_genability`        | derived                                        | Parent of `monthly_rates/` and `charge_decisions/` dirs                          |
 
 ## CAIRO calibration
 

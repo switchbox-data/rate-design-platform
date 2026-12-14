@@ -133,6 +133,21 @@ Decisions for turning the monthly rates into `pseg_default.json` and `pseg_defau
 - **Unsupported cases fail.** Tiered supply with flat or time-of-use delivery raises an error instead of being dropped.
 - **Other utilities.** The tariffs the builder produces for NY, RI, MD and CT are byte-identical before and after this change.
 
+### Month-by-month rates
+
+- **Problem.** The builder made one delivery period per season. It averaged each base tier rate over all twelve months of the file and averaged the `add_to_drr` riders over the season. PSE&G's winter season runs October–May, so in calendar 2025 it joins January–May with October–December, and the season average (0.119579 $/kWh) matched neither part: January–May is about 0.1170 and October–December is 0.123739.
+- **Choice.** Every charge keeps each month's own rate: base distribution tiers, delivery riders and supply. Consecutive months with identical rates form one period.
+- **How.** `create_default_structure_tariffs.py --periods month`, set for NJ by `DEFAULT_TARIFF_PERIODS=month` in `nj/state.env`. The default stays `season`, so the tariffs of NY, RI, MD and CT are byte-identical before and after this change.
+- **Result for 2025.** Six periods in each tariff: January, February, March–April, May, June–September, October–December. The first four differ only by small SBC, Solar Pilot and distribution changes.
+- **Fixed charge.** A URDB tariff has one fixed charge, so it is still the average over the months. PSE&G's is 5.63 $/month in every month of 2025.
+- **Not covered.** `--periods month` raises an error for time-of-use (`seasonal_tou`) tariffs. Flat tariffs were already built month by month.
+
+### Month keys
+
+- **Choice.** Leave the builder keying rates by month number (1–12), not by year and month.
+- **Why this is safe now.** The window is one calendar year, so each month number appears once.
+- **What it rules out.** A file longer than twelve months (the 2025–2026 file) cannot be passed to the builder: a later year's month would overwrite the earlier one. `--year` also takes an integer, so only `*_monthly_rates_<year>.yaml` files are picked up. Revisit if the window changes to something other than one calendar year.
+
 ## Checks against the tariff book
 
 Checked against three editions of Tariff No. 17, using each sheet's before-tax column: the Oct 15, 2024 edition for Jan 2025, the Feb 1, 2026 edition for Feb 2026, and the Oct 1, 2026 edition for Oct 2026. In each, every included charge in force that month matches the monthly-rate file: the Service Charge, both distribution tiers in both seasons, BGS-RSCP energy (winter and both summer tiers), BGS transmission, SBC, GPRC, NGC, ZEC (before it was excluded), Solar Pilot and, from Feb 2026, COVID-19. The Jan 2025 and Feb 2026 checks confirm that each value appears on the edition as a printed before-tax figure; the Oct 2026 check was sheet by sheet. Months between those dates are not checked against their own editions.
@@ -173,8 +188,6 @@ The monthly-rate file is before New Jersey Sales and Use Tax (SUT). The platform
 
 ## Open items
 
-- **The default-structure builder still has two gaps.** `create_default_structure_tariffs.py`:
-  - averages each tier's rate over every month in the file and averages `add_to_drr` per season in the delivery tariff, which spreads transmission steps across the season;
-  - maps month keys to month numbers, so a 24-month file overwrites one year with the other, and `--year` must be an integer.
+- **The default-structure builder reads one calendar year.** It keys rates by month number and `--year` must be an integer (see [Month keys](#month-keys)). A window other than one calendar year needs that changed first.
 
 - **Other NJ utilities.** JCP&L, ACE and RECO still need masterTariffIds and charge decisions.

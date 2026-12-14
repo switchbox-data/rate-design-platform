@@ -60,6 +60,9 @@ dist_load_year := env_var_or_default('DIST_LOAD_YEAR', year)
 bulk_tx_load_year := env_var_or_default('BULK_TX_LOAD_YEAR', year)
 upgrade := env_var_or_default('UPGRADE', '00')
 monthly_rates_year := env_var_or_default('MONTHLY_RATES_YEAR', '2025')
+
+# Delivery-rate resolution of the default-structure tariffs: "season" or "month".
+default_tariff_periods := env_var_or_default('DEFAULT_TARIFF_PERIODS', 'season')
 utilities := env_var_or_default('UTILITIES', utility)
 
 # Whether to use ResStock monthly loads (instead of EIA-861 annual kWh) for
@@ -263,7 +266,8 @@ create-default-structure-tariffs:
     uv run python {{ path_repo }}/utils/pre/create_default_structure_tariffs.py \
       --monthly-rates-dir "{{ path_genability }}/monthly_rates" \
       --output-dir "{{ path_tariffs_electric }}" \
-      --year "{{ monthly_rates_year }}"
+      --year "{{ monthly_rates_year }}" \
+      --periods "{{ default_tariff_periods }}"
 
 # Create nonhp_default / nonhp_default_supply for every utility that has default-structure tariffs.
 copy-default-structure-to-nonhp-all:

@@ -550,6 +550,129 @@ class TestTieredSupply:
 
 
 # ---------------------------------------------------------------------------
+# Month-by-month periods (--periods month)
+# ---------------------------------------------------------------------------
+
+
+def _pseg_like_sections() -> tuple[dict, dict, dict]:
+    """Delivery and supply with rate changes inside the winter season.
+
+    The base distribution rate rises in May, a delivery rider rises in October
+    and supply rises in June.
+    """
+    already = _tiered_section(_tiered_charge(600.0, summer=(0.08, 0.085), winter=0.045), fixed=5.63)
+    for tier in already["charges"]["energy"]["tiers"]:
+        for season in ("summer", "winter"):
+            for m in range(5, 13):
+                tier["monthly_rates"][season][f"2025-{m:02d}"] += 0.001
+    rider = _uniform(0.06)
+    for m in range(10, 13):
+        rider[f"2025-{m:02d}"] = 0.07
+    add_drr = {"rate_structure": "flat", "charges": {"rider": {"charge_unit": "$/kWh", "monthly_rates": rider}}}
+    add_srr = _tiered_section(_tiered_charge(600.0, summer=(0.12, 0.13), winter=0.09))
+    for tier in add_srr["charges"]["energy"]["tiers"]:
+        for season in ("summer", "winter"):
+            for m in range(6, 13):
+                tier["monthly_rates"][season][f"2025-{m:02d}"] += 0.03
+    return already, add_drr, add_srr
+
+
+class TestMonthlyPeriods:
+    def test_each_month_keeps_its_own_delivery_rate(self) -> None:
+        already, add_drr, add_srr = _pseg_like_sections()
+        delivery, _supply = _build_seasonal_tiered_tariff("pseg", already, add_drr, add_srr, 5.63, monthly_periods=True)
+        # Winter months before the May base-rate change, after it, and after the October rider change.
+        assert _period_tiers(delivery, 1) == [(pytest.approx(0.105), 600.0), (pytest.approx(0.105), None)]
+        assert _period_tiers(delivery, 5) == [(pytest.approx(0.106), 600.0), (pytest.approx(0.106), None)]
+        assert _period_tiers(delivery, 12) == [(pytest.approx(0.116), 600.0), (pytest.approx(0.116), None)]
+        # Summer keeps its two tiers at the post-May base rate.
+        assert _period_tiers(delivery, 7) == [(pytest.approx(0.141), 600.0), (pytest.approx(0.146), None)]
+
+    def test_consecutive_months_with_the_same_rates_share_a_period(self) -> None:
+        already, add_drr, add_srr = _pseg_like_sections()
+        delivery, _supply = _build_seasonal_tiered_tariff("pseg", already, add_drr, add_srr, 5.63, monthly_periods=True)
+        schedule = [row[0] for row in delivery["items"][0]["energyweekdayschedule"]]
+        # Jan-Apr, May, Jun-Sep, Oct-Dec
+        assert schedule == [0, 0, 0, 0, 1, 2, 2, 2, 2, 3, 3, 3]
+
+    def test_supply_is_each_months_delivery_plus_supply(self) -> None:
+        already, add_drr, add_srr = _pseg_like_sections()
+        delivery, supply = _build_seasonal_tiered_tariff("pseg", already, add_drr, add_srr, 5.63, monthly_periods=True)
+        month_supply = {1: (0.09, 0.09), 5: (0.09, 0.09), 7: (0.15, 0.16), 12: (0.12, 0.12)}
+        for month, (first, second) in month_supply.items():
+            d = _period_tiers(delivery, month)
+            assert _period_tiers(supply, month) == [
+                (pytest.approx(d[0][0] + first), 600.0),
+                (pytest.approx(d[1][0] + second), None),
+            ]
+
+    def test_default_still_averages_over_the_season(self) -> None:
+        already, add_drr, add_srr = _pseg_like_sections()
+        delivery, _supply = _build_seasonal_tiered_tariff("pseg", already, add_drr, add_srr, 5.63)
+        assert len(delivery["items"][0]["energyratestructure"]) == 2
+        # Base tier: 4 months at 0.045 and 8 at 0.046. Rider: 5 winter months at 0.06 and 3 at 0.07.
+        expected = (4 * 0.045 + 8 * 0.046) / 12 + (5 * 0.06 + 3 * 0.07) / 8
+        assert _period_tiers(delivery, 1)[0][0] == pytest.approx(expected, abs=1e-6)
+        assert _period_tiers(delivery, 12) == _period_tiers(delivery, 1)
+
+    def test_monthly_and_season_agree_when_rates_do_not_change(self) -> None:
+        already = _tiered_section(_tiered_charge(600.0, summer=(0.08, 0.085), winter=0.045), fixed=5.63)
+        add_drr = {
+            "rate_structure": "flat",
+            "charges": {"rider": {"charge_unit": "$/kWh", "monthly_rates": _uniform(0.07)}},
+        }
+        add_srr = _tiered_section(_tiered_charge(600.0, summer=(0.12, 0.13), winter=0.09))
+        by_season = _build_seasonal_tiered_tariff("pseg", already, add_drr, add_srr, 5.63)
+        by_month = _build_seasonal_tiered_tariff("pseg", already, add_drr, add_srr, 5.63, monthly_periods=True)
+        for month in range(1, 13):
+            for season_tariff, month_tariff in zip(by_season, by_month, strict=True):
+                assert _period_tiers(month_tariff, month) == [
+                    (pytest.approx(rate), limit) for rate, limit in _period_tiers(season_tariff, month)
+                ]
+
+    def test_cli_periods_month(self, tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+        already, add_drr, add_srr = _pseg_like_sections()
+        mr_dir = tmp_path / "monthly_rates"
+        mr_dir.mkdir()
+        _write_yaml(
+            mr_dir / "pseg_monthly_rates_2025.yaml",
+            {
+                "utility": "pseg",
+                "start_month": "2025-01",
+                "end_month": "2025-12",
+                "already_in_drr": already,
+                "add_to_drr": add_drr,
+                "add_to_srr": add_srr,
+            },
+        )
+        output_dir = tmp_path / "output"
+        argv = ["x", "--monthly-rates-dir", str(mr_dir), "--output-dir", str(output_dir), "--year", "2025"]
+        monkeypatch.setattr("sys.argv", [*argv, "--periods", "month"])
+        main()
+        delivery = json.loads((output_dir / "pseg_default.json").read_text())
+        assert len(delivery["items"][0]["energyratestructure"]) == 4
+        assert delivery["items"][0]["fixedchargefirstmeter"] == 5.63
+
+        monkeypatch.setattr("sys.argv", argv)
+        main()
+        delivery = json.loads((output_dir / "pseg_default.json").read_text())
+        assert len(delivery["items"][0]["energyratestructure"]) == 2
+
+    def test_time_of_use_tariffs_are_refused(self, tmp_path: Path) -> None:
+        path = tmp_path / "tou_monthly_rates_2025.yaml"
+        _write_yaml(
+            path,
+            {
+                "utility": "tou",
+                "already_in_drr": {"rate_structure": "seasonal_tou", "charges": {}},
+                "add_to_drr": {"rate_structure": "flat", "charges": {}},
+            },
+        )
+        with pytest.raises(ValueError, match="monthly periods are not supported for seasonal_tou"):
+            process_utility("tou", path, tmp_path / "out", monthly_periods=True)
+
+
+# ---------------------------------------------------------------------------
 # Build seasonal_tou tariff (integration)
 # ---------------------------------------------------------------------------
 
