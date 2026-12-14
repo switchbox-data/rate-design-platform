@@ -893,6 +893,7 @@ class TestRateCorrections:
         assert [(c["charge"], c["month"]) for c in corrections] == [
             ("transmission_rate_adjustment", "2025-05"),
             ("transmission_rate_adjustment", "2025-09"),
+            ("transmission_rate_adjustment", "2026-07"),
         ]
         for c in corrections:
             for src in c["sources"]:

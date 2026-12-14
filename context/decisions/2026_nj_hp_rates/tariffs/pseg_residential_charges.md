@@ -4,17 +4,17 @@ Which PSE&G residential schedule the NJ project models, how each Arcadia charge 
 
 ## Decision
 
-| Item              | Choice                                                                                                                                                                                   |
-| ----------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Utility key       | `pseg` (the `std_name` in `utils/utility_codes.py`, EIA 15477). Not `psegli`.                                                                                                            |
-| Schedule          | Rate Schedule RS only. Arcadia `masterTariffId` 577, LSE 918.                                                                                                                            |
-| Default supply    | BGS-RSCP (Basic Generation Service, Residential Small Commercial Pricing), the RS rows of Sheet 75                                                                                       |
-| Tariff window     | Calendar year 2025, `monthly_rates/pseg_monthly_rates_2025.yaml` (`MONTHLY_RATES_YEAR=2025` in `nj/state.env`). See [Tariff build](#tariff-build).                                       |
-| Wider fetch       | Jan 2025 – Dec 2026, `monthly_rates/pseg_monthly_rates_2025-2026.yaml`, kept so another window can be cut without a new charge list.                                                     |
-| Sales and Use Tax | Removed. Arcadia's rates include the 6.625% tax; the monthly-rate file is before tax (`embedded_sales_tax_removed: 0.06625`).                                                            |
-| Charge decisions  | `charge_decisions/pseg_charge_decisions.json`, 59 tariffRateIds under 19 rate names, from a union of discovery runs on the 1st of each month                                             |
-| Default tariffs   | `config/tariffs/electric/pseg_default.json` (delivery) and `pseg_default_supply.json` (delivery plus BGS), month-by-month rates, before tax                                              |
-| Rate corrections  | May and September 2025 BGS transmission replaced with the tariff's rates, `rate_corrections/pseg_rate_corrections.yaml`. See [Corrections](#corrections-to-arcadias-transmission-dates). |
+| Item              | Choice                                                                                                                                                                                                 |
+| ----------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| Utility key       | `pseg` (the `std_name` in `utils/utility_codes.py`, EIA 15477). Not `psegli`.                                                                                                                          |
+| Schedule          | Rate Schedule RS only. Arcadia `masterTariffId` 577, LSE 918.                                                                                                                                          |
+| Default supply    | BGS-RSCP (Basic Generation Service, Residential Small Commercial Pricing), the RS rows of Sheet 75                                                                                                     |
+| Tariff window     | Calendar year 2025, `monthly_rates/pseg_monthly_rates_2025.yaml` (`MONTHLY_RATES_YEAR=2025` in `nj/state.env`). See [Tariff build](#tariff-build).                                                     |
+| Wider fetch       | Jan 2025 – Dec 2026, `monthly_rates/pseg_monthly_rates_2025-2026.yaml`, kept so another window can be cut without a new charge list.                                                                   |
+| Sales and Use Tax | Removed. Arcadia's rates include the 6.625% tax; the monthly-rate file is before tax (`embedded_sales_tax_removed: 0.06625`).                                                                          |
+| Charge decisions  | `charge_decisions/pseg_charge_decisions.json`, 59 tariffRateIds under 19 rate names, from a union of discovery runs on the 1st of each month                                                           |
+| Default tariffs   | `config/tariffs/electric/pseg_default.json` (delivery) and `pseg_default_supply.json` (delivery plus BGS), month-by-month rates, before tax                                                            |
+| Rate corrections  | May and September 2025 and July 2026 BGS transmission replaced with the tariff's rates, `rate_corrections/pseg_rate_corrections.yaml`. See [Corrections](#corrections-to-arcadias-transmission-dates). |
 
 ```bash
 cd rate_design/hp_rates
@@ -134,7 +134,7 @@ Decisions for turning the monthly rates into `pseg_default.json` and `pseg_defau
   ```
 
 - **What 2025 contains.** The 2024 rate case rates through April and the May 1, 2025 distribution change; the June 1, 2025 BGS increase (winter energy 0.087604 → 0.126236 $/kWh); the COVID-19 charge from June; transmission changes on May 1 and September 15. The ZEC charge of January–May 2025 is excluded (see above), and the Capacity Cost Deferral credit and recovery of July–December 2025 are excluded as a temporary balance.
-- **Transmission dates.** Arcadia puts both 2025 transmission changes in the wrong month. The two months are corrected by hand (see [Corrections](#corrections-to-arcadias-transmission-dates)).
+- **Transmission dates.** Arcadia puts both 2025 transmission changes in the wrong month. The two months are corrected by hand, as is July 2026 in the wider file (see [Corrections](#corrections-to-arcadias-transmission-dates)).
 
 ### Tiered supply
 
@@ -162,14 +162,15 @@ Decisions for turning the monthly rates into `pseg_default.json` and `pseg_defau
 
 ### Corrections to Arcadia's transmission dates
 
-- **Problem.** PSE&G changed the RS BGS transmission charge (Sheet 76) twice in 2025, and Arcadia puts both changes in the wrong month. Every other 2025 rate change in Arcadia's data falls on the tariff's date.
+- **Problem.** PSE&G changed the RS BGS transmission charge (Sheet 76) twice in 2025 and again on July 15, 2026, and Arcadia puts all three changes in the wrong month. Every other 2025 rate change in Arcadia's data falls on the tariff's date, as does the October 1, 2026 transmission change.
 
   | Change              | Tariff date        | Arcadia's date  | Month Arcadia gets wrong | Arcadia's rate | Tariff's rate | Error         |
   | ------------------- | ------------------ | --------------- | ------------------------ | -------------- | ------------- | ------------- |
   | 0.056688 → 0.061784 | May 1, 2025        | June 1, 2025    | May 2025                 | 0.056688       | 0.061784      | 0.005096 low  |
   | 0.061784 → 0.060016 | September 15, 2025 | October 1, 2025 | September 2025           | 0.061784       | 0.060841      | 0.000943 high |
+  | 0.060016 → 0.064507 | July 15, 2026      | August 1, 2026  | July 2026                | 0.060016       | 0.062479      | 0.002463 low  |
 
-  Rates are $/kWh before Sales and Use Tax. September's tariff rate weights 0.061784 by 14 days (September 1–14) and 0.060016 by 16 days (September 15–30), the way the fetch weights any change inside a month.
+  Rates are $/kWh before Sales and Use Tax. September's tariff rate weights 0.061784 by 14 days (September 1–14) and 0.060016 by 16 days (September 15–30), and July 2026's weights 0.060016 by 14 days and 0.064507 by 17, the way the fetch weights any change inside a month.
 
 - **Sources.** PSE&G Tariff for Electric Service, B.P.U.N.J. No. 17, Sheet 76, RS row. Each edition is in the source library; the citation key links to the library copy, and the extract is in reports2 under `context/sources/nj_hp_rates/`.
 
@@ -179,14 +180,15 @@ Decisions for turning the monthly rates into `pseg_default.json` and `pseg_defau
   | May 1, 2025         | First Revised Sheet No. 76, PDF p. 72  | 0.061784 (0.065877)            | Issued April 28, 2025; BPU Order April 23, 2025, Docket No. ER25010024         | [pseg_ElectricTariffBPUNJ_2025](https://pub.switch.box/pseg_ElectricTariffBPUNJ_2025), extract `pseg_electric_tariff_17_20250501.md`; [PSE&G original](https://nj.pseg.com/-/media/pseg/public-site/documents/current-electric-tariff/electric-tariff-17-sprc-iap-nits-effective-20250501.ashx)             |
   | June 1, 2025        | Second Revised Sheet No. 76, PDF p. 73 | 0.061784 (0.065877)            | Issued May 23, 2025; Docket No. ER24030191                                     | [pseg_ElectricTariffBPUNJ_2025a](https://pub.switch.box/pseg_ElectricTariffBPUNJ_2025a), extract `pseg_electric_tariff_17_20250601.md`; [PSE&G original](https://nj.pseg.com/-/media/pseg/public-site/documents/current-electric-tariff/electric-tariff-17-bgs-zec-ecip-gprc-covid-effective-20250601.ashx) |
   | September 15, 2025  | Third Revised Sheet No. 76, PDF p. 73  | 0.060016 (0.063992)            | Issued September 11, 2025; BPU Order September 10, 2025, Docket No. ER25070380 | [pseg_ElectricTariffBPUNJ_2025b](https://pub.switch.box/pseg_ElectricTariffBPUNJ_2025b), extract `pseg_electric_tariff_17_20250915.md`; [PSE&G original](https://nj.pseg.com/-/media/pseg/public-site/documents/current-electric-tariff/electric-tariff-17-nitstec-effective-20250915.ashx)                 |
+  | June 1, 2026        | Fifth Revised Sheet No. 76, PDF p. 73  | 0.060016 (0.063992)            | Issued May 27, 2026; BPU Order May 21, 2026, Docket No. ER25040190             | [pseg_ElectricTariffBPUNJ_2026b](https://pub.switch.box/pseg_ElectricTariffBPUNJ_2026b), extract `pseg_electric_tariff_17_20260601.md`; [PSE&G original](https://nj.pseg.com/-/media/pseg/public-site/documents/current-electric-tariff/electric-tariff-17-sbc-ngc-zec-covid-bgs-effective-20260601.ashx)   |
+  | July 15, 2026       | Sixth Revised Sheet No. 76, PDF p. 73  | 0.064507 (0.068781)            | Issued July 13, 2026; BPU Order July 7, 2026, Docket No. ER26030090            | [pseg_ElectricTariffBPUNJ_2026c](https://pub.switch.box/pseg_ElectricTariffBPUNJ_2026c), extract `pseg_electric_tariff_17_20260715.md`; [PSE&G original](https://nj.pseg.com/-/media/pseg/public-site/documents/current-electric-tariff/electric-tariff-17-transmission-effective-20260715.ashx)            |
 
-  The first page of the May 1 and September 15 editions lists the sheets changed on that date, and Sheet 76 is on both lists.
+  The first page of the May 1, 2025, September 15, 2025 and July 15, 2026 editions lists the sheets changed on that date, and Sheet 76 is on each list.
 
 - **Choice.** Replace Arcadia's rate for those two months with the tariff's rate. This is a one-off correction of Arcadia's data for PSE&G, not a method, so it is recorded here and in the corrections file only.
 - **How.** `rate_corrections/pseg_rate_corrections.yaml` lists each correction with the charge, the month, the rate segments in force during the month, the reason and the sources above. `fetch_monthly_rates.py --path-rate-corrections` applies it after removing Sales and Use Tax, and the `fetch-monthly-rates` recipe passes the file when `<utility>_rate_corrections.yaml` exists. The fetched file lists what was replaced under `rate_corrections`.
 - **Guard.** Each correction records the rate Arcadia gave (`arcadia_rate`). If Arcadia later returns a different rate for that month, for example because it fixed its data, the fetch stops instead of overwriting it.
-- **Effect.** Only those two values change in `pseg_monthly_rates_2025.yaml` and `pseg_monthly_rates_2025-2026.yaml`. In the tariffs, May rises by 0.005096 $/kWh, about $3 on a 600 kWh bill, and September falls by 0.000943 $/kWh.
-- **Not corrected.** The July 15, 2026 transmission change, which Arcadia also starts on August 1, is in the 2025–2026 file only and outside the tariff window.
+- **Effect.** Only the corrected values change: May and September 2025 in `pseg_monthly_rates_2025.yaml`, and those two plus July 2026 (0.060016 → 0.062479) in `pseg_monthly_rates_2025-2026.yaml`. In the tariffs, May rises by 0.005096 $/kWh, about $3 on a 600 kWh bill, and September falls by 0.000943 $/kWh. July 2026 is outside the tariff window, so the tariffs do not change with it.
 
 ### Built tariffs
 
@@ -239,7 +241,7 @@ Where each charge is in that tariff ([PSE&G Tariff No. 17, effective Oct 1, 2026
 
 The decisions themselves are in `charge_decisions/pseg_charge_decisions.json` (one entry per tariffRateId, with `decision`, `master_charge` and `master_type`). The values the fetch produced are in `monthly_rates/pseg_monthly_rates_2025.yaml` (the tariff window) and `monthly_rates/pseg_monthly_rates_2025-2026.yaml`.
 
-Known timing gaps: the tariff changes BGS transmission on May 1, 2025, Sep 15, 2025 and Jul 15, 2026, but Arcadia's series steps on Jun 1, 2025, Oct 1, 2025 and Aug 1, 2026. The two 2025 months are corrected (see [Corrections](#corrections-to-arcadias-transmission-dates)); July 2026 is outside the tariff window and is left as Arcadia has it.
+Known timing gaps: the tariff changes BGS transmission on May 1, 2025, Sep 15, 2025 and Jul 15, 2026, but Arcadia's series steps on Jun 1, 2025, Oct 1, 2025 and Aug 1, 2026. All three months are corrected (see [Corrections](#corrections-to-arcadias-transmission-dates)).
 
 ## Sales and Use Tax
 

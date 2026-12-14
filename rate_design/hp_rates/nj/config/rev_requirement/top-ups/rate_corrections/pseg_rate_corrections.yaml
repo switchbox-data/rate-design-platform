@@ -1,8 +1,9 @@
 # Corrections to Arcadia's monthly rates for PSE&G, Rate Schedule RS.
 #
-# Arcadia applies two 2025 changes to PSE&G's BGS transmission charge (Tariff
-# Sheet 76) on the wrong date. Each entry replaces Arcadia's rate for one month
-# with the rate the tariff prints for that month.
+# Arcadia applies three changes to PSE&G's BGS transmission charge (Tariff
+# Sheet 76) on the wrong date: May 1 and September 15, 2025, and July 15,
+# 2026. Each entry replaces Arcadia's rate for one month with the rate the
+# tariff prints for that month.
 #
 # fetch_monthly_rates.py applies these after removing Sales and Use Tax, so
 # every rate here is the tariff's before-tax figure ($/kWh). arcadia_rate is the
@@ -63,3 +64,28 @@ corrections:
         citekey: pseg_ElectricTariffBPUNJ_2025a
         short_url: https://pub.switch.box/pseg_ElectricTariffBPUNJ_2025a
         source_url: https://nj.pseg.com/-/media/pseg/public-site/documents/current-electric-tariff/electric-tariff-17-bgs-zec-ecip-gprc-covid-effective-20250601.ashx
+  - charge: transmission_rate_adjustment
+    month: "2026-07"
+    arcadia_rate: 0.060016
+    rate_segments:
+      - from: "2026-07-01"
+        rate: 0.060016
+      - from: "2026-07-15"
+        rate: 0.064507
+    reason: >-
+      The RS BGS transmission charge rose from 0.060016 to 0.064507 $/kWh on July 15, 2026. Arcadia gives July the old rate for the whole month and starts the new rate on August 1. The corrected rate weights the old rate by 14 days and the new rate by 17.
+    sources:
+      - document: PSE&G Tariff for Electric Service, B.P.U.N.J. No. 17, edition effective July 15, 2026
+        sheet: Sixth Revised Sheet No. 76, PDF page 73
+        shows: >-
+          RS $0.064507 ($0.068781 including SUT), for usage in all months. Date of Issue July 13, 2026; Effective July 15, 2026; filed pursuant to BPU Order dated July 7, 2026, Docket No. ER26030090. The edition's change list names Sheet 76 as its only RS change.
+        citekey: pseg_ElectricTariffBPUNJ_2026c
+        short_url: https://pub.switch.box/pseg_ElectricTariffBPUNJ_2026c
+        source_url: https://nj.pseg.com/-/media/pseg/public-site/documents/current-electric-tariff/electric-tariff-17-transmission-effective-20260715.ashx
+      - document: PSE&G Tariff for Electric Service, B.P.U.N.J. No. 17, edition effective June 1, 2026
+        sheet: Fifth Revised Sheet No. 76, PDF page 73
+        shows: >-
+          RS $0.060016 ($0.063992 including SUT), in force July 1-14, 2026. Date of Issue May 27, 2026; Effective June 1, 2026; Docket No. ER25040190.
+        citekey: pseg_ElectricTariffBPUNJ_2026b
+        short_url: https://pub.switch.box/pseg_ElectricTariffBPUNJ_2026b
+        source_url: https://nj.pseg.com/-/media/pseg/public-site/documents/current-electric-tariff/electric-tariff-17-sbc-ngc-zec-covid-bgs-effective-20260601.ashx

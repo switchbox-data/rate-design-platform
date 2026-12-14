@@ -12,6 +12,10 @@ rate_corrections:
     month: 2025-09
     arcadia_rate: 0.061784
     rate: 0.060841
+  - charge: transmission_rate_adjustment
+    month: 2026-07
+    arcadia_rate: 0.060016
+    rate: 0.062479
 add_to_drr:
   rate_structure: flat
   charges:
@@ -144,7 +148,7 @@ add_to_drr:
         2026-04: 0.060016
         2026-05: 0.060016
         2026-06: 0.060016
-        2026-07: 0.060016
+        2026-07: 0.062479
         2026-08: 0.064507
         2026-09: 0.064507
         2026-10: 0.064531
