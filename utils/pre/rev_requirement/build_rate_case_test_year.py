@@ -393,8 +393,10 @@ def _build_output_yaml(
     for key in (
         "test_year_residential_kwh_schedule_r",
         "test_year_residential_kwh_schedule_rl",
+        "test_year_residential_kwh_schedule_rtm",
         "test_year_customer_bills_schedule_r",
         "test_year_customer_bills_schedule_rl",
+        "test_year_customer_bills_schedule_rtm",
     ):
         if key in partial:
             out[key] = partial[key]
