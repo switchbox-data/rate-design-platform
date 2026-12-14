@@ -9,6 +9,9 @@
 # before-tax rate Arcadia gave when the correction was written: the fetch stops
 # if Arcadia now returns something else, so a fix on Arcadia's side is noticed.
 #
+# Each source is a PSE&G tariff edition in Switchbox's source library: citekey
+# and short_url point to the library copy, source_url to PSE&G's original.
+#
 # Why and how these were checked:
 # context/decisions/2026_nj_hp_rates/tariffs/pseg_residential_charges.md
 utility: pseg
@@ -26,11 +29,15 @@ corrections:
         sheet: First Revised Sheet No. 76, PDF page 72
         shows: >-
           RS $0.061784 ($0.065877 including SUT), for usage in all months. Date of Issue April 28, 2025; Effective May 1, 2025; filed pursuant to BPU Order dated April 23, 2025, Docket No. ER25010024. The edition's change list names Sheet 76 as changed on May 1, 2025.
-        url: https://nj.pseg.com/-/media/pseg/public-site/documents/current-electric-tariff/electric-tariff-17-sprc-iap-nits-effective-20250501.ashx
+        citekey: pseg_ElectricTariffBPUNJ_2025
+        short_url: https://pub.switch.box/pseg_ElectricTariffBPUNJ_2025
+        source_url: https://nj.pseg.com/-/media/pseg/public-site/documents/current-electric-tariff/electric-tariff-17-sprc-iap-nits-effective-20250501.ashx
       - document: PSE&G Tariff for Electric Service, B.P.U.N.J. No. 17, edition effective October 15, 2024
         sheet: Original Sheet No. 76
         shows: RS $0.056688 ($0.060444 including SUT), the rate replaced on May 1, 2025.
-        url: https://nj.pseg.com/-/media/pseg/public-site/documents/electric-prior-tariffs/electric-tariff-17-20241015.ashx
+        citekey: pseg_DocketER23120924Electric_2024
+        short_url: https://pub.switch.box/pseg_DocketER23120924Electric_2024
+        source_url: https://nj.pseg.com/-/media/pseg/public-site/documents/electric-prior-tariffs/electric-tariff-17-20241015.ashx
   - charge: transmission_rate_adjustment
     month: "2025-09"
     arcadia_rate: 0.061784
@@ -46,9 +53,13 @@ corrections:
         sheet: Third Revised Sheet No. 76, PDF page 73
         shows: >-
           RS $0.060016 ($0.063992 including SUT), for usage in all months. Date of Issue September 11, 2025; Effective September 15, 2025; filed pursuant to BPU Order dated September 10, 2025, Docket No. ER25070380. The edition's change list names Sheet 76 as its only RS change.
-        url: https://nj.pseg.com/-/media/pseg/public-site/documents/current-electric-tariff/electric-tariff-17-nitstec-effective-20250915.ashx
+        citekey: pseg_ElectricTariffBPUNJ_2025b
+        short_url: https://pub.switch.box/pseg_ElectricTariffBPUNJ_2025b
+        source_url: https://nj.pseg.com/-/media/pseg/public-site/documents/current-electric-tariff/electric-tariff-17-nitstec-effective-20250915.ashx
       - document: PSE&G Tariff for Electric Service, B.P.U.N.J. No. 17, edition effective June 1, 2025
         sheet: Second Revised Sheet No. 76, PDF page 73
         shows: >-
           RS $0.061784 ($0.065877 including SUT), in force September 1-14, 2025. Effective June 1, 2025; Docket No. ER24030191.
-        url: https://nj.pseg.com/-/media/pseg/public-site/documents/current-electric-tariff/electric-tariff-17-bgs-zec-ecip-gprc-covid-effective-20250601.ashx
+        citekey: pseg_ElectricTariffBPUNJ_2025a
+        short_url: https://pub.switch.box/pseg_ElectricTariffBPUNJ_2025a
+        source_url: https://nj.pseg.com/-/media/pseg/public-site/documents/current-electric-tariff/electric-tariff-17-bgs-zec-ecip-gprc-covid-effective-20250601.ashx

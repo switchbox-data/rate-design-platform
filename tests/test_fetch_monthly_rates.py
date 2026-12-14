@@ -895,7 +895,9 @@ class TestRateCorrections:
             ("transmission_rate_adjustment", "2025-09"),
         ]
         for c in corrections:
-            assert all(src.get("url", "").startswith("https://nj.pseg.com/") for src in c["sources"])
+            for src in c["sources"]:
+                assert src["short_url"] == f"https://pub.switch.box/{src['citekey']}"
+                assert src["source_url"].startswith("https://nj.pseg.com/")
 
     def test_main_applies_corrections_after_tax_removal(self, tmp_path, monkeypatch):
         import json
