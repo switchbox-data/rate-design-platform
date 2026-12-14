@@ -1,20 +1,35 @@
 """Validate the EIA-861 yearly sales dataset used by data/eia/861/fetch_electric_utility_stat_parquets.py.
 
 Confirms required columns and customer_class values exist so the script's
-dynamic aggregation is safe. Uses the same parquet URL as the script (stable release).
+dynamic aggregation is safe, and that written partitions have the fixed output schema.
+Uses the same parquet URL as the script (PUDL_YEARLY_SALES_URL in data/eia/constants.py).
 """
 
+import datetime
+import importlib.util
 import subprocess
 from io import StringIO
 from pathlib import Path
+from types import ModuleType
 
 import polars as pl
+import pyarrow.parquet as pq
 import pytest
 
-# Must match PUDL_STABLE_VERSION in data/eia/861/fetch_electric_utility_stat_parquets.py
-CORE_EIA861_YEARLY_SALES_URL = (
-    "https://s3.us-west-2.amazonaws.com/pudl.catalyst.coop/v2026.2.0/core_eia861__yearly_sales.parquet"
-)
+from data.eia.constants import PUDL_YEARLY_SALES_URL
+
+CORE_EIA861_YEARLY_SALES_URL = PUDL_YEARLY_SALES_URL
+FETCH_SCRIPT_PATH = Path(__file__).resolve().parent.parent / "data/eia/861/fetch_electric_utility_stat_parquets.py"
+
+
+def _load_fetch_module() -> ModuleType:
+    spec = importlib.util.spec_from_file_location("fetch_electric_utility_stat_parquets", FETCH_SCRIPT_PATH)
+    if spec is None or spec.loader is None:
+        raise RuntimeError(f"cannot load {FETCH_SCRIPT_PATH}")
+    mod = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(mod)
+    return mod
+
 
 REQUIRED_COLUMNS = frozenset(
     {
@@ -155,3 +170,58 @@ def test_ny_csv_has_expected_schema_and_2024_data():
         row = ny_2024.filter(pl.col("utility_id_eia") == eia_id)
         assert not row.is_empty(), f"EIA ID {eia_id} missing from NY 2024 output"
         assert row["total_sales_mwh"][0] > 0, f"EIA ID {eia_id} has non-positive total_sales_mwh for 2024"
+
+
+def test_written_partitions_match_output_schema(tmp_path: Path):
+    """Partitions written from PUDL-typed input (Int64 counts, Float64 MWh/revenue) have OUTPUT_SCHEMA types."""
+    mod = _load_fetch_module()
+    rows = []
+    for year in (2024, 2025):
+        for c in mod.CUSTOMER_CLASSES_ORDERED:
+            rows.append(
+                {
+                    "utility_id_eia": 1167,
+                    "state": "MD",
+                    "report_date": datetime.date(year, 1, 1),
+                    "utility_name_eia": "Baltimore Gas & Electric Co",
+                    "business_model": "retail",
+                    "entity_type": "Investor Owned",
+                    "customer_class": c,
+                    "sales_mwh": 1000.5,
+                    "sales_revenue": 250000.25,
+                    "customers": 1_220_644,
+                }
+            )
+    pudl_like = pl.DataFrame(
+        rows,
+        schema={
+            "utility_id_eia": pl.Int64,
+            "state": pl.String,
+            "report_date": pl.Date,
+            "utility_name_eia": pl.String,
+            "business_model": pl.Categorical,
+            "entity_type": pl.String,
+            "customer_class": pl.Categorical,
+            "sales_mwh": pl.Float64,
+            "sales_revenue": pl.Float64,
+            "customers": pl.Int64,
+        },
+    )
+    lf = pudl_like.lazy().with_columns(pl.col("report_date").dt.year().alias("year"))
+    result = mod._aggregated_lazy(lf, mod._utility_code_map_df()).collect()
+    mod.write_partitions(result, tmp_path)
+
+    for year in (2024, 2025):
+        path = tmp_path / f"year={year}" / "state=MD" / "data.parquet"
+        assert path.exists(), f"missing {path}"
+        df = pl.read_parquet(path, hive_partitioning=False)
+        expected = {k: v for k, v in mod.OUTPUT_SCHEMA.items() if k in df.columns}
+        assert dict(df.schema) == expected
+        assert set(mod.OUTPUT_SCHEMA) - set(df.columns) <= {"year", "state"}
+        assert df["residential_customers"][0] == 1_220_644
+    full = pl.read_parquet(tmp_path / "year=2025" / "state=MD" / "data.parquet")
+    assert dict(full.schema) == dict(mod.OUTPUT_SCHEMA)
+    # File-level schemas are identical across years.
+    assert pq.read_schema(tmp_path / "year=2024/state=MD/data.parquet").equals(
+        pq.read_schema(tmp_path / "year=2025/state=MD/data.parquet")
+    )

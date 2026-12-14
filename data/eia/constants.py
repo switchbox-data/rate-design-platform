@@ -10,7 +10,7 @@ from __future__ import annotations
 # ── PUDL upstream ─────────────────────────────────────────────────────────────
 # Catalyst Coop stable release used for all EIA-861 tables.
 # See https://github.com/catalyst-cooperative/pudl/releases
-PUDL_STABLE_VERSION: str = "v2026.2.0"
+PUDL_STABLE_VERSION: str = "v2026.12.0"
 
 _PUDL_S3_BASE: str = f"https://s3.us-west-2.amazonaws.com/pudl.catalyst.coop/{PUDL_STABLE_VERSION}"
 

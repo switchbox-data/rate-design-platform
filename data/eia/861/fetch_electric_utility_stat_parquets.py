@@ -16,7 +16,7 @@ All entity types are included (no filter). Uses central utility crosswalk
 Customer classes are fixed (commercial, industrial, other, residential, transportation)
 to allow a fully lazy pipeline; dataset is validated in tests to match.
 
-Source: PUDL Catalyst Coop stable release (see PUDL_STABLE_VERSION; EIA-861 coverage 2001-2024).
+Source: PUDL Catalyst Coop stable release (see PUDL_STABLE_VERSION; EIA-861 coverage 2001-2025).
 
 Sales and customer counts in the output are **total delivery** (Schedule 4A + 4C): we
 aggregate without filtering on PUDL's service_type, so bundled and delivery-only rows
@@ -27,7 +27,9 @@ wires. Verified against PUDL service_type breakdown and NYSERDA Appendix F (e.g.
 Columns: year, state (when writing parquet), utility_id_eia, utility_code, utility_name,
 business_model, entity_type, report_date, total_sales_mwh, total_sales_revenue,
 then per customer class ({class}_sales_mwh, {class}_sales_revenue, {class}_customers).
-Unmapped EIA IDs have null utility_code.
+Unmapped EIA IDs have null utility_code. Output is cast to OUTPUT_SCHEMA (numeric
+sales, revenue and customer columns as Float32) so that PUDL type changes never leak
+into the S3 partitions.
 """
 
 from __future__ import annotations
@@ -49,6 +51,31 @@ CUSTOMER_CLASSES_ORDERED = (
     "residential",
     "transportation",
 )
+
+
+def _output_schema() -> pl.Schema:
+    """Fixed output schema matching the partitions already on S3 (2001-2024)."""
+    schema: dict[str, pl.DataType] = {
+        "year": pl.Int32(),
+        "state": pl.String(),
+        "utility_id_eia": pl.Int64(),
+        "utility_code": pl.String(),
+        "utility_name": pl.String(),
+        "business_model": pl.Categorical(),
+        "entity_type": pl.String(),
+        "report_date": pl.Date(),
+        "total_sales_mwh": pl.Float32(),
+        "total_sales_revenue": pl.Float32(),
+    }
+    for c in CUSTOMER_CLASSES_ORDERED:
+        schema[f"{c}_sales_mwh"] = pl.Float32()
+        schema[f"{c}_sales_revenue"] = pl.Float32()
+        # Float32 is exact for integer counts below 2**24 (largest utility is ~5.3M).
+        schema[f"{c}_customers"] = pl.Float32()
+    return pl.Schema(schema)
+
+
+OUTPUT_SCHEMA: pl.Schema = _output_schema()
 
 
 def _utility_code_map_df() -> pl.DataFrame:
@@ -91,27 +118,19 @@ def _aggregation_exprs() -> list[pl.Expr]:
 
 def _output_columns() -> list[str]:
     """Final column order: year, state (partition cols), then rest."""
-    class_cols = []
-    for c in CUSTOMER_CLASSES_ORDERED:
-        class_cols.extend([f"{c}_sales_mwh", f"{c}_sales_revenue", f"{c}_customers"])
-    return [
-        "year",
-        "state",
-        "utility_id_eia",
-        "utility_code",
-        "utility_name",
-        "business_model",
-        "entity_type",
-        "report_date",
-        "total_sales_mwh",
-        "total_sales_revenue",
-        *class_cols,
-    ]
+    return list(OUTPUT_SCHEMA)
 
 
 def _base_lazy() -> pl.LazyFrame:
-    """Scan EIA-861 and add report year; no entity-type or latest-date filter."""
-    return pl.scan_parquet(PUDL_YEARLY_SALES_URL).with_columns(pl.col("report_date").dt.year().alias("year"))
+    """Scan EIA-861 and add report year; no entity-type or latest-date filter.
+
+    Sales, revenue and customer inputs are cast to Float32 before aggregation, as in
+    earlier PUDL releases, so sums match the partitions already on S3 bit for bit.
+    """
+    return pl.scan_parquet(PUDL_YEARLY_SALES_URL).with_columns(
+        pl.col("report_date").dt.year().alias("year"),
+        pl.col("sales_mwh", "sales_revenue", "customers").cast(pl.Float32),
+    )
 
 
 def _aggregated_lazy(lf: pl.LazyFrame, utility_code_map: pl.DataFrame) -> pl.LazyFrame:
@@ -124,7 +143,25 @@ def _aggregated_lazy(lf: pl.LazyFrame, utility_code_map: pl.DataFrame) -> pl.Laz
         .with_columns(pl.col("utility_id_eia").cast(pl.Int64))
         .join(map_lf, on=["utility_id_eia", "state"], how="left")
         .select(_output_columns())
+        .cast(OUTPUT_SCHEMA)
     )
+
+
+def write_partitions(result: pl.DataFrame, output_dir: Path) -> None:
+    """Write output_dir/year=<year>/state=<state>/data.parquet with OUTPUT_SCHEMA types.
+
+    Polars writes 00000000.parquet per partition; it is renamed to data.parquet for downstream.
+    """
+    result.select(_output_columns()).cast(OUTPUT_SCHEMA).write_parquet(
+        output_dir, partition_by=["year", "state"], mkdir=True
+    )
+    for year_dir in output_dir.iterdir():
+        if year_dir.is_dir():
+            for state_dir in year_dir.iterdir():
+                if state_dir.is_dir():
+                    default_file = state_dir / "00000000.parquet"
+                    if default_file.exists():
+                        default_file.rename(state_dir / "data.parquet")
 
 
 def main() -> None:
@@ -158,16 +195,8 @@ def main() -> None:
         output_dir = args.output_dir.resolve()
         utility_code_map = _utility_code_map_df()
         # Lazy pipeline; single collect then native partition write.
-        # Polars writes 00000000.parquet per partition; rename to data.parquet for downstream.
         result = _aggregated_lazy(_base_lazy(), utility_code_map).collect()
-        result.write_parquet(output_dir, partition_by=["year", "state"], mkdir=True)
-        for year_dir in output_dir.iterdir():
-            if year_dir.is_dir():
-                for state_dir in year_dir.iterdir():
-                    if state_dir.is_dir():
-                        default_file = state_dir / "00000000.parquet"
-                        if default_file.exists():
-                            default_file.rename(state_dir / "data.parquet")
+        write_partitions(result, output_dir)
         return
 
     # Single-state CSV to stdout (backward compat)

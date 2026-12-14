@@ -126,6 +126,12 @@ ResStock load-curve methodology: infiltration correction, MF adjustment, non-HP 
 
 Documents that answer **"What did this project choose?"** One directory per project, named `<year>_<state>_<topic>` (e.g. `2026_md_hp_rates`), with subdirs by component (e.g. `marginal_costs/`). Each file records the finalized choice for one component: the inputs and their sources, the method applied, the outputs on S3, the alternatives not taken, and open items. A decision file links to the method writeup in `methods/` for the formula rather than restating it.
 
+### decisions/2026_md_hp_rates/customer_counts/
+
+| File                           | Purpose                                                                                                                                                                                                                                                 |
+| ------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| eia861_2025_customer_counts.md | MD HP legislative report: EIA-861 2025 customer counts and sales via PUDL v2026.12.0 (not provisional v2026.9.0), BGE and Pepco values, comparison to the Karas test-year count, 2001-2024 restatement and column-type findings, year=2025-only upload. |
+
 ### decisions/2026_md_hp_rates/marginal_costs/
 
 | File                 | Purpose                                                                                                                                                                                                                                      |

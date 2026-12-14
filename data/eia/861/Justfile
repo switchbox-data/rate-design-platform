@@ -1,11 +1,12 @@
 # EIA-861 electric utility stats (yearly sales and customer counts via PUDL)
 #
 # Build utility stats for all states and years to local parquet (year- and state-partitioned), then
-# optionally upload to S3.
+# upload to S3 as a separate step.
 #
 # Usage (from project root):
-#   just -f data/eia/861/Justfile fetch       # Build all years/states to parquet/
-#   just -f data/eia/861/Justfile update      # fetch then upload to s3://data.sb/eia/861/electric_utility_stats/
+#   just -f data/eia/861/Justfile fetch                  # Build all years/states to parquet/
+#   just -f data/eia/861/Justfile upload                 # Sync all of parquet/ to s3://data.sb/eia/861/electric_utility_stats/
+#   just -f data/eia/861/Justfile upload-year 2025       # Sync only parquet/year=2025/ (leaves earlier years on S3 untouched)
 #   just -f data/eia/861/Justfile fetch-state-stats NY   # One state as CSV to stdout (ad-hoc)
 #   just -f data/eia/861/Justfile clean                  # Remove local parquet/
 
@@ -20,10 +21,13 @@ fetch:
 
 # Upload local parquet to S3 (Hive-style partitions year=<year>/state=<state>/data.parquet).
 # sync only uploads new or changed files (compares size and mtime); objects already in S3
-
 # with the same content are skipped. No --delete, so extra objects in S3 are left as-is.
 upload:
     aws s3 sync "{{ path_local_parquet }}" "{{ path_s3_parquet }}"
+
+# Upload one year's partitions only (year=<year>/state=<state>/data.parquet); other years on S3 are not touched.
+upload-year year:
+    aws s3 sync "{{ path_local_parquet }}year={{ year }}/" "{{ path_s3_parquet }}year={{ year }}/"
 
 # Print one state's stats as CSV to stdout (no --output-dir)
 fetch-state-stats state:
