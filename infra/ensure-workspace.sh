@@ -6,14 +6,16 @@
 #
 # It makes the editor's remote window "just work" for any user, whether they are
 # brand new or already have some of the repos:
-#   1. clone any missing repo (rate-design-platform, reports2) and create the inbox
+#   1. clone any missing repo (rate-design-platform, reports2, claude-config) and
+#      create the inbox
 #   2. create ~/hp_rates.code-workspace, or add missing folders to an existing one
 #   3. (Positron) default the remote terminal to zsh (Positron defaults to bash)
 #   4. install any extension from the shared list that is not installed yet, and
 #      uninstall retired ones
 #   5. install the `claude` CLI; (Positron) register Positron's MCP server with
-#      it, so Claude Code can see live Python/R sessions, and add a global
-#      CLAUDE.md; register the server's Playwright MCP (headless browser)
+#      it, so Claude Code can see live Python/R sessions; register the server's
+#      Playwright MCP (headless browser); pull ~/claude-config and run its
+#      install.py (output style, team instructions, the user's About me)
 #   6. point Continue (local Tab autocomplete) at the server's Ollama
 #
 # Inputs (environment):
@@ -62,7 +64,9 @@ clone_if_missing() {
   fi
 }
 
-for repo in rate-design-platform reports2; do
+# claude-config is private (it holds each person's About me), so its clone needs
+# the user's GitHub login; the others are public.
+for repo in rate-design-platform reports2 claude-config; do
   clone_if_missing "$repo"
 done
 mkdir -p "$INBOX_DIR"
@@ -208,7 +212,7 @@ sync_extensions() {
 sync_extensions
 
 #-----------------------------------------------------------------------------
-# 5. Claude Code: CLI, plus (Positron) MCP registration and a global CLAUDE.md
+# 5. Claude Code: CLI, MCP registration, and the config from ~/claude-config
 #-----------------------------------------------------------------------------
 # Positron's own "register with Claude Code" step shells out to `claude` and
 # registers per directory (the workspace's first folder), so it is invisible to
@@ -252,87 +256,20 @@ if [ -n "$CLAUDE_BIN" ] && [ -x "$PLAYWRIGHT_MCP_LAUNCHER" ]; then
   fi
 fi
 
-CLAUDE_MD="$HOME/.claude/CLAUDE.md"
-# A managed block, rewritten on every login so guidance updates reach everyone.
-# Anything outside the markers is the user's and is kept. A file that is still
-# exactly the old unmarked template is replaced; any other unmarked file gets
-# the block appended.
-if [ "$EDITOR_CHOICE" = "positron" ]; then
-  mkdir -p "$HOME/.claude"
-  CLAUDE_MD_BLOCK="$(
-    cat <<'MD'
-# Positron conventions
-
-Repo-specific conventions live in each repo's `AGENTS.md`, which its `CLAUDE.md`
-symlinks to, so Claude Code loads them automatically.
-
-- EDA (looking at data, profiling it, trying a chart) happens in a Positron
-  session through the `positron` MCP tools, not with `uv run python -c` or
-  throwaway scripts from the shell. The tools are often deferred: load them
-  with ToolSearch (`select:mcp__positron__list_sessions,...`) first.
-- `list_sessions` shows the live Python/R sessions. If none runs the right
-  project's environment (usually reports2's), start one: `run_positron_command`
-  with `workbench.action.language.runtime.getRegisteredRuntimes`, then
-  `positron.languageRuntime.startNewAgentConsoleSession` with that runtime's id.
-- `evaluate_code` inspects objects (DataFrame schema, `.head()`, row counts)
-  without adding to the console history; `execute_code` runs code visibly in
-  the console. Use `get_plot` to look at a figure you just made; it can lag one
-  plot behind, so call it again if it shows the previous figure.
-- Freestyle or notebook is your call: quick questions stay in the console;
-  analysis that should persist goes in a Quarto notebook. Write the `.qmd`, run
-  its chunks one at a time in the session with `execute_code`, and render once
-  at the end as the clean top-to-bottom check.
-- Print summaries (`head()`, shapes), never whole data frames: tool output is
-  truncated at 32 KB.
-- Quarto (`.qmd`): keep the YAML frontmatter and `#|` chunk options (`label`,
-  `fig-cap`, ...) intact. When a chunk fails, inspect session state through MCP
-  before running `quarto render`.
-MD
-  )"
-  CLAUDE_MD_BLOCK="$CLAUDE_MD_BLOCK" python3 - "$CLAUDE_MD" <<'PY' || say "⚠️  Could not update ~/.claude/CLAUDE.md"
-import os
-import sys
-
-path = sys.argv[1]
-start = "<!-- switchbox:start (rewritten by just dev-login; edit outside these markers) -->"
-end = "<!-- switchbox:end -->"
-block = f"{start}\n{os.environ['CLAUDE_MD_BLOCK'].strip()}\n{end}\n"
-legacy = """# Positron conventions
-
-Repo-specific conventions live in each repo's `AGENTS.md`, which its `CLAUDE.md`
-symlinks to, so Claude Code loads them automatically.
-
-- In Positron, check the `positron` MCP tools before writing code that touches
-  data. `list_sessions` shows the live Python/R sessions. `evaluate_code` inspects
-  objects (DataFrame schema, `.head()`, row counts) without adding to the
-  console history; `execute_code` runs code visibly in the console.
-- Try data transformations and plot code in the live session through MCP rather
-  than in throwaway scripts, so the objects stay inspectable in the IDE. Use
-  `get_plot` to look at a figure you just made.
-- Print summaries (`head()`, shapes), never whole data frames: tool output is
-  truncated at 32 KB.
-- Quarto (`.qmd`): keep the YAML frontmatter and `#|` chunk options (`label`,
-  `fig-cap`, ...) intact. When a chunk fails, inspect session state through MCP
-  before running `quarto render`."""
-
-text = open(path).read() if os.path.exists(path) else ""
-# Match the start marker by prefix, so rewording it later still finds old blocks.
-prefix = start.split(" (", 1)[0]
-if prefix in text and end in text:
-    head, rest = text.split(prefix, 1)
-    tail = rest.split(end, 1)[1].lstrip("\n")
-    new = head + block + ("\n" + tail if tail else "")
-elif not text.strip() or text.strip() == legacy.strip():
-    new = block
-else:
-    new = text.rstrip("\n") + "\n\n" + block
-if new != text:
-    tmp = path + ".tmp"
-    with open(tmp, "w") as f:
-        f.write(new)
-    os.replace(tmp, path)
-    print("   Updated ~/.claude/CLAUDE.md (Positron conventions)")
-PY
+# Claude Code configuration (output style, team instructions, each person's
+# About me) lives in the private claude-config repo, cloned in step 1, along
+# with install.py, which puts it in place; the same script works on a laptop.
+# Here we only update the clone and run it, in either editor. Nothing it
+# installs exists only on this server, so a rebuilt server gets it all back.
+CLAUDE_CONFIG_DIR="$HOME/claude-config"
+if [ -d "$CLAUDE_CONFIG_DIR/.git" ] &&
+  ! GIT_TERMINAL_PROMPT=0 git -C "$CLAUDE_CONFIG_DIR" pull --quiet --ff-only >/dev/null 2>&1; then
+  say "⚠️  Could not update ~/claude-config (local changes, another branch, or no GitHub login); using it as is"
+fi
+if [ -f "$CLAUDE_CONFIG_DIR/install.py" ]; then
+  user_name="$(id -un)"
+  python3 "$CLAUDE_CONFIG_DIR/install.py" --name "${user_name%_switch_box}" ||
+    say "⚠️  Could not set up Claude Code from ~/claude-config"
 fi
 
 #-----------------------------------------------------------------------------
