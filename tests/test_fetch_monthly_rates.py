@@ -501,7 +501,7 @@ class TestMatchChargeSlug:
             info,
             {100: "customer_charge"},
             excluded,
-            {"empowerKey": "empower_maryland_charge"},
+            {"empowerKey": "empower_maryland_charge", "transmissionServiceChargeR": "transmission_rate_adjustment"},
             {"customer charge": "customer_charge"},
         )
 
@@ -517,8 +517,14 @@ class TestMatchChargeSlug:
     def test_variable_rate_key_fallback(self):
         assert self._match(400, {"rateName": "x", "variableRateKey": "empowerKey"}, set()) == "empower_maryland_charge"
 
+    def test_missing_rate_name_is_unmatched(self):
+        assert self._match(600, {"rateName": None}, set()) is None
+
     def test_excluded_rate_with_same_variable_rate_key_is_unmatched(self):
         # Pepco: the excluded GRT transmission component (20264621) shares
         # transmissionServiceChargeR with the active Transmission Charge (20264620).
-        info = {"rateName": "Transmission Charge Component - Gross Receipts Tax", "variableRateKey": "empowerKey"}
+        info = {
+            "rateName": "Transmission Charge Component - Gross Receipts Tax",
+            "variableRateKey": "transmissionServiceChargeR",
+        }
         assert self._match(500, info, {500}) is None

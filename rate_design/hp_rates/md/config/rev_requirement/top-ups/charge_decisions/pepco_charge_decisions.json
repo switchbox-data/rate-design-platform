@@ -591,7 +591,7 @@
     "season": null,
     "time_of_use": null,
     "source": "rider_resolved",
-    "decision": "exclude_inactive",
+    "decision": "exclude_trueup",
     "master_charge": "Economic Relief and Recovery Rider",
     "master_type": "Revenue offset"
   },
@@ -623,7 +623,7 @@
     },
     "time_of_use": null,
     "source": "rider_resolved",
-    "decision": "exclude_inactive",
+    "decision": "exclude_trueup",
     "master_charge": "Economic Relief and Recovery Rider",
     "master_type": "Revenue offset"
   },
@@ -655,7 +655,7 @@
     },
     "time_of_use": null,
     "source": "rider_resolved",
-    "decision": "exclude_inactive",
+    "decision": "exclude_trueup",
     "master_charge": "Economic Relief and Recovery Rider",
     "master_type": "Revenue offset"
   },

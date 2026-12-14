@@ -157,11 +157,11 @@ excluded:
   grid_resiliency_charge:
     decision: exclude_eligibility
   customer_charge:
-    decision: exclude_inactive
+    decision: exclude_trueup
   energy_charge_summer:
-    decision: exclude_inactive
+    decision: exclude_trueup
   energy_charge_winter:
-    decision: exclude_inactive
+    decision: exclude_trueup
   customer_charge_1:
     decision: exclude_trueup
   energy_charge_summer_1:
