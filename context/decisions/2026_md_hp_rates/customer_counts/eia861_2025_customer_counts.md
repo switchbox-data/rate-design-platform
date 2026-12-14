@@ -2,6 +2,21 @@
 
 What the 2026 Maryland heat pump report for legislators (BGE and Pepco) uses for 2025 residential customer counts and sales, and how the 2025 EIA-861 data was added to S3 (GitHub #637, RDP-310). The BGE rate-case testimony is separate and does not use these numbers.
 
+## Which period each number covers
+
+The report is aligned to calendar year 2025. Not every number on file is calendar 2025:
+
+| Number                                     | BGE                                               | Pepco                                                 | Period                                                          | Calendar 2025? | Used by the uncalibrated runs? |
+| ------------------------------------------ | ------------------------------------------------- | ----------------------------------------------------- | --------------------------------------------------------------- | -------------- | ------------------------------ |
+| Residential customers (EIA-861)            | 1,220,644                                         | 558,809                                               | Jan–Dec 2025                                                    | Yes            | Yes                            |
+| Residential sales, MWh (EIA-861)           | 12,894,122                                        | 5,587,482                                             | Jan–Dec 2025                                                    | Yes            | No (kWh scale factor is 1)     |
+| Monthly rates and `default_cy2025` tariffs | see rates doc                                     | see rates doc                                         | Jan–Dec 2025                                                    | Yes            | Yes                            |
+| Rate case customers                        | 1,222,270                                         | 557,631                                               | BGE Apr 2025–Mar 2026; Pepco Oct 2024–Sep 2025                  | No             | No                             |
+| Rate case kWh                              | 13.01 TWh                                         | 5.66 TWh                                              | Same as above                                                   | No             | No                             |
+| Rate case delivery revenue requirement     | $780.4M current base distribution revenue (Karas) | $420.0M after the Case 9820 increase; $392.5M current | Same test years; Pepco's $420.0M is at rates effective Aug 2026 | No             | No                             |
+
+The rate case rows are listed so they are not mistaken for calendar-2025 values.
+
 ## Decision
 
 | Choice        | Value                                                                                                                                |
@@ -59,7 +74,13 @@ The report uses its own files in `rate_design/hp_rates/md/config/rev_requirement
 | `pepco_large_number_report_cy2025.yaml` | 558,809        | Same structure, `utility: pepco`                                                                                                  |
 | `bge_report_cy2025.yaml`                | 1,220,644      | `bge_rate_case_test_year.yaml`: RR, top-ups, kWh and bill determinants unchanged; customer scale factor and scaled kWh recomputed |
 
-`pepco_report_cy2025.yaml` will be built from PR #618's `pepco_rate_case_test_year.yaml` (Case 9820) after that PR merges, with the same customer-count swap. If Pepco is ever calibrated to it, note that the Case 9820 revenue requirement does not match the Case 9702 RY1 tariff the runs use.
+`bge_report_cy2025.yaml` is **not** calendar 2025 despite its name: only the customer count is. Its revenue requirement, top-ups and kWh are the Karas test year (Apr 2025–Mar 2026). No report run reads it.
+
+There is no `pepco_report_cy2025.yaml`. PR #618's `pepco_rate_case_test_year.yaml` (Case 9820) has a test year of Oct 2024–Sep 2025, revenue at post-increase rates, an $8.67 customer charge (the 2025 tariff has $8.44) and no riders or supply, so swapping in the EIA count would not make it a 2025 figure. If Pepco is ever calibrated, start from the $392.5M current revenue, reconcile it with the 2025 rates, and add the riders and supply.
+
+## Why not the rate case customer counts
+
+The rate case counts differ from EIA-861 2025 by 0.13% (BGE) and 0.21% (Pepco). EIA-861 is calendar 2025 and counts both utilities the same way; the two rate case test years are different 12-month windows.
 
 ## Open items
 
