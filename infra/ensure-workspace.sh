@@ -6,7 +6,8 @@
 #
 # It makes the editor's remote window "just work" for any user, whether they are
 # brand new or already have some of the repos:
-#   1. clone any missing repo (rate-design-platform, reports2) and create the inbox
+#   1. clone any missing repo (rate-design-platform, reports2, claude-config) and
+#      create the inbox
 #   2. create ~/hp_rates.code-workspace, or add missing folders to an existing one
 #   3. (Positron) default the remote terminal to zsh (Positron defaults to bash)
 #   4. install any extension from the shared list that is not installed yet, and
@@ -14,8 +15,8 @@
 #   5. install the `claude` CLI; (Positron) register Positron's MCP server with
 #      it, so Claude Code can see live Python/R sessions, and add a global
 #      CLAUDE.md; register the server's Playwright MCP (headless browser);
-#      install the team's "Clear reasoning" output style and turn it on unless
-#      the user picked another style
+#      pull ~/claude-config, link its "Clear reasoning" output style (turned on
+#      unless the user picked another style) and import the user's About me
 #   6. point Continue (local Tab autocomplete) at the server's Ollama
 #
 # Inputs (environment):
@@ -24,8 +25,6 @@
 #   WORKSPACE_RETIRED_EXTENSIONS  space-separated extension IDs to uninstall
 #   WORKSPACE_GIT_BASE    git URL prefix; repos are <base>/<name>.git
 #   SWITCHBOX_SOURCES_DIR parent of the inbox dir (default ~/.cache/switchbox_sources)
-#   CLAUDE_OUTPUT_STYLE_B64  base64 of infra/claude/clear-reasoning.md; step
-#                         skipped when unset
 #   LOGIN_SHELL_OVERRIDE  test hook: pretend the login shell is this path
 #   OLLAMA_URL            test hook: Ollama API base (default http://127.0.0.1:11434)
 #   PLAYWRIGHT_MCP_LAUNCHER  test hook: launcher path (default
@@ -66,7 +65,9 @@ clone_if_missing() {
   fi
 }
 
-for repo in rate-design-platform reports2; do
+# claude-config is private (it holds each person's About me), so its clone needs
+# the user's GitHub login; the others are public.
+for repo in rate-design-platform reports2 claude-config; do
   clone_if_missing "$repo"
 done
 mkdir -p "$INBOX_DIR"
@@ -339,50 +340,79 @@ if new != text:
 PY
 fi
 
-# Output style: how Claude Code talks to the user, in either editor. The file is
-# managed (rewritten whenever the repo's copy changes); whether it is on is the
-# user's call, so "outputStyle" is set only when the user has not set it.
-if [ -n "${CLAUDE_OUTPUT_STYLE_B64:-}" ]; then
-  CLAUDE_OUTPUT_STYLE_B64="$CLAUDE_OUTPUT_STYLE_B64" python3 - "$HOME/.claude" <<'PY' || say "⚠️  Could not install the Claude Code output style"
-import base64
+# Claude Code config from the private claude-config repo, in either editor:
+# - the team's "Clear reasoning" output style is linked into ~/.claude, so a pull
+#   updates it; "outputStyle" is set only when the user has not set it
+# - the user's About me (claude-config/about/<name>.md) is imported into
+#   ~/.claude/CLAUDE.md through a managed block of its own
+# Nothing here exists only on this server, so a rebuilt server gets it all back.
+CLAUDE_CONFIG_DIR="$HOME/claude-config"
+if [ -d "$CLAUDE_CONFIG_DIR/.git" ]; then
+  if ! GIT_TERMINAL_PROMPT=0 git -C "$CLAUDE_CONFIG_DIR" pull --quiet --ff-only >/dev/null 2>&1; then
+    say "⚠️  Could not update ~/claude-config (local changes, another branch, or no GitHub login); using it as is"
+  fi
+  python3 - "$HOME/.claude" "$CLAUDE_CONFIG_DIR" "$(id -un)" <<'PY' || say "⚠️  Could not set up Claude Code from ~/claude-config"
 import json
 import os
 import sys
 
-claude_dir = sys.argv[1]
-style = base64.b64decode(os.environ["CLAUDE_OUTPUT_STYLE_B64"]).decode()
-style_path = os.path.join(claude_dir, "output-styles", "clear-reasoning.md")
-os.makedirs(os.path.dirname(style_path), exist_ok=True)
-old = open(style_path).read() if os.path.exists(style_path) else None
-if old != style:
-    tmp = style_path + ".tmp"
-    with open(tmp, "w") as f:
-        f.write(style)
-    os.replace(tmp, style_path)
-    print("   Updated the Claude Code output style (Clear reasoning)")
+claude_dir, config_dir, user = sys.argv[1:]
+name = user.removesuffix("_switch_box")
 
-settings_path = os.path.join(claude_dir, "settings.json")
-try:
-    data = json.load(open(settings_path)) if os.path.exists(settings_path) else {}
-except ValueError:
-    print("   ~/.claude/settings.json does not parse; output style not turned on")
-    data = None
-if isinstance(data, dict) and "outputStyle" not in data:
-    data["outputStyle"] = "Clear reasoning"
-    tmp = settings_path + ".tmp"
-    with open(tmp, "w") as f:
-        json.dump(data, f, indent=2)
-        f.write("\n")
-    os.replace(tmp, settings_path)
-    print('   Turned on the "Clear reasoning" output style (set "outputStyle" to "default" to turn it off)')
+style = os.path.join(config_dir, "output-styles", "clear-reasoning.md")
+if os.path.isfile(style):
+    link = os.path.join(claude_dir, "output-styles", "clear-reasoning.md")
+    os.makedirs(os.path.dirname(link), exist_ok=True)
+    if not (os.path.islink(link) and os.readlink(link) == style):
+        if os.path.lexists(link):
+            os.remove(link)
+        os.symlink(style, link)
+        print("   Linked the Claude Code output style (Clear reasoning) from ~/claude-config")
+
+    settings_path = os.path.join(claude_dir, "settings.json")
+    try:
+        data = json.load(open(settings_path)) if os.path.exists(settings_path) else {}
+    except ValueError:
+        print("   ~/.claude/settings.json does not parse; output style not turned on")
+        data = None
+    if isinstance(data, dict) and "outputStyle" not in data:
+        data["outputStyle"] = "Clear reasoning"
+        tmp = settings_path + ".tmp"
+        with open(tmp, "w") as f:
+            json.dump(data, f, indent=2)
+            f.write("\n")
+        os.replace(tmp, settings_path)
+        print('   Turned on the "Clear reasoning" output style (set "outputStyle" to "default" to turn it off)')
+
+about = os.path.join(config_dir, "about", f"{name}.md")
+if not os.path.isfile(about):
+    print(
+        f"   Tip: add an About me at ~/claude-config/about/{name}.md (ask Claude to interview you),"
+        " then commit and push it; the next login links it"
+    )
+    sys.exit(0)
 
 claude_md = os.path.join(claude_dir, "CLAUDE.md")
+start = "<!-- switchbox-about:start (rewritten by just dev-login; edit the imported file) -->"
+end = "<!-- switchbox-about:end -->"
+block = f"{start}\n@~/claude-config/about/{name}.md\n{end}\n"
 text = open(claude_md).read() if os.path.exists(claude_md) else ""
-if not any(line.strip() == "# About me" for line in text.splitlines()):
-    print(
-        "   Tip: ask Claude to interview you and write an '# About me' section in "
-        "~/.claude/CLAUDE.md (outside the switchbox markers), so it knows what to explain"
-    )
+prefix = start.split(" (", 1)[0]
+if prefix in text and end in text:
+    head, rest = text.split(prefix, 1)
+    tail = rest.split(end, 1)[1].lstrip("\n")
+    new = head + block + ("\n" + tail if tail else "")
+elif not text.strip():
+    new = block
+else:
+    new = text.rstrip("\n") + "\n\n" + block
+if new != text:
+    os.makedirs(claude_dir, exist_ok=True)
+    tmp = claude_md + ".tmp"
+    with open(tmp, "w") as f:
+        f.write(new)
+    os.replace(tmp, claude_md)
+    print(f"   Imported your About me (~/claude-config/about/{name}.md) into ~/.claude/CLAUDE.md")
 PY
 fi
 

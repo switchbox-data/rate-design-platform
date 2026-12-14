@@ -8,7 +8,6 @@ test touches the network or the real home directory.
 
 from __future__ import annotations
 
-import base64
 import http.server
 import json
 import os
@@ -493,74 +492,129 @@ def test_positron_mode_refreshes_the_managed_claude_md_block(
     assert text.count("<!-- switchbox:start") == 1
 
 
-OUTPUT_STYLE_FILE = INFRA / "claude" / "clear-reasoning.md"
+USER_NAME = subprocess.run(["id", "-un"], capture_output=True, text=True, check=True).stdout.strip()
+ABOUT_NAME = USER_NAME.removesuffix("_switch_box")
+STYLE_TEXT = "---\nname: Clear reasoning\nkeep-coding-instructions: true\n---\n\nBe clear.\n"
 
 
-def style_env(text: str | None = None) -> dict[str, str]:
-    """The env var dev-login.sh passes: the style file, base64-encoded."""
-    raw = OUTPUT_STYLE_FILE.read_bytes() if text is None else text.encode()
-    return {"CLAUDE_OUTPUT_STYLE_B64": base64.b64encode(raw).decode()}
+def _git(*args: str, cwd: Path) -> None:
+    env = {
+        **os.environ,
+        "GIT_AUTHOR_NAME": "t",
+        "GIT_AUTHOR_EMAIL": "t@t",
+        "GIT_COMMITTER_NAME": "t",
+        "GIT_COMMITTER_EMAIL": "t@t",
+    }
+    subprocess.run(["git", *args], cwd=cwd, env=env, check=True, capture_output=True)
 
 
-def test_output_style_file_names_the_style_the_script_turns_on() -> None:
-    text = OUTPUT_STYLE_FILE.read_text()
-    assert text.startswith("---\nname: Clear reasoning\n")
-    assert "keep-coding-instructions: true" in text.split("---")[1]
+def _push_config(remotes: Path, tmp_path: Path, files: dict[str, str], message: str) -> None:
+    """Commit FILES to the fake claude-config remote."""
+    work = tmp_path / "claude-config-work"
+    if not work.exists():
+        subprocess.run(["git", "clone", "-q", str(remotes / "claude-config.git"), str(work)], check=True)
+    for rel, text in files.items():
+        (work / rel).parent.mkdir(parents=True, exist_ok=True)
+        (work / rel).write_text(text)
+    _git("add", "-A", cwd=work)
+    _git("commit", "-q", "-m", message, cwd=work)
+    _git("push", "-q", "origin", "HEAD:main", cwd=work)
+
+
+@pytest.fixture
+def config_remote(remotes: Path, tmp_path: Path) -> Path:
+    """remotes plus a claude-config repo holding the style and this user's About me."""
+    subprocess.run(["git", "init", "--bare", "-q", "-b", "main", str(remotes / "claude-config.git")], check=True)
+    _push_config(
+        remotes,
+        tmp_path,
+        {
+            "output-styles/clear-reasoning.md": STYLE_TEXT,
+            f"about/{ABOUT_NAME}.md": "# About me\n\nI know rate design.\n",
+        },
+        "initial",
+    )
+    return remotes
+
+
+def test_claude_config_is_skipped_without_the_repo(home: Path, remotes: Path) -> None:
+    run_ensure(home, remotes, "vscode")
+    assert not (home / "claude-config").exists()
+    assert not (home / ".claude").exists()
 
 
 @pytest.mark.parametrize("editor", ["vscode", "positron"])
-def test_output_style_is_installed_and_turned_on(home: Path, remotes: Path, fake_bin: Path, editor: str) -> None:
-    env = {"PATH": f"{fake_bin}:{os.environ['PATH']}", **style_env()}
-    result = run_ensure(home, remotes, editor, env)
+def test_claude_config_links_style_and_imports_about_me(
+    home: Path, config_remote: Path, fake_bin: Path, editor: str
+) -> None:
+    result = run_ensure(home, config_remote, editor, {"PATH": f"{fake_bin}:{os.environ['PATH']}"})
     assert result.returncode == 0, result.stderr
 
-    installed = home / ".claude/output-styles/clear-reasoning.md"
-    assert installed.read_text() == OUTPUT_STYLE_FILE.read_text()
-    settings = json.loads((home / ".claude/settings.json").read_text())
-    assert settings["outputStyle"] == "Clear reasoning"
-    assert "Tip: ask Claude to interview you" in result.stdout
+    link = home / ".claude/output-styles/clear-reasoning.md"
+    assert link.is_symlink()
+    assert link.read_text() == STYLE_TEXT
+    assert json.loads((home / ".claude/settings.json").read_text())["outputStyle"] == "Clear reasoning"
+    claude_md = (home / ".claude/CLAUDE.md").read_text()
+    assert f"@~/claude-config/about/{ABOUT_NAME}.md" in claude_md
+    assert claude_md.count("<!-- switchbox-about:start") == 1
 
 
-def test_output_style_is_refreshed_but_the_users_choice_is_kept(home: Path, remotes: Path) -> None:
+def test_claude_config_pull_updates_style_and_keeps_user_choices(
+    home: Path, config_remote: Path, tmp_path: Path
+) -> None:
     claude = home / ".claude"
-    (claude / "output-styles").mkdir(parents=True)
-    (claude / "output-styles/clear-reasoning.md").write_text("stale")
+    claude.mkdir()
     (claude / "settings.json").write_text('{"model": "opus", "outputStyle": "default"}')
+    (claude / "CLAUDE.md").write_text("# Mine\n")
 
-    run_ensure(home, remotes, "vscode", style_env())
-    second = run_ensure(home, remotes, "vscode", style_env())
+    run_ensure(home, config_remote, "vscode")
+    _push_config(config_remote, tmp_path, {"output-styles/clear-reasoning.md": STYLE_TEXT + "More.\n"}, "edit")
+    second = run_ensure(home, config_remote, "vscode")
 
-    assert (claude / "output-styles/clear-reasoning.md").read_text() == OUTPUT_STYLE_FILE.read_text()
+    assert (claude / "output-styles/clear-reasoning.md").read_text() == STYLE_TEXT + "More.\n"
     assert json.loads((claude / "settings.json").read_text()) == {"model": "opus", "outputStyle": "default"}
-    assert "Updated the Claude Code output style" not in second.stdout
+    text = (claude / "CLAUDE.md").read_text()
+    assert text.startswith("# Mine\n")
+    assert text.count("<!-- switchbox-about:start") == 1
+    # Already linked and imported: the second run reports nothing new.
+    assert "Linked" not in second.stdout
+    assert "Imported" not in second.stdout
 
 
-def test_output_style_leaves_unparseable_settings_alone(home: Path, remotes: Path) -> None:
+def test_claude_config_replaces_an_old_copied_style(home: Path, config_remote: Path) -> None:
+    styles = home / ".claude/output-styles"
+    styles.mkdir(parents=True)
+    (styles / "clear-reasoning.md").write_text("old copy")
+
+    run_ensure(home, config_remote, "vscode")
+
+    assert (styles / "clear-reasoning.md").is_symlink()
+    assert (styles / "clear-reasoning.md").read_text() == STYLE_TEXT
+
+
+def test_claude_config_leaves_unparseable_settings_alone(home: Path, config_remote: Path) -> None:
     settings = home / ".claude/settings.json"
     settings.parent.mkdir()
     settings.write_text('{"model": "opus",}')
 
-    result = run_ensure(home, remotes, "vscode", style_env())
+    result = run_ensure(home, config_remote, "vscode")
 
     assert result.returncode == 0
     assert settings.read_text() == '{"model": "opus",}'
     assert "does not parse" in result.stdout
-    assert (home / ".claude/output-styles/clear-reasoning.md").exists()
 
 
-def test_output_style_is_skipped_without_the_file(home: Path, remotes: Path) -> None:
-    run_ensure(home, remotes, "vscode")
-    assert not (home / ".claude").exists()
+def test_claude_config_tip_when_the_user_has_no_about_me(home: Path, config_remote: Path, tmp_path: Path) -> None:
+    work = tmp_path / "claude-config-work"
+    _git("rm", "-q", f"about/{ABOUT_NAME}.md", cwd=work)
+    _git("commit", "-q", "-m", "drop", cwd=work)
+    _git("push", "-q", "origin", "HEAD:main", cwd=work)
 
+    result = run_ensure(home, config_remote, "vscode")
 
-def test_about_me_tip_is_shown_only_when_the_section_is_missing(home: Path, remotes: Path) -> None:
-    claude_md = home / ".claude/CLAUDE.md"
-    claude_md.parent.mkdir()
-    claude_md.write_text("# Notes\n\n# About me\n\nI'm a data scientist.\n")
-
-    result = run_ensure(home, remotes, "vscode", style_env())
-
-    assert "Tip: ask Claude to interview you" not in result.stdout
+    assert f"~/claude-config/about/{ABOUT_NAME}.md" in result.stdout
+    assert not (home / ".claude/CLAUDE.md").exists()
+    assert (home / ".claude/output-styles/clear-reasoning.md").is_symlink()
 
 
 @pytest.fixture

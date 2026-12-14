@@ -94,11 +94,15 @@ The one manual step per user: open the Claude Code sidebar in Positron and sign 
 
 #### Claude Code output style ("Clear reasoning")
 
-Recent Claude models tend to answer in compressed, jargon-heavy prose. Login installs a team [output style](https://code.claude.com/docs/en/output-styles), `infra/claude/clear-reasoning.md`, in either editor. An output style is a set of instructions Claude Code sends with every request in the main conversation (not to subagents). This one asks for plain words, defined jargon, arguments written out step by step, and examples or diagrams where prose alone isn't enough. Its rules for documents written for other people defer to the `writing` skill in `reports2`.
+Recent Claude models tend to answer in compressed, jargon-heavy prose. Login sets up a team [output style](https://code.claude.com/docs/en/output-styles), "Clear reasoning", in either editor. An output style is a set of instructions Claude Code sends with every request in the main conversation (not to subagents). This one asks for plain words, defined jargon, arguments written out step by step, and examples or diagrams where prose alone isn't enough. Its rules for documents written for other people defer to the `writing` skill in `reports2`.
 
-- `dev-login.sh` sends the file to the server as base64, and `ensure-workspace.sh` writes it to `~/.claude/output-styles/clear-reasoning.md` on every login. Edit the copy in this repo, not the installed one.
-- Login sets `"outputStyle": "Clear reasoning"` in `~/.claude/settings.json` only if you haven't set `outputStyle` yourself. To turn it off, set it to `"default"`, or run `/output-style default` in a project.
-- The style tells Claude to read an `# About me` section in your own `~/.claude/CLAUDE.md`, which says what you know well and what you don't, so it knows what to explain. Put it outside the `switchbox` markers, which login rewrites. Login prints a tip until you have one; the quickest way to write it is to ask Claude to interview you.
+The style and each person's "About me" (what you know well and what you don't, so Claude knows what to explain) live in the private [`switchbox-data/claude-config`](https://github.com/switchbox-data/claude-config) repo, not on this server. So a rebuilt server, even one with a new EBS volume, gets them back on the first login. On every login, `ensure-workspace.sh`:
+
+- Clones `claude-config` to `~/claude-config`, or pulls it. It's private, so the clone needs your GitHub login; on a brand-new server, run `gh auth login` first.
+- Links `~/.claude/output-styles/clear-reasoning.md` to the style file in the clone, and sets `"outputStyle": "Clear reasoning"` in `~/.claude/settings.json` only if you haven't set `outputStyle` yourself. To turn it off, set it to `"default"`, or run `/output-style default` in a project.
+- Imports `~/claude-config/about/<name>.md` into `~/.claude/CLAUDE.md` through its own marked block, where `<name>` is your username without `_switch_box`. Until that file exists, login prints a tip. The quickest way to write it is to ask Claude to interview you, then commit and push it to `claude-config`.
+
+To change the style or your About me, edit the file in `~/claude-config` and push.
 
 #### Browser automation (Playwright MCP)
 
