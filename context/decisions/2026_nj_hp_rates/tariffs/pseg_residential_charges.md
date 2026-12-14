@@ -1,23 +1,23 @@
 # 2026 NJ heat pump rates: PSE&G residential electric charges
 
-Which PSE&G residential schedule the NJ project models, how each Arcadia charge on it is classified, and what the Jan 2025 – Dec 2026 monthly-rate file holds. The taxonomy and decision rules are the ones in [md_residential_charges_in_bat.md](../../../methods/bat_mc_residual/md_residential_charges_in_bat.md) and [ny_residential_charges_in_bat.md](../../../methods/bat_mc_residual/ny_residential_charges_in_bat.md); each PSE&G charge is mapped to its MD or NY analog. Whether a top-up is delivery or supply follows [charge_decisions.md](../../../methods/data_prep/tariffs/charge_decisions.md). The tariff-building pipeline is [tariff_generation_pipeline.md](../../../code/data/tariff_generation_pipeline.md).
+Which PSE&G residential schedule the NJ project models, how each Arcadia charge on it is classified, what the monthly-rate files hold, and how the default tariffs are built for calendar year 2025. The taxonomy and decision rules are the ones in [md_residential_charges_in_bat.md](../../../methods/bat_mc_residual/md_residential_charges_in_bat.md) and [ny_residential_charges_in_bat.md](../../../methods/bat_mc_residual/ny_residential_charges_in_bat.md); each PSE&G charge is mapped to its MD or NY analog. Whether a top-up is delivery or supply follows [charge_decisions.md](../../../methods/data_prep/tariffs/charge_decisions.md). The tariff-building pipeline is [tariff_generation_pipeline.md](../../../code/data/tariff_generation_pipeline.md).
 
 ## Decision
 
-| Item                | Choice                                                                                                                                       |
-| ------------------- | -------------------------------------------------------------------------------------------------------------------------------------------- |
-| Utility key         | `pseg` (the `std_name` in `utils/utility_codes.py`, EIA 15477). Not `psegli`.                                                                |
-| Schedule            | Rate Schedule RS only. Arcadia `masterTariffId` 577, LSE 918.                                                                                |
-| Default supply      | BGS-RSCP (Basic Generation Service, Residential Small Commercial Pricing), the RS rows of Sheet 75                                           |
-| Monthly-rate window | Jan 2025 – Dec 2026, `monthly_rates/pseg_monthly_rates_2025-2026.yaml` (`MONTHLY_RATES_YEAR=2025-2026` in `nj/state.env`)                    |
-| Tariff window       | Not chosen. Pick a 12-month window when the marginal-cost year is set; the default-structure builder takes 12 months (see Open items).       |
-| Sales and Use Tax   | Removed. Arcadia's rates include the 6.625% tax; the monthly-rate file is before tax (`embedded_sales_tax_removed: 0.06625`).                |
-| Charge decisions    | `charge_decisions/pseg_charge_decisions.json`, 59 tariffRateIds under 19 rate names, from a union of discovery runs on the 1st of each month |
+| Item              | Choice                                                                                                                                             |
+| ----------------- | -------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Utility key       | `pseg` (the `std_name` in `utils/utility_codes.py`, EIA 15477). Not `psegli`.                                                                      |
+| Schedule          | Rate Schedule RS only. Arcadia `masterTariffId` 577, LSE 918.                                                                                      |
+| Default supply    | BGS-RSCP (Basic Generation Service, Residential Small Commercial Pricing), the RS rows of Sheet 75                                                 |
+| Tariff window     | Calendar year 2025, `monthly_rates/pseg_monthly_rates_2025.yaml` (`MONTHLY_RATES_YEAR=2025` in `nj/state.env`). See [Tariff build](#tariff-build). |
+| Wider fetch       | Jan 2025 – Dec 2026, `monthly_rates/pseg_monthly_rates_2025-2026.yaml`, kept so another window can be cut without a new charge list.               |
+| Sales and Use Tax | Removed. Arcadia's rates include the 6.625% tax; the monthly-rate file is before tax (`embedded_sales_tax_removed: 0.06625`).                      |
+| Charge decisions  | `charge_decisions/pseg_charge_decisions.json`, 59 tariffRateIds under 19 rate names, from a union of discovery runs on the 1st of each month       |
 
 ```bash
 cd rate_design/hp_rates
 just s nj discover-charges 2026-10-01          # one date; see "Charge list" for the 24-month union
-just s nj fetch-monthly-rates 2025-01 2026-12
+just s nj fetch-monthly-rates                  # calendar 2025 -> pseg_monthly_rates_2025.yaml
 ```
 
 ## Schedule choice: RS only
@@ -113,6 +113,17 @@ RS base versions in the window: 3486912 (from Oct 15, 2024), 3508968 (May 1, 202
 
 The fetch sums all IDs that share a master charge in a month. That is correct only when each ID has values in its own months. The rider fallback in `fetch_monthly_rates.py` broke this: once the base tariff resolved the new COVID-19 rider (Jun 2026), the old version's rider was still "unresolved", so the fallback fetched it, got the current rate, and the month came out doubled (0.000858). The fallback now skips a master charge that the base response already filled that month (test: `TestRiderFallbackAcrossVersions`).
 
+## Tariff build
+
+Decisions for turning the monthly rates into `pseg_default.json` and `pseg_default_supply.json`, in the order they were made (Dec 14, 2026).
+
+### Window: calendar year 2025
+
+- **Choice.** January–December 2025, for now. It matches `YEAR=2025` in `nj/state.env`. Revisit when the marginal-cost year and the revenue requirement are set.
+- **File.** `pseg_monthly_rates_2025.yaml`, fetched with `MONTHLY_RATES_YEAR=2025`. Its values equal the 2025 months of the Jan 2025 – Dec 2026 file. That wider file stays in the repo as `pseg_monthly_rates_2025-2026.yaml`; refresh it with `MONTHLY_RATES_YEAR=2025-2026 just s nj fetch-monthly-rates 2025-01 2026-12`.
+- **What 2025 contains.** The 2024 rate case rates through April and the May 1, 2025 distribution change; the June 1, 2025 BGS increase (winter energy 0.087604 → 0.126236 $/kWh); the COVID-19 charge from June; transmission changes in June and October. The ZEC charge of January–May 2025 is excluded (see above), and the Capacity Cost Deferral credit and recovery of July–December 2025 are excluded as a temporary balance.
+- **September 2025 transmission.** The tariff changed BGS transmission on September 15, 2025; Arcadia changes it on October 1. September therefore carries the old rate (0.061784) for the whole month instead of half a month at 0.060016, about $0.0009/kWh too high for that one month. Not corrected.
+
 ## Checks against the tariff book
 
 Checked against three editions of Tariff No. 17, using each sheet's before-tax column: the Oct 15, 2024 edition for Jan 2025, the Feb 1, 2026 edition for Feb 2026, and the Oct 1, 2026 edition for Oct 2026. In each, every included charge in force that month matches the monthly-rate file: the Service Charge, both distribution tiers in both seasons, BGS-RSCP energy (winter and both summer tiers), BGS transmission, SBC, GPRC, NGC, ZEC (before it was excluded), Solar Pilot and, from Feb 2026, COVID-19. The Jan 2025 and Feb 2026 checks confirm that each value appears on the edition as a printed before-tax figure; the Oct 2026 check was sheet by sheet. Months between those dates are not checked against their own editions.
@@ -136,9 +147,9 @@ Where each charge is in that tariff ([PSE&G Tariff No. 17, effective Oct 1, 2026
 | BGS transmission                     | 76    | 73       | RS $0.064531, $0.068806 incl. SUT                                                                                                                                                                                |
 | BGS-RSCP Reconciliation Charge       | 81    | 77       | Points to PSE&G's [reconciliation charge summary](https://nj.pseg.com/-/media/pseg/public-site/documents/current-electric-tariff/2026-12-01-electric-reconciliation-charge.ashx), which lists the monthly values |
 
-The decisions themselves are in `charge_decisions/pseg_charge_decisions.json` (one entry per tariffRateId, with `decision`, `master_charge` and `master_type`). The values the fetch produced are in `monthly_rates/pseg_monthly_rates_2025-2026.yaml`.
+The decisions themselves are in `charge_decisions/pseg_charge_decisions.json` (one entry per tariffRateId, with `decision`, `master_charge` and `master_type`). The values the fetch produced are in `monthly_rates/pseg_monthly_rates_2025.yaml` (the tariff window) and `monthly_rates/pseg_monthly_rates_2025-2026.yaml`.
 
-Known timing gap: the tariff changes BGS transmission on Sep 15, 2025 (NITS/TEC update) and Jul 15, 2026, but Arcadia's series steps on Oct 1, 2025 and Aug 1, 2026. The second half of each of those months carries the old rate. Check the Sep 15, 2025 and Jul 15, 2026 tariff versions before using a window that includes either month.
+Known timing gap: the tariff changes BGS transmission on Sep 15, 2025 (NITS/TEC update) and Jul 15, 2026, but Arcadia's series steps on Oct 1, 2025 and Aug 1, 2026. The second half of each of those months carries the old rate. September 2025 is in the 2025 window and is left as Arcadia has it (see [Tariff build](#tariff-build)).
 
 ## Sales and Use Tax
 

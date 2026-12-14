@@ -1,0 +1,296 @@
+utility: pseg
+master_tariff_id: 577
+start_month: 2025-01
+end_month: 2025-12
+embedded_sales_tax_removed: 0.06625
+add_to_drr:
+  rate_structure: flat
+  charges:
+    solar_pilot_recovery_charge:
+      charge_unit: $/kWh
+      monthly_rates:
+        2025-01: 5.7e-05
+        2025-02: 5.7e-05
+        2025-03: 5.7e-05
+        2025-04: 5.7e-05
+        2025-05: 2.0e-06
+        2025-06: 2.0e-06
+        2025-07: 2.0e-06
+        2025-08: 2.0e-06
+        2025-09: 2.0e-06
+        2025-10: 2.0e-06
+        2025-11: 2.0e-06
+        2025-12: 2.0e-06
+    non_utility_generation_charge:
+      charge_unit: $/kWh
+      monthly_rates:
+        2025-01: 2.4e-05
+        2025-02: 2.4e-05
+        2025-03: 2.4e-05
+        2025-04: 2.4e-05
+        2025-05: 2.4e-05
+        2025-06: 2.4e-05
+        2025-07: 2.4e-05
+        2025-08: 2.4e-05
+        2025-09: 2.4e-05
+        2025-10: 2.4e-05
+        2025-11: 2.4e-05
+        2025-12: 2.4e-05
+    societal_benefits_charge:
+      charge_unit: $/kWh
+      monthly_rates:
+        2025-01: 0.009295
+        2025-02: 0.009253
+        2025-03: 0.009212
+        2025-04: 0.009212
+        2025-05: 0.009212
+        2025-06: 0.009212
+        2025-07: 0.009212
+        2025-08: 0.009212
+        2025-09: 0.009212
+        2025-10: 0.010655
+        2025-11: 0.010655
+        2025-12: 0.010655
+    green_programs_recovery_charge:
+      charge_unit: $/kWh
+      monthly_rates:
+        2025-01: 0.006189
+        2025-02: 0.006189
+        2025-03: 0.006189
+        2025-04: 0.006189
+        2025-05: 0.006189
+        2025-06: 0.007549
+        2025-07: 0.007549
+        2025-08: 0.007549
+        2025-09: 0.007549
+        2025-10: 0.007549
+        2025-11: 0.007549
+        2025-12: 0.007549
+    transmission_rate_adjustment:
+      charge_unit: $/kWh
+      monthly_rates:
+        2025-01: 0.056688
+        2025-02: 0.056688
+        2025-03: 0.056688
+        2025-04: 0.056688
+        2025-05: 0.056688
+        2025-06: 0.061784
+        2025-07: 0.061784
+        2025-08: 0.061784
+        2025-09: 0.061784
+        2025-10: 0.060016
+        2025-11: 0.060016
+        2025-12: 0.060016
+    covid_19_cost_recovery_charge:
+      charge_unit: $/kWh
+      monthly_rates:
+        2025-06: 0.000486
+        2025-07: 0.000486
+        2025-08: 0.000486
+        2025-09: 0.000486
+        2025-10: 0.000486
+        2025-11: 0.000486
+        2025-12: 0.000486
+        2025-01: 0.0
+        2025-02: 0.0
+        2025-03: 0.0
+        2025-04: 0.0
+        2025-05: 0.0
+add_to_srr:
+  rate_structure: seasonal_tiered
+  seasons:
+    winter:
+      from_month: 10
+      from_day: 1
+      to_month: 5
+      to_day: 31
+    summer:
+      from_month: 6
+      from_day: 1
+      to_month: 9
+      to_day: 30
+  charges:
+    supply_commodity_bundled:
+      charge_unit: $/kWh
+      tiers:
+        - upper_limit_kwh: 600.0
+          monthly_rates:
+            winter:
+              2025-01: 0.087604
+              2025-02: 0.087604
+              2025-03: 0.087604
+              2025-04: 0.087604
+              2025-05: 0.087604
+              2025-06: 0.126236
+              2025-07: 0.126236
+              2025-08: 0.126236
+              2025-09: 0.126236
+              2025-10: 0.126236
+              2025-11: 0.126236
+              2025-12: 0.126236
+            summer:
+              2025-01: 0.084582
+              2025-02: 0.084582
+              2025-03: 0.084582
+              2025-04: 0.084582
+              2025-05: 0.084582
+              2025-06: 0.123611
+              2025-07: 0.123611
+              2025-08: 0.123611
+              2025-09: 0.123611
+              2025-10: 0.123611
+              2025-11: 0.123611
+              2025-12: 0.123611
+        - upper_limit_kwh: null
+          monthly_rates:
+            winter:
+              2025-01: 0.087604
+              2025-02: 0.087604
+              2025-03: 0.087604
+              2025-04: 0.087604
+              2025-05: 0.087604
+              2025-06: 0.126236
+              2025-07: 0.126236
+              2025-08: 0.126236
+              2025-09: 0.126236
+              2025-10: 0.126236
+              2025-11: 0.126236
+              2025-12: 0.126236
+            summer:
+              2025-01: 0.093518
+              2025-02: 0.093518
+              2025-03: 0.093518
+              2025-04: 0.093518
+              2025-05: 0.093518
+              2025-06: 0.132378
+              2025-07: 0.132378
+              2025-08: 0.132378
+              2025-09: 0.132378
+              2025-10: 0.132378
+              2025-11: 0.132378
+              2025-12: 0.132378
+already_in_drr:
+  rate_structure: seasonal_tiered
+  seasons:
+    winter:
+      from_month: 10
+      from_day: 1
+      to_month: 5
+      to_day: 31
+    summer:
+      from_month: 6
+      from_day: 1
+      to_month: 9
+      to_day: 30
+  charges:
+    customer_charge:
+      charge_unit: $/month
+      monthly_rates:
+        2025-01: 5.63
+        2025-02: 5.63
+        2025-03: 5.63
+        2025-04: 5.63
+        2025-05: 5.63
+        2025-06: 5.63
+        2025-07: 5.63
+        2025-08: 5.63
+        2025-09: 5.63
+        2025-10: 5.63
+        2025-11: 5.63
+        2025-12: 5.63
+    core_delivery_rate:
+      charge_unit: $/kWh
+      tiers:
+        - upper_limit_kwh: 600.0
+          monthly_rates:
+            winter:
+              2025-01: 0.044805
+              2025-02: 0.044805
+              2025-03: 0.044805
+              2025-04: 0.044805
+              2025-05: 0.045007
+              2025-06: 0.045007
+              2025-07: 0.045007
+              2025-08: 0.045007
+              2025-09: 0.045007
+              2025-10: 0.045007
+              2025-11: 0.045007
+              2025-12: 0.045007
+            summer:
+              2025-01: 0.077116
+              2025-02: 0.077116
+              2025-03: 0.077116
+              2025-04: 0.077116
+              2025-05: 0.07747
+              2025-06: 0.07747
+              2025-07: 0.07747
+              2025-08: 0.07747
+              2025-09: 0.07747
+              2025-10: 0.07747
+              2025-11: 0.07747
+              2025-12: 0.07747
+        - upper_limit_kwh: null
+          monthly_rates:
+            winter:
+              2025-01: 0.044805
+              2025-02: 0.044805
+              2025-03: 0.044805
+              2025-04: 0.044805
+              2025-05: 0.045007
+              2025-06: 0.045007
+              2025-07: 0.045007
+              2025-08: 0.045007
+              2025-09: 0.045007
+              2025-10: 0.045007
+              2025-11: 0.045007
+              2025-12: 0.045007
+            summer:
+              2025-01: 0.080937
+              2025-02: 0.080937
+              2025-03: 0.080937
+              2025-04: 0.080937
+              2025-05: 0.081291
+              2025-06: 0.081291
+              2025-07: 0.081291
+              2025-08: 0.081291
+              2025-09: 0.081291
+              2025-10: 0.081291
+              2025-11: 0.081291
+              2025-12: 0.081291
+excluded:
+  zero_emission_certificate_recovery_charge:
+    decision: exclude_expired
+  bgs_rscp_reconciliation_charge:
+    decision: exclude_trueup
+  minimum_charge:
+    decision: exclude_redundant
+  tax_adjustment_credit:
+    decision: exclude_trueup
+  conservation_incentive_program:
+    decision: exclude_trueup
+  bgs_rscp_reconciliation_charge_1:
+    decision: exclude_trueup
+  minimum_charge_1:
+    decision: exclude_redundant
+  tax_adjustment_credit_1:
+    decision: exclude_trueup
+  conservation_incentive_program_1:
+    decision: exclude_trueup
+  electric_generation_capacity_cost_deferral:
+    decision: exclude_trueup
+  bgs_rscp_reconciliation_charge_2:
+    decision: exclude_trueup
+  minimum_charge_2:
+    decision: exclude_redundant
+  tax_adjustment_credit_2:
+    decision: exclude_trueup
+  electric_generation_capacity_cost_deferral_1:
+    decision: exclude_trueup
+  conservation_incentive_program_2:
+    decision: exclude_trueup
+  bgs_rscp_reconciliation_charge_3:
+    decision: exclude_trueup
+  minimum_charge_3:
+    decision: exclude_redundant
+  tax_adjustment_credit_3:
+    decision: exclude_trueup
