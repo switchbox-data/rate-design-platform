@@ -67,16 +67,16 @@ Each charge answers two questions.
 
 Sheet numbers are in Tariff No. 17 (see [Checks against the tariff book](#checks-against-the-tariff-book)). Rates are before tax.
 
-**Base rates (`already_in_drr`)**
+#### Base rates (`already_in_drr`)
 
 - **Service Charge.** Set in PSE&G's 2024 base rate case (ER23120924; Sheet 93). It is part of the delivery revenue requirement that CAIRO calibrates, so it is already in, not topped up.
 - **Distribution Charges.** Same reason. One caution for the revenue requirement: the distribution rate on Sheet 93 includes two infrastructure riders approved after the rate case, the Clean Energy Future–EV program and the Infrastructure Advancement Program (Sheet 70: about $0.0009/kWh in winter and $0.0015/kWh in summer). If the revenue requirement is taken from the 2024 rate case, it leaves out the revenue from these riders.
 
-**Excluded as redundant**
+#### Excluded as redundant
 
 - **Minimum Charge.** Equal to the Service Charge (Sheet 95). Every customer already pays the Service Charge, so the floor never adds to a bill.
 
-**Delivery top-ups (`add_to_drr`)**
+#### Delivery top-ups (`add_to_drr`)
 
 All of these are step 2: Sheets 93–94 list them under "Delivery Charges", combined with distribution for billing, and every RS customer pays them whoever supplies their energy.
 
@@ -87,15 +87,15 @@ All of these are step 2: Sheets 93–94 list them under "Delivery Charges", comb
 - **COVID-19 Cost Recovery Charge** (sunk-cost recovery). Recovers Board-approved costs from the COVID-19 cost recovery proceeding (GR23070448), a fixed pool spread over kWh (Sheet 67). Analog: NY arrears recovery.
 - **Transmission Rate** (transmission service, step 1). Recovers PSE&G's share of PJM transmission costs for the Public Service zone (Sheet 76). It is the full transmission cost, not a correction to one, so it is a top-up. PSE&G bills it inside Basic Generation Service and Arcadia labels it `SUPPLY`. Step 1 makes it delivery anyway, as for Pepco and BGE, because the bulk transmission marginal cost is a delivery marginal cost.
 
-**Supply top-up (`add_to_srr`)**
+#### Supply top-up (`add_to_srr`)
 
 - **BGS energy, Summer and Winter** (supply commodity, step 2). The price of PSE&G's default supply, set by the annual BGS auction (Sheet 75, which applies it to "Default electric supply service"). A customer of a third-party supplier "will not be charged for electric supply by Public Service" (Sheet 94). Analog: Pepco Standard Offer Service generation.
 
-**Excluded as expired (`exclude_expired`)**
+#### Excluded as expired (`exclude_expired`)
 
 - **Zero Emission Certificate Recovery Charge.** Excluded in every month (decision of Dec 14, 2026). The ZEC Law set the charge at $0.004/kWh, non-bypassable, for all customers, to buy zero emission certificates from selected nuclear plants (Sheet 61; Dockets EO18091004 and EO18080899). The charge was $0 from Jun 2025. From Jun 2026 the same tariffRateId (18349414) carries the "Return of Excess Collections", −$0.004000/kWh before tax, under the Board order of May 21, 2026 in EO18080899: a refund of past collections, not a program cost. Arcadia uses one rate ID for both, so one decision covers both. Keeping the Jan–May 2025 charge while dropping the refund would have needed a month cutoff; since the charge only exists in five months of the window and the refund is a true-up, the whole line is excluded. The effect is only on windows that include Jan–May 2025 (the delivery top-up is $0.004/kWh lower for those months) or Jun 2026 onward (no refund credit).
 
-**Excluded true-ups and temporary balances (`exclude_trueup`)**
+#### Excluded true-ups and temporary balances (`exclude_trueup`)
 
 - **BGS-RSCP Reconciliation Charge** (cost reconciliation). Reconciles what PSE&G pays BGS suppliers against what BGS energy charges collected (Sheet 81 points to a monthly schedule). The cost itself is already in the BGS energy rate, and the charge swings between surcharge and credit. Analog: Pepco Procurement Cost Adjustment.
 - **Conservation Incentive Program** (revenue true-up). Collects or refunds the difference between actual and allowed revenue per customer (Sheet 66). That is revenue decoupling. Analogs: Pepco Bill Stabilization Adjustment and the NY decoupling mechanisms. Rhode Island's methods doc also excludes its decoupling factor, but `rie_charge_decisions.json` has it as `add_to_drr`; the two disagree.
