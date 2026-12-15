@@ -293,7 +293,7 @@ Allocating that statewide eligible count to CL&P by its share of CT residential 
 
 > **Estimated Eversource LIDR participation rate ≈ 53% (range 45–60%).**
 
-**Modeling defaults:** CT follows the same two-rate pattern as RI (p100 / p40), NY (p100 / p40), and MD (p100 / p48):
+**Modeling defaults:** CT follows the same two-rate pattern as RI (p100 / p40), NY (p100 / p40), and MD (p100 / p28):
 
 | Scenario | Rate | Role                                                   |
 | -------- | ---- | ------------------------------------------------------ |

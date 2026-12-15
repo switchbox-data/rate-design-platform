@@ -52,7 +52,7 @@ run-with-lmi batch *scenarios:
     just run-pipeline "{{ batch }}" {{ scenarios }}
     just build-master-bills-prefect "{{ batch }}" \
       --calculate-lmi \
-      --lmi-participation-rates 1.0 0.48 \
+      --lmi-participation-rates 1.0 0.28 \
       --lmi-participation-mode weighted \
       --lmi-calculation-type monthly \
       {{ if scenarios != "" { "--scenarios " + scenarios } else { "" } }}

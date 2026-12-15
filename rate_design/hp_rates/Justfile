@@ -1490,7 +1490,7 @@ build-master-bat batch run_delivery run_supply *batch_overrides:
 
 # script_args: optional trailing args passed to the script as-is. Use to pass
 # per-utility batch overrides (for example, --batch-override cenhud=ny_20260306_r1-8)
-# and optional LMI flags (for example, --calculate-lmi --lmi-participation-rates 1.0 0.48).
+# and optional LMI flags (for example, --calculate-lmi --lmi-participation-rates 1.0 0.28).
 
 # =============================================================================
 # PREFECT PIPELINE
