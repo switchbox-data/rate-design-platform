@@ -4,7 +4,6 @@ from __future__ import annotations
 
 import json
 from pathlib import Path
-from typing import cast
 
 import polars as pl
 import pytest
@@ -18,7 +17,6 @@ from utils.post.plot_bill_components_stacked_bar import (
     _weighted_median_row,
 )
 
-FIXTURE_DIR = Path(__file__).resolve().parent / "fixtures" / "plot_bill_components"
 ANNUAL_FIXED = 6.75
 
 
@@ -158,90 +156,49 @@ def test_read_fixed_charge_from_tariff_missing_fixedcharge(tmp_path: Path) -> No
         _read_fixed_charge_from_tariff(str(path))
 
 
-# --- _join_bills_and_compute_components (fixture-based) ---
+# --- _join_bills_and_compute_components ---
 
 
-def _fixture_path(name: str) -> Path:
-    return FIXTURE_DIR / name
+def test_join_bills_and_compute_components() -> None:
+    """Supply is the supply-run bill minus the delivery-run bill; volumetric delivery is the delivery bill minus fixed."""
+    delivery = pl.LazyFrame(
+        {
+            "bldg_id": [1, 1, 2],
+            "month": ["Jan", "Annual", "Jan"],
+            "bill_level": [50.0, 600.0, 80.0],
+            "weight": [2.0, 2.0, 3.0],
+        }
+    )
+    # Rows in a different order from delivery, to check the join is by key.
+    supply = pl.LazyFrame(
+        {
+            "bldg_id": [2, 1, 1],
+            "month": ["Jan", "Annual", "Jan"],
+            "bill_level": [130.0, 1000.0, 90.0],
+            "weight": [3.0, 2.0, 2.0],
+        }
+    )
+
+    df = _join_bills_and_compute_components(delivery, supply, ANNUAL_FIXED).sort("bldg_id", "month")
+
+    assert df.select("bldg_id", "month").rows() == [(1, "Annual"), (1, "Jan"), (2, "Jan")]
+    assert df["supply"].to_list() == [400.0, 40.0, 50.0]
+    assert df["delivery_fixed"].to_list() == [ANNUAL_FIXED] * 3
+    assert df["delivery_volumetric"].to_list() == [600.0 - ANNUAL_FIXED, 50.0 - ANNUAL_FIXED, 80.0 - ANNUAL_FIXED]
+    assert df["total"].to_list() == [1000.0, 90.0, 130.0]
 
 
-def test_join_bills_and_compute_components_run1_run2_fixture() -> None:
-    """Run 1 & 2 fixture: join delivery+supply, compute components; assert shape, formulas, and annual = sum of months."""
-    p_delivery = _fixture_path("delivery_run1_2bldgs.csv")
-    p_supply = _fixture_path("supply_run2_2bldgs.csv")
-    if not p_delivery.exists() or not p_supply.exists():
-        pytest.skip("Fixture CSVs missing")
-    delivery = pl.scan_csv(str(p_delivery))
-    supply = pl.scan_csv(str(p_supply))
-    df = _join_bills_and_compute_components(delivery, supply, ANNUAL_FIXED)
-    assert df.height >= 1
-    assert set(df.columns) >= {
-        "bldg_id",
-        "month",
-        "supply",
-        "delivery_fixed",
-        "delivery_volumetric",
-        "total",
-        "bill_level",
-        "bill_supply",
-    }
+def test_join_bills_and_compute_components_rejects_mismatched_runs() -> None:
+    """A building missing from the supply run, or a different weight, fails loudly."""
+    delivery = pl.LazyFrame(
+        {"bldg_id": [1, 2], "month": ["Jan", "Jan"], "bill_level": [1.0, 2.0], "weight": [1.0, 1.0]}
+    )
+    missing = pl.LazyFrame({"bldg_id": [1], "month": ["Jan"], "bill_level": [3.0], "weight": [1.0]})
+    with pytest.raises(ValueError, match="Key mismatch"):
+        _join_bills_and_compute_components(delivery, missing, ANNUAL_FIXED)
 
-    expected_supply = df["bill_supply"] - df["bill_level"]
-    assert cast(float, (df["supply"] - expected_supply).abs().max()) < 1e-9
-    assert (df["delivery_fixed"] == ANNUAL_FIXED).all()
-
-    expected_volumetric = df["bill_level"] - ANNUAL_FIXED
-    assert cast(float, (df["delivery_volumetric"] - expected_volumetric).abs().max()) < 1e-9
-
-    expected_total = df["supply"] + df["delivery_fixed"] + df["delivery_volumetric"]
-    assert cast(float, (df["total"] - expected_total).abs().max()) < 1e-9
-
-    monthly = df.filter(pl.col("month") != "Annual")
-    annual = df.filter(pl.col("month") == "Annual")
-    if monthly.height > 0 and annual.height > 0:
-        summed = monthly.group_by("bldg_id").agg(
-            pl.col("supply").sum().alias("supply_sum"),
-            pl.col("total").sum().alias("total_sum"),
-        )
-        joined = annual.select("bldg_id", "supply", "total").join(summed, on="bldg_id", how="inner")
-        assert cast(float, (joined["supply"] - joined["supply_sum"]).abs().max()) < 1e-6
-        assert cast(float, (joined["total"] - joined["total_sum"]).abs().max()) < 1e-6
-
-
-def test_join_bills_and_compute_components_run3_run4_fixture() -> None:
-    """Run 3 & 4 fixture: same checks for HP pair (formulas + annual = sum of months)."""
-    p_delivery = _fixture_path("delivery_run3_2bldgs.csv")
-    p_supply = _fixture_path("supply_run4_2bldgs.csv")
-    if not p_delivery.exists() or not p_supply.exists():
-        pytest.skip("Fixture CSVs missing")
-    delivery = pl.scan_csv(str(p_delivery))
-    supply = pl.scan_csv(str(p_supply))
-    df = _join_bills_and_compute_components(delivery, supply, ANNUAL_FIXED)
-    assert df.height >= 1
-    assert set(df.columns) >= {
-        "bldg_id",
-        "month",
-        "supply",
-        "delivery_fixed",
-        "delivery_volumetric",
-        "total",
-        "bill_level",
-        "bill_supply",
-    }
-    expected_supply = df["bill_supply"] - df["bill_level"]
-    assert cast(float, (df["supply"] - expected_supply).abs().max()) < 1e-9
-    assert (df["delivery_fixed"] == ANNUAL_FIXED).all()
-    expected_volumetric = df["bill_level"] - ANNUAL_FIXED
-    assert cast(float, (df["delivery_volumetric"] - expected_volumetric).abs().max()) < 1e-9
-    expected_total = df["supply"] + df["delivery_fixed"] + df["delivery_volumetric"]
-    assert cast(float, (df["total"] - expected_total).abs().max()) < 1e-9
-    monthly = df.filter(pl.col("month") != "Annual")
-    annual = df.filter(pl.col("month") == "Annual")
-    if monthly.height > 0 and annual.height > 0:
-        summed = monthly.group_by("bldg_id").agg(
-            pl.col("supply").sum().alias("supply_sum"),
-            pl.col("total").sum().alias("total_sum"),
-        )
-        joined = annual.select("bldg_id", "supply", "total").join(summed, on="bldg_id", how="inner")
-        assert cast(float, (joined["supply"] - joined["supply_sum"]).abs().max()) < 1e-6
-        assert cast(float, (joined["total"] - joined["total_sum"]).abs().max()) < 1e-6
+    reweighted = pl.LazyFrame(
+        {"bldg_id": [1, 2], "month": ["Jan", "Jan"], "bill_level": [3.0, 4.0], "weight": [1.0, 5.0]}
+    )
+    with pytest.raises(ValueError, match="Weight columns"):
+        _join_bills_and_compute_components(delivery, reweighted, ANNUAL_FIXED)
