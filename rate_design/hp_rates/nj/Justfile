@@ -1,0 +1,17 @@
+# NJ heat pump rate design tasks.
+# Thin wrapper: sets state defaults, loads state.env, imports shared recipes.
+#
+# Electric tariffs (Arcadia/Genability), from rate_design/hp_rates/:
+#   just s nj discover-charges 2026-10-01      # rump pseg_discovered.json, then hand-classify
+#   just s nj fetch-monthly-rates 2025-01 2026-12
+#
+# state.env sets MONTHLY_RATES_YEAR=2025-2026, so the monthly-rates file covers
+# 24 months. create-default-structure-tariffs needs a 12-month file and an integer
+# year, so the tariff window is chosen (and its file cut) before building JSONs.
+
+set dotenv-path := "state.env"
+
+state := env_var_or_default('STATE', 'nj')
+utility := env_var_or_default('UTILITY', 'pseg')
+
+import '../Justfile'

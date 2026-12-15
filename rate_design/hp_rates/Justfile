@@ -60,6 +60,9 @@ dist_load_year := env_var_or_default('DIST_LOAD_YEAR', year)
 bulk_tx_load_year := env_var_or_default('BULK_TX_LOAD_YEAR', year)
 upgrade := env_var_or_default('UPGRADE', '00')
 monthly_rates_year := env_var_or_default('MONTHLY_RATES_YEAR', '2025')
+
+# Delivery-rate resolution of the default-structure tariffs: "season" or "month".
+default_tariff_periods := env_var_or_default('DEFAULT_TARIFF_PERIODS', 'season')
 utilities := env_var_or_default('UTILITIES', utility)
 
 # Whether to use ResStock monthly loads (instead of EIA-861 annual kWh) for
@@ -114,6 +117,9 @@ path_genability := path_rev_requirement / "top-ups"
 path_genability_yaml := path_genability / "tariffs_by_utility.yaml"
 path_charge_decisions := path_genability / "charge_decisions" / (utility + "_charge_decisions.json")
 path_monthly_rates := path_genability / "monthly_rates" / (utility + "_monthly_rates_" + monthly_rates_year + ".yaml")
+
+# Optional: tariff rates that replace Arcadia's where Arcadia has a month wrong.
+path_rate_corrections := path_genability / "rate_corrections" / (utility + "_rate_corrections.yaml")
 path_rate_case_delivery_rr := path_rev_requirement / "delivery_rev_requirements_from_rate_cases.yaml"
 path_supply_base := path_rev_requirement / "supply_base_overrides.yaml"
 tou_tariff_key := utility + "_hp_seasonalTOU"
@@ -190,7 +196,8 @@ fetch-monthly-rates start=(monthly_rates_year + "-01") end=(monthly_rates_year +
       --start "{{ start }}" \
       --end "{{ end }}" \
       --path-charge-list "{{ path_charge_decisions }}" \
-      --output "{{ path_monthly_rates }}"
+      --output "{{ path_monthly_rates }}" \
+      $([ -f "{{ path_rate_corrections }}" ] && echo "--path-rate-corrections {{ path_rate_corrections }}")
 
 discover-charges effective_date="2025-01-01":
     uv run python {{ path_repo }}/utils/pre/rev_requirement/fetch_monthly_rates.py \
@@ -263,7 +270,8 @@ create-default-structure-tariffs:
     uv run python {{ path_repo }}/utils/pre/create_default_structure_tariffs.py \
       --monthly-rates-dir "{{ path_genability }}/monthly_rates" \
       --output-dir "{{ path_tariffs_electric }}" \
-      --year "{{ monthly_rates_year }}"
+      --year "{{ monthly_rates_year }}" \
+      --periods "{{ default_tariff_periods }}"
 
 # Create nonhp_default / nonhp_default_supply for every utility that has default-structure tariffs.
 copy-default-structure-to-nonhp-all:

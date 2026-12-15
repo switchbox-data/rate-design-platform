@@ -32,7 +32,8 @@ import re
 import time
 from collections import defaultdict
 from collections.abc import Collection
-from datetime import datetime
+from datetime import date, datetime
+from itertools import pairwise
 from pathlib import Path
 
 import requests
@@ -57,7 +58,23 @@ UTILITY_MASTER_TARIFF_IDS: dict[str, int] = {
     "ct_eversource_elecheat": 616,  # Rate 5, Residential Electric Heating Service (ALTERNATIVE, tariff_code "5"), lse_id 2250
     "ct_eversource_tou": 615,  # Rate 7, Residential Time-of-Day Electric Service (ALTERNATIVE, tariff_code "7"), lse_id 2250
     "ct_ui": 3153052,  # Genability masterTariffId (EIA 19497 / United Illuminating)
+    "pseg": 577,  # NJ PSE&G Rate Schedule RS (Residential, DEFAULT), EIA 15477, lse_id 918. Not PSEG-LI (psegli).
 }
+
+# Utilities whose rates in Arcadia have a sales tax inside every rate. The
+# platform does not model taxes, and a tax that is part of each rate cannot be
+# dropped with an exclude_* decision, so the fetch divides it out. See
+# context/methods/data_prep/tariffs/charge_decisions.md ("Taxes").
+UTILITY_EMBEDDED_SALES_TAX_RATES: dict[str, float] = {
+    # New Jersey Sales and Use Tax, 6.625% since 2018-01-01. PSE&G's tariff
+    # prints each rate before and including SUT; Arcadia carries the latter.
+    "pseg": 0.06625,
+}
+
+# Decimal places tariff books print, by charge unit. Rounding the pre-tax rate
+# to these places recovers the tariff's own pre-tax figure ($6.00 -> $5.63),
+# because the taxed figure was itself rounded from it.
+_PRE_TAX_DECIMALS: dict[str, int] = {"$/kWh": 6, "$/month": 2}
 
 
 def _slug(s: str) -> str:
@@ -139,6 +156,115 @@ def _match_charge_slug(
     if rn:
         return name_to_slug.get(rn)
     return None
+
+
+def _zero_months_from(monthly_rates: dict[str, float], exclude_from: str) -> None:
+    """Set every month at or after ``exclude_from`` (YYYY-MM) to 0.0, in place.
+
+    For a charge whose decision holds only until a date: an Arcadia rate ID
+    that changes meaning partway through the window, such as PSE&G's ZEC
+    charge, which carries a refund of past collections from June 2026.
+    """
+    for month_key in monthly_rates:
+        if month_key >= exclude_from:
+            monthly_rates[month_key] = 0.0
+
+
+def _remove_embedded_tax(rate: float, tax_rate: float, charge_unit: str) -> float:
+    """Return ``rate`` with a tax of ``tax_rate`` divided out, at tariff precision."""
+    return round(rate / (1.0 + tax_rate), _PRE_TAX_DECIMALS.get(charge_unit, 10))
+
+
+_CORRECTION_SECTIONS = ("already_in_drr", "add_to_drr", "add_to_srr")
+_CORRECTION_FIELDS = ("charge", "month", "arcadia_rate", "rate_segments", "reason", "sources")
+
+
+def load_rate_corrections(path: Path, utility: str) -> list[dict]:
+    """Read a utility's rate corrections file and check that every entry is complete.
+
+    A corrections file replaces Arcadia's rate for one charge in one month with
+    the rate the utility's tariff prints, where Arcadia has the rate wrong. Every
+    entry must give the reason and at least one source.
+    """
+    with open(path) as f:
+        data = yaml.safe_load(f) or {}
+    if data.get("utility") != utility:
+        raise ValueError(f"{path.name} is for utility {data.get('utility')!r}, not {utility!r}")
+    corrections = data.get("corrections") or []
+    for i, c in enumerate(corrections):
+        missing = [k for k in _CORRECTION_FIELDS if not c.get(k) and c.get(k) != 0]
+        if missing:
+            raise ValueError(f"{path.name}: correction {i + 1} is missing {', '.join(missing)}")
+        if not re.fullmatch(r"\d{4}-\d{2}", str(c["month"])):
+            raise ValueError(f"{path.name}: correction {i + 1} month must be YYYY-MM, got {c['month']!r}")
+    return corrections
+
+
+def _day_weighted_month_rate(month: str, segments: list[dict]) -> float:
+    """Day-weighted rate for ``month`` (YYYY-MM) from the rates in force during it.
+
+    Each segment has ``from`` (YYYY-MM-DD, inside the month) and ``rate``, and
+    runs until the next segment's ``from`` or the end of the month. The first
+    segment starts on the 1st, so every day of the month has a rate. This is
+    how the fetch weights a rate change inside a month.
+    """
+    year, mon = (int(x) for x in month.split("-"))
+    month_start, month_end = (date.fromisoformat(d) for d in _month_range(year, mon))
+    starts = [date.fromisoformat(str(seg["from"])) for seg in segments]
+    if not starts or starts[0] != month_start:
+        raise ValueError(f"{month}: the first rate segment must start on {month_start}")
+    if any(b <= a for a, b in pairwise(starts)):
+        raise ValueError(f"{month}: rate segments must be in date order, one per date")
+    if starts[-1] >= month_end:
+        raise ValueError(f"{month}: rate segment starting {starts[-1]} is after the month")
+    ends = [*starts[1:], month_end]
+    weighted = sum(
+        (end - start).days * float(seg["rate"]) for start, end, seg in zip(starts, ends, segments, strict=True)
+    )
+    return weighted / (month_end - month_start).days
+
+
+def apply_rate_corrections(out: dict, corrections: list[dict]) -> list[dict]:
+    """Replace Arcadia's monthly rates in ``out`` with the corrections, in place.
+
+    ``out`` is the grouped output of ``_build_grouped_output``, already before
+    tax, and every correction rate is a before-tax tariff figure. Each
+    correction names the rate Arcadia gave (``arcadia_rate``); if the fetched
+    rate differs, Arcadia's data has changed and the correction stops the run
+    for review instead of overwriting it. Months outside the fetched window
+    are skipped. Only flat charges can be corrected. Returns the corrections
+    applied, as recorded in the output.
+    """
+    applied: list[dict] = []
+    for c in corrections:
+        name, month = str(c["charge"]), str(c["month"])
+        found = [
+            out[sec]["charges"][name] for sec in _CORRECTION_SECTIONS if name in (out.get(sec) or {}).get("charges", {})
+        ]
+        if len(found) != 1:
+            raise ValueError(f"Rate correction for {name!r}: found in {len(found)} sections, expected 1")
+        charge = found[0]
+        rates = charge.get("monthly_rates")
+        if not isinstance(rates, dict) or not all(isinstance(v, (int, float)) for v in rates.values()):
+            raise ValueError(f"Rate correction for {name!r}: only flat charges can be corrected")
+        if month not in rates:
+            log.info("Rate correction for %s %s: month outside the window, skipped", name, month)
+            continue
+        expected = float(c["arcadia_rate"])
+        if abs(rates[month] - expected) > 5e-7:
+            raise ValueError(
+                f"Rate correction for {name!r} {month}: Arcadia now gives {rates[month]}, not "
+                f"{expected} as when the correction was written. Check whether Arcadia fixed "
+                "its data, then update or remove the correction."
+            )
+        rate = round(
+            _day_weighted_month_rate(month, c["rate_segments"]),
+            _PRE_TAX_DECIMALS.get(charge.get("charge_unit", ""), 10),
+        )
+        log.info("Rate correction for %s %s: %s -> %s", name, month, expected, rate)
+        rates[month] = rate
+        applied.append({"charge": name, "month": month, "arcadia_rate": expected, "rate": rate})
+    return applied
 
 
 def _month_range(year: int, month: int) -> tuple[str, str]:
@@ -741,8 +867,13 @@ def _build_grouped_output(
     end_month: str,
     charges_data: dict[str, dict],
     excluded_entries: dict[int, dict],
+    embedded_sales_tax_removed: float = 0.0,
 ) -> dict:
-    """Build the decision-grouped YAML output structure."""
+    """Build the decision-grouped YAML output structure.
+
+    ``embedded_sales_tax_removed`` is recorded in the output when nonzero; the
+    rates in ``charges_data`` must already be pre-tax.
+    """
 
     # Group per-trid entries by (decision, master_charge)
     groups: dict[tuple[str, str], list[dict]] = defaultdict(list)
@@ -761,6 +892,8 @@ def _build_grouped_output(
         "start_month": start_month,
         "end_month": end_month,
     }
+    if embedded_sales_tax_removed:
+        result["embedded_sales_tax_removed"] = embedded_sales_tax_removed
 
     for decision in ("add_to_drr", "add_to_srr", "already_in_drr"):
         entry_groups: list[list[dict]] = decision_sections.get(decision, [])
@@ -914,6 +1047,14 @@ def main() -> None:
         type=Path,
         help="Path to <utility>_charge_decisions.json",
     )
+    parser.add_argument(
+        "--path-rate-corrections",
+        type=Path,
+        help=(
+            "Optional <utility>_rate_corrections.yaml: before-tax tariff rates that replace "
+            "Arcadia's rate for a charge in a given month, where Arcadia has it wrong"
+        ),
+    )
     parser.add_argument("--output", type=Path, required=True, help="Output path")
     args = parser.parse_args()
 
@@ -1007,6 +1148,7 @@ def main() -> None:
                 "rate_bands": info.get("rate_bands", []),
                 "season": info.get("season"),
                 "time_of_use": info.get("time_of_use"),
+                "exclude_from": info.get("exclude_from"),
             }
             rider_tid = info.get("rider_id") or info.get("rider_tariff_id")
             if rider_tid:
@@ -1062,6 +1204,7 @@ def main() -> None:
             "band_monthly_rates": None,
             "season_meta": ci.get("season"),
             "tou_meta": ci.get("time_of_use"),
+            "exclude_from": ci.get("exclude_from"),
         }
         if ci.get("is_tiered") and ci.get("rate_bands"):
             entry["band_monthly_rates"] = [
@@ -1147,10 +1290,19 @@ def main() -> None:
 
         # --- Rider fallback for slugs not populated by the base tariff ---
         riders_to_fetch = unresolved_riders & rider_ids_needed_set
+        # A charge list built across tariff versions has one tariffRateId per
+        # rider version, all under the same master_charge. When the base tariff
+        # already resolved one version's rate this month, fetching an older
+        # version's rider returns the current rate again, and the two are summed.
+        resolved_by_base = {
+            (cd["decision"], cd["master_charge"]) for cd in charges_data.values() if month_key in cd["monthly_rates"]
+        }
         fetched_count = 0
         for rid in riders_to_fetch:
             slug = rider_id_to_slug[rid]
             if month_key in charges_data[slug]["monthly_rates"]:
+                continue
+            if (charges_data[slug]["decision"], charges_data[slug]["master_charge"]) in resolved_by_base:
                 continue
             try:
                 rider_rates, _ = _fetch_tariff_rates(base_url, auth, rid, from_dt)
@@ -1220,6 +1372,32 @@ def main() -> None:
                 if not band["monthly_rates"]:
                     band["monthly_rates"] = dict.fromkeys(all_months, 0.0)
 
+    # A charge list entry may carry "exclude_from": "YYYY-MM" (with
+    # "exclude_from_reason"): its decision holds before that month only, and
+    # later months are zeroed.
+    for info in charges_data.values():
+        exclude_from = info.get("exclude_from")
+        if not exclude_from:
+            continue
+        if not re.fullmatch(r"\d{4}-\d{2}", str(exclude_from)):
+            raise SystemExit(f"exclude_from must be YYYY-MM, got {exclude_from!r} for {info['master_charge']!r}")
+        log.info("Zeroing %s from %s (exclude_from)", info["master_charge"], exclude_from)
+        _zero_months_from(info["monthly_rates"], exclude_from)
+        for band in info["band_monthly_rates"] or []:
+            _zero_months_from(band["monthly_rates"], exclude_from)
+
+    # Divide out a sales tax that is inside every rate, one tariff rate at a
+    # time, before rates sharing a master charge are summed.
+    tax_rate = UTILITY_EMBEDDED_SALES_TAX_RATES.get(utility, 0.0)
+    if tax_rate:
+        log.info("Removing embedded sales tax of %.3f%% from every rate", tax_rate * 100)
+        for info in charges_data.values():
+            unit = info["charge_unit"]
+            series = [info["monthly_rates"]] + [b["monthly_rates"] for b in info["band_monthly_rates"] or []]
+            for monthly_rates in series:
+                for month_key, rate in monthly_rates.items():
+                    monthly_rates[month_key] = _remove_embedded_tax(rate, tax_rate, unit)
+
     # -----------------------------------------------------------------------
     # Build grouped YAML output
     # -----------------------------------------------------------------------
@@ -1230,7 +1408,17 @@ def main() -> None:
         args.end,
         charges_data,
         excluded_entries,
+        embedded_sales_tax_removed=tax_rate,
     )
+
+    # Replace rates Arcadia has wrong with the tariff's figures, after tax
+    # removal, and record what was replaced next to the window.
+    if args.path_rate_corrections:
+        applied = apply_rate_corrections(out, load_rate_corrections(args.path_rate_corrections, utility))
+        if applied:
+            items = list(out.items())
+            at = next(i for i, (k, _v) in enumerate(items) if k in _CORRECTION_SECTIONS)
+            out = dict([*items[:at], ("rate_corrections", applied), *items[at:]])
 
     args.output.parent.mkdir(parents=True, exist_ok=True)
     with open(args.output, "w") as f:

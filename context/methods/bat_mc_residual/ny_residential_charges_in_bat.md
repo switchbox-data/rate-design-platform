@@ -8,7 +8,7 @@ Every charge on a New York default residential electric bill — across all seve
 
 ## Charge type taxonomy
 
-Charges are classified into families based on their economic structure, not their tariff name. Many charges that appear under different names on different utility bills are structurally identical.
+Charges are classified into families based on their economic structure, not their tariff name. Many charges that appear under different names on different utility bills are structurally identical. Whether an included charge is a delivery top-up (`add_to_drr`) or a supply top-up (`add_to_srr`) follows the cross-state rule in [charge_decisions.md](../data_prep/tariffs/charge_decisions.md).
 
 | Type                       | What it is                                                                            | Cross-subsidy?                            | Decision pattern               |
 | -------------------------- | ------------------------------------------------------------------------------------- | ----------------------------------------- | ------------------------------ |
