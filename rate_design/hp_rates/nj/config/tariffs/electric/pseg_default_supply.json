@@ -635,52 +635,52 @@
       "energyratestructure": [
         [
           {
-            "rate": 0.204662,
+            "rate": 0.208662,
             "adj": 0.0,
             "unit": "kWh",
             "max": 600.0
           },
           {
-            "rate": 0.204662,
+            "rate": 0.208662,
             "adj": 0.0,
             "unit": "kWh"
           }
         ],
         [
           {
-            "rate": 0.20462,
+            "rate": 0.20862,
             "adj": 0.0,
             "unit": "kWh",
             "max": 600.0
           },
           {
-            "rate": 0.20462,
+            "rate": 0.20862,
             "adj": 0.0,
             "unit": "kWh"
           }
         ],
         [
           {
-            "rate": 0.204579,
+            "rate": 0.208579,
             "adj": 0.0,
             "unit": "kWh",
             "max": 600.0
           },
           {
-            "rate": 0.204579,
+            "rate": 0.208579,
             "adj": 0.0,
             "unit": "kWh"
           }
         ],
         [
           {
-            "rate": 0.209822,
+            "rate": 0.213822,
             "adj": 0.0,
             "unit": "kWh",
             "max": 600.0
           },
           {
-            "rate": 0.209822,
+            "rate": 0.213822,
             "adj": 0.0,
             "unit": "kWh"
           }

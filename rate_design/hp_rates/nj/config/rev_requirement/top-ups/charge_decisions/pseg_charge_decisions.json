@@ -73,8 +73,7 @@
     "season": null,
     "time_of_use": null,
     "source": "rider_resolved",
-    "decision": "exclude_expired",
-    "_exclude_reason": "ZEC charge ended after May 2025; from Jun 2026 the same rate is a refund of past collections. Excluded in every month (decision of Dec 14, 2026).",
+    "decision": "add_to_drr",
     "master_charge": "Zero Emission Certificate Recovery Charge",
     "master_type": "Program surcharge"
   },

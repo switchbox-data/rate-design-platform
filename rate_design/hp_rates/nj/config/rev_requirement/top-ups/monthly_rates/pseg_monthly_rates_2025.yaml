@@ -45,6 +45,21 @@ add_to_drr:
         2025-10: 2.4e-05
         2025-11: 2.4e-05
         2025-12: 2.4e-05
+    zero_emission_certificate_recovery_charge:
+      charge_unit: $/kWh
+      monthly_rates:
+        2025-01: 0.004
+        2025-02: 0.004
+        2025-03: 0.004
+        2025-04: 0.004
+        2025-05: 0.004
+        2025-06: 0.0
+        2025-07: 0.0
+        2025-08: 0.0
+        2025-09: 0.0
+        2025-10: 0.0
+        2025-11: 0.0
+        2025-12: 0.0
     societal_benefits_charge:
       charge_unit: $/kWh
       monthly_rates:
@@ -267,8 +282,6 @@ already_in_drr:
               2025-11: 0.081291
               2025-12: 0.081291
 excluded:
-  zero_emission_certificate_recovery_charge:
-    decision: exclude_expired
   bgs_rscp_reconciliation_charge:
     decision: exclude_trueup
   minimum_charge:

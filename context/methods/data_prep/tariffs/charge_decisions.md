@@ -4,6 +4,8 @@ Every charge on a utility's default residential tariff gets one decision in `{ut
 
 This document gives two rules that hold in every state. The first decides which revenue requirement a top-up goes to: delivery (`add_to_drr`) or supply (`add_to_srr`). The second says that taxes passed through on the bill are left out ([Taxes](#taxes)). State and utility decision docs cite the rule that decided each charge instead of restating the reasoning.
 
+The decisions apply to the rates Arcadia returns. Where Arcadia's rate for a month differs from the utility's tariff, the rate is corrected separately: see [rate_corrections.md](rate_corrections.md).
+
 ## Delivery or supply: the rule
 
 Apply the steps in order. The first one that applies decides.
@@ -58,7 +60,7 @@ From the `add_to_drr` and `add_to_srr` entries in each state's `charge_decisions
 | MD    | EmPOWER Maryland, Universal Service, Environmental Surcharge, RGGI Rate Credit, RSP charge                                                           | 2    | All delivery customers                  | Delivery |
 | MD    | Standard Offer Service generation                                                                                                                    | 2    | Standard Offer Service customers only   | Supply   |
 | NJ    | BGS transmission                                                                                                                                     | 1    | Billed with Basic Generation Service    | Delivery |
-| NJ    | Societal Benefits, Green Programs Recovery, Solar Pilot Recovery, Non-utility Generation, COVID-19 recovery                                          | 2    | All delivery customers                  | Delivery |
+| NJ    | Societal Benefits, Green Programs Recovery, Solar Pilot Recovery, ZEC, Non-utility Generation, COVID-19 recovery                                     | 2    | All delivery customers                  | Delivery |
 | NJ    | BGS energy                                                                                                                                           | 2    | Basic Generation Service customers only | Supply   |
 
 Step 1 settles the question the Maryland doc left open (whether transmission top-ups should follow the bill, where it is supply, or the marginal-cost pipeline, where it is delivery).
