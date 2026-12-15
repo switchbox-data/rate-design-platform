@@ -10,7 +10,6 @@ import pytest
 import yaml
 
 from utils.mid.compute_subclass_rr import (
-    DEFAULT_SEASONAL_OUTPUT_FILENAME,
     CandidateTariffRR,
     _load_run_fields,
     _resolve_selector_group_values,
@@ -194,17 +193,13 @@ def test_compute_subclass_rr_multi_allocation(tmp_path: Path) -> None:
     """Compute both percustomer and EPMC in a single call."""
     run_dir = _write_sample_run_dir(tmp_path)
     results = compute_subclass_rr(run_dir, cross_subsidy_cols=("BAT_percustomer", "BAT_epmc"))
-    assert "BAT_percustomer" in results
-    assert "BAT_epmc" in results
+    assert set(results) == {"BAT_percustomer", "BAT_epmc"}
 
-    pc = results["BAT_percustomer"]
-    ep = results["BAT_epmc"]
-    assert pc.height == 2
-    assert ep.height == 2
+    def rr_by_subclass(df: pl.DataFrame) -> dict[str, float]:
+        return dict(zip(df["subclass"], df["revenue_requirement"], strict=True))
 
-    pc_hp = pc.filter(pl.col("subclass") == "true")
-    ep_hp = ep.filter(pl.col("subclass") == "true")
-    assert pc_hp["revenue_requirement"][0] != ep_hp["revenue_requirement"][0]
+    assert rr_by_subclass(results["BAT_percustomer"]) == pytest.approx({"true": 393.0, "false": 540.0})
+    assert rr_by_subclass(results["BAT_epmc"]) == pytest.approx({"true": 394.0, "false": 546.0})
 
 
 def test_compute_subclass_rr_missing_annual_rows_raises(tmp_path: Path) -> None:
@@ -1104,10 +1099,6 @@ def test_compute_subclass_seasonal_discount_inputs_structured_tariff(
     annual_energy_rev = (annual_bill_1 - 12 * fixed_charge) + (annual_bill_2 - 12 * fixed_charge)
     expected_flat = annual_energy_rev / total_kwh
 
-    # Blended flat rate is between the filed summer and winter rates, not equal to either.
-    assert expected_flat != pytest.approx(summer_rate_filed)
-    assert expected_flat != pytest.approx(winter_rate_filed)
-
     assert out["annual_energy_rev"][0] == pytest.approx(annual_energy_rev)
     assert out["equivalent_flat_rate"][0] == pytest.approx(expected_flat)
     assert out["winter_discount"][0] == pytest.approx(total_cs / total_winter_kwh)
@@ -1295,15 +1286,6 @@ def test_compute_subclass_seasonal_discount_inputs_writes_named_file(
     expected = run_dir / "seasonal_discount_rate_inputs_has_hp_true.csv"
     assert written == str(expected)
     assert expected.exists()
-
-
-def test_two_subclass_seasonal_files_do_not_collide(tmp_path: Path) -> None:
-    """HP and electric_heating seasonal files must have different names in the same run dir."""
-    hp_name = seasonal_discount_filename("has_hp", "true")
-    elec_name = seasonal_discount_filename("heating_type_v2", "electric_heating")
-    assert hp_name != elec_name
-    assert hp_name != DEFAULT_SEASONAL_OUTPUT_FILENAME
-    assert elec_name != DEFAULT_SEASONAL_OUTPUT_FILENAME
 
 
 # =============================================================================

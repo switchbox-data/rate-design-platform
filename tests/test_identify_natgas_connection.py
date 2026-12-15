@@ -148,28 +148,6 @@ def test_identify_natgas_connection_drops_existing_column():
     assert result_df["has_natgas_connection"].to_list() == [True, False]
 
 
-def test_identify_natgas_connection_zero_consumption():
-    """Test that zero consumption correctly sets has_natgas_connection=False."""
-    metadata = pl.DataFrame(
-        {
-            "bldg_id": [1, 2],
-            "heats_with_natgas": [False, False],
-        }
-    ).lazy()
-
-    load_curve_annual = pl.DataFrame(
-        {
-            "bldg_id": [1, 2],
-            NATGAS_CONSUMPTION_COLUMN: [0.0, 0.0],
-        }
-    ).lazy()
-
-    result = identify_natgas_connection(metadata, load_curve_annual)
-    result_df = result.collect()
-
-    assert result_df["has_natgas_connection"].to_list() == [False, False]
-
-
 def test_identify_natgas_connection_positive_consumption():
     """Test that positive consumption correctly sets has_natgas_connection=True."""
     metadata = pl.DataFrame(

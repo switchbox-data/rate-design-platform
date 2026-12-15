@@ -10,12 +10,14 @@ Tests cover:
 from __future__ import annotations
 
 from datetime import date, datetime
+from pathlib import Path
 
 import polars as pl
 import pytest
 
 from utils.data_prep.marginal_costs.supply.supply_capacity_pjm import (
     _get_rpm_price_per_mw_day,
+    compute_supply_capacity_mc_pjm,
     resolve_rpm_price_for_calendar_year,
     select_5cp_hours,
     validate_pjm_allocation,
@@ -204,17 +206,21 @@ def test_select_5cp_raises_outside_summer() -> None:
 # ---------------------------------------------------------------------------
 
 
-def test_equal_weight_allocation_sums_to_annual() -> None:
+def test_compute_supply_capacity_mc_pjm_splits_annual_cost_over_5cp_hours(tmp_path: Path) -> None:
+    """End to end on local parquet: $150/MW-day all year -> 54.75 $/kW-yr, 1/5 on each 5CP hour."""
+    rpm_path = tmp_path / "rpm.parquet"
+    _make_rpm_df([_rpm_row(2024, "BGE", 150.0), _rpm_row(2025, "BGE", 150.0)]).write_parquet(rpm_path)
     fivecp_df = _make_5cp_df(_rto_5cp_rows(2025))
-    peaks = select_5cp_hours(fivecp_df, 2025)
-    annual = 57.9
-    per_hour = annual / 5
-    peak_df = peaks.select("timestamp", pl.lit(per_hour).alias("capacity_cost_per_kw"))
-    assert peak_df.height == 5
-    assert float(peak_df["capacity_cost_per_kw"].sum()) == pytest.approx(annual)
-    # Each of the 5 hours carries an identical share.
-    assert peak_df["capacity_cost_per_kw"].n_unique() == 1
-    validate_pjm_allocation(peak_df, annual)  # should not raise
+    fivecp_path = tmp_path / "5cp.parquet"
+    fivecp_df.write_parquet(fivecp_path)
+
+    result = compute_supply_capacity_mc_pjm("bge", 2025, {}, rpm_s3_path=str(rpm_path), fivecp_s3_path=str(fivecp_path))
+
+    assert result.columns == ["timestamp", "capacity_cost_per_kw"]
+    assert result.height == 8760
+    peaks = result.filter(pl.col("capacity_cost_per_kw") > 0)
+    assert peaks["timestamp"].sort().to_list() == select_5cp_hours(fivecp_df, 2025)["timestamp"].sort().to_list()
+    assert peaks["capacity_cost_per_kw"].to_list() == pytest.approx([150.0 * 365 / 1000 / 5] * 5)
 
 
 def test_validate_pjm_allocation_fails_for_wrong_sum() -> None:

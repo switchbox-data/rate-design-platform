@@ -288,13 +288,16 @@ class TestCLIResstockMode:
 
         assert out["load_method"] == "resstock"
         assert out["eia_total_residential_kwh"] == pytest.approx(5_000_000.0)
-        assert out["total_residential_kwh"] != pytest.approx(5_000_000.0)
-        assert "resstock_monthly_kwh" in out
+        # Scale = 10,000 EIA customers / 4.0 total weight. Weighted monthly kWh per
+        # unit weight = 1.5*110 + 2*120 + 0.5*130 = 470, so 470 * 2500 = 1.175M kWh/month.
+        assert out["resstock_scale_factor"] == pytest.approx(2500.0)
         assert len(out["resstock_monthly_kwh"]) == 12
-        assert out["resstock_scale_factor"] > 0
+        assert out["total_residential_kwh"] == pytest.approx(14_100_000.0)
 
         charge_entry = out["delivery_top_ups"]["charge_a"]
         assert charge_entry["budget_method"] == "resstock"
+        # sum over months of 1.175M * (0.05 + 0.001*m) = 1.175M * 0.678
+        assert charge_entry["total_budget"] == pytest.approx(796_650.0)
 
     def test_resstock_flag_requires_args(self, tmp_path: Path):
         """--use-resstock-loads without --path-resstock-release should fail."""

@@ -2,10 +2,12 @@
 
 from __future__ import annotations
 
+from pathlib import Path
+
 import polars as pl
+import pytest
 
 from utils.post.lmi_common import (
-    assign_ri_gas_tier_expr,
     assign_ri_tier_expr,
     compute_fpl_threshold,
     discount_fractions_for_ri,
@@ -85,9 +87,9 @@ def test_participation_uniform_expr() -> None:
         }
     )
     out = df.with_columns(participation_uniform_expr("bldg_id", 0.5, 42, pl.col("eligible")).alias("participates"))
-    # Only eligible can participate; ~50% of eligible
+    # Only eligible can participate; ~50% of eligible (27 of 50 with seed 42)
     part = out.filter(pl.col("participates"))
-    assert part.height <= 50
+    assert 15 <= part.height <= 35
     assert part.filter(pl.col("eligible")).height == part.height
 
 
@@ -101,9 +103,8 @@ def test_select_participants_weighted() -> None:
         }
     )
     out = select_participants_weighted(eligible_df, rate=0.4, seed=42, weight_col="weight")
-    assert "participates" in out.columns
-    assert out["participates"].sum() >= 1
-    assert out["participates"].sum() <= 3
+    # Exactly round(5 * 0.4) = 2 drawn without replacement
+    assert out["participates"].sum() == 2
 
 
 def test_load_ri_lidr_config() -> None:
@@ -126,65 +127,40 @@ def test_occupants_cap() -> None:
     assert out["n"].to_list() == [10, 10]
 
 
-def test_gas_tier_zeroed_without_gas_service() -> None:
-    """Buildings without gas service (sb.gas_utility=None) must get gas_lmi_tier=0.
+def test_build_ri_raw_tiers_zeroes_gas_tier_without_gas_service(tmp_path: Path) -> None:
+    """Gas LIDR tiers come from FPL% only for buildings with a gas utility; the rest get tier 0.
 
-    This mirrors the masking logic in _build_ri_raw_tiers: after assigning gas
-    tiers from FPL%, the tier is overridden to 0 for buildings where
-    sb.gas_utility is null. The test covers all FPL ranges (below tier-2 cutoff,
-    between tiers, and above the eligibility ceiling) to confirm the mask is
-    applied regardless of income.
+    One-person households at 100%, 160% and 250% FPL (2020 guideline: $12,760),
+    once with gas service and once without.
     """
-    # Three buildings: two below the gas eligibility ceiling (FPL <= 185%),
-    # one above. The first two would normally get gas tiers 2 and 1 respectively,
-    # but none have gas service.
-    df = pl.DataFrame(
+    from utils.post.apply_ri_lmi_discounts_to_bills import _build_ri_raw_tiers
+
+    incomes = [12_760.0, 12_760.0 * 1.6, 12_760.0 * 2.5]
+    meta_path = tmp_path / "metadata.parquet"
+    pl.DataFrame(
         {
-            "fpl_pct": [100.0, 160.0, 250.0],
-            "sb.gas_utility": [None, None, None],
+            "bldg_id": [1, 2, 3, 4, 5, 6],
+            "in.occupants": ["1"] * 6,
+            "in.representative_income": incomes * 2,
         }
-    )
-    out = df.with_columns(
-        assign_ri_gas_tier_expr("fpl_pct").alias("gas_tier_raw"),
-    ).with_columns(
-        pl.when(pl.col("sb.gas_utility").is_not_null())
-        .then(pl.col("gas_tier_raw"))
-        .otherwise(pl.lit(0))
-        .alias("gas_lmi_tier"),
-        (pl.when(pl.col("sb.gas_utility").is_not_null()).then(pl.col("gas_tier_raw")).otherwise(pl.lit(0)) >= 1).alias(
-            "is_lmi_gas"
-        ),
-    )
-
-    # Raw assignment would give tiers 2, 1, 0 — but masking must zero them all
-    assert out["gas_tier_raw"].to_list() == [2, 1, 0]
-    assert out["gas_lmi_tier"].to_list() == [0, 0, 0]
-    assert out["is_lmi_gas"].to_list() == [False, False, False]
-
-
-def test_gas_tier_preserved_with_gas_service() -> None:
-    """Buildings WITH gas service keep their income-based gas tier assignment."""
-    df = pl.DataFrame(
+    ).write_parquet(meta_path)
+    util_path = tmp_path / "utility_assignment.parquet"
+    pl.DataFrame(
         {
-            "fpl_pct": [100.0, 160.0, 250.0],
-            "sb.gas_utility": ["rie", "rie", "rie"],
+            "bldg_id": [1, 2, 3, 4, 5, 6],
+            "sb.electric_utility": ["rie"] * 6,
+            "sb.gas_utility": ["rie", "rie", "rie", None, None, None],
         }
-    )
-    out = df.with_columns(
-        assign_ri_gas_tier_expr("fpl_pct").alias("gas_tier_raw"),
-    ).with_columns(
-        pl.when(pl.col("sb.gas_utility").is_not_null())
-        .then(pl.col("gas_tier_raw"))
-        .otherwise(pl.lit(0))
-        .alias("gas_lmi_tier"),
-        (pl.when(pl.col("sb.gas_utility").is_not_null()).then(pl.col("gas_tier_raw")).otherwise(pl.lit(0)) >= 1).alias(
-            "is_lmi_gas"
-        ),
-    )
+    ).write_parquet(util_path)
 
-    # <= 138% FPL -> tier 2 (30%), 138-185% FPL -> tier 1 (25%), > 185% -> 0
-    assert out["gas_lmi_tier"].to_list() == [2, 1, 0]
-    assert out["is_lmi_gas"].to_list() == [True, True, False]
+    out = _build_ri_raw_tiers(str(meta_path), str(util_path), "rie", 2020, 1.0, {})
+
+    assert out["fpl_pct"].to_list() == pytest.approx([100.0, 160.0, 250.0] * 2)
+    # <= 138% FPL -> gas tier 2, 138-185% -> tier 1, above -> 0; no gas service -> 0
+    assert out["gas_lmi_tier_raw"].to_list() == [2, 1, 0, 0, 0, 0]
+    assert out["is_lmi_gas"].to_list() == [True, True, False, False, False, False]
+    # Electric tiers do not depend on gas service.
+    assert out["lmi_tier_raw"].to_list()[:3] == out["lmi_tier_raw"].to_list()[3:]
 
 
 def test_participation_preserves_gas_tier_zero_for_non_gas_buildings() -> None:

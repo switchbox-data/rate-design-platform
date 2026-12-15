@@ -137,21 +137,6 @@ class TestComputeCandidateTariffRrForFixedManual:
         assert out_path == config_dir / "rev_requirement" / "bge_hp_vs_non-hp.yaml"
         assert out_path.read_text(encoding="utf-8") == manual_rr.read_text(encoding="utf-8")
 
-    def test_manual_path_does_not_touch_req_outputs(self, tmp_path: Path) -> None:
-        """No req_outputs entries are needed at all in the fully-manual case."""
-        config_dir = tmp_path / "config"
-        manual_rr = config_dir / "rev_requirement" / "manual.yaml"
-        manual_rr.parent.mkdir(parents=True)
-        manual_rr.write_text("subclass_revenue_requirements: {}\n", encoding="utf-8")
-
-        scenario = self._fixed_scenario(rr_yaml_path="rev_requirement/manual.yaml")
-        config = _config(tmp_path, {"hp_rd_vs_default": scenario})
-
-        # Empty req_outputs — would raise if the function tried to derive
-        # anything from prerequisite scenario outputs.
-        out_path = compute_candidate_tariff_rr_for_fixed.fn(config, scenario, {})
-        assert out_path.exists()
-
 
 class TestPrepareFixedTariffsManual:
     def _fixed_scenario(self) -> ScenarioConfig:

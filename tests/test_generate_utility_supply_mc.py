@@ -13,6 +13,7 @@ from utils.data_prep.marginal_costs.supply.supply_capacity_nyiso import (
     get_partitioned_price_locality_weights,
     validate_allocation,
 )
+from utils.data_prep.marginal_costs.supply_utils import remap_year_if_needed
 
 
 def test_build_locality_load_profiles_uses_nested_nyca_footprint() -> None:
@@ -104,10 +105,10 @@ def test_compute_capacity_mc_components_two_locality_utility() -> None:
 
     result = compute_components(utility_icap_rows, icap_df, locality_profiles, n_peak_hours=8)
 
-    # Non-zero hours = union of NYC's 96 hours and LHV's 96 hours (≥96, ≤192)
+    # Non-zero hours = union of NYC's 96 and LHV's 96 peak hours. Both profiles
+    # share the same hour-of-day shape, so they pick the same 8 hours a month.
     nonzero = result.filter(pl.col("capacity_cost_per_kw") > 0)
-    assert nonzero.height >= 8 * 12, f"Expected ≥96 non-zero hours, got {nonzero.height}"
-    assert nonzero.height <= 2 * 8 * 12, f"Expected ≤192 non-zero hours, got {nonzero.height}"
+    assert nonzero.height == 8 * 12
 
     # Validate against expected annual total:
     # Expected = 0.87 * 10 * 12 + 0.13 * 8 * 12 = 104.4 + 12.48 = 116.88
@@ -219,19 +220,6 @@ def test_allocate_icap_tie_at_nth_hour() -> None:
     validate_allocation(result, icap_prices)
 
 
-def test_allocate_icap_no_tie_unchanged() -> None:
-    """Without ties, allocation produces the same result as before."""
-    n_peak = 8
-    load_df = _make_monthly_load(tie_months=[], n_peak_hours=n_peak)
-    icap_prices = pl.DataFrame({"month": list(range(1, 13)), "icap_price_per_kw_month": [5.0] * 12})
-
-    result = allocate_icap_to_hours(load_df, icap_prices, n_peak_hours=n_peak)
-    nonzero = result.filter(pl.col("capacity_cost_per_kw") > 0)
-    assert nonzero.height == n_peak * 12
-
-    validate_allocation(result, icap_prices)
-
-
 # ── timestamp remap when load_year != price_year ─────────────────────────────
 
 
@@ -243,7 +231,7 @@ def test_capacity_timestamp_remap_preserves_allocation() -> None:
 
     result_2018 = allocate_icap_to_hours(load_df, icap_prices, n_peak_hours=n_peak)
 
-    result_2025 = result_2018.with_columns(pl.col("timestamp").dt.offset_by(f"{2025 - 2018}y"))
+    result_2025 = remap_year_if_needed(result_2018, "timestamp", 2018, 2025)
 
     years = result_2025["timestamp"].dt.year().unique().to_list()
     assert years == [2025]

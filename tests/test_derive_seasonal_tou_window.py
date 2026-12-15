@@ -72,12 +72,6 @@ class TestComputeTouFitMetric:
 
         assert metric_correct < metric_wrong
 
-    def test_metric_is_nonnegative(self) -> None:
-        idx = _make_hourly_index()
-        mc, load = _spike_mc_profile(idx, spike_hours=[10, 11])
-        metric = compute_tou_fit_metric(mc, load, peak_hours=[10, 11, 12, 13])
-        assert metric >= 0.0
-
     def test_perfect_split_yields_zero(self) -> None:
         """When MC takes exactly two values that perfectly align with the
         peak/off-peak split, the metric should be zero."""
@@ -167,8 +161,8 @@ class TestSweepTouWindowHours:
         # All window widths in range should be valid (have ratio > 1.0)
         assert window_hours == [3, 4, 5, 6]
 
-    def test_n1_and_n23_work(self) -> None:
-        """Edge cases: single-hour and 23-hour windows."""
+    def test_single_hour_spike_window_widths(self) -> None:
+        """A one-hour spike: N=1 works, and only widths 1-11 of the 1-23 sweep survive the ratio > 1 filter."""
         idx = _make_hourly_index()
         mc, load = _spike_mc_profile(idx, spike_hours=[17])
         seasons = make_winter_summer_seasons()
@@ -176,12 +170,7 @@ class TestSweepTouWindowHours:
         results = sweep_tou_window_hours(mc, load, seasons, window_range=range(1, 24))
 
         window_hours_set = {r.window_hours for r in results}
-        # N=1 should work (picks the spike hour)
-        assert 1 in window_hours_set
-        # N=23 may be filtered out if the algorithm picks a window that excludes
-        # the spike hour, resulting in ratio <= 1.0. This is expected behavior.
-        # The test verifies that at least some window widths work.
-        assert len(window_hours_set) > 0
+        assert window_hours_set == set(range(1, 12))
 
     def test_peak_hours_contiguous(self) -> None:
         """All returned peak windows should be contiguous (mod 24)."""

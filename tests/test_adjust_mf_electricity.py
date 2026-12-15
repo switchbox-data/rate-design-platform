@@ -141,12 +141,9 @@ def test_get_non_hvac_mf_to_sf_ratios_returns_ratio_for_present_column():
         }
     ).lazy()
     got = _get_non_hvac_mf_to_sf_ratios(lf_annual, meta)
-    assert ceiling_fan_col in got
-    assert isinstance(got[ceiling_fan_col], float)
-    assert got[ceiling_fan_col] > 0
     # SF mean (100+200)/2 / 1249.5 = 150/1249.5; MF mean (80+160)/2 / 874.5 = 120/874.5
-    # ratio = MF/SF = (120/874.5) / (150/1249.5) ≈ 1.14
-    assert 0.5 < got[ceiling_fan_col] < 2.0
+    # ratio = MF/SF = (120/874.5) / (150/1249.5)
+    assert got == {ceiling_fan_col: pytest.approx((120 / 874.5) / (150 / 1249.5))}
 
 
 def test_get_non_hvac_mf_to_sf_ratios_defaults_to_one_when_insufficient_samples():
@@ -363,4 +360,5 @@ def test_adjust_mf_electricity_parquet_runs_when_metadata_lacks_mf_column(
         upgrade_id="00",
         storage_options={},
     )
-    # No MF bldgs so metadata is not re-sunk; run completes without error
+    # No MF bldgs: the flag column is added and written back as False.
+    assert pl.read_parquet(meta_path)[MF_NON_HVAC_ELECTRICITY_ADJUSTED_COL].to_list() == [False]

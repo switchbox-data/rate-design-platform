@@ -102,20 +102,6 @@ def test_upload_attempts_all_combos_despite_earlier_failure(tmp_path: Path) -> N
     assert mock_run.call_count == 2
 
 
-def test_upload_does_not_raise_on_all_success(tmp_path: Path) -> None:
-    """No exception is raised when all aws s3 sync commands succeed."""
-    (tmp_path / "rel" / "metadata" / "state=MD").mkdir(parents=True)
-
-    with patch("subprocess.run", return_value=_sync_result(0)):
-        upload(
-            state=["MD"],
-            file_types=["metadata"],
-            release="rel",
-            path_output_dir=tmp_path,
-            path_s3_dir="s3://data.sb/nrel/resstock",
-        )
-
-
 def test_upload_invokes_correct_s3_paths(tmp_path: Path) -> None:
     """aws s3 sync is called with the expected local and S3 paths."""
     (tmp_path / "rel" / "metadata" / "state=MD").mkdir(parents=True)

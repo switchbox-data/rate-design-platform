@@ -3,7 +3,6 @@
 from __future__ import annotations
 
 import json
-import math
 from pathlib import Path
 
 import polars as pl
@@ -336,7 +335,7 @@ def test_compute_feasible_line_strategy_c_present_with_mc_ratio(tmp_path: Path) 
 
 
 def test_compute_feasible_line_feasible_interval_finite(tmp_path: Path) -> None:
-    """Feasible interval should be finite and well-ordered for typical inputs."""
+    """The fixture's feasible interval is [0, 5.4722...]."""
     run_dir_del, run_dir_sup, resstock_base, tariff = _build_fixture(tmp_path)
 
     result = compute_feasible_line_from_runs(
@@ -350,7 +349,6 @@ def test_compute_feasible_line_feasible_interval_finite(tmp_path: Path) -> None:
     )
 
     data = result["delivery"]
-    if data.feasible_exists:
-        assert math.isfinite(data.feasible_min) or math.isfinite(data.feasible_max)
-        if math.isfinite(data.feasible_min) and math.isfinite(data.feasible_max):
-            assert data.feasible_min <= data.feasible_max
+    assert data.feasible_exists
+    assert data.feasible_min == 0.0
+    assert data.feasible_max == pytest.approx(5.472222222222222)

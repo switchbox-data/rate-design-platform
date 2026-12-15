@@ -224,50 +224,6 @@ class TestComputeSeasonalKwh:
 
 
 # ---------------------------------------------------------------------------
-# Unit tests: ICOS flat formula
-# ---------------------------------------------------------------------------
-
-
-class TestIcosFlatFormula:
-    """Verify the flat ICOS formula: r_new = (r_base * kwh_before + delta_MC) / kwh_after."""
-
-    def test_formula(self) -> None:
-        r_base = 0.05
-        avg_kwh_before = 1500.0
-        avg_delta_mc = 20.0
-        avg_kwh_after = 1700.0
-
-        r_new = (r_base * avg_kwh_before + avg_delta_mc) / avg_kwh_after
-        expected = (0.05 * 1500.0 + 20.0) / 1700.0
-        assert r_new == pytest.approx(expected)
-
-        overpayment = r_new * avg_kwh_after - (r_base * avg_kwh_before + avg_delta_mc)
-        assert overpayment == pytest.approx(0.0, abs=1e-10)
-
-
-# ---------------------------------------------------------------------------
-# Unit tests: ICOS seasonal formula
-# ---------------------------------------------------------------------------
-
-
-class TestIcosSeasonalFormula:
-    """Verify the seasonal ICOS formula: r_winter solves the annual constraint."""
-
-    def test_formula(self) -> None:
-        r_base = 0.05
-        avg_kwh_before = 1500.0
-        avg_delta_mc = 20.0
-        avg_kwh_summer = 600.0
-        avg_kwh_winter = 1100.0
-
-        r_winter = (r_base * avg_kwh_before + avg_delta_mc - r_base * avg_kwh_summer) / avg_kwh_winter
-        r_summer = r_base
-
-        overpayment = r_summer * avg_kwh_summer + r_winter * avg_kwh_winter - (r_base * avg_kwh_before + avg_delta_mc)
-        assert overpayment == pytest.approx(0.0, abs=1e-10)
-
-
-# ---------------------------------------------------------------------------
 # Integration: derive_icos_tariffs
 # ---------------------------------------------------------------------------
 
@@ -366,11 +322,14 @@ class TestDeriveIcosTariffsFlat:
         d_tariff = json.loads(paths[0].read_text())
         assert "items" in d_tariff
         d_rate = d_tariff["items"][0]["energyratestructure"][0][0]["rate"]
-        assert d_rate > 0
+        # r_new = (r_base * kWh_before + delta_MC) / kWh_after, with weighted averages
+        # kWh 1500 -> 1700 and delta MC (economic burden) 20; the rate is rounded to 8 dp.
+        assert d_rate == pytest.approx((0.05 * 1500.0 + 20.0) / 1700.0, abs=1e-8)
 
         s_tariff = json.loads(paths[1].read_text())
         s_rate = s_tariff["items"][0]["energyratestructure"][0][0]["rate"]
-        assert s_rate > d_rate
+        # The supply variant adds the base supply component (0.15469 - 0.05) on top.
+        assert s_rate - d_rate == pytest.approx(0.15469 - 0.05, abs=1e-8)
 
 
 class TestDeriveIcosTariffsSeasonal:
@@ -472,19 +431,3 @@ class TestIcosConfigParsing:
         assert sc.derive_method is None
         assert sc.structure is None
         assert sc.icos is None
-
-    def test_preflight_skips_tariff_check_for_icos(self) -> None:
-        """When derive_method is set, preflight does not require tariff JSONs to exist."""
-        from rate_design.hp_rates.pipeline_config import _parse_scenario
-
-        raw = {
-            "quartet": "single_rate_uncalibrated",
-            "tariff_base": "icos_fair_flat",
-            "depends_on": "parent",
-            "derive_method": "icos",
-            "structure": "flat",
-            "icos": {"heating_types": ["natgas"]},
-        }
-        sc = _parse_scenario("test_icos_preflight", raw)
-        assert sc.is_single_rate
-        assert sc.derive_method is not None

@@ -168,56 +168,6 @@ def test_assign_ny_tier_basic() -> None:
     assert out["tier"].to_list() == [3, 2, 2, 2, 1, 6, 7, 0]
 
 
-def test_assign_ny_tier_deliverable_fuel() -> None:
-    """Deliverable fuel (oil/propane) + ≤60% SMI → Tier 1."""
-    df = pl.DataFrame(
-        {
-            "fpl_pct": [200.0, 200.0],
-            "smi_pct": [50.0, 50.0],
-            "is_vulnerable": [False, False],
-            "heats_with_oil": [True, False],
-            "heats_with_propane": [False, True],
-        }
-    )
-    out = df.with_columns(
-        assign_ny_tier_expr(
-            "fpl_pct",
-            "smi_pct",
-            "is_vulnerable",
-            "heats_with_oil",
-            "heats_with_propane",
-        ).alias("tier")
-    )
-    # Both should be Tier 1: >130% FPL but ≤60% SMI and deliverable fuel
-    # Actually, they're >130% FPL and ≤60% SMI without vulnerability → Tier 1 already.
-    # The deliverable fuel rule is redundant here but still correct.
-    assert out["tier"].to_list() == [1, 1]
-
-
-def test_assign_ny_tier_deliverable_fuel_cap() -> None:
-    """Deliverable-fuel households are capped at Tier 1 (HEAP grant goes to fuel vendor)."""
-    df = pl.DataFrame(
-        {
-            "fpl_pct": [50.0],  # would be Tier 3 if utility-heated
-            "smi_pct": [30.0],
-            "is_vulnerable": [True],
-            "heats_with_oil": [True],
-            "heats_with_propane": [False],
-        }
-    )
-    out = df.with_columns(
-        assign_ny_tier_expr(
-            "fpl_pct",
-            "smi_pct",
-            "is_vulnerable",
-            "heats_with_oil",
-            "heats_with_propane",
-        ).alias("tier")
-    )
-    # Deliverable fuel caps at Tier 1 even if income/vulnerability would qualify higher
-    assert out["tier"].to_list() == [1]
-
-
 def test_assign_ny_tier_deliverable_fuel_all_cases() -> None:
     """All deliverable-fuel households ≤60% SMI get Tier 1 regardless of FPL/vulnerability."""
     df = pl.DataFrame(

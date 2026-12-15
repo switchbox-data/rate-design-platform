@@ -13,7 +13,7 @@ from utils.data_prep.marginal_costs.inputs.isone import (
     isone_zone_load,
     parse_history_years,
 )
-from utils.data_prep.marginal_costs.supply_utils import build_cairo_8760_timestamps
+from utils.data_prep.marginal_costs.supply_utils import ISONE_ALL_LOAD_ZONES, build_cairo_8760_timestamps
 
 
 def _write_zone(base: Path, zone: str, year: int, frame: pl.DataFrame) -> None:
@@ -80,3 +80,8 @@ def test_history_keeps_each_year(tmp_path: Path) -> None:
     assert resolved.meta["history_years"] == [2024, 2025]
     assert resolved.meta["allocation_load"] == "utility_zone"
     assert len(resolved.inputs) == 2
+
+
+def test_isone_all_load_zones_are_the_eight_iso_ne_zones() -> None:
+    """A utility whose zones equal this list is allocated on the NE system load."""
+    assert sorted(ISONE_ALL_LOAD_ZONES) == ["CT", "ME", "NEMA", "NH", "RI", "SEMA", "VT", "WCMA"]

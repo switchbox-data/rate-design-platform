@@ -3,8 +3,6 @@
 from pathlib import Path
 
 import geopandas as gpd
-import numpy as np
-import pandas as pd
 import polars as pl
 import pytest
 from shapely.geometry import box
@@ -138,11 +136,10 @@ def test_calculate_prior_distributions_sums_to_one():
 
     elec_prior, gas_prior = calculate_prior_distributions(puma_elec_probs, puma_gas_probs, puma_and_heating_fuel)
 
-    assert abs(sum(elec_prior.values()) - 1.0) < 1e-9
-    assert abs(sum(gas_prior.values()) - 1.0) < 1e-9
-    assert "coned" in elec_prior and "nimo" in elec_prior
+    # Electric: 2 buildings per PUMA
+    assert elec_prior == pytest.approx({"coned": 0.5, "nimo": 0.5})
     # Gas: 3 buildings with has_natgas_connection; 2 in 00100 (coned), 1 in 00200 (none)
-    assert "coned" in gas_prior and "none" in gas_prior
+    assert gas_prior == pytest.approx({"coned": 2 / 3, "none": 1 / 3})
 
 
 def test_calculate_prior_distributions_gas_only_has_natgas_connection():
@@ -305,7 +302,7 @@ def test_sample_utility_per_building_exact_assignments():
 
 
 def test_sample_utility_per_building_deterministic_with_varying_probs():
-    """With varying probabilities (sum to 1) and seed 42, in-test assignment matches sample_utility_per_building."""
+    """With varying probabilities (sum to 1), the seeded assignment is stable."""
     # More complex setup: 6 buildings across 3 PUMAs with 5 different utilities
     bldgs = pl.LazyFrame(
         {
@@ -335,30 +332,11 @@ def test_sample_utility_per_building_deterministic_with_varying_probs():
         }
     )
 
-    # Perform assignment directly in test with seed 42 (same logic as sample_utility_per_building)
-    bldgs_joined_df = bldgs.join(puma_probs, left_on="puma", right_on="puma_id", how="left").collect()
-    bldgs_pd = bldgs_joined_df.to_pandas().sort_values("bldg_id").reset_index(drop=True)
-    puma_probs_df = puma_probs.collect()
-    utility_cols = sorted([c for c in puma_probs_df.columns if c != "puma_id"])
-
-    np.random.seed(42)
-
-    def sample_utility(row: pd.Series) -> str | None:
-        probs = pd.to_numeric(row[utility_cols].values, errors="coerce").astype(float)
-        if np.all(np.isnan(probs)) or np.sum(probs) == 0:
-            return None
-        probs = np.nan_to_num(probs, nan=0.0)
-        probs = probs / np.sum(probs)
-        return np.random.choice(utility_cols, size=1, replace=False, p=probs)[0]
-
-    expected_utility = bldgs_pd.apply(sample_utility, axis=1)
-    expected = dict(zip(bldgs_pd["bldg_id"], expected_utility, strict=True))
-
-    # Function uses the same seed 42 internally; result must match
     out = sample_utility_per_building(bldgs, puma_probs, "sb.electric_utility", only_when_fuel=None).collect()
     actual = {row["bldg_id"]: row["sb.electric_utility"] for row in out.iter_rows(named=True)}
 
-    assert actual == expected, f"Expected {expected}, got {actual}"
+    # Frozen output of the seeded draw: a change here re-assigns utilities in every _sb release.
+    assert actual == {1: "nimo", 2: "rge", 3: "nyseg", 4: "or", 5: "nyseg", 6: "or"}
 
 
 # ---------------------------------------------------------------------------
