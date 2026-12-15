@@ -4,7 +4,6 @@ from __future__ import annotations
 
 from datetime import datetime
 from pathlib import Path
-from typing import cast
 
 import polars as pl
 import pytest
@@ -156,10 +155,12 @@ class TestLocalityProfiles:
         zone_loads = _make_zone_loads()
         profiles = build_nested_locality_load_profiles(zone_loads, ["NYCA", "LHV", "NYC", "LI"])
         assert set(profiles) == {"NYCA", "LHV", "NYC", "LI"}
-        assert profiles["NYCA"].height == 8760
-        nyca_avg = cast(float, profiles["NYCA"]["load_mw"].mean())
-        nyc_avg = cast(float, profiles["NYC"]["load_mw"].mean())
-        assert nyca_avg > nyc_avg
+        # Each zone is base x its scale, so a locality is base x the sum of its zones' scales:
+        # NYCA = all 11 zones, LHV = HUD_VL + MILLWD + DUNWOD + N.Y.C., NYC and LI one zone each.
+        base = _make_hourly_load_profile()["load_mw"].to_list()
+        expected_scale = {"NYCA": 8.9, "LHV": 2.9, "NYC": 0.65, "LI": 0.6}
+        for locality, scale in expected_scale.items():
+            assert profiles[locality]["load_mw"].to_list() == pytest.approx([b * scale for b in base]), locality
 
 
 class TestUtilityAllocationBehavior:
@@ -235,32 +236,6 @@ class TestPrepareOutput:
 
         assert output.height == 8760
         assert output.filter(pl.col("bulk_tx_cost_enduse").is_null()).height == 0
-
-
-class TestTimestampRemap:
-    def test_bulk_tx_remap_preserves_allocation(self) -> None:
-        """Remapping 2018->2025 timestamps preserves ordinal positions and totals."""
-        load_df = _make_hourly_load_profile(year=2018)
-        allocated = _allocate(load_df, 30.0)
-
-        remapped = allocated.with_columns(pl.col("timestamp").dt.offset_by(f"{2025 - 2018}y"))
-
-        years = remapped["timestamp"].dt.year().unique().to_list()
-        assert years == [2025]
-
-        nonzero_orig = allocated.filter(pl.col("bulk_tx_cost_enduse") > 0)
-        nonzero_remap = remapped.filter(pl.col("bulk_tx_cost_enduse") > 0)
-        assert nonzero_remap.height == nonzero_orig.height
-
-        assert float(remapped["bulk_tx_cost_enduse"].sum()) == pytest.approx(
-            float(allocated["bulk_tx_cost_enduse"].sum())
-        )
-
-        def ordinals(df: pl.DataFrame) -> list[tuple[int, int, int]]:
-            ts = df.filter(pl.col("bulk_tx_cost_enduse") > 0).sort("timestamp")["timestamp"]
-            return [(t.month, t.day, t.hour) for t in ts.to_list()]
-
-        assert ordinals(allocated) == ordinals(remapped)
 
 
 class TestErrors:

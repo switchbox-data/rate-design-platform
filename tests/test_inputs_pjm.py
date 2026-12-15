@@ -14,7 +14,6 @@ from utils.data_prep.marginal_costs.inputs.pjm import (
     NITS_CSV_PATH,
     compute_blended_nits_rate,
     load_hourly_demand_standard,
-    load_nits_rates,
     pjm_hive_load,
     pjm_nits,
 )
@@ -35,16 +34,11 @@ def test_blended_nits_rate_day_weight() -> None:
     assert compute_blended_nits_rate(rates, "BGE", 2024) == pytest.approx((152 * 1 + 214 * 4) / 366)
 
 
-def test_load_nits_rates_reads_the_committed_csv() -> None:
-    rates = load_nits_rates(NITS_CSV_PATH)
-    assert {"year", "zone", "effective_date", "nits_rate_kw_yr"} <= set(rates.columns)
-    assert rates.height > 0
-
-
 def test_pjm_nits_blends_the_utility_zone() -> None:
     ctx = InputContext(utility="bge", year=2025, load_year=2025, storage_options={})
     resolved = pjm_nits({"path": str(NITS_CSV_PATH), "year": 2025}, ctx, "annual_cost_kw_year")
-    assert resolved.value > 0
+    # (151 days at the Jan rate + 214 at the Jun rate) / 365 from nits_rates.csv
+    assert resolved.value == pytest.approx(57.73789041095891)
     assert resolved.meta["nits_dollar_year"] == 2025
     assert resolved.inputs[0]["role"] == "nits_rates"
 

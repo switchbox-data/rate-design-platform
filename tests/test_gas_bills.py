@@ -263,9 +263,10 @@ class TestComputeGasBills:
         result = compute_gas_bills(lc, tariff_map, rt, fc).collect()
         assert result.height == 26  # 2 buildings * 13 rows
 
-        # Building 1 has real bills
+        # Building 1, 150 kWh/month: winter 100*0.05 + 50*0.10 = $10 x 6 months,
+        # summer 100*0.04 + 50*0.08 = $8 x 6 months, plus $20 x 12 fixed = $348.
         b1_annual = result.filter((pl.col(BLDG_ID) == 1) & (pl.col("month") == ANNUAL_MONTH))
-        assert b1_annual["gas_total_bill"][0] > 0
+        assert b1_annual["gas_total_bill"][0] == pytest.approx(348.0)
 
         # Building 2 has zero bills
         b2 = result.filter(pl.col(BLDG_ID) == 2)

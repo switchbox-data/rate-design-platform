@@ -1,17 +1,16 @@
 """Tests for PJM bulk transmission marginal cost logic (NITS + PCAF engine).
 
 Covers:
-- compute_blended_nits_rate: day-weighting arithmetic, leap/non-leap year,
-  edge cases (equal Jan/Jun rates, missing data)
+- compute_blended_nits_rate: edge cases (equal Jan/Jun rates, missing data);
+  the leap/non-leap day weights are in test_inputs_pjm.py
 - top_n_load_share (PCAF): 1 kW cost recovery, exactly K non-zero hours
   inside the full series, correct peak selection, error on insufficient data
-- Utility → NITS zone mapping and VALID_PJM_UTILITIES completeness
+- Utility → NITS zone mapping
 - load_nits_rates: smoke test against the real committed CSV
 """
 
 from __future__ import annotations
 
-import calendar
 from datetime import datetime
 
 import polars as pl
@@ -20,7 +19,6 @@ import pytest
 from utils.data_prep.marginal_costs.inputs.pjm import (
     DEFAULT_K_PEAK_HOURS,
     UTILITY_TO_NITS_ZONE,
-    VALID_PJM_UTILITIES,
     compute_blended_nits_rate,
     load_nits_rates,
 )
@@ -70,43 +68,12 @@ def _make_load_df(year: int = 2025, base_mw: float = 1000.0) -> pl.DataFrame:
 
 
 class TestComputeBlendedNitsRate:
-    def test_non_leap_year_day_weights(self) -> None:
-        """Non-leap year: 151 Jan days + 214 Jun days = 365."""
-        year = 2025
-        assert not calendar.isleap(year)
-        jan_kw, jun_kw = 40.0, 50.0
-        nits_df = _make_nits_df(year, "BGE", jan_kw, jun_kw)
-
-        result = compute_blended_nits_rate(nits_df, "BGE", year)
-
-        expected = (151 * jan_kw + 214 * jun_kw) / 365
-        assert result == pytest.approx(expected, rel=1e-9)
-
-    def test_leap_year_day_weights(self) -> None:
-        """Leap year: 152 Jan days + 214 Jun days = 366."""
-        year = 2024
-        assert calendar.isleap(year)
-        jan_kw, jun_kw = 40.0, 50.0
-        nits_df = _make_nits_df(year, "BGE", jan_kw, jun_kw)
-
-        result = compute_blended_nits_rate(nits_df, "BGE", year)
-
-        expected = (152 * jan_kw + 214 * jun_kw) / 366
-        assert result == pytest.approx(expected, rel=1e-9)
-
     def test_equal_jan_jun_rates_returns_same_rate(self) -> None:
         """When Jan == Jun, the blended rate equals that rate exactly."""
         rate = 55.0
         nits_df = _make_nits_df(2025, "DPL", rate, rate)
         result = compute_blended_nits_rate(nits_df, "DPL", 2025)
         assert result == pytest.approx(rate, rel=1e-9)
-
-    def test_blended_is_between_jan_and_jun(self) -> None:
-        """Blended rate must lie strictly between the two component rates."""
-        jan_kw, jun_kw = 30.0, 60.0
-        nits_df = _make_nits_df(2025, "PEPCO", jan_kw, jun_kw)
-        result = compute_blended_nits_rate(nits_df, "PEPCO", 2025)
-        assert jan_kw < result < jun_kw
 
     def test_jun_weighted_more_than_jan_in_non_leap(self) -> None:
         """214 Jun days > 151 Jan days, so blended should be closer to Jun."""
@@ -164,14 +131,6 @@ def _allocate_pcaf(load_df: pl.DataFrame, annual_cost_kw_year: float, k_peak_hou
 
 
 class TestAllocatePcaf:
-    def test_1kw_cost_recovery(self) -> None:
-        """Sum of allocated costs must equal the annual rate (1 kW basis)."""
-        load_df = _make_load_df()
-        rate = 57.74
-        result = _allocate_pcaf(load_df, annual_cost_kw_year=rate, k_peak_hours=150)
-        total = float(result["bulk_tx_cost_enduse"].sum())
-        assert total == pytest.approx(rate, rel=1e-6)
-
     def test_full_series_with_exactly_k_nonzero_hours(self) -> None:
         """The method returns every input hour, with cost on exactly K of them."""
         load_df = _make_load_df()
@@ -204,18 +163,16 @@ class TestAllocatePcaf:
         assert allocated_ts == top_k_ts
 
     def test_proportional_to_load(self) -> None:
-        """Higher-load hours receive proportionally larger allocations."""
+        """Each peak hour gets rate x its share of the top-K load."""
         load_df = _make_load_df()
-        result = _allocate_pcaf(load_df, annual_cost_kw_year=50.0, k_peak_hours=150).sort(
-            "bulk_tx_cost_enduse", descending=True
-        )
+        rate, k = 50.0, 150
+        result = _allocate_pcaf(load_df, annual_cost_kw_year=rate, k_peak_hours=k)
 
-        # The highest-cost hour should correspond to the highest-load hour among
-        # the top-K.  Since load is monotonically increasing in our fixture, the
-        # hour with the highest timestamp in the top-K has the largest load.
-        top_k = load_df.sort("load_mw", descending=True).head(150)
-        max_load_ts = top_k.sort("load_mw", descending=True)["timestamp"][0]
-        assert result["timestamp"][0] == max_load_ts
+        top_k = load_df.sort("load_mw", descending=True).head(k)
+        expected = top_k.select("timestamp", (rate * pl.col("load_mw") / pl.col("load_mw").sum()).alias("expected"))
+        got = result.join(expected, on="timestamp", how="inner")
+        assert got.height == k
+        assert got["bulk_tx_cost_enduse"].to_list() == pytest.approx(got["expected"].to_list(), rel=1e-9)
 
     def test_cost_sums_to_rate_with_uniform_load(self) -> None:
         """With uniform load, each of the K hours gets an equal share of rate / K."""
@@ -342,10 +299,6 @@ class TestUtilityZoneMapping:
         assert UTILITY_TO_NITS_ZONE["hagerstown_muni"] == "APS"
         assert UTILITY_TO_NITS_ZONE["easton_muni"] == "DPL"
         assert UTILITY_TO_NITS_ZONE["berlin_muni"] == "DPL"
-
-    def test_valid_pjm_utilities_matches_mapping_keys(self) -> None:
-        """VALID_PJM_UTILITIES must be exactly the keys of UTILITY_TO_NITS_ZONE."""
-        assert frozenset(UTILITY_TO_NITS_ZONE.keys()) == VALID_PJM_UTILITIES
 
     def test_all_zones_are_known_pjm_zones(self) -> None:
         known = {"BGE", "DPL", "PEPCO", "APS"}

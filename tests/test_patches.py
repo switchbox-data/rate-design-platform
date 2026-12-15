@@ -83,10 +83,13 @@ def test_vectorized_aggregation_matches_cairo(sample_filepaths):
     """_vectorized_process_building_demand_by_period returns same agg_load as CAIRO."""
     from pathlib import Path
 
-    from cairo.rates_tool.loads import _return_load, process_building_demand_by_period
+    from cairo.rates_tool.loads import _return_load
     from cairo.rates_tool.tariffs import get_default_tariff_structures
 
+    # conftest applies the patches, so CAIRO's module attributes now point at the
+    # vectorized versions; the unpatched reference is kept in utils.mid.patches.
     from utils.mid.patches import (
+        _orig_process_building_demand_by_period,
         _vectorized_process_building_demand_by_period,
     )
 
@@ -113,7 +116,7 @@ def test_vectorized_aggregation_matches_cairo(sample_filepaths):
     )
 
     # Reference: CAIRO's version
-    ref_agg_load, _ref_agg_solar = process_building_demand_by_period(
+    ref_agg_load, _ref_agg_solar = _orig_process_building_demand_by_period(
         target_year=2025,
         load_col_key="total_fuel_electricity",
         prototype_ids=bldg_ids,
@@ -156,10 +159,9 @@ def test_vectorized_aggregation_matches_cairo(sample_filepaths):
 def test_vectorized_billing_matches_cairo(sample_filepaths):
     """_vectorized_run_system_revenues returns same bills as CAIRO."""
     from cairo.rates_tool import loads as _cairo_loads_orig
-    from cairo.rates_tool.system_revenues import run_system_revenues
     from cairo.rates_tool.tariffs import get_default_tariff_structures
 
-    from utils.mid.patches import _vectorized_run_system_revenues
+    from utils.mid.patches import _orig_run_system_revenues, _vectorized_run_system_revenues
 
     tariff_path = (
         Path(__file__).resolve().parent.parent / "rate_design/hp_rates/ri/config/tariffs/electric/rie_flat.json"
@@ -192,7 +194,7 @@ def test_vectorized_billing_matches_cairo(sample_filepaths):
         solar_pv_compensation=None,
     )
 
-    ref_bills = run_system_revenues(
+    ref_bills = _orig_run_system_revenues(
         aggregated_load=agg_load,
         aggregated_solar=agg_solar,
         solar_compensation_df=None,
@@ -374,14 +376,12 @@ def test_vectorized_gas_billing_matches_correct_bills(sample_filepaths):
 def test_vectorized_billing_with_solar_matches_cairo(sample_filepaths):
     """Vectorized run_system_revenues with net_metering matches CAIRO's per-building loop."""
     from cairo.rates_tool import loads as _cairo_loads_orig
-    from cairo.rates_tool.system_revenues import (
-        _determine_sell_rate,
-        run_system_revenues,
-    )
+    from cairo.rates_tool.system_revenues import _determine_sell_rate
     from cairo.rates_tool.tariffs import get_default_tariff_structures
 
     from utils.mid.patches import (
         _orig_process_building_demand_by_period,
+        _orig_run_system_revenues,
         _vectorized_run_system_revenues,
     )
 
@@ -420,7 +420,7 @@ def test_vectorized_billing_with_solar_matches_cairo(sample_filepaths):
         tariff_dict=tariff_base,
     )
 
-    ref_bills = run_system_revenues(
+    ref_bills = _orig_run_system_revenues(
         aggregated_load=agg_load,
         aggregated_solar=agg_solar,
         solar_compensation_df=sell_rate,
@@ -456,14 +456,12 @@ def test_vectorized_billing_style_none_with_sell_rate(sample_filepaths):
     sell_rate is effectively unused. The patch must not fall back in this case.
     """
     from cairo.rates_tool import loads as _cairo_loads_orig
-    from cairo.rates_tool.system_revenues import (
-        _determine_sell_rate,
-        run_system_revenues,
-    )
+    from cairo.rates_tool.system_revenues import _determine_sell_rate
     from cairo.rates_tool.tariffs import get_default_tariff_structures
 
     from utils.mid.patches import (
         _orig_process_building_demand_by_period,
+        _orig_run_system_revenues,
         _vectorized_run_system_revenues,
     )
 
@@ -502,7 +500,7 @@ def test_vectorized_billing_style_none_with_sell_rate(sample_filepaths):
         tariff_dict=tariff_base,
     )
 
-    ref_bills = run_system_revenues(
+    ref_bills = _orig_run_system_revenues(
         aggregated_load=agg_load,
         aggregated_solar=agg_solar,
         solar_compensation_df=sell_rate,
@@ -527,3 +525,17 @@ def test_vectorized_billing_style_none_with_sell_rate(sample_filepaths):
         check_exact=False,
         rtol=1e-4,
     )
+
+
+def test_monthly_min_charge_matches_cairo_floor_rule():
+    """CAIRO floors monthly bills whenever the tariff has ur_monthly_min_charge, even at 0.0.
+
+    A 0.0 floor matters under net metering, where solar credits can push a month
+    below zero. Runs without ResStock data, unlike the equivalence tests above.
+    """
+    from utils.mid.patches import _monthly_min_charge
+
+    assert _monthly_min_charge({"ur_monthly_min_charge": 0.0}) == 0.0
+    assert _monthly_min_charge({"ur_monthly_min_charge": 12.5}) == 12.5
+    assert _monthly_min_charge({}) is None
+    assert _monthly_min_charge({"ur_monthly_min_charge": -1e39}) is None

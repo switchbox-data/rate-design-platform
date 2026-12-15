@@ -38,8 +38,8 @@ def test_iso_native_layout_loads(tmp_path):
         utility="rie",
         storage_options={},
     )
-    assert df.height > 0
-    assert df["load_mw"].null_count() == 0
+    assert df.height == 48
+    assert df["load_mw"].to_list() == [100.0 + i for i in range(48)]
 
 
 def test_missing_profile_raises(tmp_path):

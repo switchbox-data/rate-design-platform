@@ -93,28 +93,6 @@ class TestParserWithNewYAMLFormat:
         assert all(v > 0 for v in result.subclass_rr.values())
         assert sum(result.subclass_rr.values()) == pytest.approx(result.rr_total)
 
-    def test_subclass_flex_delivery_only(self) -> None:
-        """Subclass with flex tariff keys, delivery-only."""
-        result = _parse_utility_revenue_requirement(
-            "rev_requirement/cenhud_hp_vs_nonhp.yaml",
-            _CONFIG_DIR,
-            raw_path_tariffs_electric={
-                "hp": "tariffs/electric/cenhud_hp_seasonalTOU_flex.json",
-                "non-hp": "tariffs/electric/cenhud_flat.json",
-            },
-            add_supply=False,
-            run_includes_subclasses=True,
-            residual_allocation_delivery="percustomer",
-            residual_allocation_supply="passthrough",
-        )
-        assert result.subclass_rr is not None
-        assert set(result.subclass_rr.keys()) == {
-            "cenhud_hp_seasonalTOU_flex",
-            "cenhud_flat",
-        }
-        assert all(v > 0 for v in result.subclass_rr.values())
-        assert sum(result.subclass_rr.values()) == pytest.approx(result.rr_total)
-
 
 class TestParserWithSyntheticYAML:
     """Test parser edge cases with synthetic YAML files."""

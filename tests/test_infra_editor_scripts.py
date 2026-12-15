@@ -439,10 +439,6 @@ def test_positron_mode_sets_zsh_registers_mcp_and_writes_configs(
     assert "mcp add --scope user positron -- /bin/sh" in registration
     assert "Positron MCP/positron-mcp" in registration
 
-    claude_md = (home / ".claude/CLAUDE.md").read_text()
-    assert "symlinks to" in claude_md  # points at the repo files rather than duplicating them
-    assert "evaluate_code" in claude_md
-
     continue_config = (home / ".continue/config.yaml").read_text()
     assert "model: qwen2.5-coder:3b" in continue_config
     assert f"apiBase: {fake_ollama}" in continue_config
@@ -452,8 +448,6 @@ def test_positron_mode_sets_zsh_registers_mcp_and_writes_configs(
 def test_positron_mode_never_overwrites_user_files(
     home: Path, remotes: Path, fake_bin: Path, fake_ollama: str, tmp_path: Path
 ) -> None:
-    (home / ".claude").mkdir()
-    (home / ".claude/CLAUDE.md").write_text("mine")
     (home / ".continue").mkdir()
     (home / ".continue/config.yaml").write_text("mine")
     machine = home / ".positron-server/data/Machine/settings.json"
@@ -463,33 +457,94 @@ def test_positron_mode_never_overwrites_user_files(
     run_ensure(home, remotes, "positron", positron_env(fake_bin, fake_ollama))
     run_ensure(home, remotes, "positron", positron_env(fake_bin, fake_ollama))
 
-    # CLAUDE.md is the exception: the user's text is kept and the managed block is added once.
-    claude_md = (home / ".claude/CLAUDE.md").read_text()
-    assert claude_md.startswith("mine\n")
-    assert claude_md.count("<!-- switchbox:start") == 1
     assert (home / ".continue/config.yaml").read_text() == "mine"
     assert json.loads(machine.read_text())["terminal.integrated.defaultProfile.linux"] == "bash"
     # Registered once even though the script ran twice.
     assert (tmp_path / "claude.log").read_text().count("mcp add") == 1
 
 
-def test_positron_mode_refreshes_the_managed_claude_md_block(
-    home: Path, remotes: Path, fake_bin: Path, fake_ollama: str
+USER_NAME = subprocess.run(["id", "-un"], capture_output=True, text=True, check=True).stdout.strip()
+ABOUT_NAME = USER_NAME.removesuffix("_switch_box")
+
+
+def _fake_install(label: str, exit_code: int = 0) -> str:
+    """A stand-in for claude-config's install.py that logs how it was run."""
+    return f"""import os, sys
+with open(os.path.join(os.environ["HOME"], "install.log"), "a") as f:
+    f.write("{label} " + " ".join(sys.argv[1:]) + "\\n")
+sys.exit({exit_code})
+"""
+
+
+def _git(*args: str, cwd: Path) -> None:
+    env = {
+        **os.environ,
+        "GIT_AUTHOR_NAME": "t",
+        "GIT_AUTHOR_EMAIL": "t@t",
+        "GIT_COMMITTER_NAME": "t",
+        "GIT_COMMITTER_EMAIL": "t@t",
+    }
+    subprocess.run(["git", *args], cwd=cwd, env=env, check=True, capture_output=True)
+
+
+def _push_config(remotes: Path, tmp_path: Path, files: dict[str, str], message: str) -> None:
+    """Commit FILES to the fake claude-config remote."""
+    work = tmp_path / "claude-config-work"
+    if not work.exists():
+        subprocess.run(["git", "clone", "-q", str(remotes / "claude-config.git"), str(work)], check=True)
+    for rel, text in files.items():
+        (work / rel).parent.mkdir(parents=True, exist_ok=True)
+        (work / rel).write_text(text)
+    _git("add", "-A", cwd=work)
+    _git("commit", "-q", "-m", message, cwd=work)
+    _git("push", "-q", "origin", "HEAD:main", cwd=work)
+
+
+@pytest.fixture
+def config_remote(remotes: Path, tmp_path: Path) -> Path:
+    """remotes plus a claude-config repo whose install.py only logs its arguments."""
+    subprocess.run(["git", "init", "--bare", "-q", "-b", "main", str(remotes / "claude-config.git")], check=True)
+    _push_config(remotes, tmp_path, {"install.py": _fake_install("v1")}, "initial")
+    return remotes
+
+
+def test_claude_config_is_skipped_without_the_repo(home: Path, remotes: Path) -> None:
+    result = run_ensure(home, remotes, "vscode")
+    assert result.returncode == 0, result.stderr
+    assert not (home / "claude-config").exists()
+    assert not (home / ".claude").exists()
+
+
+@pytest.mark.parametrize("editor", ["vscode", "positron"])
+def test_claude_config_install_runs_with_the_short_username(
+    home: Path, config_remote: Path, fake_bin: Path, editor: str
 ) -> None:
-    claude_md = home / ".claude/CLAUDE.md"
-    claude_md.parent.mkdir()
-    claude_md.write_text(
-        "# Mine\n\n<!-- switchbox:start (old) -->\nstale guidance\n<!-- switchbox:end -->\n\n# Also mine\n"
-    )
+    result = run_ensure(home, config_remote, editor, {"PATH": f"{fake_bin}:{os.environ['PATH']}"})
+    assert result.returncode == 0, result.stderr
+    assert (home / "install.log").read_text() == f"v1 --name {ABOUT_NAME}\n"
 
-    run_ensure(home, remotes, "positron", positron_env(fake_bin, fake_ollama))
 
-    text = claude_md.read_text()
-    assert "stale guidance" not in text
-    assert "evaluate_code" in text
-    assert text.startswith("# Mine\n")
-    assert text.rstrip().endswith("# Also mine")
-    assert text.count("<!-- switchbox:start") == 1
+def test_claude_config_is_pulled_before_install_runs(home: Path, config_remote: Path, tmp_path: Path) -> None:
+    run_ensure(home, config_remote, "vscode")
+    _push_config(config_remote, tmp_path, {"install.py": _fake_install("v2")}, "edit")
+    run_ensure(home, config_remote, "vscode")
+    assert (home / "install.log").read_text().splitlines() == [f"v1 --name {ABOUT_NAME}", f"v2 --name {ABOUT_NAME}"]
+
+
+def test_claude_config_install_failure_does_not_block_login(home: Path, config_remote: Path, tmp_path: Path) -> None:
+    _push_config(config_remote, tmp_path, {"install.py": _fake_install("broken", exit_code=1)}, "break")
+    result = run_ensure(home, config_remote, "vscode")
+    assert result.returncode == 0
+    assert "Could not set up Claude Code from ~/claude-config" in result.stdout
+
+
+def test_claude_config_with_local_changes_is_used_as_is(home: Path, config_remote: Path, tmp_path: Path) -> None:
+    run_ensure(home, config_remote, "vscode")
+    (home / "claude-config/install.py").write_text(_fake_install("local"))
+    _push_config(config_remote, tmp_path, {"install.py": _fake_install("v2")}, "edit")
+    result = run_ensure(home, config_remote, "vscode")
+    assert "Could not update ~/claude-config" in result.stdout
+    assert (home / "install.log").read_text().splitlines()[-1] == f"local --name {ABOUT_NAME}"
 
 
 @pytest.fixture

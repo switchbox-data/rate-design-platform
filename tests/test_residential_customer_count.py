@@ -1,6 +1,5 @@
 """Tests for get_residential_customer_count_from_utility_stats."""
 
-import os
 from pathlib import Path
 
 import polars as pl
@@ -67,10 +66,7 @@ def test_get_residential_customer_count_null_residential_raises(tmp_path: Path) 
         get_residential_customer_count_from_utility_stats(path, "rie")
 
 
-@pytest.mark.skipif(
-    not os.environ.get("AWS_REGION"),
-    reason="AWS credentials/region required to read S3",
-)
+@pytest.mark.aws
 def test_coned_residential_customer_count_from_s3() -> None:
     """Read NY EIA-861 stats from S3 and verify ConEd residential customer count."""
     path = utility_stats_s3_path(2024, "NY")

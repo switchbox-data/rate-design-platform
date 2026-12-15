@@ -113,17 +113,6 @@ def test_top_n_load_share_output_column():
     assert result_df.columns == ["timestamp", "mc_total_per_kwh"]
 
 
-def test_validation_1kw_constant_load():
-    """Test that 1 kW constant load sums back to the input $/kW-yr."""
-    df = create_sample_load_profile()
-    annual = 18.0
-
-    result_df = top_n_load_share(df, annual, 100)
-    total_cost = float(result_df["mc_total_per_kwh"].sum())
-
-    assert abs(total_cost - annual) < 0.001, f"Total cost {total_cost} != {annual}"
-
-
 def test_get_marginal_cost_for_utility():
     """Test extraction of marginal cost from table."""
     mc_df = create_sample_mc_table()
@@ -237,34 +226,3 @@ def test_pop_timestamp_remap_preserves_allocation() -> None:
         return [(t.month, t.day, t.hour) for t in ts.to_list()]
 
     assert ordinals(allocated) == ordinals(remapped)
-
-
-if __name__ == "__main__":
-    test_top_n_load_share_weights_sum_to_one()
-    print("✓ test_top_n_load_share_weights_sum_to_one passed")
-
-    test_top_n_load_share_peak_identification()
-    print("✓ test_top_n_load_share_peak_identification passed")
-
-    test_top_n_load_share_is_load_weighted()
-    print("✓ test_top_n_load_share_is_load_weighted passed")
-
-    test_top_n_load_share_output_column()
-    print("✓ test_top_n_load_share_output_column passed")
-
-    test_validation_1kw_constant_load()
-    print("✓ test_validation_1kw_constant_load passed")
-
-    test_get_marginal_cost_for_utility()
-    print("✓ test_get_marginal_cost_for_utility passed")
-
-    test_get_marginal_cost_for_utility_not_found()
-    print("✓ test_get_marginal_cost_for_utility_not_found passed")
-
-    test_leap_year_handling()
-    print("✓ test_leap_year_handling passed")
-
-    test_different_allocation_windows()
-    print("✓ test_different_allocation_windows passed")
-
-    print("\n✓ All tests passed!")

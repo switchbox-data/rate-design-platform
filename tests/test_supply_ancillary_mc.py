@@ -42,47 +42,8 @@ def _make_ancillary_df(year: int = 2025, n_hours: int = 8760) -> pl.DataFrame:
 
 
 # ---------------------------------------------------------------------------
-# load_ancillary_for_year
+# ancillary_wide_to_enduse
 # ---------------------------------------------------------------------------
-
-
-def test_load_ancillary_sums_reg_service_and_capacity() -> None:
-    """ancillary_cost_enduse should equal reg_service + reg_capacity."""
-    raw = _make_ancillary_df(year=2025)
-    # Simulate what load_ancillary_for_year does without hitting S3
-    result = (
-        raw.rename({"interval_start_et": "timestamp"})
-        .with_columns(
-            (pl.col("reg_service_price_usd_per_mwh") + pl.col("reg_capacity_price_usd_per_mwh")).alias(
-                "ancillary_cost_enduse"
-            )
-        )
-        .select("timestamp", "ancillary_cost_enduse")
-    )
-
-    # spot-check first row
-    expected_first = 10.0 + 5.0  # reg_service[0] + reg_capacity[0]
-    assert result["ancillary_cost_enduse"][0] == pytest.approx(expected_first)
-
-    # all values must equal sum of the two source columns
-    expected = raw["reg_service_price_usd_per_mwh"] + raw["reg_capacity_price_usd_per_mwh"]
-    assert result["ancillary_cost_enduse"].to_list() == pytest.approx(expected.to_list())
-
-
-def test_load_ancillary_columns() -> None:
-    """Returned DataFrame must have exactly timestamp and ancillary_cost_enduse."""
-    raw = _make_ancillary_df(year=2025)
-    result = (
-        raw.rename({"interval_start_et": "timestamp"})
-        .with_columns(
-            (pl.col("reg_service_price_usd_per_mwh") + pl.col("reg_capacity_price_usd_per_mwh")).alias(
-                "ancillary_cost_enduse"
-            )
-        )
-        .select("timestamp", "ancillary_cost_enduse")
-    )
-
-    assert result.columns == ["timestamp", "ancillary_cost_enduse"]
 
 
 def test_ancillary_wide_to_enduse_isone_matches_reg_sum_formula() -> None:
@@ -282,24 +243,10 @@ def test_compute_supply_ancillary_mc_passes_iso_to_load_ancillary_for_year(
     assert captured["year"] == 2025
 
 
-def test_compute_ancillary_mc_returns_8760_rows(
-    monkeypatch: pytest.MonkeyPatch,
-) -> None:
-    """compute_supply_ancillary_mc must return exactly 8760 hourly rows."""
-    result = _make_compute_ancillary_mc_with_patch(monkeypatch, year=2025)
-    assert result.height == 8760
-
-
 def test_compute_ancillary_mc_columns(monkeypatch: pytest.MonkeyPatch) -> None:
     """Output must have exactly timestamp and ancillary_cost_enduse columns."""
     result = _make_compute_ancillary_mc_with_patch(monkeypatch, year=2025)
     assert result.columns == ["timestamp", "ancillary_cost_enduse"]
-
-
-def test_compute_ancillary_mc_no_nulls(monkeypatch: pytest.MonkeyPatch) -> None:
-    """Output must have no null values."""
-    result = _make_compute_ancillary_mc_with_patch(monkeypatch, year=2025)
-    assert result.filter(pl.col("ancillary_cost_enduse").is_null()).height == 0
 
 
 def test_compute_ancillary_mc_constant_price(monkeypatch: pytest.MonkeyPatch) -> None:

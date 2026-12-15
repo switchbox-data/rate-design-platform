@@ -601,6 +601,20 @@ def _vectorized_process_building_demand_by_period(
 # ---------------------------------------------------------------------------
 
 
+def _monthly_min_charge(tariff_dict: dict) -> float | None:
+    """The monthly floor CAIRO's ``aggregate_costs`` applies, or None for no floor.
+
+    CAIRO floors every monthly bill at ``ur_monthly_min_charge`` whenever the
+    tariff has that key, including a 0.0 minimum (most URDB tariffs carry
+    ``"mincharge": 0.0``). The 0.0 floor matters once net-metering credits
+    can push a month's bill below zero.
+    """
+    min_ch = tariff_dict.get("ur_monthly_min_charge")
+    if min_ch is None or not min_ch > -1e38:
+        return None
+    return float(min_ch)
+
+
 def _vectorized_run_system_revenues(
     aggregated_load: pd.DataFrame,
     aggregated_solar,
@@ -807,7 +821,7 @@ def _vectorized_run_system_revenues(
         tk = tariff_map_dict[bldg_id]
         td = tariff_dicts[tk]
         fixed = td.get("ur_monthly_fixed_charge", 0.0) or 0.0
-        min_ch = td.get("ur_monthly_min_charge", 0.0) or 0.0
+        min_ch = _monthly_min_charge(td)
 
         if bldg_id not in monthly_wide.index:
             # Building had zero load — fill all months with fixed/min
@@ -817,10 +831,7 @@ def _vectorized_run_system_revenues(
         monthly_wide.loc[bldg_id, :] += fixed
 
         # Apply min_charge: bill = max(bill, min_charge) per month
-        # CAIRO checks: any(fixed_df["min_charge"] > -1e38) — 0.0 > -1e38 is True,
-        # but for min_charge=0.0 the max() has no effect on positive bills.
-        # We still apply it for correctness.
-        if min_ch > 0.0:
+        if min_ch is not None:
             monthly_wide.loc[bldg_id, :] = monthly_wide.loc[bldg_id, :].clip(lower=min_ch)
 
     # Reorder to match prototype_ids order (CAIRO preserves insertion order)
@@ -933,14 +944,14 @@ def _vectorized_calculate_gas_bills(
         tk = tariff_map_dict[bldg_id]
         td = tariff_dicts[tk]
         fixed = td.get("ur_monthly_fixed_charge", 0.0) or 0.0
-        min_ch = td.get("ur_monthly_min_charge", 0.0) or 0.0
+        min_ch = _monthly_min_charge(td)
 
         if bldg_id not in monthly_wide.index:
             monthly_wide.loc[bldg_id, :] = 0.0
 
         monthly_wide.loc[bldg_id, :] += fixed
 
-        if min_ch > 0.0:
+        if min_ch is not None:
             monthly_wide.loc[bldg_id, :] = monthly_wide.loc[bldg_id, :].clip(lower=min_ch)
 
     # Reorder to match prototype_ids order

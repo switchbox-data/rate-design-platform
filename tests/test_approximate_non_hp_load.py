@@ -186,9 +186,10 @@ def test_find_nearest_neighbors_heating_only(tmp_path: Path) -> None:
     assert result[1][0][1] <= result[1][1][1]
     assert result[2][0][1] <= result[2][1][1]
     assert result[10][0][1] <= result[10][1][1]
-    assert {result[1][i][0] for i in range(2)} <= {3, 4, 5}
-    assert {result[2][i][0] for i in range(2)} <= {3, 4, 5}
-    assert {result[10][i][0] for i in range(2)} <= {11, 12}
+    # Closest first; the dissimilar bldg 5 is never picked, and neighbors stay within the weather station.
+    assert [n for n, _ in result[1]] == [3, 4]
+    assert [n for n, _ in result[2]] == [4, 3]
+    assert [n for n, _ in result[10]] == [11, 12]
 
 
 def test_find_nearest_neighbors_include_cooling(tmp_path: Path) -> None:
@@ -898,10 +899,10 @@ def test_update_metadata_heats_with_columns() -> None:
     """Non-HP bldg_ids: heats_with_electricity=True, heats_with_natgas/oil/propane=False; others unchanged."""
     input_meta = _make_input_metadata_for_update(
         [1, 2, 3],
-        heats_with_electricity=[False, True, False],
-        heats_with_natgas=[True, False, True],
-        heats_with_oil=[False, False, True],
-        heats_with_propane=[True, False, False],
+        heats_with_electricity=[False, False, False],
+        heats_with_natgas=[True, True, True],
+        heats_with_oil=[False, True, True],
+        heats_with_propane=[True, True, False],
     )
     non_hp = _make_non_hp_bldg_metadata([1, 3])
 
@@ -915,18 +916,18 @@ def test_update_metadata_heats_with_columns() -> None:
         else:
             assert df.filter(pl.col("bldg_id") == 1)[col].to_list() == [False]
             assert df.filter(pl.col("bldg_id") == 3)[col].to_list() == [False]
-    # bldg_id 2 not in non_hp → unchanged
-    assert df.filter(pl.col("bldg_id") == 2)["heats_with_electricity"].to_list() == [True]
-    assert df.filter(pl.col("bldg_id") == 2)["heats_with_natgas"].to_list() == [False]
-    assert df.filter(pl.col("bldg_id") == 2)["heats_with_oil"].to_list() == [False]
-    assert df.filter(pl.col("bldg_id") == 2)["heats_with_propane"].to_list() == [False]
+    # bldg_id 2 not in non_hp → unchanged (starts opposite to the update targets)
+    assert df.filter(pl.col("bldg_id") == 2)["heats_with_electricity"].to_list() == [False]
+    assert df.filter(pl.col("bldg_id") == 2)["heats_with_natgas"].to_list() == [True]
+    assert df.filter(pl.col("bldg_id") == 2)["heats_with_oil"].to_list() == [True]
+    assert df.filter(pl.col("bldg_id") == 2)["heats_with_propane"].to_list() == [True]
 
 
 def test_update_metadata_postprocess_heating_type() -> None:
     """Non-HP bldg_ids get postprocess_group.heating_type='heat_pump'; others unchanged."""
     input_meta = _make_input_metadata_for_update(
         [1, 2, 3],
-        postprocess_heating_type=["furnace", "heat_pump", "other"],
+        postprocess_heating_type=["furnace", "boiler", "other"],
     )
     non_hp = _make_non_hp_bldg_metadata([1, 3])
 
@@ -934,7 +935,7 @@ def test_update_metadata_postprocess_heating_type() -> None:
     df = out.collect()
 
     assert df.filter(pl.col("bldg_id") == 1)[POSTPROCESS_HEATING_TYPE_COLUMN].to_list() == ["heat_pump"]
-    assert df.filter(pl.col("bldg_id") == 2)[POSTPROCESS_HEATING_TYPE_COLUMN].to_list() == ["heat_pump"]
+    assert df.filter(pl.col("bldg_id") == 2)[POSTPROCESS_HEATING_TYPE_COLUMN].to_list() == ["boiler"]
     assert df.filter(pl.col("bldg_id") == 3)[POSTPROCESS_HEATING_TYPE_COLUMN].to_list() == ["heat_pump"]
 
 
@@ -995,7 +996,7 @@ def test_update_metadata_upgrade_partial_conditioning() -> None:
     """Non-HP bldg_ids get upgrade.hvac_cooling_partial_space_conditioning='100% Conditioned'; others unchanged."""
     input_meta = _make_input_metadata_for_update(
         [1, 2, 3],
-        upgrade_partial_conditioning=["50%", "100% Conditioned", "75%"],
+        upgrade_partial_conditioning=["50%", "60%", "75%"],
     )
     non_hp = _make_non_hp_bldg_metadata([1, 3])
 
@@ -1003,7 +1004,7 @@ def test_update_metadata_upgrade_partial_conditioning() -> None:
     df = out.collect()
 
     assert df.filter(pl.col("bldg_id") == 1)[UPGRADE_PARTIAL_CONDITIONING_COLUMN].to_list() == ["100% Conditioned"]
-    assert df.filter(pl.col("bldg_id") == 2)[UPGRADE_PARTIAL_CONDITIONING_COLUMN].to_list() == ["100% Conditioned"]
+    assert df.filter(pl.col("bldg_id") == 2)[UPGRADE_PARTIAL_CONDITIONING_COLUMN].to_list() == ["60%"]
     assert df.filter(pl.col("bldg_id") == 3)[UPGRADE_PARTIAL_CONDITIONING_COLUMN].to_list() == ["100% Conditioned"]
 
 
@@ -1054,15 +1055,15 @@ def test_update_metadata_upgrade_hvac_by_heating_type() -> None:
 
 
 def test_update_metadata_mixed_comprehensive() -> None:
-    """Full mix: some non-HP with/without natgas, one HP building; verify all updated columns."""
+    """Full mix: non-HP with/without natgas, plus one building outside non_hp; verify all updated columns."""
     input_meta = _make_input_metadata_for_update(
         [101, 102, 103],
-        has_hp=[False, False, True],
-        has_natgas_connection=[True, False, False],
-        heats_with_electricity=[False, False, True],
-        heats_with_natgas=[True, True, False],
-        postprocess_heating_type=["furnace", "furnace", "heat_pump"],
-        upgrade_partial_conditioning=["50%", "50%", "100% Conditioned"],
+        has_hp=[False, False, False],
+        has_natgas_connection=[True, False, True],
+        heats_with_electricity=[False, False, False],
+        heats_with_natgas=[True, True, True],
+        postprocess_heating_type=["furnace", "furnace", "furnace"],
+        upgrade_partial_conditioning=["50%", "50%", "50%"],
     )
     non_hp = _make_non_hp_bldg_metadata([101, 102])
     natural_gas_usage = [101]  # only 101 uses natural gas after approximation
@@ -1083,8 +1084,10 @@ def test_update_metadata_mixed_comprehensive() -> None:
     assert df.filter(pl.col("bldg_id") == 102)["heats_with_electricity"].to_list() == [True]
     assert df.filter(pl.col("bldg_id") == 102)["heats_with_natgas"].to_list() == [False]
 
-    # 103: not in non_hp → all unchanged except we didn't touch it
-    assert df.filter(pl.col("bldg_id") == 103)[POSTPROCESS_HAS_HP_COLUMN].to_list() == [True]
-    assert df.filter(pl.col("bldg_id") == 103)[HAS_NATGAS_CONNECTION_COLUMN].to_list() == [False]
-    assert df.filter(pl.col("bldg_id") == 103)["heats_with_electricity"].to_list() == [True]
-    assert df.filter(pl.col("bldg_id") == 103)["heats_with_natgas"].to_list() == [False]
+    # 103: not in non_hp → unchanged (starts opposite to every update target)
+    assert df.filter(pl.col("bldg_id") == 103)[POSTPROCESS_HAS_HP_COLUMN].to_list() == [False]
+    assert df.filter(pl.col("bldg_id") == 103)[HAS_NATGAS_CONNECTION_COLUMN].to_list() == [True]
+    assert df.filter(pl.col("bldg_id") == 103)["heats_with_electricity"].to_list() == [False]
+    assert df.filter(pl.col("bldg_id") == 103)["heats_with_natgas"].to_list() == [True]
+    assert df.filter(pl.col("bldg_id") == 103)[POSTPROCESS_HEATING_TYPE_COLUMN].to_list() == ["furnace"]
+    assert df.filter(pl.col("bldg_id") == 103)[UPGRADE_PARTIAL_CONDITIONING_COLUMN].to_list() == ["50%"]

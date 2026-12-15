@@ -326,12 +326,6 @@ class TestSeasonalFlatMerge:
         assert rates["2025-07"] == pytest.approx(0.09115 - 0.0012)
         assert rates["2025-12"] == pytest.approx(0.09115 - 0.0012)
 
-    def test_seasons_are_not_summed_together(self):
-        out = self._ct_rate1_supply()
-        rates = out["add_to_srr"]["charges"]["supply_commodity_bundled"]["monthly_rates"]
-        both_seasons = 0.1129 - 0.001 + 0.09115 - 0.0012
-        assert rates["2025-01"] != pytest.approx(both_seasons)
-
     def test_single_season_still_sums(self):
         charges = {
             "a": _entry("GSC", "Supply commodity (bundled)", "add_to_srr", 0.1129),

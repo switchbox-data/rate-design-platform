@@ -4,20 +4,23 @@ Covers:
   - _sample_participation (NY): p100, uniform sub-rate, and idempotency of raw tiers
   - _apply_credits with lmi_tier already in master (second-rate column addition)
   - _sample_ri_participation (RI): p100 and uniform sub-rate
-  - apply_ri_lmi_to_master with synthetic master DataFrame (no S3)
+  - apply_ri_lmi_to_master on small local metadata, utility and CPI files (no S3)
 """
 
 from __future__ import annotations
 
-import polars as pl
+from pathlib import Path
 
-from utils.numeric import as_float
+import polars as pl
+import pytest
+
 from utils.post.apply_ny_lmi_to_master_bills import (
     _apply_credits,
     _sample_participation,
 )
 from utils.post.apply_ri_lmi_discounts_to_bills import (
     _sample_ri_participation,
+    apply_ri_lmi_to_master,
 )
 from utils.post.lmi_common import get_ny_eap_credits_df, load_ny_eap_config
 
@@ -281,146 +284,91 @@ def test_sample_ri_participation_lmi_tier_raw_preserved() -> None:
 
 
 # ---------------------------------------------------------------------------
-# RI: apply_ri_lmi_to_master with synthetic data (no S3)
+# RI: apply_ri_lmi_to_master on local inputs (no S3)
 # ---------------------------------------------------------------------------
 
 
-def _fake_apply_ri_lmi_to_master_multi_rate(
-    master: pl.DataFrame,
-    participation_rates: list[float],
-) -> pl.DataFrame:
-    """Drive apply_ri_lmi_to_master logic using pre-built tier_info (bypasses S3).
+def _write_ri_inputs(root: Path) -> Path:
+    """Local ResStock metadata, utility assignment and CPI files for apply_ri_lmi_to_master.
 
-    This mirrors what apply_ri_lmi_to_master does after raw tiers are built,
-    so we can test the column-appending logic without S3 access.
+    One-person households at 50/100/200/400% of the 2024 FPL ($15,060), with CPI
+    flat so incomes are not inflated. Bldg 2 has no gas utility; bldg 5 is in
+    another electric utility and must be ignored.
     """
-    from utils.post.apply_ri_lmi_discounts_to_bills import (
-        BLDG_ID_COL,
-        _sample_ri_participation,
+    meta_dir = root / "metadata" / "state=RI" / "upgrade=00"
+    meta_dir.mkdir(parents=True)
+    pl.DataFrame(
+        {
+            "bldg_id": [1, 2, 3, 4, 5],
+            "in.occupants": ["1"] * 5,
+            "in.representative_income": [7530.0, 15060.0, 30120.0, 60240.0, 1000.0],
+        }
+    ).write_parquet(meta_dir / "metadata-sb.parquet")
+    util_dir = root / "metadata_utility" / "state=RI"
+    util_dir.mkdir(parents=True)
+    pl.DataFrame(
+        {
+            "bldg_id": [1, 2, 3, 4, 5],
+            "sb.electric_utility": ["rie", "rie", "rie", "rie", "other"],
+            "sb.gas_utility": ["rie", None, "rie", "rie", "rie"],
+        }
+    ).write_parquet(util_dir / "utility_assignment.parquet")
+    cpi_path = root / "cpi.parquet"
+    pl.DataFrame({"year": [2019, 2024], "value": [100.0, 100.0]}).write_parquet(cpi_path)
+    return cpi_path
+
+
+def _apply_ri(tmp_path: Path, rates: list[float]) -> pl.DataFrame:
+    cpi_path = _write_ri_inputs(tmp_path)
+    return apply_ri_lmi_to_master(
+        _make_master_bills([1, 2, 3, 4], elec_bill=100.0, gas_bill=50.0),
+        utility="rie",
+        state_upper="RI",
+        upgrade="00",
+        path_resstock_release=str(tmp_path),
+        lmi_fpl_year=2024,
+        lmi_cpi_s3_path=str(cpi_path),
+        participation_rates=rates,
+        participation_mode="uniform",
+        seed=42,
+        opts={},
     )
-    from utils.post.lmi_common import discount_fractions_for_ri
-
-    bldg_ids = master["bldg_id"].unique().to_list()
-    tiers = [1 if i % 2 == 0 else 0 for i in range(len(bldg_ids))]
-    raw = _make_ri_raw_tiers(bldg_ids, tiers)
-    disc_elec, disc_gas = discount_fractions_for_ri()
-
-    for rate in participation_rates:
-        pct_label = round(rate * 100)
-        tier_info = _sample_ri_participation(raw, rate, "uniform", 42)
-        elec_col = f"elec_total_bill_lmi_{pct_label}"
-        gas_col = f"gas_total_bill_lmi_{pct_label}"
-        applied_elec_col = f"applied_discount_elec_{pct_label}"
-        applied_gas_col = f"applied_discount_gas_{pct_label}"
-
-        mult_elec = (
-            pl.when(pl.col("elec_lmi_tier") == 3)
-            .then(pl.lit(1.0 - disc_elec[3]))
-            .when(pl.col("elec_lmi_tier") == 2)
-            .then(pl.lit(1.0 - disc_elec[2]))
-            .when(pl.col("elec_lmi_tier") == 1)
-            .then(pl.lit(1.0 - disc_elec[1]))
-            .otherwise(pl.lit(1.0))
-        )
-        mult_gas = (
-            pl.when(pl.col("gas_lmi_tier") == 2)
-            .then(pl.lit(1.0 - disc_gas[2]))
-            .when(pl.col("gas_lmi_tier") == 1)
-            .then(pl.lit(1.0 - disc_gas[1]))
-            .otherwise(pl.lit(1.0))
-        )
-
-        if "elec_lmi_tier" in master.columns:
-            enriched = master.join(
-                tier_info.select(BLDG_ID_COL, "participates"),
-                on=BLDG_ID_COL,
-                how="left",
-            ).with_columns(pl.col("participates").fill_null(False))
-        else:
-            enriched = (
-                master.join(
-                    tier_info.select(
-                        BLDG_ID_COL,
-                        "lmi_tier_raw",
-                        "gas_lmi_tier_raw",
-                        "is_lmi_elec",
-                        "is_lmi_gas",
-                        "participates",
-                    ).rename(
-                        {
-                            "lmi_tier_raw": "elec_lmi_tier",
-                            "gas_lmi_tier_raw": "gas_lmi_tier",
-                        }
-                    ),
-                    on=BLDG_ID_COL,
-                    how="left",
-                )
-                .with_columns(
-                    pl.col("elec_lmi_tier").fill_null(0).cast(pl.Int32),
-                    pl.col("gas_lmi_tier").fill_null(0).cast(pl.Int32),
-                    pl.col("is_lmi_elec").fill_null(False),
-                    pl.col("is_lmi_gas").fill_null(False),
-                    pl.col("participates").fill_null(False),
-                )
-                .with_columns(
-                    (pl.col("is_lmi_elec") | pl.col("is_lmi_gas")).alias("is_lmi_any"),
-                )
-            )
-
-        master = enriched.with_columns(
-            pl.when(pl.col("participates"))
-            .then((pl.col("elec_total_bill") * mult_elec).clip(lower_bound=0.0))
-            .otherwise(pl.col("elec_total_bill"))
-            .alias(elec_col),
-            pl.when(pl.col("participates"))
-            .then((pl.col("gas_total_bill") * mult_gas).clip(lower_bound=0.0))
-            .otherwise(pl.col("gas_total_bill"))
-            .alias(gas_col),
-            (pl.col("participates") & pl.col("is_lmi_elec")).alias(applied_elec_col),
-            (pl.col("participates") & pl.col("is_lmi_gas")).alias(applied_gas_col),
-        ).drop("participates")
-
-    return master
 
 
-def test_ri_master_bills_two_rates_both_column_sets_present() -> None:
-    """Both p100 and p40 column sets must appear in the output."""
-    master = _make_master_bills([1, 2, 3, 4])
-    result = _fake_apply_ri_lmi_to_master_multi_rate(master, [1.0, 0.4])
+def test_ri_master_bills_full_participation_discounts_by_tier(tmp_path: Path) -> None:
+    """At p100 every eligible building gets its LIDR+ / LIDR tier discount."""
+    jan = _apply_ri(tmp_path, [1.0]).filter(pl.col("month") == "Jan").sort("bldg_id")
+    # Electric LIDR+: 50% FPL -> tier 3 (60%), 100% -> tier 2 (30%), 200% -> tier 1 (10%), 400% -> none.
+    assert jan["elec_lmi_tier"].to_list() == [3, 2, 1, 0]
+    assert jan["elec_total_bill_lmi_100"].to_list() == pytest.approx([40.0, 70.0, 90.0, 100.0])
+    assert jan["applied_discount_elec_100"].to_list() == [True, True, True, False]
+    # Gas LIDR: bldg 1 (<=138% FPL) gets 30%; bldg 2 has no gas service; bldg 3 is above 185%.
+    assert jan["gas_lmi_tier"].to_list() == [2, 0, 0, 0]
+    assert jan["gas_total_bill_lmi_100"].to_list() == pytest.approx([35.0, 50.0, 50.0, 50.0])
+    assert jan["applied_discount_gas_100"].to_list() == [True, False, False, False]
+    assert jan["is_lmi_any"].to_list() == [True, True, True, False]
+
+
+def test_ri_master_bills_two_rates_add_one_column_set_each(tmp_path: Path) -> None:
+    """A second rate adds its own bill and flag columns; the shared tier columns appear once."""
+    result = _apply_ri(tmp_path, [1.0, 0.4])
+    for col in ("elec_lmi_tier", "gas_lmi_tier", "is_lmi_elec", "is_lmi_gas", "is_lmi_any"):
+        assert result.columns.count(col) == 1
     for pct in (100, 40):
-        assert f"elec_total_bill_lmi_{pct}" in result.columns
-        assert f"gas_total_bill_lmi_{pct}" in result.columns
-        assert f"applied_discount_elec_{pct}" in result.columns
-        assert f"applied_discount_gas_{pct}" in result.columns
+        for col in (
+            f"elec_total_bill_lmi_{pct}",
+            f"gas_total_bill_lmi_{pct}",
+            f"applied_discount_elec_{pct}",
+            f"applied_discount_gas_{pct}",
+        ):
+            assert col in result.columns
 
-
-def test_ri_master_bills_shared_cols_added_once() -> None:
-    """elec_lmi_tier, gas_lmi_tier, is_lmi_elec, is_lmi_gas, is_lmi_any must appear exactly once."""
-    master = _make_master_bills([1, 2, 3])
-    result = _fake_apply_ri_lmi_to_master_multi_rate(master, [1.0, 0.4])
-    assert result.columns.count("elec_lmi_tier") == 1
-    assert result.columns.count("gas_lmi_tier") == 1
-    assert result.columns.count("is_lmi_elec") == 1
-    assert result.columns.count("is_lmi_gas") == 1
-    assert result.columns.count("is_lmi_any") == 1
-
-
-def test_ri_master_bills_non_participants_bill_unchanged() -> None:
-    """Non-participants must have lmi bill == original bill."""
-    master = _make_master_bills([1, 2, 3, 4], elec_bill=100.0, gas_bill=50.0)
-    result = _fake_apply_ri_lmi_to_master_multi_rate(master, [1.0])
-    non_part = result.filter(~pl.col("applied_discount_elec_100"))
-    if non_part.height > 0:
-        elec_diff = (non_part["elec_total_bill"] - non_part["elec_total_bill_lmi_100"]).abs().max()
-        gas_diff = (non_part["gas_total_bill"] - non_part["gas_total_bill_lmi_100"]).abs().max()
-        assert as_float(elec_diff) < 1e-6
-        assert as_float(gas_diff) < 1e-6
-
-
-def test_ri_master_bills_no_negative_bills() -> None:
-    """All discounted bills must be >= 0."""
-    master = _make_master_bills([1, 2, 3, 4], elec_bill=100.0, gas_bill=50.0)
-    result = _fake_apply_ri_lmi_to_master_multi_rate(master, [1.0, 0.4])
-    for pct in (100, 40):
-        assert result.filter(pl.col(f"elec_total_bill_lmi_{pct}") < 0).height == 0
-        assert result.filter(pl.col(f"gas_total_bill_lmi_{pct}") < 0).height == 0
+    jan = result.filter(pl.col("month") == "Jan").sort("bldg_id")
+    # round(3 eligible x 0.4) = 1 electric participant.
+    assert jan["applied_discount_elec_40"].sum() == 1
+    elec_mult = {1: 0.4, 2: 0.7, 3: 0.9, 4: 1.0}
+    for row in jan.iter_rows(named=True):
+        expected = 100.0 * elec_mult[row["bldg_id"]] if row["applied_discount_elec_40"] else 100.0
+        assert row["elec_total_bill_lmi_40"] == pytest.approx(expected)
+        expected_gas = 35.0 if row["applied_discount_gas_40"] else 50.0
+        assert row["gas_total_bill_lmi_40"] == pytest.approx(expected_gas)

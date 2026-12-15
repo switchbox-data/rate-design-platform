@@ -11,7 +11,6 @@ See context/methods/marginal_costs/ct_eversource_dist_mc_methodology.md.
 
 from __future__ import annotations
 
-import argparse
 from datetime import datetime
 from pathlib import Path
 
@@ -62,9 +61,6 @@ _SECONDARY_LOSS_FACTOR = 1.051845136935937
 
 
 class TestCtMarginalCostTable:
-    def test_config_csv_exists(self) -> None:
-        assert CT_MC_TABLE_PATH.exists(), f"Expected CT marginal cost config at {CT_MC_TABLE_PATH}"
-
     def test_ct_eversource_value_is_table3_times_secondary_loss_factor(self) -> None:
         """MCOS-2 Table 3 ($20.17/kW-yr) grossed up to secondary service.
 
@@ -150,11 +146,6 @@ def _make_ct_summer_peaking_load(year: int = 2025) -> pl.DataFrame:
 
 
 class TestCtPopAllocationEndToEnd:
-    def test_normalized_load_has_8760_rows(self) -> None:
-        load_df = _make_ct_summer_peaking_load()
-        normalized = normalize_load_to_cairo_8760(load_df, "ct_eversource", 2025)
-        assert normalized.height == 8760
-
     def test_1kw_constant_load_recovers_annual_mc(self) -> None:
         """Sum of allocated hourly cost equals the input $/kW-yr, exactly."""
         load_df = _make_ct_summer_peaking_load()
@@ -177,22 +168,3 @@ class TestCtPopAllocationEndToEnd:
         peak_months = allocated.filter(pl.col("mc_total_per_kwh") > 0)["timestamp"].dt.month().to_list()
         assert all(m in {6, 7, 8, 9} for m in peak_months)
         assert sum(1 for m in peak_months if m in {7, 8}) / len(peak_months) > 0.5
-
-    def test_no_peak_hours_in_winter(self) -> None:
-        load_df = _make_ct_summer_peaking_load()
-        normalized = normalize_load_to_cairo_8760(load_df, "ct_eversource", 2025)
-        allocated = top_n_load_share(normalized, 21.22, 100)
-
-        peak_months = set(allocated.filter(pl.col("mc_total_per_kwh") > 0)["timestamp"].dt.month().to_list())
-        assert peak_months.isdisjoint({11, 12, 1, 2, 3})
-
-
-# ── CLI wiring: --state CT accepted ──────────────────────────────────────────
-
-
-class TestCtCliChoice:
-    def test_state_argument_accepts_ct(self) -> None:
-        parser = argparse.ArgumentParser()
-        parser.add_argument("--state", choices=["NY", "RI", "MD", "CT"], required=True)
-        args = parser.parse_args(["--state", "CT"])
-        assert args.state == "CT"
