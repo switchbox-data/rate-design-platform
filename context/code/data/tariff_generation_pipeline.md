@@ -97,8 +97,11 @@ and its before-tax `rate`, weighted by days), `reason` and `sources`. The fetch
 applies them after removing embedded tax, records them under `rate_corrections`
 in the output, skips months outside the window, and stops if Arcadia no longer
 returns `arcadia_rate`. Only flat charges can be corrected. The
-`fetch-monthly-rates` recipe passes the file when it exists. The one in use is
-PSE&G's (see `context/decisions/2026_nj_hp_rates/tariffs/pseg_residential_charges.md`).
+`fetch-monthly-rates` recipe passes the file when it exists. When to write one,
+what evidence it needs and how to check it are in
+[rate_corrections.md](../../methods/data_prep/tariffs/rate_corrections.md). The
+one in use is PSE&G's (see
+`context/decisions/2026_nj_hp_rates/tariffs/pseg_residential_charges.md`).
 
 ### Output: monthly_rates YAML
 
