@@ -83,3 +83,7 @@ def test_bulk_tx_expected_nonzero_is_state_aware_for_ri() -> None:
 
     assert not any("expected 100 nonzero hours" in issue for issue in ri_result["issues"])
     assert any("expected 80 nonzero hours" in issue for issue in ny_result["issues"])
+
+    df_80 = df.with_columns(pl.Series("mc_kwh", ([1.0] * 80) + ([0.0] * (8760 - 80))))
+    ri_80 = check_mc(df_80, mc_key="bulk_tx", utility="rie", year=year, state="ri")
+    assert any("expected 100 nonzero hours" in issue for issue in ri_80["issues"])

@@ -221,16 +221,6 @@ class TestProcessUtility:
 
         return mr_path, rr_path, str(eia_path), output_dir
 
-    def test_generates_flat_and_flat_supply(self, tmp_path: Path) -> None:
-        mr_path, rr_path, eia_path, output_dir = self._setup_fixtures(tmp_path)
-
-        _process_utility("testutil", mr_path, rr_path, eia_path, output_dir)
-
-        flat = output_dir / "testutil_flat.json"
-        flat_supply = output_dir / "testutil_flat_supply.json"
-        assert flat.exists()
-        assert flat_supply.exists()
-
     def test_flat_tariff_structure(self, tmp_path: Path) -> None:
         mr_path, rr_path, eia_path, output_dir = self._setup_fixtures(tmp_path)
         _process_utility("testutil", mr_path, rr_path, eia_path, output_dir)

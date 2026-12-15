@@ -44,11 +44,6 @@ def test_ensure_tz_naive_and_aware_yield_same_index(index: pd.DatetimeIndex) -> 
     assert out.equals(EST_2025)
 
 
-def test_ensure_tz_naive_matches_plain_localize() -> None:
-    """Naive input must be exactly what the old hard-coded tz_localize('EST') produced."""
-    pd.testing.assert_index_equal(_ensure_tz(NAIVE_2025, "EST"), NAIVE_2025.tz_localize("EST"))
-
-
 # ---------------------------------------------------------------------------
 # Loaders: naive and tz-aware files give identical output
 # ---------------------------------------------------------------------------

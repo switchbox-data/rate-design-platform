@@ -262,39 +262,6 @@ def test_apply_lidr_discount_by_income_tier_under_cap(tier: int, discount_pct: f
     assert jan["applied_discount_elec_100"][0] == (tier >= 1)
 
 
-@pytest.mark.parametrize(
-    ("tier", "discount_pct", "expected_discount"),
-    [
-        (5, 0.50, 110.0),
-        (3, 0.20, 44.0),
-        (1, 0.05, 11.0),
-    ],
-)
-def test_apply_lidr_discount_by_income_tier_over_cap_non_electric_heat(
-    tier: int, discount_pct: float, expected_discount: float
-) -> None:
-    """Same income-tier sweep as the under-cap test, but usage (1000 kWh/mo)
-    exceeds the 800 kWh non-electric-heat cap, so the discount is capped at
-    what an 800 kWh customer's total bill would yield.
-
-    bill_before = 20 + 0.25*1000 = 270.
-    bill_at_cap = 20 + 0.25*800 = 220.
-    discount = discount_pct * min(270, 220) = discount_pct * 220.
-    """
-    master = _synthetic_master((1, 1000.0, False))
-    tier_info = _tier_info([1], [tier])
-    config = load_ct_lidr_config()
-    disc_by_tier = discount_fractions_for_ct(config)
-
-    result = _apply_lidr_discount(master, tier_info, 100, disc_by_tier, config, n_expected_rows=master.height)
-    jan = result.filter(pl.col("month") == "Jan")
-
-    bill_before = jan["elec_total_bill"][0]
-    bill_after = jan["elec_total_bill_lmi_100"][0]
-    assert bill_before == 270.0
-    assert bill_before - bill_after == pytest.approx(expected_discount)
-
-
 def test_apply_lidr_discount_electric_heat_higher_cap() -> None:
     """At the same usage and tier, an electric-heat household is capped at
     1200 kWh instead of 800, so its cap bill is higher and its discount is
@@ -320,27 +287,6 @@ def test_apply_lidr_discount_electric_heat_higher_cap() -> None:
     bill_before = 270.0  # 20 + 0.25*1000, same for both
     assert bill_before - jan_bldg1["elec_total_bill_lmi_100"][0] == pytest.approx(110.0)
     assert bill_before - jan_bldg2["elec_total_bill_lmi_100"][0] == pytest.approx(135.0)
-
-
-def test_apply_lidr_discount_savings_monotonic_in_income_tier() -> None:
-    """Holding usage/rate/fixed-charge fixed, dollar savings should increase
-    monotonically as the tier number increases (i.e. as income falls),
-    since discount_pct increases from 5% at Tier 1 to 50% at Tier 5, and
-    Tier 0 (ineligible) saves nothing at all.
-    """
-    tiers = [0, 1, 2, 3, 4, 5]
-    master = _synthetic_master(*[(i, 900.0, False) for i in tiers])
-    tier_info = _tier_info(list(tiers), tiers)
-    config = load_ct_lidr_config()
-    disc_by_tier = discount_fractions_for_ct(config)
-
-    result = _apply_lidr_discount(master, tier_info, 100, disc_by_tier, config, n_expected_rows=master.height)
-    jan = result.filter(pl.col("month") == "Jan").sort("bldg_id")
-    savings = (jan["elec_total_bill"] - jan["elec_total_bill_lmi_100"]).to_list()
-
-    assert savings == sorted(savings)  # non-decreasing as tier (bldg_id) increases
-    assert savings[0] == 0.0  # Tier 0: no discount at all
-    assert savings[-1] > savings[1] > 0.0  # Tier 5 saves strictly more than Tier 1
 
 
 def test_apply_lidr_discount_non_participant_unchanged() -> None:

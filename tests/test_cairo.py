@@ -14,56 +14,52 @@ from utils.cairo import (
     process_residential_hourly_demand_response_shift,
 )
 
-# Example CSV with same structure as Cambium (5 metadata rows, then header + 8760 data rows)
-EXAMPLE_CSV = (
-    Path(__file__).resolve().parent.parent
-    / "rate_design"
-    / "hp_rates"
-    / "ny"
-    / "data"
-    / "marginal_costs"
-    / "example_marginal_costs.csv"
-)
+
+def _write_cambium_csv(path: Path, year: int = 2025) -> pd.DataFrame:
+    """Write a synthetic Cambium CSV: 5 metadata rows, then a header and 8760 hourly rows in $/MWh."""
+    data = pd.DataFrame(
+        {
+            "timestamp": pd.date_range(f"{year}-01-01", periods=8760, freq="h"),
+            "energy_cost_enduse": np.arange(8760, dtype=float) % 97 + 10.0,
+            "capacity_cost_enduse": np.where(np.arange(8760) % 24 == 18, 500.0, 0.0),
+            "other_col": 1.0,
+        }
+    )
+    with path.open("w") as f:
+        for i in range(5):
+            f.write(f"metadata_{i},value\n")
+        data.to_csv(f, index=False)
+    return data
 
 
-def test_load_cambium_marginal_costs_csv_output_contract() -> None:
-    """Load example CSV and assert output shape, index, tz, and column names."""
-    if not EXAMPLE_CSV.exists():
-        pytest.skip(f"Example CSV not found: {EXAMPLE_CSV}")
+def test_load_cambium_marginal_costs_csv_output_contract(tmp_path: Path) -> None:
+    """A Cambium CSV loads to 8760 EST-indexed rows in $/kWh with the two cost columns."""
+    raw = _write_cambium_csv(tmp_path / "cambium.csv")
 
-    df = _load_cambium_marginal_costs(EXAMPLE_CSV, 2019, tz="EST")
+    df = _load_cambium_marginal_costs(tmp_path / "cambium.csv", 2019, tz="EST")
 
-    assert df.shape == (8760, 2), "Expected 8760 rows and 2 cost columns"
+    assert df.shape == (8760, 2)
     assert df.index.name == "time"
-    tz = getattr(df.index, "tz", None)
-    assert tz is not None
-    assert str(tz) == "EST"
+    assert str(getattr(df.index, "tz", None)) == "EST"
+    assert df.index[0].year == 2019 and df.index[-1].year == 2019
     assert list(df.columns) == [
         "Marginal Energy Costs ($/kWh)",
         "Marginal Capacity Costs ($/kWh)",
     ]
-    assert (df >= 0).all().all(), "Costs should be non-negative after $/MWh → $/kWh"
+    # $/MWh -> $/kWh; the year shift reorders hours but keeps every value.
+    assert df["Marginal Energy Costs ($/kWh)"].sum() == pytest.approx(raw["energy_cost_enduse"].sum() / 1000)
+    assert df["Marginal Capacity Costs ($/kWh)"].sum() == pytest.approx(raw["capacity_cost_enduse"].sum() / 1000)
 
 
-def test_load_cambium_marginal_costs_csv_and_parquet_same_result(
-    tmp_path: Path,
-) -> None:
-    """Same data as CSV vs Parquet yields the same dataframe after loader post-processing."""
-    if not EXAMPLE_CSV.exists():
-        pytest.skip(f"Example CSV not found: {EXAMPLE_CSV}")
-
-    # Build a Parquet with the same logical content as the CSV (timestamp + 2 cost cols)
-    raw = pd.read_csv(
-        EXAMPLE_CSV,
-        skiprows=5,
-        parse_dates=["timestamp"],
+def test_load_cambium_marginal_costs_csv_and_parquet_same_result(tmp_path: Path) -> None:
+    """The same data as CSV and as Parquet loads to the same dataframe."""
+    raw = _write_cambium_csv(tmp_path / "cambium.csv")
+    raw[["timestamp", "energy_cost_enduse", "capacity_cost_enduse"]].to_parquet(
+        tmp_path / "cambium.parquet", index=False
     )
-    parquet_cols = ["timestamp", "energy_cost_enduse", "capacity_cost_enduse"]
-    raw[parquet_cols].to_parquet(tmp_path / "example.parquet", index=False)
 
-    target_year = 2019
-    df_csv = _load_cambium_marginal_costs(EXAMPLE_CSV, target_year, tz="EST")
-    df_parquet = _load_cambium_marginal_costs(tmp_path / "example.parquet", target_year, tz="EST")
+    df_csv = _load_cambium_marginal_costs(tmp_path / "cambium.csv", 2019, tz="EST")
+    df_parquet = _load_cambium_marginal_costs(tmp_path / "cambium.parquet", 2019, tz="EST")
 
     pd.testing.assert_frame_equal(df_csv, df_parquet)
 

@@ -8,7 +8,6 @@ from __future__ import annotations
 import polars as pl
 import pytest
 
-from utils.numeric import as_float
 from utils.post.delivered_fuel_bills import (
     KWH_PER_GAL_HEATING_OIL,
     KWH_PER_GAL_PROPANE,
@@ -129,74 +128,3 @@ class TestComputeFuelBills:
         result = compute_fuel_bills(load_curve_monthly_3bldgs, monthly_prices).collect()
         for col in result.columns:
             assert result[col].null_count() == 0, f"Column {col} has nulls"
-
-
-# ---------------------------------------------------------------------------
-# Electric decomposition identity
-# ---------------------------------------------------------------------------
-
-
-class TestElectricDecomposition:
-    """Test that the decomposition identity holds on synthetic data."""
-
-    def test_identity_elec_total(self) -> None:
-        """elec_total = elec_fixed + elec_delivery + elec_supply."""
-        fixed = 21.28 * 12
-        delivery_bill_level = 800.0
-        supply_bill_level = 1500.0
-
-        elec_fixed_charge = fixed
-        elec_delivery_bill = delivery_bill_level - fixed
-        elec_supply_bill = supply_bill_level - delivery_bill_level
-        elec_total_bill = supply_bill_level
-
-        computed = elec_fixed_charge + elec_delivery_bill + elec_supply_bill
-        assert abs(computed - elec_total_bill) < 1e-6
-
-    def test_identity_energy_total(self) -> None:
-        """energy_total = elec + gas + oil + propane."""
-        elec = 1500.0
-        gas = 600.0
-        oil = 200.0
-        propane = 150.0
-        total = elec + gas + oil + propane
-        assert abs(total - 2450.0) < 1e-6
-
-    def test_identity_on_dataframe(self) -> None:
-        """Run the identity check on a multi-row DataFrame with random-ish values."""
-        import random
-
-        random.seed(42)
-        rows = []
-        for bldg in range(1, 11):
-            fixed = random.uniform(10, 30) * 12
-            delivery = random.uniform(500, 1000)
-            supply_total = delivery + random.uniform(200, 800)
-            gas = random.uniform(0, 800)
-            oil = random.uniform(0, 300)
-            propane = random.uniform(0, 200)
-            rows.append(
-                {
-                    BLDG_ID: bldg,
-                    "elec_fixed_charge": fixed,
-                    "elec_delivery_bill": delivery - fixed,
-                    "elec_supply_bill": supply_total - delivery,
-                    "elec_total_bill": supply_total,
-                    "gas_total_bill": gas,
-                    "oil_total_bill": oil,
-                    "propane_total_bill": propane,
-                    "energy_total_bill": supply_total + gas + oil + propane,
-                }
-            )
-
-        df = pl.DataFrame(rows)
-
-        # Electric identity
-        elec_sum = df["elec_fixed_charge"] + df["elec_delivery_bill"] + df["elec_supply_bill"]
-        diff_elec = (df["elec_total_bill"] - elec_sum).abs()
-        assert as_float(diff_elec.max()) < 1e-6
-
-        # Energy identity
-        energy_sum = df["elec_total_bill"] + df["gas_total_bill"] + df["oil_total_bill"] + df["propane_total_bill"]
-        diff_energy = (df["energy_total_bill"] - energy_sum).abs()
-        assert as_float(diff_energy.max()) < 1e-6

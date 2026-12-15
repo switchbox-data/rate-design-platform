@@ -97,10 +97,8 @@ def test_eia861_yearly_sales_has_investor_owned_data_for_sample_state(
     )
 
 
-def test_utility_code_column_present_and_mapped():
-    """Script output includes utility_code; known EIA IDs map to expected std_names."""
-    from pathlib import Path
-
+def test_ny_csv_schema_utility_codes_and_2024_data():
+    """Single-state CSV for NY: expected columns, EIA IDs mapped to std_names, and 2024 sales."""
     project_root = Path(__file__).resolve().parent.parent
     result = subprocess.run(
         [
@@ -115,9 +113,10 @@ def test_utility_code_column_present_and_mapped():
         cwd=project_root,
     )
     assert result.returncode == 0, f"Script failed: {result.stderr}"
-
     df = pl.read_csv(StringIO(result.stdout))
-    assert "utility_code" in df.columns
+    # Schema: year plus script output columns (no state in CSV)
+    for col in ("year", "utility_id_eia", "utility_code", "total_sales_mwh", "total_sales_revenue"):
+        assert col in df.columns
 
     # Known EIA ID -> std_name mappings (IOU + State e.g. LIPA)
     expected = {
@@ -136,37 +135,11 @@ def test_utility_code_column_present_and_mapped():
             f"EIA ID {eia_id}: expected utility_code {std_name}, got {row['utility_code'][0]}"
         )
 
-
-def test_ny_csv_has_expected_schema_and_2024_data():
-    """Single-state CSV for NY has expected columns and contains 2024 data for known utilities."""
-    project_root = Path(__file__).resolve().parent.parent
-    result = subprocess.run(
-        [
-            "uv",
-            "run",
-            "python",
-            "data/eia/861/fetch_electric_utility_stat_parquets.py",
-            "NY",
-        ],
-        capture_output=True,
-        text=True,
-        cwd=project_root,
-    )
-    assert result.returncode == 0, f"Script failed: {result.stderr}"
-    df = pl.read_csv(StringIO(result.stdout))
-    # Schema: year plus script output columns (no state in CSV)
-    assert "year" in df.columns
-    assert "utility_id_eia" in df.columns
-    assert "utility_code" in df.columns
-    assert "total_sales_mwh" in df.columns
-    assert "total_sales_revenue" in df.columns
-    # 2024 is present (dataset coverage through 2024)
+    # 2024 is present (dataset coverage through 2024), with positive sales for each known utility
     years = df["year"].unique().to_list()
     assert 2024 in years, f"Expected year 2024 in output, got {sorted(years)}"
-    # Known NY utilities have 2024 rows with positive sales
     ny_2024 = df.filter(pl.col("year") == 2024)
-    known_eia_ids = {4226, 13573, 13511, 16183, 3249, 14154, 11171}
-    for eia_id in known_eia_ids:
+    for eia_id in expected:
         row = ny_2024.filter(pl.col("utility_id_eia") == eia_id)
         assert not row.is_empty(), f"EIA ID {eia_id} missing from NY 2024 output"
         assert row["total_sales_mwh"][0] > 0, f"EIA ID {eia_id} has non-positive total_sales_mwh for 2024"

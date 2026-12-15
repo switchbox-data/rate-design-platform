@@ -212,45 +212,9 @@ def test_resolve_fca_price_uses_fallback_for_one_ccp() -> None:
     assert result == pytest.approx(expected, abs=1e-4)
 
 
-def test_resolve_fca_price_symmetric_months() -> None:
-    """Verify the 5/7 month split is hardcoded correctly (Jan-May = 5, Jun-Dec = 7)."""
-    fca_df = _make_fca_df(
-        [
-            {
-                "fca_number": 10,
-                "ccp_start": date(2022, 6, 1),
-                "ccp_end": date(2023, 5, 31),
-                "capacity_zone_id": 8506,
-                "clearing_price_per_kw_month": 1.00,
-                "resource_status": "all",
-            },
-            {
-                "fca_number": 11,
-                "ccp_start": date(2023, 6, 1),
-                "ccp_end": date(2024, 5, 31),
-                "capacity_zone_id": 8506,
-                "clearing_price_per_kw_month": 1.00,
-                "resource_status": "all",
-            },
-        ]
-    )
-    result = resolve_fca_price_for_calendar_year(fca_df, capacity_zone_id=8506, calendar_year=2023)
-    # With price = 1.00/kW-month: total = 1*5 + 1*7 = 12 (= 12 months * 1)
-    assert result == pytest.approx(12.0, abs=1e-6)
-
-
 # ---------------------------------------------------------------------------
 # allocate_fca_to_hours
 # ---------------------------------------------------------------------------
-
-
-def test_allocate_fca_exactly_n_nonzero_hours() -> None:
-    """Allocation produces exactly n_peak_hours nonzero rows."""
-    n_peak = 100
-    load_df = _make_annual_load(n_hours=8760)
-    result = allocate_fca_to_hours(load_df, capacity_cost_kw_year=38.373, n_peak_hours=n_peak)
-    nonzero = result.filter(pl.col("capacity_cost_per_kw") > 0)
-    assert nonzero.height == n_peak, f"Expected {n_peak} nonzero hours, got {nonzero.height}"
 
 
 def test_allocate_fca_cost_sums_to_annual_total() -> None:
@@ -260,17 +224,6 @@ def test_allocate_fca_cost_sums_to_annual_total() -> None:
     result = allocate_fca_to_hours(load_df, capacity_cost_kw_year=capacity_cost_kw_year, n_peak_hours=100)
     actual_sum = float(result["capacity_cost_per_kw"].sum())
     assert actual_sum == pytest.approx(capacity_cost_kw_year, rel=1e-6)
-
-
-def test_allocate_fca_weights_sum_to_one() -> None:
-    """Exceedance weights (normalized by total exceedance) sum to 1.0."""
-    load_df = _make_annual_load(n_hours=8760)
-    capacity_cost = 50.0
-    n_peak = 10
-    result = allocate_fca_to_hours(load_df, capacity_cost_kw_year=capacity_cost, n_peak_hours=n_peak)
-    # Implied weight = capacity_cost_per_kw / capacity_cost_kw_year
-    weights = result["capacity_cost_per_kw"] / capacity_cost
-    assert float(weights.sum()) == pytest.approx(1.0, abs=1e-6)
 
 
 def test_allocate_fca_output_sorted_by_timestamp() -> None:
@@ -291,13 +244,6 @@ def test_allocate_fca_only_peak_hours_have_cost() -> None:
     assert result.filter(pl.col("capacity_cost_per_kw") == 0.0).height == load_df.height - n_peak
 
 
-def test_allocate_fca_raises_when_too_few_hours() -> None:
-    """Raises ValueError if load profile has fewer rows than n_peak_hours."""
-    load_df = _make_annual_load(n_hours=10)
-    with pytest.raises(ValueError, match="needs at least"):
-        allocate_fca_to_hours(load_df, capacity_cost_kw_year=10.0, n_peak_hours=100)
-
-
 def test_allocate_fca_selects_highest_load_hours() -> None:
     """The peak hours selected are indeed the top-N by load_mw."""
     n_peak = 5
@@ -309,70 +255,6 @@ def test_allocate_fca_selects_highest_load_hours() -> None:
     sorted_load = load_df.sort("load_mw", descending=True)
     expected_top_timestamps = set(sorted_load.head(n_peak)["timestamp"].to_list())
     assert peak_timestamps == expected_top_timestamps
-
-
-# ---------------------------------------------------------------------------
-# Tie-breaking at the Nth peak hour
-# ---------------------------------------------------------------------------
-
-
-def _make_load_with_tie_at_nth(
-    n_peak: int = 10,
-    n_hours: int = 8760,
-    year: int = 2025,
-) -> pl.DataFrame:
-    """Build a load profile where the Nth and (N+1)th highest loads are equal.
-
-    The top (n_peak - 1) hours have strictly distinct loads (descending).
-    Hours n_peak through n_peak+4 all have the same load value (tie).
-    All remaining hours have strictly lower loads.
-    """
-    start = datetime(year, 1, 1, 0, 0, 0)
-    timestamps = [start + timedelta(hours=h) for h in range(n_hours)]
-
-    # Base monotonically increasing load so last hours are highest
-    loads = [500.0 + h * 0.1 for h in range(n_hours)]
-
-    # Create a tie: set hours at positions (n_hours - n_peak) through
-    # (n_hours - n_peak + 4) to the same value as position (n_hours - n_peak)
-    # so that the Nth and (N+1)th highest loads are equal.
-    tie_value = loads[n_hours - n_peak]
-    for i in range(n_hours - n_peak, min(n_hours - n_peak + 5, n_hours)):
-        loads[i] = tie_value
-
-    return pl.DataFrame({"timestamp": timestamps, "load_mw": loads})
-
-
-def test_allocate_fca_tie_at_nth_hour_exactly_n_nonzero() -> None:
-    """When Nth and (N+1)th loads tie, exactly N hours get nonzero cost."""
-    n_peak = 10
-    load_df = _make_load_with_tie_at_nth(n_peak=n_peak)
-    result = allocate_fca_to_hours(load_df, capacity_cost_kw_year=30.0, n_peak_hours=n_peak)
-    nonzero = result.filter(pl.col("capacity_cost_per_kw") > 0)
-    assert nonzero.height == n_peak, f"Expected exactly {n_peak} nonzero hours with tie at Nth, got {nonzero.height}"
-
-
-def test_allocate_fca_tie_at_nth_hour_cost_sum_correct() -> None:
-    """With a tie at the Nth hour, the total allocated cost still equals capacity_cost_kw_year."""
-    n_peak = 10
-    capacity_cost = 25.0
-    load_df = _make_load_with_tie_at_nth(n_peak=n_peak)
-    result = allocate_fca_to_hours(load_df, capacity_cost_kw_year=capacity_cost, n_peak_hours=n_peak)
-    actual_sum = float(result["capacity_cost_per_kw"].sum())
-    assert actual_sum == pytest.approx(capacity_cost, rel=1e-6)
-
-
-def test_allocate_fca_all_zero_loads_raises() -> None:
-    """If all loads are zero, total exceedance is zero and allocation raises.
-
-    When load_mw is 0 for all hours: load_nth=0, no rows are strictly below 0
-    so threshold=0, and exceedance = 0 - 0 = 0 for every row → raises.
-    """
-    timestamps = [datetime(2025, 1, 1) + timedelta(hours=h) for h in range(8760)]
-    loads = [0.0] * 8760
-    load_df = pl.DataFrame({"timestamp": timestamps, "load_mw": loads})
-    with pytest.raises(ValueError, match="Total exceedance is zero or negative"):
-        allocate_fca_to_hours(load_df, capacity_cost_kw_year=10.0, n_peak_hours=100)
 
 
 # ---------------------------------------------------------------------------

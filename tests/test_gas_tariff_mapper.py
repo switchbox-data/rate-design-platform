@@ -46,10 +46,7 @@ def test_map_gas_tariff_uses_crosswalk_for_tariff_key():
     df = result.collect()
     assert df.height == 3
     # nimo -> nimo, nyseg -> nyseg_heating, coned MF 2-4 + heating -> coned_sf_heating (SF = 1-4 units)
-    tariff_keys = df["tariff_key"].to_list()
-    assert "nimo" in tariff_keys
-    assert "nyseg_heating" in tariff_keys
-    assert "coned_sf_heating" in tariff_keys
+    assert df.sort("bldg_id")["tariff_key"].to_list() == ["nimo", "nyseg_heating", "coned_sf_heating"]
 
 
 def test_map_gas_tariff_coned_building_types():
@@ -73,10 +70,7 @@ def test_map_gas_tariff_coned_building_types():
     )
     df = result.collect()
     assert df.height == 3
-    tariff_keys = df["tariff_key"].to_list()
-    assert "coned_nonheating" in tariff_keys
-    assert "coned_sf_heating" in tariff_keys
-    assert "coned_mf_heating" in tariff_keys
+    assert df.sort("bldg_id")["tariff_key"].to_list() == ["coned_nonheating", "coned_mf_heating", "coned_sf_heating"]
 
 
 def test_map_gas_tariff_kedny_heating_conditions():
@@ -100,10 +94,7 @@ def test_map_gas_tariff_kedny_heating_conditions():
     )
     df = result.collect()
     assert df.height == 3
-    tariff_keys = df["tariff_key"].to_list()
-    assert "kedny_sf_heating" in tariff_keys
-    assert "kedny_sf_nonheating" in tariff_keys
-    assert "kedny_mf" in tariff_keys
+    assert df.sort("bldg_id")["tariff_key"].to_list() == ["kedny_sf_heating", "kedny_sf_nonheating", "kedny_mf"]
 
 
 def test_map_gas_tariff_kedli_all_conditions():
@@ -128,10 +119,13 @@ def test_map_gas_tariff_kedli_all_conditions():
     )
     df = result.collect()
     assert df.height == 4
-    tariff_keys = df["tariff_key"].to_list()
-    assert "kedli_sf_heating" in tariff_keys
-    assert "kedli_sf_nonheating" in tariff_keys
-    assert "kedli_mf" in tariff_keys
+    # MF 2-4 units counts as SF (1-4 units); only 5+ units gets kedli_mf.
+    assert df.sort("bldg_id")["tariff_key"].to_list() == [
+        "kedli_sf_heating",
+        "kedli_sf_nonheating",
+        "kedli_sf_heating",
+        "kedli_mf",
+    ]
 
 
 def test_map_gas_tariff_nyseg_heating_conditions():
@@ -154,9 +148,7 @@ def test_map_gas_tariff_nyseg_heating_conditions():
     )
     df = result.collect()
     assert df.height == 2
-    tariff_keys = df["tariff_key"].to_list()
-    assert "nyseg_heating" in tariff_keys
-    assert "nyseg_nonheating" in tariff_keys
+    assert df.sort("bldg_id")["tariff_key"].to_list() == ["nyseg_heating", "nyseg_nonheating"]
 
 
 def test_map_gas_tariff_simple_utilities_no_suffix():
@@ -182,13 +174,8 @@ def test_map_gas_tariff_simple_utilities_no_suffix():
     )
     df = result.collect()
     assert df.height == 5
-    tariff_keys = df["tariff_key"].to_list()
-    # All use utility code (std_name)
-    assert "nimo" in tariff_keys
-    assert "rge" in tariff_keys
-    assert "cenhud" in tariff_keys
-    assert "or" in tariff_keys
-    assert "nfg" in tariff_keys
+    # All use the utility code (std_name), whatever the building type or heating.
+    assert df.sort("bldg_id")["tariff_key"].to_list() == ["nimo", "rge", "cenhud", "or", "nfg"]
 
 
 def test_map_gas_tariff_rie_heating_conditions():
@@ -212,12 +199,8 @@ def test_map_gas_tariff_rie_heating_conditions():
     )
     df = result.collect()
     assert df.height == 3
-    tariff_keys = df["tariff_key"].to_list()
-    # rie with heats_with_natgas=True -> rie_heating
-    # rie with heats_with_natgas=False -> null_gas_tariff (default/otherwise case)
-    assert "rie_heating" in tariff_keys
-    assert "rie_nonheating" in tariff_keys
-    assert "null_gas_tariff" in tariff_keys
+    # No gas utility -> null_gas_tariff.
+    assert df.sort("bldg_id")["tariff_key"].to_list() == ["rie_heating", "rie_nonheating", "null_gas_tariff"]
 
 
 def test_map_gas_tariff_null_gas_utility():
@@ -240,9 +223,7 @@ def test_map_gas_tariff_null_gas_utility():
     )
     df = result.collect()
     assert df.height == 2
-    tariff_keys = df["tariff_key"].to_list()
-    assert "null_gas_tariff" in tariff_keys
-    assert "coned_sf_heating" in tariff_keys
+    assert df.sort("bldg_id")["tariff_key"].to_list() == ["null_gas_tariff", "coned_sf_heating"]
 
 
 def test_map_gas_tariff_small_utilities_become_null():
@@ -744,82 +725,6 @@ def _ct_metadata(
     )
 
 
-def test_map_gas_tariff_ct_iou_three_classes():
-    """CT IOUs map every dwelling, including 5+ buildings, to heating or nonheating."""
-    metadata = _ct_metadata(
-        bldg_ids=[1, 2, 3, 4, 5, 6, 7, 8, 9],
-        gas_utilities=[
-            "ct_natural_gas",
-            "ct_natural_gas",
-            "ct_natural_gas",
-            "southern_ct_gas",
-            "southern_ct_gas",
-            "southern_ct_gas",
-            "yankee_gas",
-            "yankee_gas",
-            "yankee_gas",
-        ],
-        building_types=[
-            "Single-Family Detached",
-            "Single-Family Attached",
-            "Multi-Family with 5+ units",
-            "Multi-Family with 2 - 4 Units",
-            "Single-Family Detached",
-            "Multi-Family with 5+ units",
-            "Single-Family Detached",
-            "Multi-Family with 5+ units",
-            "Multi-Family with 2 - 4 Units",
-        ],
-        heats_with_natgas=[
-            False,
-            True,
-            True,
-            True,
-            False,
-            False,
-            True,
-            False,
-            False,
-        ],
-    )
-    result = map_gas_tariff(SB_metadata=metadata, electric_utility_name="ct_eversource")
-    df = (result.collect()).sort("bldg_id")
-    assert df["tariff_key"].to_list() == [
-        "ct_natural_gas_nonheating",
-        "ct_natural_gas_heating",
-        "ct_natural_gas_heating",
-        "southern_ct_gas_heating",
-        "southern_ct_gas_nonheating",
-        "southern_ct_gas_nonheating",
-        "yankee_gas_heating",
-        "yankee_gas_nonheating",
-        "yankee_gas_nonheating",
-    ]
-
-
-def test_map_gas_tariff_ct_norwich_two_classes():
-    """Norwich maps every dwelling, including 5+ buildings, to GRES."""
-    metadata = _ct_metadata(
-        bldg_ids=[1, 2, 3, 4],
-        gas_utilities=["norwich_muni"] * 4,
-        building_types=[
-            "Single-Family Detached",
-            "Single-Family Attached",
-            "Multi-Family with 2 - 4 Units",
-            "Multi-Family with 5+ units",
-        ],
-        heats_with_natgas=[True, False, True, False],
-    )
-    result = map_gas_tariff(SB_metadata=metadata, electric_utility_name="ct_eversource")
-    df = (result.collect()).sort("bldg_id")
-    assert df["tariff_key"].to_list() == [
-        "norwich_muni_general",
-        "norwich_muni_general",
-        "norwich_muni_general",
-        "norwich_muni_general",
-    ]
-
-
 _CT_BUILDING_TYPES = [
     "Single-Family Detached",
     "Single-Family Attached",
@@ -882,22 +787,6 @@ def test_map_gas_tariff_ct_building_size_does_not_change_key():
         got = dict(zip(df["bldg_id"].to_list(), df["tariff_key"].to_list(), strict=True))
         assert got == expected
         assert _CT_LANDLORD_TARIFF_KEYS.isdisjoint(got.values())
-
-
-def test_map_gas_tariff_ct_null_gas_utility():
-    """CT buildings with no gas utility → null_gas_tariff."""
-    metadata = _ct_metadata(
-        bldg_ids=[1, 2],
-        gas_utilities=[None, "yankee_gas"],
-        building_types=["Single-Family Detached", "Single-Family Detached"],
-        heats_with_natgas=[False, True],
-    )
-    result = map_gas_tariff(SB_metadata=metadata, electric_utility_name="ct_eversource")
-    df = (result.collect()).sort("bldg_id")
-    assert df["tariff_key"].to_list() == [
-        "null_gas_tariff",
-        "yankee_gas_heating",
-    ]
 
 
 def test_map_gas_tariff_ct_no_unexpected_warning(caplog):

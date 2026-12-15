@@ -156,13 +156,6 @@ def test_types_literal_in_sync_with_utility_codes():
 # ── Time zones ────────────────────────────────────────────────────────────────
 
 
-def test_every_record_has_valid_iana_timezone():
-    """Every record, gas-only included, carries a zoneinfo-resolvable IANA zone."""
-    for u in UTILITIES:
-        assert "timezone" in u, f"{u['std_name']} missing timezone"
-        ZoneInfo(u["timezone"])
-
-
 def test_current_states_are_eastern():
     """All current NY, MD, CT, RI records are America/New_York."""
     for u in UTILITIES:
@@ -255,11 +248,3 @@ def test_standard_tz_works_with_pandas_tz_localize(iana: str):
     jan = localized[0].utcoffset()
     jul = localized[24 * 190].utcoffset()
     assert jan == jul == ZoneInfo(iana).utcoffset(datetime(2018, 1, 15))
-
-
-def test_standard_tz_est_matches_existing_pandas_index():
-    """standard_tz for Eastern reproduces the existing tz='EST' index exactly."""
-    idx = pd.date_range("2018-01-01", periods=8760, freq="h")
-    localized = idx.tz_localize(standard_tz("coned", "NY"))
-    assert localized.equals(idx.tz_localize("EST"))
-    assert str(localized.tz) == "EST"

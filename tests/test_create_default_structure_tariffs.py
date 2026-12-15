@@ -339,9 +339,13 @@ class TestBuildFlatTariff:
         assert d_item["fixedchargefirstmeter"] == 6.0
         assert len(d_item["energyratestructure"]) == 2
 
+        # delivery = 0.0458 core + 0.04/0.05 transmission
+        assert [p[0]["rate"] for p in d_item["energyratestructure"]] == pytest.approx([0.0858, 0.0958])
+
         s_item = supply["items"][0]
         assert s_item["label"] == "testutil_default_supply"
-        assert len(s_item["energyratestructure"]) >= 2
+        # supply = delivery + quarterly supply (0.15, 0.08, 0.08, 0.13)
+        assert [p[0]["rate"] for p in s_item["energyratestructure"]] == pytest.approx([0.2358, 0.1658, 0.1758, 0.2258])
 
 
 # ---------------------------------------------------------------------------
@@ -772,17 +776,6 @@ class TestProcessUtility:
             },
         )
 
-    def test_creates_both_files(self, tmp_path: Path) -> None:
-        mr_path = tmp_path / "testutil_monthly_rates_2025.yaml"
-        self._make_flat_yaml(mr_path)
-        output_dir = tmp_path / "output"
-        output_dir.mkdir()
-
-        process_utility("testutil", mr_path, output_dir)
-
-        assert (output_dir / "testutil_default.json").exists()
-        assert (output_dir / "testutil_default_supply.json").exists()
-
     def test_tariff_structure_valid(self, tmp_path: Path) -> None:
         mr_path = tmp_path / "testutil_monthly_rates_2025.yaml"
         self._make_flat_yaml(mr_path)
@@ -797,19 +790,13 @@ class TestProcessUtility:
         assert item["fixedchargefirstmeter"] == 6.0
         assert len(item["energyweekdayschedule"]) == 12
         assert len(item["energyweekdayschedule"][0]) == 24
-        assert len(item["energyratestructure"]) >= 1
+        # Seasonal transmission (0.04, 0.05) on top of 0.05 core delivery
+        assert [p[0]["rate"] for p in item["energyratestructure"]] == pytest.approx([0.09, 0.10])
 
-    def test_preserves_seasonal_variation(self, tmp_path: Path) -> None:
-        mr_path = tmp_path / "testutil_monthly_rates_2025.yaml"
-        self._make_flat_yaml(mr_path)
-        output_dir = tmp_path / "output"
-        output_dir.mkdir()
-
-        process_utility("testutil", mr_path, output_dir)
-
-        tariff = json.loads((output_dir / "testutil_default.json").read_text())
-        rates = [p[0]["rate"] for p in tariff["items"][0]["energyratestructure"]]
-        assert len(set(rates)) > 1
+        supply = json.loads((output_dir / "testutil_default_supply.json").read_text())
+        assert [p[0]["rate"] for p in supply["items"][0]["energyratestructure"]] == pytest.approx(
+            [0.24, 0.17, 0.18, 0.23]
+        )
 
     def test_fixed_charge_includes_add_to_drr_riders(self, tmp_path: Path) -> None:
         mr_path = tmp_path / "rie_monthly_rates_2025.yaml"

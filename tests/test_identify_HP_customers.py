@@ -54,7 +54,7 @@ def test_identify_HP_customers():
                 "Non-Ducted Heat Pump",  # HP
                 None,  # Null - should fallback to IN column
                 "Non-Ducted Heat Pump",  # HP
-                "Non-Ducted Heat Pump",  # HP
+                None,  # Null, and the IN columns are not HP either -> not HP
             ]
             test_metadata[UPGRADE_HVAC_HEATING_COLUMN] = [
                 "ASHP, SEER 16, 9.2 HSPF",  # HP
@@ -66,7 +66,7 @@ def test_identify_HP_customers():
                 "MSHP, SEER 16, 9.2 HSPF, Max Load",  # HP
                 None,  # Null - should fallback to IN column
                 "MSHP, SEER 16, 9.2 HSPF, Max Load",  # HP
-                "MSHP, SEER 16, 9.2 HSPF, Max Load",  # HP
+                None,  # Null, and the IN columns are not HP either -> not HP
             ]
 
         test_input_metadata = pl.DataFrame(test_metadata).lazy()
@@ -97,5 +97,5 @@ def test_identify_HP_customers():
                 True,
                 True,
                 True,
-                True,
+                False,
             ]

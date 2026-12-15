@@ -46,11 +46,8 @@ def test_resolve_utility_shortcode_ny(shortcode: str, expected_match: str) -> No
 
 
 def test_resolve_utility_shortcode_ri() -> None:
-    """RI rie shortcode resolves when RI Energy (or Narragansett) is in the dropdown."""
-    assert _resolve_utility("RI", FAKE_UTILITIES_RI, "rie") in (
-        "Rhode Island Energy (formally National Grid)",
-        "The Narragansett Electric Company",
-    )
+    """RI rie shortcode resolves to RI Energy, ahead of the Narragansett alias, when both are listed."""
+    assert _resolve_utility("RI", FAKE_UTILITIES_RI, "rie") == "Rhode Island Energy (formally National Grid)"
 
 
 def test_resolve_utility_exact_name_passthrough() -> None:

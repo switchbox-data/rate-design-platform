@@ -617,3 +617,32 @@ class TestFuseMountCheck:
         errors = validate_preflight_inputs(config)
         mount_errors = [e for e in errors if "mounted" in e]
         assert len(mount_errors) == 0
+
+
+class TestPreflightDerivedTariffs:
+    """Derived (ICOS) scenarios write their tariff JSONs mid-pipeline, so preflight skips them."""
+
+    @staticmethod
+    def _tariff_errors(tmp_path: Path, *, derived: bool) -> list[str]:
+        data = _minimal_pipeline_yaml()
+        data["output_base"] = "/tmp/outputs"
+        scenario: dict[str, Any] = {
+            "quartet": "single_rate",
+            "tariff_base": "icos_fair_flat",
+            "depends_on": "default",
+            "structure": "flat",
+            "icos": {"heating_types": ["natgas"]},
+        }
+        if derived:
+            scenario["derive_method"] = "icos"
+        data["scenarios"]["icos_flat"] = scenario
+        config = load_pipeline_config(_write(tmp_path, data))
+        return [e for e in validate_preflight_inputs(config) if "icos_fair_flat" in e]
+
+    def test_icos_scenario_tariff_json_not_required(self, tmp_path: Path) -> None:
+        assert self._tariff_errors(tmp_path, derived=True) == []
+
+    def test_same_scenario_without_derive_method_requires_tariff_json(self, tmp_path: Path) -> None:
+        errors = self._tariff_errors(tmp_path, derived=False)
+        assert len(errors) == 2
+        assert all(e.startswith("Tariff JSON missing:") for e in errors)
