@@ -74,6 +74,11 @@ dev = [
 requires = ["setuptools>=77.0"]
 build-backend = "setuptools.build_meta"
 
+[tool.pytest.ini_options]
+markers = [
+    "aws: reads s3://data.sb; skipped when AWS credentials are missing or expired (tests/conftest.py)",
+]
+
 [tool.setuptools.packages.find]
 where = ["."]
 include = ["data*", "rate_design*", "utils*"]
