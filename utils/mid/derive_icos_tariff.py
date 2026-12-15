@@ -33,6 +33,7 @@ from typing import TYPE_CHECKING, Any
 
 import polars as pl
 
+from utils.loads import with_standard_month
 from utils.pre.create_tariff import (
     create_default_flat_tariff,
     create_seasonal_tariff,
@@ -40,6 +41,7 @@ from utils.pre.create_tariff import (
     write_tariff_json,
 )
 from utils.pre.season_config import load_winter_months_from_periods
+from utils.utility_codes import standard_tz
 
 if TYPE_CHECKING:
     from rate_design.hp_rates.pipeline_config import PipelineConfig, ScenarioConfig
@@ -169,18 +171,21 @@ def _compute_seasonal_kwh(
     bldg_ids: pl.Series,
     weights_df: pl.DataFrame,
     winter_months: list[int],
+    *,
+    std_tz: str,
 ) -> tuple[float, float]:
     """Compute weighted-average post-retrofit winter and summer kWh.
 
     Reads hourly grid consumption from ``billing_kwh_8760.parquet`` in the
-    calibrated (HP, u2) delivery run directory.
+    calibrated (HP, u2) delivery run directory.  Months are taken in ``std_tz``
+    (the utility's local standard time, the months CAIRO bills on); see
+    :func:`utils.loads.with_standard_month`.
 
     Returns ``(avg_kwh_after_winter, avg_kwh_after_summer)``.
     """
     kwh_8760 = (
-        pl.scan_parquet(calibrated_dir / KWH_8760)
+        with_standard_month(pl.scan_parquet(calibrated_dir / KWH_8760), std_tz)
         .filter(pl.col(BLDG_ID).is_in(bldg_ids.to_list()))
-        .with_columns(pl.col("timestamp").dt.month().alias("month"))
         .with_columns(pl.col("month").is_in(winter_months).alias("is_winter"))
         .group_by(BLDG_ID)
         .agg(
@@ -300,7 +305,13 @@ def derive_icos_tariffs(
         winter_months = load_winter_months_from_periods(periods_path)
 
         bldg_ids = population[BLDG_ID]
-        avg_kwh_winter, avg_kwh_summer = _compute_seasonal_kwh(calibrated_dir, bldg_ids, population, winter_months)
+        avg_kwh_winter, avg_kwh_summer = _compute_seasonal_kwh(
+            calibrated_dir,
+            bldg_ids,
+            population,
+            winter_months,
+            std_tz=standard_tz(utility, config.state),
+        )
 
         if avg_kwh_winter == 0.0:
             raise ValueError("avg_kwh_after_winter is zero; cannot concentrate ICOS adjustment in winter.")

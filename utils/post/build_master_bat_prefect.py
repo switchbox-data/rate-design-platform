@@ -61,9 +61,7 @@ Identities (per component c):
 from __future__ import annotations
 
 import argparse
-import subprocess
 import sys
-import tempfile
 import time
 from pathlib import Path
 from typing import cast
@@ -79,6 +77,7 @@ from utils.post.baseline_bills import (
 )
 from utils.post.io import BLDG_ID, scan
 from utils.post.master_metadata import UTILITY_COLS, heating_type_v2, load_metadata
+from utils.post.master_output import check_outputs_absent, write_hive_partitioned, write_parquet_dir
 from utils.post.pipeline_runs import (
     RunPair,
     baseline_segment,
@@ -491,39 +490,22 @@ def _process_utility(
     return joined
 
 
-def _write_parquet_dir(df: pl.DataFrame, output_s3: str) -> None:
-    """Write one parquet file to an S3 prefix."""
-    tmp_dir = Path(tempfile.mkdtemp(prefix="master_bat_"))
-    try:
-        df.write_parquet(tmp_dir / "data.parquet")
-        subprocess.run(
-            ["aws", "s3", "sync", str(tmp_dir), output_s3],
-            check=True,
-            capture_output=True,
-        )
-    finally:
-        import shutil
-
-        shutil.rmtree(tmp_dir, ignore_errors=True)
-
-
-def _write_hive_partitioned(df: pl.DataFrame, output_s3: str, partition_col: str) -> None:
-    """Write a Hive-partitioned dataset (one parquet per partition value) to S3."""
-    tmp_dir = Path(tempfile.mkdtemp(prefix="master_bat_all_"))
-    try:
-        for value, part_df in df.group_by(partition_col):
-            part_dir = tmp_dir / f"{partition_col}={value[0]}"
-            part_dir.mkdir(parents=True, exist_ok=True)
-            part_df.drop(partition_col).write_parquet(part_dir / "data.parquet")
-        subprocess.run(
-            ["aws", "s3", "sync", str(tmp_dir), output_s3],
-            check=True,
-            capture_output=True,
-        )
-    finally:
-        import shutil
-
-        shutil.rmtree(tmp_dir, ignore_errors=True)
+def _output_targets(
+    output_base: str,
+    state: str,
+    batch: str,
+    segments: list[str],
+    utilities: list[str],
+    run_pairs: dict[str, dict[str, RunPair]],
+) -> list[str]:
+    """Every per-utility and all-utilities table directory this run writes."""
+    targets: list[str] = []
+    for segment in segments:
+        for utility in utilities:
+            if segment in run_pairs.get(utility, {}):
+                targets.append(f"{output_base}/{state}/{utility}/{batch}/{segment}/cross_subsidization_BAT_values/")
+        targets.append(f"{output_base}/{state}/all_utilities/{batch}/{segment}/cross_subsidization_BAT_values/")
+    return targets
 
 
 # ---------------------------------------------------------------------------
@@ -553,6 +535,12 @@ def _parse_args() -> argparse.Namespace:
         nargs="*",
         default=None,
         help="Optional scenario names to process (space-separated). Omit for all.",
+    )
+    parser.add_argument(
+        "--force",
+        action="store_true",
+        help="Overwrite master tables that already exist for this batch. Without it the "
+        "builder refuses to start if any target table directory already has files.",
     )
     return parser.parse_args()
 
@@ -596,6 +584,12 @@ def main() -> None:
 
     output_base_s3 = s3_uri(next(iter(configs.values())).output_base).rstrip("/")
 
+    # --- Refuse to overwrite existing tables (checked before any work) ---
+    targets = _output_targets(output_base_s3, state, args.batch, segments, utilities, run_pairs)
+    check_outputs_absent(targets, force=args.force)
+    if args.force:
+        _log(f"--force: existing tables among {len(targets)} target(s) will be overwritten")
+
     # --- One master table per segment ---
     for seg_i, segment in enumerate(segments, 1):
         seg_utilities = [u for u in utilities if segment in run_pairs.get(u, {})]
@@ -622,7 +616,7 @@ def main() -> None:
                 f"{output_base_s3}/{state}/{utility}/{args.batch}/{segment}/cross_subsidization_BAT_values/"
             )
             t_util = _log(f"  Writing per-utility output to {per_util_output_s3}...")
-            _write_parquet_dir(df, per_util_output_s3)
+            write_parquet_dir(df, per_util_output_s3)
             _log_done(f"  Writing per-utility {utility}", t_util)
 
             all_dfs.append(df)
@@ -667,7 +661,7 @@ def main() -> None:
         # --- Write output (Hive-partitioned parquet) ---
         output_s3 = f"{output_base_s3}/{state}/all_utilities/{args.batch}/{segment}/cross_subsidization_BAT_values/"
         t = _log(f"Writing to {output_s3}...")
-        _write_hive_partitioned(master, output_s3, "sb.electric_utility")
+        write_hive_partitioned(master, output_s3, "sb.electric_utility")
         _log_done("Writing", t)
 
     total_elapsed = time.monotonic() - _t0

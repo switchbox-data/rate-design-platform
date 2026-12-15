@@ -1533,6 +1533,11 @@ run-pipeline batch *scenarios:
 #
 #   just s md build-master-bills-prefect md_20260803_a
 #   just s md build-all-master-prefect md_20260803_a
+#
+# The builders refuse to start if any table they would write already exists.
+# Build a new batch name, or overwrite on purpose with --force:
+#   just s md build-master-bills-prefect md_20260803_a --force
+#   just s md build-all-master-prefect md_20260803_a true
 # =============================================================================
 
 # Build master bills for every completed scenario/stage in a Prefect batch.
@@ -1554,7 +1559,10 @@ build-master-bat-prefect batch *script_args:
         {{ script_args }}
 
 # Both master tables for a batch, bills first (BAT joins the baseline bills).
-build-all-master-prefect batch: (build-master-bills-prefect batch) (build-master-bat-prefect batch)
+# force="true" overwrites tables that already exist.
+build-all-master-prefect batch force="false":
+    just build-master-bills-prefect "{{ batch }}" {{ if force == "true" { "--force" } else { "" } }}
+    just build-master-bat-prefect "{{ batch }}" {{ if force == "true" { "--force" } else { "" } }}
     @echo ">> Master bills and BAT complete for batch {{ batch }}" >&2
 
 validate-master-bills batch filter *batch_overrides:
