@@ -323,7 +323,6 @@ all-pre:
     create-scenario-yamls
     create-electric-tariff-maps-all
     create-gas-tariff-maps-all
-    ensure-gas-tariff-envelope
     compute-rr                              ← Step 2
     create-flat-tariffs                     ← Step 3a
     create-default-structure-tariffs        ← Step 3b

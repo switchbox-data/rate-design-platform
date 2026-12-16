@@ -380,9 +380,6 @@ create-gas-tariff-maps-all:
     just create-gas-tariff-map {{ utility }} "00" {{ path_tariff_maps }}/gas
     just create-gas-tariff-map {{ utility }} "02" {{ path_tariff_maps }}/gas
 
-ensure-gas-tariff-envelope:
-    uv run python {{ path_repo }}/utils/pre/ensure_urdb_envelope.py "{{ path_tariffs_gas }}"
-
 # Allocate one marginal-cost 8760 from the state's allocation.yaml.
 # variant is empty for the block's default method. Extra args pass through
 # (--load-year, --upload, --set, --source, --path-local-base).
@@ -1247,7 +1244,6 @@ all-pre:
     just create-scenario-yamls
     just create-electric-tariff-maps-all
     just create-gas-tariff-maps-all
-    just ensure-gas-tariff-envelope
     just compute-rr
     just create-flat-tariffs
     just create-default-structure-tariffs
@@ -1264,7 +1260,6 @@ all-pre-rate-case:
     just create-scenario-yamls
     just create-electric-tariff-maps-all
     just create-gas-tariff-maps-all
-    just ensure-gas-tariff-envelope
     just compute-rr
     just create-flat-tariffs
     just copy-default-flat-to-nonhp-flat-all
