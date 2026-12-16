@@ -1,3 +1,9 @@
+"""Assign each ResStock building to an electric tariff key.
+
+``generate_tariff_map_from_scenario_keys`` builds the bldg_id -> tariff_key table that
+``write_tariff_maps_from_scenario.py`` writes as the electric tariff map CSVs.
+"""
+
 import argparse
 import warnings
 from pathlib import Path

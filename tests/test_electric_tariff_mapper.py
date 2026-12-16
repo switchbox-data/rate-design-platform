@@ -3,7 +3,7 @@
 import polars as pl
 import pytest
 
-from utils.pre.electric_tariff_mapper import (
+from utils.data_prep.tariffs.mappers.electric_tariff_mapper import (
     generate_tariff_map_from_scenario_keys,
     map_electric_tariff,
 )

@@ -46,7 +46,7 @@ distinguish Ocean City from the rest of Worcester County.
 
 Usage::
 
-    uv run python utils/data_prep/tariffs/split_chesapeake_gas_tariffs.py \\
+    uv run python utils/data_prep/tariffs/gas/split_chesapeake_gas_tariffs.py \\
         --path-res1-csv config/tariffs/gas/chesapeake_utilities_res1.csv \\
         --path-res2-csv config/tariffs/gas/chesapeake_utilities_res2.csv \\
         --path-res1-phase2-csv config/tariffs/gas/chesapeake_utilities_res1_phase2.csv \\

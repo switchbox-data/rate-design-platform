@@ -4,13 +4,13 @@
 
 TOU logic is split by responsibility:
 
-- `utils/pre/compute_tou.py` — **derivation math** and season helpers.
-- `utils/pre/create_tariff.py` — **URDB tariff constructors** (`create_*` functions).
-- `utils/pre/derive_seasonal_tou.py` — **standalone preprocessing CLI** that writes TOU tariff JSON and season derivation spec JSON.
+- `utils/data_prep/tariffs/electric/compute_tou.py` — **derivation math** and season helpers.
+- `utils/data_prep/tariffs/create_tariff.py` — **URDB tariff constructors** (`create_*` functions).
+- `utils/data_prep/tariffs/electric/derive_seasonal_tou.py` — **standalone preprocessing CLI** that writes TOU tariff JSON and season derivation spec JSON.
 
-This mirrors `utils/pre` conventions where `create_*` modules construct artifacts and `compute_*` modules derive metrics/inputs.
+This follows the repo convention where `create_*` modules construct artifacts and `compute_*` modules derive metrics/inputs.
 
-## Core derivation functions (`utils/pre/compute_tou.py`)
+## Core derivation functions (`utils/data_prep/tariffs/electric/compute_tou.py`)
 
 - `combine_marginal_costs(bulk_mc, distribution_mc)` combines bulk and distribution MC into one hourly `$ / kWh` series.
 - `find_tou_peak_window(combined_mc, hourly_load, window_hours)` finds the contiguous peak window with the highest demand-weighted MC. Used by both runtime derivation and the window-width sweep.
@@ -18,7 +18,7 @@ This mirrors `utils/pre` conventions where `create_*` modules construct artifact
 - See `context/methods/tou_and_rates/tou_window_optimization.md` for how `window_hours` (the window width $N$) is selected per utility before runtime.
 - `compute_seasonal_base_rates(...)` derives season-specific base rates as raw demand-weighted average marginal costs per season. No rescaling to an external reference rate is applied — the absolute MC level is preserved directly. CAIRO's precalc calibrates revenue neutrality.
 
-## Tariff constructors (`utils/pre/create_tariff.py`)
+## Tariff constructors (`utils/data_prep/tariffs/create_tariff.py`)
 
 - `create_tou_tariff(...)` builds a 2-period annual TOU tariff.
 - `create_seasonal_tou_tariff(...)` builds a 2N-period seasonal TOU tariff from per-season specs.
@@ -88,7 +88,7 @@ The main supply MC loader (`utils.cairo._load_supply_marginal_costs()`) supports
 ## Standalone CLI
 
 ```bash
-uv run python -m utils.pre.derive_seasonal_tou \
+uv run python -m utils.data_prep.tariffs.electric.derive_seasonal_tou \
   --path-supply-energy-mc <path> \
   --path-supply-capacity-mc <path> \
   --state RI --utility rie --year 2025 \

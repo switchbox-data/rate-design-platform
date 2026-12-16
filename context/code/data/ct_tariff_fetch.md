@@ -3,7 +3,7 @@
 Reference for Connecticut residential gas tariffs: which RateAcuity schedules we
 fetch, why they cover the full residential customer class for each modeled LDC,
 and what we intentionally exclude. Fetch script:
-`utils/pre/fetch_gas_tariffs_rateacuity.py`. Config:
+`utils/data_prep/tariffs/gas/fetch_gas_tariffs_rateacuity.py`. Config:
 `rate_design/hp_rates/ct/config/tariffs/gas/rateacuity_tariffs.yaml`.
 
 **Ticket scope:** produce URDB gas tariff JSONs only — RateAcuity fetch and copy

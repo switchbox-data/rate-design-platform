@@ -132,13 +132,13 @@ The choice also depends on the customer population and the elasticity model. A w
 
 In practice, N is usually a regulatory/practical judgment rather than a derived quantity: regulators set it based on precedent, customer communication considerations, and stakeholder input. The cost-causation analysis informs where to place the window and what ratio to use, but the width is typically an exogenous design choice.
 
-> **Implementation note:** The optimal N is selected per utility by `utils/pre/derive_seasonal_tou_window.py`, which sweeps N = 1–23 and picks the width that minimizes load-weighted squared MC residuals (a welfare-loss proxy) across winter and summer. The result is written to per-utility periods YAMLs (`rate_design/hp_rates/<state>/config/periods/<utility>.yaml`) as `tou_window_hours`. See `context/methods/tou_and_rates/tou_window_optimization.md` for the derivation, metric, and NY results.
+> **Implementation note:** The optimal N is selected per utility by `utils/data_prep/tariffs/electric/derive_seasonal_tou_window.py`, which sweeps N = 1–23 and picks the width that minimizes load-weighted squared MC residuals (a welfare-loss proxy) across winter and summer. The result is written to per-utility periods YAMLs (`rate_design/hp_rates/<state>/config/periods/<utility>.yaml`) as `tou_window_hours`. See `context/methods/tou_and_rates/tou_window_optimization.md` for the derivation, metric, and NY results.
 
 ### How period selection and ratio computation fit together
 
 Both halves of cost-reflective TOU design — period selection and ratio computation — use demand-weighted MC from the same marginal cost and load data. The period boundaries and the rate differential are derived jointly from the same underlying hourly cost and load patterns: first find the peak window by maximizing demand-weighted MC dollars, then compute the cost-causation ratio within the resulting periods.
 
-> **Implementation note:** `utils/pre/compute_tou.py:find_tou_peak_window` implements the sliding-window peak search. `utils/pre/derive_seasonal_tou.py` calls it per-season (splitting the year into winter and summer), then calls `compute_tou_cost_causation_ratio` on each season's slice. The result is a `SeasonTouSpec` per season (peak hours, peak/off-peak ratio, seasonal base rate), which feeds into `utils/pre/create_tariff.py` to build a URDB v7 JSON tariff.
+> **Implementation note:** `utils/data_prep/tariffs/electric/compute_tou.py:find_tou_peak_window` implements the sliding-window peak search. `utils/data_prep/tariffs/electric/derive_seasonal_tou.py` calls it per-season (splitting the year into winter and summer), then calls `compute_tou_cost_causation_ratio` on each season's slice. The result is a `SeasonTouSpec` per season (peak hours, peak/off-peak ratio, seasonal base rate), which feeds into `utils/data_prep/tariffs/create_tariff.py` to build a URDB v7 JSON tariff.
 
 ## Assumptions: what has to hold for a cost-reflective TOU to stay cost-reflective
 

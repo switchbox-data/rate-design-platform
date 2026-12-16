@@ -1,6 +1,6 @@
 # TOU window width optimization
 
-Automated selection of the optimal TOU window width (number of on-peak hours per day, $N$) for each utility. Implemented in `utils/pre/derive_seasonal_tou_window.py`, invoked via the `sweep-tou-window` Justfile recipe.
+Automated selection of the optimal TOU window width (number of on-peak hours per day, $N$) for each utility. Implemented in `utils/data_prep/tariffs/electric/derive_seasonal_tou_window.py`, invoked via the `sweep-tou-window` Justfile recipe.
 
 ## Theoretical foundation
 
@@ -125,7 +125,7 @@ Building metadata comes from `utility_assignment.parquet`, which provides `bldg_
 ## CLI
 
 ```bash
-uv run python -m utils.pre.derive_seasonal_tou_window \
+uv run python -m utils.data_prep.tariffs.electric.derive_seasonal_tou_window \
   --path-supply-energy-mc <path> \
   --path-supply-capacity-mc <path> \
   --state NY --utility coned --year 2025 \

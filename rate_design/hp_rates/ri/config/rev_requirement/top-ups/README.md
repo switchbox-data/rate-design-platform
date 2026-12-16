@@ -21,7 +21,7 @@ top-ups/
 
 ### 1. Fetch the base tariff snapshot
 
-`utils/pre/rev_requirement/fetch_electric_tariffs_genability.py` downloads the full Genability tariff
+`utils/data_prep/tariffs/electric/fetch_electric_tariffs_genability.py` downloads the full Genability tariff
 JSON for RIE as listed in `tariffs_by_utility.yaml`. It takes an `--effective-date`
 that controls which tariff version you get — all charges effective on that date will be
 included. See `context/domain/tariff_structure_and_genability.md` for details on how
@@ -53,7 +53,7 @@ mapped to a `decision`:
 
 ### 3. Fetch actual monthly rates
 
-`utils/pre/rev_requirement/fetch_monthly_rates.py` reads the charge decisions file, then hits the
+`utils/data_prep/tariffs/electric/fetch_monthly_rates.py` reads the charge decisions file, then hits the
 Genability API once per month to get the actual $/kWh rate for every classified
 CONSUMPTION_BASED charge. It handles rider fallback, variable rate resolution, and
 tariffRateId version drift. Each charge in the output YAML is labeled with its

@@ -16,7 +16,7 @@ metric sums across seasons, naturally weighting by load volume.
 
 Usage::
 
-    uv run python -m utils.pre.derive_seasonal_tou_window \\
+    uv run python -m utils.data_prep.tariffs.electric.derive_seasonal_tou_window \\
         --path-supply-energy-mc <path> \\
         --path-supply-capacity-mc <path> \\
         --state NY --utility coned --year 2025 \\
@@ -39,7 +39,7 @@ from pathlib import Path
 import pandas as pd
 import yaml
 
-from utils.pre.compute_tou import (
+from utils.data_prep.tariffs.electric.compute_tou import (
     Season,
     combine_marginal_costs,
     compute_tou_cost_causation_ratio,
@@ -48,7 +48,7 @@ from utils.pre.compute_tou import (
     make_winter_summer_seasons,
     season_mask,
 )
-from utils.pre.derive_seasonal_tou import load_tou_inputs
+from utils.data_prep.tariffs.electric.derive_seasonal_tou import load_tou_inputs
 from utils.pre.season_config import (
     DEFAULT_TOU_WINTER_MONTHS,
     get_utility_periods_yaml_path,
@@ -250,7 +250,7 @@ def main() -> None:
     logging.basicConfig(level=logging.INFO, format="%(name)s %(levelname)s: %(message)s")
     args = _parse_args()
 
-    project_root = Path(__file__).resolve().parents[2]
+    project_root = Path(__file__).resolve().parents[4]
     periods_yaml_path = (
         Path(args.periods_yaml)
         if args.periods_yaml

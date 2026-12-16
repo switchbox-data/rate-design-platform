@@ -1,3 +1,9 @@
+"""Assign each ResStock building to a gas tariff key and write the gas tariff map CSV.
+
+For one electric utility, maps each building to a gas ``tariff_key`` from its gas
+utility, building type and heating fuel (and annual therms for Chesapeake RES-1/RES-2).
+"""
+
 import argparse
 import logging
 import warnings

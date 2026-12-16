@@ -4,7 +4,7 @@ from pathlib import Path
 
 import pytest
 
-from utils.pre.fetch_gas_tariffs_rateacuity import _resolve_utility, load_config
+from utils.data_prep.tariffs.gas.fetch_gas_tariffs_rateacuity import _resolve_utility, load_config
 from utils.utility_codes import get_rate_acuity_utility_names, get_utilities_for_state
 
 # Example dropdown names that might appear in Rate Acuity (or exact candidates we use).

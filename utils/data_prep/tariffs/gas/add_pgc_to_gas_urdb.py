@@ -17,7 +17,7 @@ The CCF-to-kWh conversion uses the standard factor: 1 CCF ≈ 1 therm =
 
 Usage:
     # UGI Central Penn (price_to_compare_per_ccf column)
-    uv run python utils/data_prep/tariffs/add_pgc_to_gas_urdb.py \\
+    uv run python utils/data_prep/tariffs/gas/add_pgc_to_gas_urdb.py \\
         --path-urdb-dist rate_design/hp_rates/md/config/tariffs/gas/ugi_central_penn_residential_dist.json \\
         --path-urdb-out  rate_design/hp_rates/md/config/tariffs/gas/ugi_central_penn_residential.json \\
         --path-pgc       rate_design/hp_rates/md/config/tariffs/gas/ugi_central_penn_pgc.csv \\
@@ -25,7 +25,7 @@ Usage:
         --year           2025
 
     # Easton Muni (total_supply_per_ccf column; Dec 2025 missing → Jan-Nov avg)
-    uv run python utils/data_prep/tariffs/add_pgc_to_gas_urdb.py \\
+    uv run python utils/data_prep/tariffs/gas/add_pgc_to_gas_urdb.py \\
         --path-urdb-dist rate_design/hp_rates/md/config/tariffs/gas/easton_muni_residential_dist.json \\
         --path-urdb-out  rate_design/hp_rates/md/config/tariffs/gas/easton_muni_residential.json \\
         --path-pgc       rate_design/hp_rates/md/config/tariffs/gas/easton_muni_pgc.csv \\

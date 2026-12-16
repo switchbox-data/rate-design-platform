@@ -6,7 +6,7 @@ import numpy as np
 import pandas as pd
 import pytest
 
-from utils.pre.compute_tou import compute_mc_seasonal_ratio
+from utils.data_prep.tariffs.electric.compute_tou import compute_mc_seasonal_ratio
 
 
 def test_compute_mc_seasonal_ratio_uses_load_weighted_seasonal_averages() -> None:

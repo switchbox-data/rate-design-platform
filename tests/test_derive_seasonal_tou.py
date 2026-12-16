@@ -3,7 +3,7 @@ from __future__ import annotations
 import pandas as pd
 import pytest
 
-from utils.pre.derive_seasonal_tou import derive_seasonal_tou
+from utils.data_prep.tariffs.electric.derive_seasonal_tou import derive_seasonal_tou
 
 
 def test_derive_seasonal_tou_rejects_flat_or_inverted_ratio() -> None:

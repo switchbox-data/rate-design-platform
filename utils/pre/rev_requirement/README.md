@@ -180,7 +180,7 @@ produce the monthly rates YAML that both `compute_rr.py` and
 
 ### 1. Fetch the base tariff snapshot
 
-`utils/pre/rev_requirement/fetch_electric_tariffs_genability.py` downloads the
+`utils/data_prep/tariffs/electric/fetch_electric_tariffs_genability.py` downloads the
 full Genability/Arcadia tariff JSON for each utility. Output goes to
 `top-ups/default_tariffs/`.
 
@@ -203,7 +203,7 @@ Decisions:
 
 ### 3. Fetch actual monthly rates
 
-`utils/pre/rev_requirement/fetch_monthly_rates.py` reads the charge decisions,
+`utils/data_prep/tariffs/electric/fetch_monthly_rates.py` reads the charge decisions,
 hits the Genability API once per month, and writes per-charge monthly rates.
 
 ```bash
@@ -233,6 +233,9 @@ ResStock monthly loads. Writes the completed
 block, and summed totals.
 
 ## Scripts
+
+The two fetch scripts live in `utils/data_prep/tariffs/electric/` with the other
+tariff scripts. The rest are in this directory.
 
 ### `fetch_electric_tariffs_genability.py`
 

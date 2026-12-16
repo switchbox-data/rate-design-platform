@@ -167,7 +167,7 @@ create-scenario-yamls:
 
 # Revenue requirement top-ups
 fetch-genability-tariffs effective_date="2025-01-01":
-    uv run python {{ path_repo }}/utils/pre/rev_requirement/fetch_electric_tariffs_genability.py \
+    uv run python {{ path_repo }}/utils/data_prep/tariffs/electric/fetch_electric_tariffs_genability.py \
       "{{ path_genability_yaml }}" \
       "{{ path_genability }}/default_tariffs" \
       --state "{{ state_upper }}" \
@@ -182,7 +182,7 @@ fetch-genability-tariffs effective_date="2025-01-01":
 # See https://github.com/switchbox-data/tariff_fetch/issues
 #
 # fetch-default-electric-tariffs effective_date="2025-01-01":
-#   uv run python {{path_repo}}/utils/pre/rev_requirement/fetch_electric_tariffs_genability.py \
+#   uv run python {{path_repo}}/utils/data_prep/tariffs/electric/fetch_electric_tariffs_genability.py \
 #     "{{path_genability_yaml}}" \
 #     "{{path_tariffs_electric}}" \
 #     --state "{{state_upper}}" \
@@ -191,7 +191,7 @@ fetch-genability-tariffs effective_date="2025-01-01":
 #     --path-urdb-dir "{{path_tariffs_electric}}"
 
 fetch-monthly-rates start=(monthly_rates_year + "-01") end=(monthly_rates_year + "-12"):
-    uv run python {{ path_repo }}/utils/pre/rev_requirement/fetch_monthly_rates.py \
+    uv run python {{ path_repo }}/utils/data_prep/tariffs/electric/fetch_monthly_rates.py \
       --utility "{{ utility }}" \
       --start "{{ start }}" \
       --end "{{ end }}" \
@@ -200,14 +200,14 @@ fetch-monthly-rates start=(monthly_rates_year + "-01") end=(monthly_rates_year +
       $([ -f "{{ path_rate_corrections }}" ] && echo "--path-rate-corrections {{ path_rate_corrections }}")
 
 discover-charges effective_date="2025-01-01":
-    uv run python {{ path_repo }}/utils/pre/rev_requirement/fetch_monthly_rates.py \
+    uv run python {{ path_repo }}/utils/data_prep/tariffs/electric/fetch_monthly_rates.py \
       --utility "{{ utility }}" \
       --discover \
       --effective-date "{{ effective_date }}" \
       --output "{{ path_genability }}/charge_decisions/{{ utility }}_discovered.json"
 
 classify-charges:
-    uv run python {{ path_repo }}/utils/pre/rev_requirement/classify_charges.py \
+    uv run python {{ path_repo }}/utils/data_prep/tariffs/electric/classify_charges.py \
       --utility "{{ utility }}" \
       --input "{{ path_genability }}/charge_decisions/{{ utility }}_discovered.json" \
       --output "{{ path_genability }}/charge_decisions/{{ utility }}_charge_decisions.json"
@@ -240,7 +240,7 @@ estimate-psegli-rr:
 
 # Pre-calibrated tariffs
 create-flat-tariffs:
-    uv run python {{ path_repo }}/utils/pre/create_flat_tariffs.py \
+    uv run python {{ path_repo }}/utils/data_prep/tariffs/electric/create_flat_tariffs.py \
       --monthly-rates-dir "{{ path_genability }}/monthly_rates" \
       --rev-requirement-dir "{{ path_rev_requirement }}" \
       --output-dir "{{ path_tariffs_electric }}" \
@@ -251,7 +251,7 @@ create-flat-tariffs:
 
 # labels so run 5/6 precalc have a dedicated non-HP flat input to calibrate.
 copy-default-flat-to-nonhp-flat:
-    uv run python {{ path_repo }}/utils/pre/copy_tariff_variants.py \
+    uv run python {{ path_repo }}/utils/data_prep/tariffs/electric/copy_tariff_variants.py \
       --output-dir "{{ path_tariffs_electric }}" \
       --utility "{{ utility }}"
 
@@ -259,7 +259,7 @@ copy-default-flat-to-nonhp-flat:
 
 # Used in all-pre so differentiated runs 5/6 have inputs for every utility.
 copy-default-flat-to-nonhp-flat-all:
-    uv run python {{ path_repo }}/utils/pre/copy_tariff_variants.py \
+    uv run python {{ path_repo }}/utils/data_prep/tariffs/electric/copy_tariff_variants.py \
       --output-dir "{{ path_tariffs_electric }}" \
       --all
 
@@ -267,7 +267,7 @@ copy-default-flat-to-nonhp-flat-all:
 
 # Preserves seasonal, tiered, and TOU structure (unlike flat tariffs).
 create-default-structure-tariffs:
-    uv run python {{ path_repo }}/utils/pre/create_default_structure_tariffs.py \
+    uv run python {{ path_repo }}/utils/data_prep/tariffs/electric/create_default_structure_tariffs.py \
       --monthly-rates-dir "{{ path_genability }}/monthly_rates" \
       --output-dir "{{ path_tariffs_electric }}" \
       --year "{{ monthly_rates_year }}" \
@@ -275,7 +275,7 @@ create-default-structure-tariffs:
 
 # Create nonhp_default / nonhp_default_supply for every utility that has default-structure tariffs.
 copy-default-structure-to-nonhp-all:
-    uv run python {{ path_repo }}/utils/pre/copy_tariff_variants.py \
+    uv run python {{ path_repo }}/utils/data_prep/tariffs/electric/copy_tariff_variants.py \
       --output-dir "{{ path_tariffs_electric }}" \
       --all --source-pattern default
 
@@ -283,7 +283,7 @@ copy-default-structure-to-nonhp-all:
 
 # default-structure tariffs for heating_type_v2 subclass runs.
 copy-default-structure-to-non-electric-heating-all:
-    uv run python {{ path_repo }}/utils/pre/copy_tariff_variants.py \
+    uv run python {{ path_repo }}/utils/data_prep/tariffs/electric/copy_tariff_variants.py \
       --output-dir "{{ path_tariffs_electric }}" \
       --all --source-pattern default --dest-pattern non_electric_heating
 
@@ -332,7 +332,7 @@ create-seasonal-tou key=tou_tariff_key reference_tariff="" run_dir="" has_hp="tr
       "{{ has_hp }}"
 
 sweep-tou-window run_dir="" output_dir="" no_write_yaml="" has_hp="true":
-    uv run python {{ path_repo }}/utils/pre/derive_seasonal_tou_window.py \
+    uv run python {{ path_repo }}/utils/data_prep/tariffs/electric/derive_seasonal_tou_window.py \
       --path-supply-energy-mc "{{ path_supply_energy_mc }}" \
       --path-supply-capacity-mc "{{ path_supply_capacity_mc }}" \
       --state "{{ state_upper }}" \

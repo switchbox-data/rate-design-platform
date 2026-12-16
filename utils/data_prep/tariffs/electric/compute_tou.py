@@ -6,7 +6,7 @@ Provides composable building blocks for rate derivation:
    work on any hourly MC/load slice (full year, single season, etc.).
 2. **Season helpers** — ``Season``, ``season_mask``, ``make_winter_summer_seasons``,
    ``compute_seasonal_base_rates`` let callers iterate over seasons.
-3. **Tariff builders** — handled by ``utils.pre.create_tariff``:
+3. **Tariff builders** — handled by ``utils.data_prep.tariffs.create_tariff``:
 
    * ``create_seasonal_tariff`` — N-period seasonal flat (one rate per season).
    * ``create_seasonal_tou_tariff`` — 2N-period seasonal+TOU (off-peak + peak per
@@ -15,7 +15,7 @@ Provides composable building blocks for rate derivation:
 The caller (e.g. ``run_scenario.py`` or ``derive_seasonal_tou.py``) iterates
 ``for season in seasons`` and calls the primitives to derive per-season peak
 windows and ratios, then passes those to tariff constructors from
-``utils.pre.create_tariff``.
+``utils.data_prep.tariffs.create_tariff``.
 """
 
 from __future__ import annotations
@@ -56,7 +56,7 @@ class SeasonTouSpec:
     Produced by the caller after iterating over seasons and calling
     ``find_tou_peak_window`` + ``compute_tou_cost_causation_ratio`` on each
     season's MC/load slice. Consumed by tariff constructors in
-    ``utils.pre.create_tariff``.
+    ``utils.data_prep.tariffs.create_tariff``.
     """
 
     season: Season

@@ -1,10 +1,10 @@
-"""Tests for utils/pre/rev_requirement/fetch_monthly_rates.py."""
+"""Tests for utils/data_prep/tariffs/electric/fetch_monthly_rates.py."""
 
 from __future__ import annotations
 
 import pytest
 
-from utils.pre.rev_requirement.fetch_monthly_rates import (
+from utils.data_prep.tariffs.electric.fetch_monthly_rates import (
     _build_grouped_output,
     _collapse_redundant_bands,
     _day_weighted_month_rate,
@@ -545,7 +545,7 @@ class TestRiderFallbackAcrossVersions:
 
         import yaml
 
-        from utils.pre.rev_requirement import fetch_monthly_rates as fmr
+        from utils.data_prep.tariffs.electric import fetch_monthly_rates as fmr
 
         entry = {
             "decision": "add_to_drr",
@@ -636,7 +636,7 @@ class TestEmbeddedSalesTax:
 
         import yaml
 
-        from utils.pre.rev_requirement import fetch_monthly_rates as fmr
+        from utils.data_prep.tariffs.electric import fetch_monthly_rates as fmr
 
         name_dist = "Distribution Charges (including SUT)"
         name_sbc = "Societal Benefits Charge including SUT"
@@ -730,7 +730,7 @@ class TestExcludeFrom:
 
         import yaml
 
-        from utils.pre.rev_requirement import fetch_monthly_rates as fmr
+        from utils.data_prep.tariffs.electric import fetch_monthly_rates as fmr
 
         name = "Zero Emission Certificate Recovery Charge"
         charge_list = {
@@ -900,7 +900,7 @@ class TestRateCorrections:
 
         import yaml
 
-        from utils.pre.rev_requirement import fetch_monthly_rates as fmr
+        from utils.data_prep.tariffs.electric import fetch_monthly_rates as fmr
 
         name = "Transmission Rate"
         path_charges = tmp_path / "charges.json"

@@ -7,7 +7,7 @@ import polars as pl
 import pytest
 import yaml
 
-from utils.pre.create_flat_tariffs import (
+from utils.data_prep.tariffs.electric.create_flat_tariffs import (
     _avg,
     _extract_fixed_charges,
     _monthly_to_monthly_dollar,

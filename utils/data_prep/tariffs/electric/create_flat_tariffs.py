@@ -22,7 +22,7 @@ from pathlib import Path
 
 import yaml
 
-from utils.pre.create_tariff import create_default_flat_tariff, write_tariff_json
+from utils.data_prep.tariffs.create_tariff import create_default_flat_tariff, write_tariff_json
 from utils.scenario_config import get_residential_customer_count_from_utility_stats
 
 logging.basicConfig(level=logging.INFO, format="%(levelname)s: %(message)s")
