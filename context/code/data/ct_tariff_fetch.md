@@ -3,11 +3,11 @@
 Reference for Connecticut residential gas tariffs: which RateAcuity schedules we
 fetch, why they cover the full residential customer class for each modeled LDC,
 and what we intentionally exclude. Fetch script:
-`utils/pre/fetch_gas_tariffs_rateacuity.py`. Config:
+`utils/data_prep/tariffs/gas/fetch_gas_tariffs_rateacuity.py`. Config:
 `rate_design/hp_rates/ct/config/tariffs/gas/rateacuity_tariffs.yaml`.
 
-**Ticket scope:** produce URDB gas tariff JSONs only — RateAcuity fetch, copy
-`null_gas_tariff.json`, and run `ensure-gas-tariff-envelope`. Tariff maps,
+**Ticket scope:** produce URDB gas tariff JSONs only — RateAcuity fetch and copy
+`null_gas_tariff.json`. Tariff maps,
 `gas_tariff_mapper.py` branches, and assignment validation are follow-up work
 (documented under Mapping below for later use, not this ticket).
 
@@ -201,19 +201,18 @@ is written for.
    `rateacuity_tariffs.yaml` (eleven residential schedules across the four
    LDCs).
 2. **Copy** `null_gas_tariff.json` into
-   `rate_design/hp_rates/ct/config/tariffs/gas/` (same zero-rate envelope used
+   `rate_design/hp_rates/ct/config/tariffs/gas/` (same zero-rate tariff used
    by other states; fallback for buildings with no gas connection).
-3. **Envelope** — run `ensure-gas-tariff-envelope` so every JSON under that
-   directory has the CAIRO URDB wrapper shape.
+
+The fetch script writes each tariff inside the URDB v7 `{"items": [...]}`
+wrapper that CAIRO expects, so no separate wrapping step is needed.
 
 ```bash
 # From rate_design/hp_rates/:
 just -f ct/Justfile fetch-gas-tariffs
 # or via dispatch: just s ct fetch-gas-tariffs
 
-# Copy null_gas_tariff.json from another state (e.g. RI or MD), then:
-just s ct ensure-gas-tariff-envelope
-# or: just -f ct/Justfile ensure-gas-tariff-envelope  (if env already loaded)
+# Then copy null_gas_tariff.json from another state (e.g. RI or MD).
 ```
 
 Requires `RATEACUITY_USERNAME` and `RATEACUITY_PASSWORD` (already set in the

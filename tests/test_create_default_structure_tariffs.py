@@ -8,7 +8,11 @@ from pathlib import Path
 import pytest
 import yaml
 
-from utils.pre.create_default_structure_tariffs import (
+from utils.data_prep.tariffs.create_tariff import (
+    create_seasonal_tiered_tariff,
+    create_seasonal_tou_tariff_direct,
+)
+from utils.data_prep.tariffs.electric.create_default_structure_tariffs import (
     _add_tiers,
     _build_flat_tariff,
     _build_seasonal_tiered_tariff,
@@ -22,10 +26,6 @@ from utils.pre.create_default_structure_tariffs import (
     _section_monthly_tiers,
     main,
     process_utility,
-)
-from utils.pre.create_tariff import (
-    create_seasonal_tiered_tariff,
-    create_seasonal_tou_tariff_direct,
 )
 
 # ---------------------------------------------------------------------------

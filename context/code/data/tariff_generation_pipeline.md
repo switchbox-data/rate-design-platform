@@ -54,7 +54,7 @@ Genability API  ──→  fetch_monthly_rates.py  ──→  monthly_rates YAML
 
 ## Step 1: Fetch monthly rates from Genability
 
-**Script:** `utils/pre/rev_requirement/fetch_monthly_rates.py`
+**Script:** `utils/data_prep/tariffs/electric/fetch_monthly_rates.py`
 
 **Justfile recipe:** `fetch-monthly-rates` (from `rate_design/hp_rates/Justfile`)
 
@@ -203,7 +203,7 @@ Key fields:
 
 ## Step 3a: Generate flat tariffs
 
-**Script:** `utils/pre/create_flat_tariffs.py`
+**Script:** `utils/data_prep/tariffs/electric/create_flat_tariffs.py`
 
 **Justfile recipe:** `create-flat-tariffs`
 
@@ -221,7 +221,7 @@ entry. The flat rate is a starting point; CAIRO calibration will adjust it.
 
 ## Step 3b: Generate default-structure tariffs
 
-**Script:** `utils/pre/create_default_structure_tariffs.py`
+**Script:** `utils/data_prep/tariffs/electric/create_default_structure_tariffs.py`
 
 **Justfile recipe:** `create-default-structure-tariffs`
 
@@ -292,7 +292,7 @@ calibration).
 
 ### Output format
 
-Both scripts produce URDB v7 JSON via helpers in `utils/pre/create_tariff.py`:
+Both scripts produce URDB v7 JSON via helpers in `utils/data_prep/tariffs/create_tariff.py`:
 
 - `create_default_flat_tariff()` — single-period flat
 - `create_seasonal_tiered_tariff()` — seasonal periods with optional tiers
@@ -307,7 +307,7 @@ and `fixedchargeunits` / `fixedchargefirstperiod`.
 **Recipes:** `copy-default-flat-to-nonhp-flat-all`,
 `copy-default-structure-to-nonhp-all`
 
-Uses `utils/pre/copy_tariff_variants.py` to create
+Uses `utils/data_prep/tariffs/electric/copy_tariff_variants.py` to create
 `{utility}_nonhp_default.json` and `{utility}_nonhp_default_supply.json`
 (and flat equivalents) with updated labels. These are the "counterfactual"
 tariffs for non-heat-pump customers in runs that differentiate HP vs non-HP
@@ -323,12 +323,12 @@ all-pre:
     create-scenario-yamls
     create-electric-tariff-maps-all
     create-gas-tariff-maps-all
-    ensure-gas-tariff-envelope
     compute-rr                              ← Step 2
     create-flat-tariffs                     ← Step 3a
     create-default-structure-tariffs        ← Step 3b
     copy-default-flat-to-nonhp-flat-all     ← Step 4 (flat)
     copy-default-structure-to-nonhp-all     ← Step 4 (default)
+    copy-default-structure-to-non-electric-heating-all   ← Step 4 (default)
     create-seasonal-tou-tariffs {base_tariff_pattern}
     validate-config
 ```

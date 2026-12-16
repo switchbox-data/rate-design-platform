@@ -278,9 +278,9 @@ create-zero-supply-mc-data utility_arg year_arg *extra_args:
 # from RateAcuity per rateacuity_tariffs.yaml. See
 # context/code/data/ct_tariff_fetch.md for scope, schedule coverage, and
 # evidence. Ticket scope is fetch only — null_gas_tariff.json must still be
-# copied in manually and ensure-gas-tariff-envelope run afterward.
+# copied in manually.
 # =============================================================================
 
 # just -f ct/Justfile fetch-gas-tariffs
 fetch-gas-tariffs:
-    uv run python {{ path_repo }}/utils/pre/fetch_gas_tariffs_rateacuity.py "{{ path_rateacuity_yaml }}" "{{ path_tariffs_gas }}"
+    uv run python {{ path_repo }}/utils/data_prep/tariffs/gas/fetch_gas_tariffs_rateacuity.py "{{ path_rateacuity_yaml }}" "{{ path_tariffs_gas }}"

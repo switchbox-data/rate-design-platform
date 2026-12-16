@@ -23,7 +23,7 @@ Config format (see config/tariffs/electric/custom_rates/ for examples)::
 
 Usage::
 
-    uv run python utils/pre/create_custom_flat_tariff.py \\
+    uv run python utils/data_prep/tariffs/electric/create_custom_flat_tariff.py \\
         --config rate_design/hp_rates/md/config/tariffs/electric/custom_rates/bge_rhp_flat.yaml \\
         --output-dir rate_design/hp_rates/md/config/tariffs/electric
 """
@@ -36,7 +36,7 @@ from pathlib import Path
 
 import yaml
 
-from utils.pre.create_tariff import create_default_flat_tariff, write_tariff_json
+from utils.data_prep.tariffs.create_tariff import create_default_flat_tariff, write_tariff_json
 
 logging.basicConfig(level=logging.INFO, format="%(levelname)s: %(message)s")
 log = logging.getLogger(__name__)

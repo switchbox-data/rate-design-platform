@@ -6,8 +6,8 @@ from pathlib import Path
 import polars as pl
 import pytest
 
-from utils.pre.fetch_gas_tariffs_rateacuity import load_config
-from utils.pre.gas_tariff_mapper import (
+from utils.data_prep.tariffs.gas.fetch_gas_tariffs_rateacuity import load_config
+from utils.data_prep.tariffs.mappers.gas_tariff_mapper import (
     EXCLUDED_GAS_UTILITIES,
     _default_path_load_curve_annual,
     map_gas_tariff,
@@ -455,7 +455,7 @@ def test_map_gas_tariff_md_chesapeake_requires_annual_therms():
 
 def test_load_annual_gas_therms_converts_kwh(tmp_path: Path):
     """load_annual_gas_therms converts ResStock kWh to therms."""
-    from utils.pre.gas_tariff_mapper import KWH_PER_THERM, load_annual_gas_therms
+    from utils.data_prep.tariffs.mappers.gas_tariff_mapper import KWH_PER_THERM, load_annual_gas_therms
 
     path = tmp_path / "annual.parquet"
     pl.DataFrame(

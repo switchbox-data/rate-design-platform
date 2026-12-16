@@ -7,4 +7,4 @@ path_rateacuity_yaml := path_project_root + "/rate_design/ny/hp_rates/config/tar
 
 # Fetch all NY gas tariffs from Rate Acuity; writes <tariff_key>.json here.
 fetch-gas:
-    uv run python {{ path_project_root }}/utils/pre/fetch_gas_tariffs_rateacuity.py "{{ path_rateacuity_yaml }}" "{{ path_output_dir }}"
+    uv run python {{ path_project_root }}/utils/data_prep/tariffs/gas/fetch_gas_tariffs_rateacuity.py "{{ path_rateacuity_yaml }}" "{{ path_output_dir }}"

@@ -9,8 +9,8 @@ import numpy as np
 import pandas as pd
 import pytest
 
-from utils.pre.compute_tou import find_tou_peak_window, make_winter_summer_seasons
-from utils.pre.derive_seasonal_tou_window import (
+from utils.data_prep.tariffs.electric.compute_tou import find_tou_peak_window, make_winter_summer_seasons
+from utils.data_prep.tariffs.electric.derive_seasonal_tou_window import (
     compute_tou_fit_metric,
     sweep_tou_window_hours,
     update_periods_yaml,

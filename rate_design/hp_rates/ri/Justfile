@@ -92,7 +92,7 @@ resstock-upload-monthly-loads:
 # =============================================================================
 
 fetch-gas-tariffs:
-    uv run python {{ path_repo }}/utils/pre/fetch_gas_tariffs_rateacuity.py "{{ path_rateacuity_yaml }}" "{{ path_tariffs_gas }}"
+    uv run python {{ path_repo }}/utils/data_prep/tariffs/gas/fetch_gas_tariffs_rateacuity.py "{{ path_rateacuity_yaml }}" "{{ path_tariffs_gas }}"
 
 # =============================================================================
 # RI-only: post-run LMI discounts

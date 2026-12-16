@@ -6,8 +6,8 @@ from pathlib import Path
 import pandas as pd
 import pytest
 
+from utils.data_prep.tariffs.electric.compute_tou import Season, SeasonTouSpec
 from utils.demand_flex import find_tou_derivation_path, recompute_tou_precalc_mapping
-from utils.pre.compute_tou import Season, SeasonTouSpec
 
 
 def _make_mc_index() -> pd.DatetimeIndex:

@@ -35,7 +35,7 @@ from tariff_fetch.urdb.rateacuity_history_gas.history_data import (
 from utils.utility_codes import get_rate_acuity_utility_names, get_utilities_for_state
 
 # Load .env from project root (same as utils/__init__.py)
-_env_path = Path(__file__).resolve().parents[2] / ".env"
+_env_path = Path(__file__).resolve().parents[4] / ".env"
 if _env_path.exists():
     from dotenv import load_dotenv
 

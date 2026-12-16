@@ -326,7 +326,7 @@ def _noninteractive_prompt_property(tariff_property):
 _lib_mod._prompt_property = _noninteractive_prompt_property  # ty: ignore[invalid-assignment]
 
 # Load .env from project root (same as utils/__init__.py)
-_env_path = Path(__file__).resolve().parents[3] / ".env"
+_env_path = Path(__file__).resolve().parents[4] / ".env"
 if _env_path.exists():
     from dotenv import load_dotenv
 

@@ -68,7 +68,7 @@ run-with-lmi batch *scenarios:
 # =============================================================================
 
 fetch-default-electric-tariffs effective_date="2025-01-01" tariff_key="":
-    uv run python {{ path_repo }}/utils/pre/rev_requirement/fetch_electric_tariffs_genability.py \
+    uv run python {{ path_repo }}/utils/data_prep/tariffs/electric/fetch_electric_tariffs_genability.py \
       "{{ path_genability_yaml }}" \
       "{{ path_genability }}/default_tariffs" \
       --state "{{ state_upper }}" \
@@ -90,18 +90,18 @@ fetch-default-electric-tariffs effective_date="2025-01-01" tariff_key="":
 # =============================================================================
 
 create-custom-flat-tariff path_config:
-    uv run python {{ path_repo }}/utils/pre/create_custom_flat_tariff.py \
+    uv run python {{ path_repo }}/utils/data_prep/tariffs/electric/create_custom_flat_tariff.py \
       --config "{{ path_tariffs_electric }}/{{ path_config }}" \
       --output-dir "{{ path_tariffs_electric }}"
 
 path_rateacuity_phase2_yaml := path_tariffs_gas / "rateacuity_tariffs_chesapeake_phase2.yaml"
-path_add_pgc := path_repo / "utils/data_prep/tariffs/add_pgc_to_gas_urdb.py"
+path_add_pgc := path_repo / "utils/data_prep/tariffs/gas/add_pgc_to_gas_urdb.py"
 path_ugi_pgc_csv := path_tariffs_gas / "ugi_central_penn_pgc.csv"
 path_easton_pgc_csv := path_tariffs_gas / "easton_muni_pgc.csv"
 tariff_year := "2025"
 
 fetch-gas-tariffs:
-    uv run python {{ path_repo }}/utils/pre/fetch_gas_tariffs_rateacuity.py \
+    uv run python {{ path_repo }}/utils/data_prep/tariffs/gas/fetch_gas_tariffs_rateacuity.py \
       "{{ path_rateacuity_yaml }}" \
       "{{ path_tariffs_gas }}"
     just fetch-chesapeake-gas-phase2
@@ -140,19 +140,19 @@ ugi_pgc_default_start := "2024-01"
 ugi_pgc_default_end := `date +%Y-%m`
 
 fetch-ugi-pgc start=ugi_pgc_default_start end=ugi_pgc_default_end:
-    uv run python {{ path_repo }}/utils/data_prep/tariffs/fetch_ugi_pgc.py \
+    uv run python {{ path_repo }}/utils/data_prep/tariffs/gas/fetch_ugi_pgc.py \
       --start "{{ start }}" \
       --end "{{ end }}" \
       --path-output "{{ path_ugi_pgc_csv }}"
 
 fetch-chesapeake-gas-phase2:
-    uv run python {{ path_repo }}/utils/pre/fetch_gas_tariffs_rateacuity.py \
+    uv run python {{ path_repo }}/utils/data_prep/tariffs/gas/fetch_gas_tariffs_rateacuity.py \
       "{{ path_rateacuity_phase2_yaml }}" \
       "{{ path_tariffs_gas }}" \
       --year 2027
 
 split-chesapeake-gas-tariffs:
-    uv run python {{ path_repo }}/utils/data_prep/tariffs/split_chesapeake_gas_tariffs.py \
+    uv run python {{ path_repo }}/utils/data_prep/tariffs/gas/split_chesapeake_gas_tariffs.py \
       --path-res1-csv "{{ path_tariffs_gas }}/chesapeake_utilities_res1.csv" \
       --path-res2-csv "{{ path_tariffs_gas }}/chesapeake_utilities_res2.csv" \
       --path-res1-phase2-csv "{{ path_tariffs_gas }}/chesapeake_utilities_res1_phase2.csv" \

@@ -46,7 +46,7 @@ So a corrupt **run 15** `bill_level` forces a bogus delivery/supply split while 
 
 **Erratum (reverted):** A filename-stem **fallback** in code that reused the **delivery** derivation JSON when resolving the **supply** stem was **unsafe**: the resolver must not silently pair delivery season specs with an arbitrary supply tariff stem. A **committed** `{utility}_hp_seasonalTOU_supply_derivation.json` is different: the supply seasonal TOU JSON is produced in the same pipeline as delivery (**`create-seasonal-tou-tariffs`** in **`rate_design/hp_rates/Justfile`**) by copying the delivery URDB and updating the label only, so winter/summer windows match the delivery derivation. Copying the delivery derivation JSON to **`…_supply_derivation.json`** supplies **`winter` / `summer`** names for **`load_season_specs`** on supply runs without inventing a second schedule.
 
-NiMo seasonal TOU derivation on disk: **`rate_design/hp_rates/ny/config/tou_derivation/nimo_hp_seasonalTOU_derivation.json`** (season names **`winter`**, **`summer`**), aligned with **`utils.pre.compute_tou.load_season_specs`**.
+NiMo seasonal TOU derivation on disk: **`rate_design/hp_rates/ny/config/tou_derivation/nimo_hp_seasonalTOU_derivation.json`** (season names **`winter`**, **`summer`**), aligned with **`utils.data_prep.tariffs.electric.compute_tou.load_season_specs`**.
 
 ## `all-pre` and `*_supply_derivation.json`
 

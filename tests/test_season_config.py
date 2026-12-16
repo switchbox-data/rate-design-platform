@@ -4,8 +4,8 @@ from __future__ import annotations
 
 import pytest
 
-from utils.pre.compute_tou import make_winter_summer_seasons
-from utils.pre.create_tariff import create_default_flat_tariff, create_seasonal_rate
+from utils.data_prep.tariffs.create_tariff import create_default_flat_tariff, create_seasonal_rate
+from utils.data_prep.tariffs.electric.compute_tou import make_winter_summer_seasons
 from utils.pre.season_config import resolve_winter_summer_months
 
 

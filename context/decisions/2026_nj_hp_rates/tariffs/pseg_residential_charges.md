@@ -174,7 +174,7 @@ Decisions for turning the monthly rates into `pseg_default.json` and `pseg_defau
 
   ```bash
   T=rate_design/hp_rates/nj/config/rev_requirement/top-ups
-  uv run python utils/pre/rev_requirement/fetch_monthly_rates.py --utility pseg --start 2025-01 --end 2026-12 \
+  uv run python utils/data_prep/tariffs/electric/fetch_monthly_rates.py --utility pseg --start 2025-01 --end 2026-12 \
     --path-charge-list $T/charge_decisions/pseg_charge_decisions.json \
     --path-rate-corrections $T/rate_corrections/pseg_rate_corrections.yaml \
     --output $T/monthly_rates/pseg_monthly_rates_2025-2026.yaml

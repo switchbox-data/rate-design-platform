@@ -47,7 +47,7 @@ A table with columns:
 Generic run directory:
 
 ```bash
-uv run python utils/post/compute_subclass_rr.py \
+uv run python utils/mid/compute_subclass_rr.py \
   --run-dir "s3://.../<run>/<runtime>" \
   --group-col "has_hp" \
   --cross-subsidy-col "BAT_percustomer"
@@ -56,7 +56,7 @@ uv run python utils/post/compute_subclass_rr.py \
 Alternative subclass split and BAT metric:
 
 ```bash
-uv run python utils/post/compute_subclass_rr.py \
+uv run python utils/mid/compute_subclass_rr.py \
   --run-dir "s3://.../<run>/<runtime>" \
   --run-num 1 \
   --scenario-config "rate_design/hp_rates/ri/config/scenarios.yaml" \
@@ -74,7 +74,7 @@ RI Justfile recipe:
 Seasonal discount input generation is now intentionally separate:
 
 - `compute-seasonal-discount-inputs` calls
-  `utils/post/compute_seasonal_discount_inputs.py` and does not write RR YAMLs.
+  `utils/mid/compute_seasonal_discount_inputs.py` and does not write RR YAMLs.
 
 Note: if `--group-col` has no dot (for example `has_hp`), the utility first looks for
 that exact column and then falls back to `postprocess_group.<name>`.
