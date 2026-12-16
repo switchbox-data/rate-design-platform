@@ -1,7 +1,6 @@
 {
   "recommendations": [
     "ms-vscode-remote.remote-ssh",
-    "infra/positron-extensions.txt. Blank lines and # comments are ignored.",
     "tombi-toml.tombi",
     "nefrob.vscode-just-syntax",
     "christian-kohler.path-intellisense",
@@ -18,7 +17,6 @@
     "charliermarsh.ruff",
     "reditorsupport.r",
     "posit.air-vscode",
-    "github.vscode-pull-request-github",
-    "lucien-martijn.parquet-visualizer"
+    "github.vscode-pull-request-github"
   ]
 }
