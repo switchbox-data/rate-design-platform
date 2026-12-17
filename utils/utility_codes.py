@@ -582,6 +582,7 @@ UTILITIES: list[UtilityRecord] = [
         "display_name": "PSE&G",
         "eia_utility_ids": [15477],  # Public Service Elec & Gas Co
         "eia176_operator_ids": ["17611456NJ"],
+        "rate_acuity_utility_names": ["Public Service Electric and Gas"],
     },
     # Electric IOUs
     {
@@ -699,6 +700,7 @@ UTILITIES: list[UtilityRecord] = [
         "fuels": ["gas"],
         "display_name": "New Jersey Natural Gas",
         "eia176_operator_ids": ["17610087NJ"],
+        "rate_acuity_utility_names": ["New Jersey Natural Gas"],
     },
     {
         "std_name": "sjg",
@@ -707,6 +709,7 @@ UTILITIES: list[UtilityRecord] = [
         "fuels": ["gas"],
         "display_name": "South Jersey Gas",
         "eia176_operator_ids": ["17612684NJ"],
+        "rate_acuity_utility_names": ["South Jersey Gas"],
     },
     {
         "std_name": "etg",
@@ -715,6 +718,7 @@ UTILITIES: list[UtilityRecord] = [
         "fuels": ["gas"],
         "display_name": "Elizabethtown Gas",
         "eia176_operator_ids": ["17672173NJ"],
+        "rate_acuity_utility_names": ["Elizabethtown Gas"],
     },
     # ── Rhode Island ──────────────────────────────────────────────────────────
     {

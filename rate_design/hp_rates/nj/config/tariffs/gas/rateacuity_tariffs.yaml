@@ -1,0 +1,35 @@
+# Rate Acuity gas schedule names by utility shortcode (std_name).
+# Pass this file to fetch_gas_tariffs_rateacuity.py to fetch all NJ gas tariffs.
+# Update schedule name values when Rate Acuity names change.
+#
+# All four NJ gas utilities are on Rate Acuity; none is excluded. Each key is
+# the utility's default-supply (Basic Gas Supply Service) residential schedule.
+# Third-party-supply variants are not fetched. Why these schedules, what was
+# checked against the filed tariffs, and how buildings map to them:
+# context/decisions/2026_nj_hp_rates/tariffs/gas_tariffs.md
+#
+#   PSE&G RSG: one residential schedule, fetched twice. pseg_heating bills the
+#     Balancing Charge (October-May) on every therm; pseg_nonheating leaves it
+#     out (RATE_DETERMINANT_OVERRIDES in the fetch script). The Off-Peak Use
+#     variant (gas central air conditioning) is not fetched.
+#   NJNG RS and SJG RSG: one schedule each with a heating and a non-heating
+#     delivery charge. The two differ only by the Conservation Incentive
+#     Program rate.
+#   Elizabethtown RDS: one residential schedule, no heating split.
+#
+# Sales and Use Tax: NJNG, SJG and Elizabethtown rates on Rate Acuity include
+# the 6.625% tax; the fetch divides it out of the JSON
+# (UTILITY_EMBEDDED_SALES_TAX_RATES). PSE&G's are already before tax. The .csv
+# files keep Rate Acuity's figures.
+state: NJ
+pseg:
+  pseg_nonheating: "RGS-RESIDENTIAL SERVICE-Basic Gas Supply Service--"
+  pseg_heating: "RGS-RESIDENTIAL SERVICE-Basic Gas Supply Service--"
+njng:
+  njng_nonheating: "RS-RESIDENTIAL-BGSS, Non-Heating--"
+  njng_heating: "RS-RESIDENTIAL-BGSS, Heating--"
+sjg:
+  sjg_nonheating: "RSG-RESIDENTIAL-Firm Sales, Non-Heating--"
+  sjg_heating: "RSG-RESIDENTIAL-Firm Sales, Heating--"
+etg:
+  etg_residential: "RDS-RESIDENTIAL DELIVERY SERVICE-BGSS--"

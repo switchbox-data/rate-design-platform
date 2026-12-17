@@ -875,3 +875,96 @@ def test_map_gas_tariff_ct_keys_match_tariff_json_files() -> None:
     produced_keys = set(df["tariff_key"].to_list()) - {"null_gas_tariff"}
     missing = produced_keys - available_stems
     assert not missing, f"Mapper produced CT tariff_key(s) with no matching JSON file: {missing}"
+
+
+# ── NJ gas tariff mapper tests ────────────────────────────────────────────────
+
+_NJ_TARIFFS_DIR = Path(__file__).resolve().parents[1] / "rate_design/hp_rates/nj/config/tariffs/gas"
+_NJ_GAS_UTILITIES = ["pseg", "njng", "sjg", "etg"]
+_NJ_BUILDING_TYPES = [
+    "Mobile Home",
+    "Single-Family Detached",
+    "Single-Family Attached",
+    "Multi-Family with 2 - 4 Units",
+    "Multi-Family with 5+ units",
+]
+
+
+def _nj_metadata(rows: list[tuple[str | None, str, bool]]) -> pl.LazyFrame:
+    """Metadata for PSE&G electric buildings from (gas utility, building type, heats with gas) rows."""
+    return pl.LazyFrame(
+        {
+            "bldg_id": list(range(len(rows))),
+            "sb.electric_utility": ["pseg"] * len(rows),
+            "sb.gas_utility": [r[0] for r in rows],
+            "in.geometry_building_type_recs": [r[1] for r in rows],
+            "heats_with_natgas": [r[2] for r in rows],
+        },
+        schema_overrides={"sb.gas_utility": pl.String},
+    )
+
+
+@pytest.mark.parametrize(
+    "gas_utility,heats_with_natgas,expected_key",
+    [
+        ("pseg", True, "pseg_heating"),
+        ("pseg", False, "pseg_nonheating"),
+        ("njng", True, "njng_heating"),
+        ("njng", False, "njng_nonheating"),
+        ("sjg", True, "sjg_heating"),
+        ("sjg", False, "sjg_nonheating"),
+        ("etg", True, "etg_residential"),
+        ("etg", False, "etg_residential"),
+        (None, False, "null_gas_tariff"),
+    ],
+)
+def test_map_gas_tariff_nj_key_by_utility_and_heating(
+    gas_utility: str | None, heats_with_natgas: bool, expected_key: str
+) -> None:
+    """NJ keys depend on the gas utility and heating fuel, never on building size."""
+    metadata = _nj_metadata([(gas_utility, building_type, heats_with_natgas) for building_type in _NJ_BUILDING_TYPES])
+    df = map_gas_tariff(SB_metadata=metadata, electric_utility_name="pseg").collect()
+    assert df["tariff_key"].to_list() == [expected_key] * len(_NJ_BUILDING_TYPES)
+
+
+def test_map_gas_tariff_nj_no_unexpected_warning(caplog) -> None:
+    """All four NJ gas utilities are expected by the mapper."""
+    metadata = _nj_metadata([(u, "Single-Family Detached", True) for u in _NJ_GAS_UTILITIES])
+    with caplog.at_level("WARNING"):
+        map_gas_tariff(SB_metadata=metadata, electric_utility_name="pseg").collect()
+    assert "unexpected gas_utility" not in caplog.text
+
+
+def test_map_gas_tariff_nj_keys_match_yaml_and_tariff_json_files() -> None:
+    """Every key the mapper can produce for NJ is fetched and has a JSON, and nothing else is fetched."""
+    _state, utilities = load_config(_NJ_TARIFFS_DIR / "rateacuity_tariffs.yaml")
+    yaml_keys = {key for tariffs in utilities.values() for key in tariffs}
+    json_stems = {p.stem for p in _NJ_TARIFFS_DIR.glob("*.json")}
+
+    metadata = _nj_metadata(
+        [(u, "Single-Family Detached", heats) for u in [*_NJ_GAS_UTILITIES, None] for heats in (True, False)]
+    )
+    df = map_gas_tariff(SB_metadata=metadata, electric_utility_name="pseg").collect()
+    produced_keys = set(df["tariff_key"].to_list())
+
+    assert produced_keys - {"null_gas_tariff"} == yaml_keys
+    assert produced_keys == json_stems
+
+
+def test_nj_pseg_heating_tariff_adds_balancing_charge_october_through_may() -> None:
+    """pseg_heating is pseg_nonheating plus the Balancing Charge on October-May therms."""
+    import json
+
+    def monthly_rates(tariff_key: str) -> list[float]:
+        tariff = json.loads((_NJ_TARIFFS_DIR / f"{tariff_key}.json").read_text())["items"][0]
+        return [
+            tariff["energyratestructure"][month_schedule[0]][0]["rate"]
+            for month_schedule in tariff["energyweekdayschedule"]
+        ]
+
+    heating = monthly_rates("pseg_heating")
+    nonheating = monthly_rates("pseg_nonheating")
+    balancing_per_kwh = 0.094491 / 29.3001  # RSG Balancing Charge before tax, constant through 2025
+    for month_index, (h, n) in enumerate(zip(heating, nonheating, strict=True)):
+        expected = 0.0 if month_index in (5, 6, 7, 8) else balancing_per_kwh
+        assert h - n == pytest.approx(expected, abs=2e-6), f"month {month_index + 1}"

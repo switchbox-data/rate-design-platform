@@ -1,0 +1,13 @@
+rate,effective_date,season,start,end,determinant,rate_determinant,1/1/2025,2/1/2025,3/1/2025,4/1/2025,5/1/2025,6/1/2025,7/1/2025,8/1/2025,9/1/2025,10/1/2025,11/1/2025,12/1/2025
+distribution,10/01/2026,,,,,per therm,0.543642,0.543642,0.543642,0.543642,0.54546,0.54546,0.54546,0.566435,0.566435,0.566435,0.566435,0.566435
+balancing charge,10/01/2026,10/01 - 05/31,,,,per balancing use therm,0.094491,0.094491,0.094491,0.094491,0.094491,0.094491,0.094491,0.094491,0.094491,0.094491,0.094491,0.094491
+societal benefits charge,10/01/2026,,,,,per therm,0.065627,0.065627,0.066697,0.066697,0.066697,0.066697,0.066697,0.066697,0.066697,0.065297,0.065297,0.065297
+margin adjustment charge,01/01/2026,,,,,per therm,-0.005916,-0.005916,-0.006516,-0.006516,-0.006516,-0.006516,-0.006516,-0.006516,-0.006516,-0.006516,-0.006516,-0.006516
+green programs recovery charge,06/01/2025,,,,,per therm,0.016319,0.016319,0.016319,0.016319,0.016319,0.024428,0.024428,0.024428,0.024428,0.024428,0.024428,0.024428
+tax adjustment credit,10/15/2024,,,,,per therm,-0.095572,-0.095572,-0.095572,-0.095572,-0.095572,-0.095572,-0.095572,-0.095572,-0.095572,-0.095572,-0.095572,-0.095572
+commodity charge,10/01/2026,,,,,per therm,0.305937,0.305937,0.305937,0.305937,0.305923,0.305923,0.305923,0.305729,0.305729,0.305729,0.305729,0.340951
+weather normalization charge,05/01/2022,10/01 - 05/31,,,,per balancing therm,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0
+conservation incentive program,10/01/2026,,,,,per therm,0.060281,0.060281,0.060281,0.060281,0.060281,0.060281,0.060281,0.060281,0.060281,0.060281,0.060281,0.060281
+covid-19 cost recovery ,06/01/2026,,,,,per therm,,,,,,0.010355,0.010355,0.010355,0.010355,0.010355,0.010355,0.010355
+service charge,10/15/2024,,,,,per month,9.38,9.38,9.38,9.38,9.38,9.38,9.38,9.38,9.38,9.38,9.38,9.38
+"during each of the billing months of october through may, if the average daily usage of gas in any month exceeds the average daily usage during the preceding billing months of june through september, the therms used in such month in excess of the product of the average daily usage in the preceding months of june through september times the number of days in the billing month shall be the balancing use therms and subject to the balancing charge.",,,,,,,,,,,,,,,,,,
