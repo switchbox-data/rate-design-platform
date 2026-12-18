@@ -302,3 +302,28 @@ class TestNormalizeTariffJson:
         raw = {"energyratestructure": [[{"rate": 0.05}]]}
         result = _normalize_tariff_json(raw)
         assert result is raw
+
+
+class TestLoadGasTariffsDir:
+    """`load_gas_tariffs` reads the directory it is given, default tariffs/gas."""
+
+    def test_md_cy2025_dir_differs_from_default(self) -> None:
+        from utils.post.gas_bills import load_gas_tariffs
+
+        default = load_gas_tariffs("md")
+        cy2025 = load_gas_tariffs("md", "tariffs/gas/cy2025")
+        assert set(cy2025) == {
+            "bge_residential",
+            "null_gas_tariff",
+            "ugi_central_penn_residential",
+            "washington_gas_heating",
+            "washington_gas_nonheating",
+        }
+        jan = lambda t: t["energyratestructure"][0][0]["rate"]  # noqa: E731
+        assert jan(cy2025["bge_residential"]) < jan(default["bge_residential"])
+
+    def test_missing_dir_raises(self) -> None:
+        from utils.post.gas_bills import load_gas_tariffs
+
+        with pytest.raises(FileNotFoundError):
+            load_gas_tariffs("md", "tariffs/gas/does_not_exist")

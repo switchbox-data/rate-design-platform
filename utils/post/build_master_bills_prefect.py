@@ -1002,8 +1002,13 @@ def main() -> None:
     _log(f"Build order: {segments}")
 
     # --- Load shared data ---
-    t = _log(f"Loading gas tariffs for {state}...")
-    gas_tariffs = load_gas_tariffs(state)
+    # Bill gas with the same tariff directory the CAIRO runs used.
+    gas_dirs = {config.run_defaults.path_tariffs_gas for config in configs.values()}
+    if len(gas_dirs) != 1:
+        raise ValueError(f"Pipeline configs disagree on path_tariffs_gas: {sorted(gas_dirs)}")
+    path_tariffs_gas = gas_dirs.pop()
+    t = _log(f"Loading gas tariffs for {state} from {path_tariffs_gas}...")
+    gas_tariffs = load_gas_tariffs(state, path_tariffs_gas)
     gas_rate_table = build_rate_table(gas_tariffs)
     gas_fixed_charges = build_fixed_charge_table(gas_tariffs)
     _log_done(
