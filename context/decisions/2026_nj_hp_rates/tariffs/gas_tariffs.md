@@ -29,11 +29,11 @@ just s nj fetch-gas-tariffs 2025-07    # the 12 months from July 2025
 | PSE&G (`pseg`)                  | RSG, [Tariff No. 17 Gas](https://nj.pseg.com/aboutpseg/regulatorypage/gastariffs/priorgastariffsbpunjno17), Sheets 65–69                             | `RGS-RESIDENTIAL SERVICE-Basic Gas Supply Service--`         | `pseg_residential`                | No. One schedule and one rate.                                                                                                                                   |
 | New Jersey Natural Gas (`njng`) | RS, [BPU No. 12 Gas](https://www.njng.com/regulatory/Tariff-1-1-26-monthly-BGSS.pdf), Sheet 51                                                       | `RS-RESIDENTIAL-BGSS, Heating--` and `…Non-Heating--`        | `njng_heating`, `njng_nonheating` | Yes. They differ only by the Conservation Incentive Program rate.                                                                                                |
 | South Jersey Gas (`sjg`)        | RSG, [Tariff No. 14 Gas](https://southjerseygas.com/SJG/media/pdf/pdf-regulatory/SJG-Tariff-No-14.pdf), Sheet 6                                      | `RSG-RESIDENTIAL-Firm Sales, Heating--` and `…Non-Heating--` | `sjg_heating`, `sjg_nonheating`   | Yes, by the same program rate. From Oct 1, 2026 RateAcuity has one rate for both, which follows SJG's petition to merge them; both keys then bill the same rate. |
-| Elizabethtown (`etg`)           | RDS, [Tariff No. 19 Gas](https://www.elizabethtowngas.com/ElizabethtownGas/media/PDF/Regulatory%20Info/Elizabethtown-Gas-TARIFF-NO-19.pdf), Sheet 35 | `RDS-RESIDENTIAL DELIVERY SERVICE-BGSS--`                    | `etg_residential`                 | Until Nov 30, 2025, by the same program rate. RateAcuity has one schedule with the non-heating rate; see [Open items](#open-items).                              |
+| Elizabethtown (`etg`)           | RDS, [Tariff No. 19 Gas](https://www.elizabethtowngas.com/ElizabethtownGas/media/PDF/Regulatory%20Info/Elizabethtown-Gas-TARIFF-NO-19.pdf), Sheet 35 | `RDS-RESIDENTIAL DELIVERY SERVICE-BGSS--`, under both keys   | `etg_heating`, `etg_nonheating`   | Until Nov 30, 2025, by the same program rate. RateAcuity has only the non-heating rate; `rate_corrections.yaml` sets the heating one.                            |
 
 A building with no gas utility gets `null_gas_tariff`, the zero-rate file the other states use.
 
-**Mapping.** NJNG and SJG buildings take the heating key when `heats_with_natgas` is true and the non-heating key otherwise. PSE&G and Elizabethtown buildings take their one key. In the heat-pump upgrades `heats_with_natgas` is false for every building, so a converted NJNG or SJG home's remaining gas use is billed at the non-heating rate, as in the other states. Every NJ building in the `_sb` release (14,802, upgrades 00, 01 and 02) maps to a key that has a tariff.
+**Mapping.** NJNG, SJG and Elizabethtown buildings take the heating key when `heats_with_natgas` is true and the non-heating key otherwise. PSE&G buildings take its one key. In the heat-pump upgrades `heats_with_natgas` is false for every building, so a converted NJNG, SJG or Elizabethtown home's remaining gas use is billed at the non-heating rate, as in the other states. Every NJ building in the `_sb` release (14,802, upgrades 00, 01 and 02) maps to a key that has a tariff.
 
 **Not fetched.**
 
@@ -102,14 +102,14 @@ On ResStock upgrade 00 the charge averages $62.60 a year per PSE&G gas home, of 
 
 ## Checks against the filed tariffs
 
-| Utility       | Checked against the filed tariff                                                                                                        | Status                                     |
-| ------------- | --------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------ |
-| PSE&G         | Every charge in every month, January 2025 to December 2026. The tariff JSON for each of the thirteen windows that end by December 2026. | All match.                                 |
-| NJNG          | Every charge in every month, January 2025 to December 2026, for heating and non-heating. The tariff JSONs for 2025 and 2026.            | All match.                                 |
-| SJG           | Every charge in every month, January 2025 to December 2026, for heating and non-heating.                                                | All match, after one correction (below).   |
-| Elizabethtown | Service charge, distribution, supply and two riders for 2025; all rates from Oct 1, 2026.                                               | Other months not checked. One known error. |
+| Utility       | Checked against the filed tariff                                                                                                        | Status                                   |
+| ------------- | --------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------- |
+| PSE&G         | Every charge in every month, January 2025 to December 2026. The tariff JSON for each of the thirteen windows that end by December 2026. | All match.                               |
+| NJNG          | Every charge in every month, January 2025 to December 2026, for heating and non-heating. The tariff JSONs for 2025 and 2026.            | All match.                               |
+| SJG           | Every charge in every month, January 2025 to December 2026, for heating and non-heating.                                                | All match, after one correction (below). |
+| Elizabethtown | Every charge in every month, January 2025 to December 2026, for heating and non-heating.                                                | All match, after one correction (below). |
 
-The open values and the known error are under [Open items](#open-items).
+Where to check each utility's rates, month by month, and the two corrections are below.
 
 ### Where to check PSE&G, month by month
 
@@ -168,11 +168,26 @@ SJG files a "Schedule of Rate Components" (Appendix A) with each rate change; it
 | Oct–Dec 2026      | [Oct 1, 2026](https://publicaccess.bpu.state.nj.us/DocumentHandler.ashx?document_id=1441407), Tariff No. 15                                                           | `sjg_DocketGR26040173Compliance_2026` | 30 / 31                    |
 
 - **December 2025** is 1.1¢ above the BPU order's appendix because the compliance filing raised the IIP rate to 0.034335; RateAcuity follows the filing.
-- **October–December 2026 is corrected** in `rate_corrections.yaml`. The base rate case (GR25110627) split delivery into a Distribution Charge (0.993712 before tax) and a Consolidated Adjustment Charge (0.314696). RateAcuity's delivery row is the Distribution Charge alone, for every SJG class, and it has no row for the other. The correction sets delivery to 1.308408 for both keys, and the fetch stops on any month after December 2026 until someone checks the filing for it.
+- **October–December 2026 is corrected** in `rate_corrections.yaml`. The base rate case (GR25110627) split delivery into a Distribution Charge (0.993712 before tax) and a Consolidated Adjustment Charge (0.314696). RateAcuity's delivery row is the Distribution Charge alone, for every SJG class, and it has no row for the other. The correction sets delivery to 1.308408 for both keys, and the fetch stops on any month after December 2026 (`rateacuity_correct_after: false`) until someone checks the filing for it.
+
+### Elizabethtown
+
+Every edition of Tariff No. 19 has a Rate Summaries sheet (Sheet 133) that lists each RDS charge with tax, in an "RDS Non-HTG" and an "RDS Heating" column. That page is the check; the rider sheets agree with it in every edition. The editions to December 2026 are Wayback captures of ETG's tariff PDF; the last is ETG's current one.
+
+| Months            | Tariff No. 19, revised (Sheet 133 revision)                                                                                                                                                                   | Source library key           | PDF page of Sheet 133 |
+| ----------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------- | --------------------- |
+| Jan–Apr 2025      | [Apr 1, 2025](https://web.archive.org/web/20250408104426/https://www.elizabethtowngas.com/ElizabethtownGas/media/PDF/Regulatory%20Info/Elizabethtown-Gas-TARIFF-NO-19.pdf) (1st)                              | `etg_TariffGasService_2025`  | 135                   |
+| May–Sep 2025      | [May 1, 2025](https://web.archive.org/web/20250516014713/https://www.elizabethtowngas.com/ElizabethtownGas/media/PDF/Regulatory%20Info/Elizabethtown-Gas-TARIFF-NO-19.pdf?ver=20250502) (4th)                 | `etg_TariffGasService_2025a` | 135                   |
+| Oct–Nov 2025      | [Oct 1, 2025](https://web.archive.org/web/20251002171334/https://www.elizabethtowngas.com/ElizabethtownGas/media/PDF/Regulatory%20Info/Elizabethtown-Gas-TARIFF-NO-19.pdf?ver=20250929) (5th)                 | `etg_TariffGasService_2025b` | 135                   |
+| Dec 2025–Jan 2026 | [Dec 1, 2025](https://web.archive.org/web/20251217023525/https://elizabethtowngas.com/ElizabethtownGas/media/PDF/Regulatory%20Info/Elizabethtown-Gas-TARIFF-NO-19.pdf?ver=20251201) (7th)                     | `etg_TariffGasService_2025c` | 135                   |
+| Feb–Apr 2026      | [Apr 1, 2026](https://web.archive.org/web/20260411204403/https://elizabethtowngas.com/ElizabethtownGas/media/PDF/Regulatory%20Info/Elizabethtown-Gas-TARIFF-NO-19.pdf?ver=20260402) (8th, eff. Feb 1, 2026)   | `etg_TariffGasService_2026`  | 136                   |
+| May 2026          | [May 1, 2026](https://web.archive.org/web/20260510054333/https://www.elizabethtowngas.com/ElizabethtownGas/media/PDF/Regulatory%20Info/Elizabethtown-Gas-TARIFF-NO-19.pdf?ver=20260501) (10th)                | `etg_TariffGasService_2026a` | 136                   |
+| Jun–Sep 2026      | [Aug 1, 2026](https://web.archive.org/web/20260816093429/https://elizabethtowngas.com/ElizabethtownGas/media/PDF/Regulatory%20Info/Elizabethtown-Gas-TARIFF-NO-19.pdf?ver=20260730) (11th, eff. May 28, 2026) | `etg_TariffGasService_2026b` | 136                   |
+| Oct–Dec 2026      | [Dec 1, 2026](https://pub.switch.box/etg_TariffGasService_2026c) (12th, eff. Oct 1, 2026)                                                                                                                     | `etg_TariffGasService_2026c` | 136                   |
+
+- **Heating, October 2024–November 2025, is corrected** in `rate_corrections.yaml`. Until November 30, 2025 the Conservation Incentive Program rate was $0.1605 for non-heating and $0.0977 for heating customers, with tax (BPU order of Apr 23, 2025, `njbpu_DocketGR24060371Decision_2025`). RateAcuity's one RDS schedule has only the non-heating rate. The correction sets `etg_heating`'s rate to $0.0916, the before-tax figure in ETG's CIP filing (`etg_DocketGR24060371Conservation_2024`, Schedule TK-1). From December 1, 2025 one rate applies to all RDS customers (`njbpu_DocketGR25050315Order_2025`) and RateAcuity has it, so the entry has `rateacuity_correct_after: true` and later months fetch normally.
 
 ## Open items
 
 - **Tariff maps.** None is committed for NJ. The tariff key mappers are a separate ticket, and CAIRO runs wait for them.
-- **Elizabethtown, month by month.** PSE&G, NJNG and SJG have been checked for every month.
-- **Elizabethtown heating homes, January–November 2025.** RateAcuity's one schedule carries the non-heating Conservation Incentive Program rate ($0.1605 with tax). Heating customers paid $0.0977 until Nov 30, 2025 ([BPU order, Apr 23, 2025](https://nj.gov/bpu/pdf/boardorders/2025/20250423/2E%20ORDER%20ETG%20BGSS%20CIP%20Final%20Rates.pdf)), so `etg_residential` overbills a heating home by $0.0589 per therm before tax in those months. The fix is `etg_heating` and `etg_nonheating` keys with the heating rate entered by hand. December 2025 onward is one rate for everyone.
 - **Gas bills in a CAIRO run.** Use the master bills. A run's own gas bills are wrong in every state until two issues are fixed: RDP-320 (therms are billed at $/kWh rates, so energy charges are about 29 times too low) and RDP-321 (gas months start two days late, about $1 a year per home).

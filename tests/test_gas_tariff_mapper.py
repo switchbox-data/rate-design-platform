@@ -913,15 +913,15 @@ def _nj_metadata(rows: list[tuple[str | None, str, bool]]) -> pl.LazyFrame:
         ("njng", False, "njng_nonheating"),
         ("sjg", True, "sjg_heating"),
         ("sjg", False, "sjg_nonheating"),
-        ("etg", True, "etg_residential"),
-        ("etg", False, "etg_residential"),
+        ("etg", True, "etg_heating"),
+        ("etg", False, "etg_nonheating"),
         (None, False, "null_gas_tariff"),
     ],
 )
 def test_map_gas_tariff_nj_key_by_utility_and_heating(
     gas_utility: str | None, heats_with_natgas: bool, expected_key: str
 ) -> None:
-    """NJ keys depend on the gas utility and, for NJNG and SJG, the heating fuel; never on building size."""
+    """NJ keys depend on the gas utility and, except for PSE&G, the heating fuel; never on building size."""
     metadata = _nj_metadata([(gas_utility, building_type, heats_with_natgas) for building_type in _NJ_BUILDING_TYPES])
     df = map_gas_tariff(SB_metadata=metadata, electric_utility_name="pseg").collect()
     assert df["tariff_key"].to_list() == [expected_key] * len(_NJ_BUILDING_TYPES)

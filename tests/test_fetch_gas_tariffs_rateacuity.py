@@ -177,14 +177,14 @@ def test_resolve_utility_shortcode_nj(shortcode: str, expected_match: str) -> No
 
 
 def test_load_config_nj() -> None:
-    """NJ YAML covers all four gas utilities; PSE&G RSG and Elizabethtown RDS are one key each."""
+    """NJ YAML covers all four gas utilities; PSE&G RSG is one key, Elizabethtown RDS two on one schedule."""
     project_root = Path(__file__).resolve().parents[1]
     yaml_path = project_root / "rate_design/hp_rates/nj/config/tariffs/gas/rateacuity_tariffs.yaml"
     state, utilities = load_config(yaml_path)
     assert state == "NJ"
     assert set(utilities) == set(get_utilities_for_state("NJ", "gas"))
     assert set(utilities["pseg"]) == {"pseg_residential"}
-    assert set(utilities["etg"]) == {"etg_residential"}
+    assert set(utilities["etg"]) == {"etg_nonheating", "etg_heating"}
     # The tax removal is keyed by utility names in this YAML.
     assert {"njng", "sjg", "etg"} <= set(UTILITY_EMBEDDED_SALES_TAX_RATES)
     assert "pseg" not in UTILITY_EMBEDDED_SALES_TAX_RATES
@@ -314,9 +314,7 @@ def test_load_baseline_excess_config_missing_file_means_no_such_charges(tmp_path
 
 def test_load_baseline_excess_config_reads_an_entry(tmp_path: Path) -> None:
     path = _write_excess_config(tmp_path, {"pseg_residential": _VALID_ENTRY})
-    assert load_baseline_excess_config(path, {"pseg_residential", "etg_residential"}) == {
-        "pseg_residential": _PSEG_SOURCE
-    }
+    assert load_baseline_excess_config(path, {"pseg_residential", "etg_heating"}) == {"pseg_residential": _PSEG_SOURCE}
 
 
 def test_load_baseline_excess_config_rejects_a_tariff_key_that_is_not_fetched(tmp_path: Path) -> None:
@@ -585,6 +583,7 @@ _CORRECTION_YAML = """
   last_month: "2026-12"
   rateacuity_value: 0.993712
   corrected_value: 1.308408
+  rateacuity_correct_after: false
   reason: Rate Acuity leaves out the Consolidated Adjustment Charge.
   sources: Appendix A effective October 1, 2026.
 """
@@ -615,6 +614,16 @@ def test_load_rate_corrections_reads_an_entry(tmp_path: Path) -> None:
     assert c.tariff_keys == ("sjg_heating", "sjg_nonheating")
     assert (c.first_month, c.last_month) == (date(2026, 10, 1), date(2026, 12, 1))
     assert (c.rateacuity_value, c.corrected_value) == (0.993712, 1.308408)
+    assert c.rateacuity_correct_after is False
+
+
+@pytest.mark.parametrize("value", ['"true"', "1", "null"])
+def test_load_rate_corrections_refuses_correct_after_that_is_not_true_or_false(tmp_path: Path, value: str) -> None:
+    with pytest.raises(ValueError, match="rateacuity_correct_after must be true or false"):
+        _corrections(
+            tmp_path,
+            _CORRECTION_YAML.replace("rateacuity_correct_after: false", f"rateacuity_correct_after: {value}"),
+        )
 
 
 def test_load_rate_corrections_refuses_unknown_tariff_key(tmp_path: Path) -> None:
@@ -670,10 +679,25 @@ def test_apply_rate_corrections_stops_after_last_corrected_month(tmp_path: Path)
         apply_rate_corrections(_sjg_window(date(2026, 2, 1), 0.993712), _corrections(tmp_path), "sjg_nonheating")
 
 
+def test_apply_rate_corrections_goes_past_last_month_when_rate_acuity_is_right_after(tmp_path: Path) -> None:
+    """Feb 2026 to Jan 2027, with Rate Acuity checked after the correction: corrects Oct-Dec, keeps January."""
+    text = _CORRECTION_YAML.replace("rateacuity_correct_after: false", "rateacuity_correct_after: true")
+    out, notes = apply_rate_corrections(
+        _sjg_window(date(2026, 2, 1), 0.993712), _corrections(tmp_path, text), "sjg_heating"
+    )
+    delivery = out.filter(pl.col("rate") == "delivery charge").row(0, named=True)
+    months = window_months(date(2026, 2, 1))
+    assert [delivery[f"{d.month}/{d.day}/{d.year}"] for d in months] == [0.993712] * 8 + [1.308408] * 3 + [0.993712]
+    assert len(notes) == 1
+
+
 def test_nj_rate_corrections_file_loads() -> None:
     """The committed NJ file is valid against the NJ Rate Acuity config."""
     config_dir = Path(__file__).resolve().parents[1] / "rate_design/hp_rates/nj/config/tariffs/gas"
     _, utilities = load_config(config_dir / "rateacuity_tariffs.yaml")
     keys = {key for tariff_map in utilities.values() for key in tariff_map}
     corrections = load_rate_corrections(config_dir / RATE_CORRECTIONS_CONFIG_FILENAME, keys)
-    assert [c.tariff_keys for c in corrections] == [("sjg_heating", "sjg_nonheating")]
+    assert [(c.tariff_keys, c.rateacuity_correct_after) for c in corrections] == [
+        (("sjg_heating", "sjg_nonheating"), False),
+        (("etg_heating",), True),
+    ]

@@ -120,6 +120,7 @@ _RATE_CORRECTION_FIELDS = (
     "last_month",
     "rateacuity_value",
     "corrected_value",
+    "rateacuity_correct_after",
     "reason",
     "sources",
 )
@@ -159,6 +160,9 @@ class RateCorrection:
     in each tariff of ``tariff_keys``. From ``first_month`` to ``last_month``
     (first-of-month dates) its value, after any sales tax is divided out, is
     ``rateacuity_value``, and the filed tariff's is ``corrected_value``.
+    ``rateacuity_correct_after`` is true when the filed tariff was checked for
+    the months after ``last_month`` and Rate Acuity has the right rate there,
+    false when Rate Acuity is not known to be right after the correction.
     ``reason`` says what Rate Acuity gets wrong; ``sources`` where the filed
     tariff states the corrected rate.
     """
@@ -170,6 +174,7 @@ class RateCorrection:
     last_month: date
     rateacuity_value: float
     corrected_value: float
+    rateacuity_correct_after: bool
     reason: str
     sources: str
 
@@ -225,6 +230,9 @@ def load_rate_corrections(yaml_path: Path, tariff_keys: Collection[str]) -> list
             if isinstance(value, bool) or not isinstance(value, int | float):
                 raise ValueError(f"{where}: {field} must be a number, got {value!r}")
             values[field] = float(value)
+        correct_after = entry["rateacuity_correct_after"]
+        if not isinstance(correct_after, bool):
+            raise ValueError(f"{where}: rateacuity_correct_after must be true or false, got {correct_after!r}")
         corrections.append(
             RateCorrection(
                 tariff_keys=tuple(keys),
@@ -234,6 +242,7 @@ def load_rate_corrections(yaml_path: Path, tariff_keys: Collection[str]) -> list
                 last_month=months["last_month"],
                 rateacuity_value=values["rateacuity_value"],
                 corrected_value=values["corrected_value"],
+                rateacuity_correct_after=correct_after,
                 reason=entry["reason"].strip(),
                 sources=entry["sources"].strip(),
             )
@@ -263,8 +272,9 @@ def apply_rate_corrections(
     - if Rate Acuity's value in a corrected month is no longer
       ``rateacuity_value``: Rate Acuity may have fixed or changed it, and the
       correction must be checked again;
-    - if the window has a month after ``last_month``: Rate Acuity is known to
-      get this row wrong, and nobody has checked the filed tariff for that month.
+    - if the window has a month after ``last_month`` and
+      ``rateacuity_correct_after`` is false: Rate Acuity is known to get this
+      row wrong, and nobody has checked the filed tariff for that month.
     """
     month_columns = {datetime.strptime(c, "%m/%d/%Y").date(): c for c in df.columns if _DATE_COLUMN.match(c)}
     notes: list[str] = []
@@ -273,12 +283,12 @@ def apply_rate_corrections(
             continue
         where = f"{tariff_key}: correction of {c.label}"
         later = sorted(m for m in month_columns if m > c.last_month)
-        if later:
+        if later and not c.rateacuity_correct_after:
             raise ValueError(
                 f"{where}: Rate Acuity is known to get this row wrong ({c.reason}) and the correction ends in "
                 f"{c.last_month:%Y-%m}, but the window includes {', '.join(f'{m:%Y-%m}' for m in later)}. "
-                "Check the filed tariff for those months and extend the correction, or remove it if Rate Acuity "
-                "now has the right value."
+                "Check the filed tariff for those months, then extend the correction, or set "
+                "rateacuity_correct_after to true if Rate Acuity has the right value after it."
             )
         corrected = sorted(m for m in month_columns if c.first_month <= m <= c.last_month)
         if not corrected:

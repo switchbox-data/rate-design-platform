@@ -64,12 +64,12 @@ Then check the values against the utility's filed tariff, month by month, as [ra
 
 RateAcuity's copy of a tariff is sometimes wrong, and the filed tariff is the authority. Where a row is wrong in some months and RateAcuity has no other row with the right value, `rate_corrections.yaml` replaces RateAcuity's value in those months with the filed rate. The electric fetch has the same tool ([rate_corrections.md](rate_corrections.md)), and the same evidence rules apply: cite the filed tariff page that states the rate, never a secondary source.
 
-Each entry names the tariff keys, the RateAcuity row (`rateacuity_rate`, `rateacuity_rate_determinant`), the months (`first_month` to `last_month`), RateAcuity's value in those months and the filed rate, both before tax and in the row's unit, and the reason and sources. The file's header lists the fields. The fetch applies corrections after it divides out a sales tax, and notes each one in the JSON's `description`.
+Each entry names the tariff keys, the RateAcuity row (`rateacuity_rate`, `rateacuity_rate_determinant`), the months (`first_month` to `last_month`), RateAcuity's value in those months and the filed rate, both before tax and in the row's unit, whether RateAcuity is right after the correction (`rateacuity_correct_after`), and the reason and sources. The file's header lists the fields. The fetch applies corrections after it divides out a sales tax, and notes each one in the JSON's `description`.
 
 The fetch stops instead of writing a tariff:
 
 - **If RateAcuity's value has changed** in a corrected month. RateAcuity may have fixed its data: check, then update or remove the entry.
-- **If the window has a month after `last_month`.** RateAcuity is known to get the row wrong, and nobody has checked the filed tariff for that month. Check it, then extend `last_month` (or add an entry if the rate changed), or remove the entry if RateAcuity now has it right.
+- **If the window has a month after `last_month` and `rateacuity_correct_after` is false.** RateAcuity is known to get the row wrong, and nobody has checked the filed tariff for that month. Check it, then extend `last_month` (or add an entry if the rate changed). If the filed tariff shows RateAcuity has the right rate after the correction, set `rateacuity_correct_after` to true: the fetch then corrects the listed months and takes RateAcuity's value in later ones.
 
 ## Customer baseline excess charges
 

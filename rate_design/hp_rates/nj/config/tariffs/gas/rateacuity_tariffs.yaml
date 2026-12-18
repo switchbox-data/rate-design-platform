@@ -17,7 +17,10 @@
 #   NJNG RS and SJG RSG: one schedule each with a heating and a non-heating
 #     delivery charge. The two differ only by the Conservation Incentive
 #     Program rate.
-#   Elizabethtown RDS: one residential schedule, no heating split.
+#   Elizabethtown RDS: one schedule on Rate Acuity, fetched under both keys.
+#     Until Nov 30, 2025 the tariff had a heating and a non-heating
+#     Conservation Incentive Program rate; Rate Acuity has only the
+#     non-heating one, and rate_corrections.yaml sets the heating rate.
 #
 # Sales and Use Tax: NJNG, SJG and Elizabethtown rates on Rate Acuity include
 # the 6.625% tax; the fetch divides it out of the JSON
@@ -33,4 +36,5 @@ sjg:
   sjg_nonheating: "RSG-RESIDENTIAL-Firm Sales, Non-Heating--"
   sjg_heating: "RSG-RESIDENTIAL-Firm Sales, Heating--"
 etg:
-  etg_residential: "RDS-RESIDENTIAL DELIVERY SERVICE-BGSS--"
+  etg_nonheating: "RDS-RESIDENTIAL DELIVERY SERVICE-BGSS--"
+  etg_heating: "RDS-RESIDENTIAL DELIVERY SERVICE-BGSS--"
