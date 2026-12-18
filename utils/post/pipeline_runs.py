@@ -31,12 +31,14 @@ _FUSE_PREFIX = "/data.sb/"
 _S3_PREFIX = "s3://data.sb/"
 
 
-def pipeline_yaml_path(state: str, utility: str) -> Path:
+def pipeline_yaml_path(state: str, utility: str, variant: str = "") -> Path:
     """Locate a utility's pipeline YAML by convention.
 
-    ``{state}/config/scenarios/pipeline_{utility}.yaml``
+    ``{state}/config/scenarios/pipeline_{utility}.yaml``, or
+    ``pipeline_{utility}_{variant}.yaml`` when ``variant`` is non-empty.
     """
-    path = HP_RATES_DIR / state.lower() / "config" / "scenarios" / f"pipeline_{utility}.yaml"
+    name = f"{utility}_{variant}" if variant else utility
+    path = HP_RATES_DIR / state.lower() / "config" / "scenarios" / f"pipeline_{name}.yaml"
     if not path.is_file():
         raise FileNotFoundError(
             f"No pipeline YAML for utility {utility!r} at {path}. "

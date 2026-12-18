@@ -38,16 +38,50 @@ import '../Justfile'
 # which scenarios are considered at all -- it is not required for a fast
 # rerun of the same batch.
 #
+# This is the BGE testimony flow (pipeline_bge.yaml, OHEP participation 48%).
+# The BGE and Pepco report has its own recipe, run-report-with-lmi, below.
+#
 # LMI (OHEP MEAP/EUSP) columns land only in the all_utilities master-bills
 # table, not the per-utility one -- see context/code/orchestration/
 # prefect_pipeline.md for why (LMI is applied to the concatenated table).
 run-with-lmi batch *scenarios:
     #!/usr/bin/env bash
     set -euo pipefail
+    unset PIPELINE_VARIANT  # always the testimony pipeline, whatever the shell has
     just run-pipeline "{{ batch }}" {{ scenarios }}
     just build-master-bills-prefect "{{ batch }}" \
       --calculate-lmi \
       --lmi-participation-rates 1.0 0.48 \
+      --lmi-participation-mode weighted \
+      --lmi-calculation-type monthly \
+      {{ if scenarios != "" { "--scenarios " + scenarios } else { "" } }}
+    just build-master-bat-prefect "{{ batch }}" {{ if scenarios != "" { "--scenarios " + scenarios } else { "" } }}
+
+# =============================================================================
+# MD HEAT PUMP REPORT RUN - BGE and Pepco, report pipelines, LMI master tables
+#
+# Runs pipeline_bge_report.yaml and pipeline_pepco_report.yaml under one batch
+# name, then builds master bills (OHEP participation 28%, the report's rate)
+# and master BAT over both utilities. Same resume behavior as run-with-lmi.
+# Give the report its own batch name, never a testimony batch's.
+#
+#   just s md run-report-with-lmi md_20261217_report_a
+#   just s md run-report-with-lmi md_20261217_report_a default_cy2025_uncalibrated
+# =============================================================================
+
+report_utilities := "bge pepco"
+
+run-report-with-lmi batch *scenarios:
+    #!/usr/bin/env bash
+    set -euo pipefail
+    export PIPELINE_VARIANT=report
+    for u in {{ report_utilities }}; do
+        UTILITY="$u" just run-pipeline "{{ batch }}" {{ scenarios }}
+    done
+    export UTILITIES="{{ replace(report_utilities, ' ', ',') }}"
+    just build-master-bills-prefect "{{ batch }}" \
+      --calculate-lmi \
+      --lmi-participation-rates 1.0 0.28 \
       --lmi-participation-mode weighted \
       --lmi-calculation-type monthly \
       {{ if scenarios != "" { "--scenarios " + scenarios } else { "" } }}

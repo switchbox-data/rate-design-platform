@@ -52,7 +52,7 @@ from utils.post.lmi_common import (
     load_md_ohep_config,
     parse_occupants_expr,
     participation_uniform_expr,
-    select_participants_weighted,
+    select_participants_weighted_stable,
 )
 
 ANNUAL_MONTH = "Annual"
@@ -252,10 +252,19 @@ def _sample_md_participation(
     participation_mode: str,
     seed: int,
 ) -> pl.DataFrame:
-    """Add a deterministic participation flag to one-row-per-building profiles."""
+    """Add a deterministic participation flag to one-row-per-building profiles.
+
+    Participants are drawn from income-eligible households (OHEP Poverty Levels
+    1-5), not from households with a grant at this stage. Income and household
+    size do not change with an upgrade, so the pool, and therefore the
+    participants, are the same in the before and after tables. A participant
+    whose fuel or usage earns no grant at a stage simply receives nothing there.
+    This matches the participation rate's definition: recipients over
+    income-eligible households.
+    """
     if participation_mode not in {"uniform", "weighted"}:
         raise ValueError(f"participation_mode must be 'uniform' or 'weighted'; got {participation_mode!r}")
-    eligible = pl.col("is_lmi_any")
+    eligible = pl.col("ohep_poverty_level").fill_null(0) > 0
     if participation_rate >= 1.0:
         return profiles.with_columns(eligible.alias("participates"))
     if participation_mode == "uniform":
@@ -270,7 +279,7 @@ def _sample_md_participation(
     )
     if eligible_df.is_empty():
         return profiles.with_columns(pl.lit(False).alias("participates"))
-    sampled = select_participants_weighted(eligible_df, participation_rate, seed, "_weight", BLDG_ID)
+    sampled = select_participants_weighted_stable(eligible_df, participation_rate, seed, "_weight", BLDG_ID)
     return profiles.join(sampled, on=BLDG_ID, how="left").with_columns(pl.col("participates").fill_null(False))
 
 
