@@ -646,3 +646,52 @@ class TestPreflightDerivedTariffs:
         errors = self._tariff_errors(tmp_path, derived=False)
         assert len(errors) == 2
         assert all(e.startswith("Tariff JSON missing:") for e in errors)
+
+
+class TestGasTariffsDir:
+    """`path_tariffs_gas` picks the gas tariff JSON directory; default is tariffs/gas."""
+
+    def test_defaults_to_tariffs_gas(self, tmp_path: Path) -> None:
+        config = load_pipeline_config(_write(tmp_path, _minimal_pipeline_yaml()))
+        assert config.run_defaults.path_tariffs_gas == "tariffs/gas"
+
+    def test_explicit_dir_reaches_every_generated_run(self, tmp_path: Path) -> None:
+        data = _minimal_pipeline_yaml()
+        data["path_tariffs_gas"] = "tariffs/gas/cy2025"
+        config = load_pipeline_config(_write(tmp_path, data))
+        out = tmp_path / "scenarios.yaml"
+        generate_scenarios_yaml(config, "batch_test", out, scenarios=["default"])
+        runs = yaml.safe_load(out.read_text(encoding="utf-8"))["runs"]
+        assert {r["path_tariffs_gas"] for r in runs.values()} == {"tariffs/gas/cy2025"}
+
+    def test_preflight_flags_gas_tariff_missing_from_dir(self, tmp_path: Path) -> None:
+        config_dir = tmp_path / "config"
+        (config_dir / "tariff_maps" / "gas").mkdir(parents=True)
+        (config_dir / "tariffs" / "gas_alt").mkdir(parents=True)
+        for upgrade in ("00", "02"):
+            pl.DataFrame({"bldg_id": [1, 2], "tariff_key": ["present", "absent"]}).write_csv(
+                config_dir / "tariff_maps" / "gas" / f"bge_u{upgrade}.csv"
+            )
+        (config_dir / "tariffs" / "gas_alt" / "present.json").write_text("{}", encoding="utf-8")
+        data = _minimal_pipeline_yaml()
+        data["path_tariffs_gas"] = "tariffs/gas_alt"
+        config = load_pipeline_config(_write(tmp_path, data))
+        with patch(
+            "rate_design.hp_rates.pipeline_config.PipelineConfig.state_config_dir",
+            new_callable=lambda: property(lambda self: config_dir),
+        ):
+            gas_errors = [e for e in validate_preflight_inputs(config) if "Gas tariff" in e]
+        assert len(gas_errors) == 2
+        assert all("['absent']" in e for e in gas_errors)
+
+    @pytest.mark.parametrize(
+        ("pipeline_yaml", "expected"),
+        [
+            ("pipeline_bge.yaml", "tariffs/gas"),
+            ("pipeline_bge_report.yaml", "tariffs/gas/cy2025"),
+            ("pipeline_pepco_report.yaml", "tariffs/gas/cy2025"),
+        ],
+    )
+    def test_md_pipelines(self, pipeline_yaml: str, expected: str) -> None:
+        path = Path(__file__).parents[1] / "rate_design/hp_rates/md/config/scenarios" / pipeline_yaml
+        assert load_pipeline_config(path).run_defaults.path_tariffs_gas == expected

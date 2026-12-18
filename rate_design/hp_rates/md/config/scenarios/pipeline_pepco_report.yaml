@@ -10,6 +10,8 @@ solar_pv_compensation: net_metering
 process_workers: 8
 max_concurrent_cairo_runs: 2
 concurrent_variants: false
+# Calendar-2025 gas tariffs, same file names as tariffs/gas so the gas maps apply unchanged.
+path_tariffs_gas: tariffs/gas/cy2025
 # sample_size: 200  # optional, limits buildings for smoke testing
 
 resstock:
