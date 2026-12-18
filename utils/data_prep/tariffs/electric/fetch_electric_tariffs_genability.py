@@ -53,6 +53,7 @@ from tariff_fetch.urdb.arcadia.library import Library as _Library
 from tariff_fetch.urdb.arcadia.library import PropertyValue as _PropertyValue
 from tariff_fetch.urdb.arcadia.scenario import Scenario as _Scenario
 
+from utils.data_prep.tariffs.fetch_dates import check_date_not_after_today
 from utils.utility_codes import get_utilities_for_state
 
 if "t" not in sys.modules:
@@ -612,8 +613,10 @@ def fetch_genability_tariffs(
       - <tariff_key>_default_supply.json   (delivery + supply)
     written to path_urdb_dir (defaults to output_dir).
     """
+    today_utc = datetime.now(UTC).date()
     if effective_date is None:
-        effective_date = datetime.now(UTC).date()
+        effective_date = today_utc
+    check_date_not_after_today(effective_date, what="Effective date", today=today_utc)
     effective_on = datetime(
         effective_date.year,
         effective_date.month,

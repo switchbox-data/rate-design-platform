@@ -57,6 +57,11 @@ EXPECTED_GAS_UTILITIES = EXCLUDED_GAS_UTILITIES | {
     "southern_ct_gas",
     "yankee_gas",
     "norwich_muni",
+    # NJ
+    "pseg",
+    "njng",
+    "sjg",
+    "etg",
 }
 
 # Post-merger Chesapeake territory: county group from sb.gas_utility, RES-1/RES-2 from
@@ -216,6 +221,25 @@ def _tariff_key_expr() -> pl.Expr:
         .when(gas_utility_col == "norwich_muni")
         .then(pl.lit("norwich_muni_general"))
         #### CT: Norwich ####
+        #### NJ: NJNG / SJG ####
+        # NJNG RS and SJG RSG have a heating and a non-heating delivery charge.
+        # Neither splits by building size: each schedule serves individually
+        # metered dwelling units.
+        .when(gas_utility_col.is_in(["njng", "sjg"]) & heats_with_natgas_column.eq(True))
+        .then(pl.concat_str([gas_utility_col, pl.lit("_heating")]))
+        .when(gas_utility_col.is_in(["njng", "sjg"]) & heats_with_natgas_column.eq(False))
+        .then(pl.concat_str([gas_utility_col, pl.lit("_nonheating")]))
+        #### NJ: NJNG / SJG ####
+        #### NJ: PSE&G / Elizabethtown ####
+        # PSE&G RSG and Elizabethtown RDS are each the one residential
+        # schedule, for heating and non-heating use. PSE&G's Balancing Charge
+        # is billed per building from the tariff JSON's
+        # customer_baseline_excess_charge, not by a heating split.
+        .when(gas_utility_col == "pseg")
+        .then(pl.lit("pseg_residential"))
+        .when(gas_utility_col == "etg")
+        .then(pl.lit("etg_residential"))
+        #### NJ: PSE&G / Elizabethtown ####
         ### Null value in the gas_utility column gets assigned to "null_gas_tariff" ####
         .when(gas_utility_col.is_null())
         .then(pl.lit("null_gas_tariff"))

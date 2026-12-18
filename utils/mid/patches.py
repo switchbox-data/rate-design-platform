@@ -10,6 +10,7 @@ from __future__ import annotations
 
 import dataclasses
 import datetime as dt
+import json
 import logging
 import resource
 import time
@@ -24,9 +25,16 @@ import cairo.rates_tool.system_revenues as _cairo_sysrev
 import cairo.rates_tool.systemsimulator as _cairo_sim
 import numpy as np
 import pandas as pd
+import polars as pl
 import pyarrow as pa
 import pyarrow.dataset as pad
 import pyarrow.parquet as pq
+
+from utils.bills.gas_bills import (
+    BASELINE_EXCESS_CHARGE_COL,
+    compute_baseline_excess_charges,
+    has_baseline_excess_charge,
+)
 
 # Columns to read from each parquet file in one pass
 _ELEC_RAW_COLS = [
@@ -852,11 +860,118 @@ def _vectorized_run_system_revenues(
 # ---------------------------------------------------------------------------
 
 
+def _read_gas_tariff_jsons(gas_tariff_str_loc, tariff_keys) -> dict[str, dict]:
+    """Read the gas tariff JSONs for *tariff_keys* from the run's ``{tariff_key: path}``.
+
+    Returns ``{}`` when the run was not given paths (CAIRO's default tariffs).
+    """
+    if not isinstance(gas_tariff_str_loc, dict):
+        return {}
+    return {
+        str(key): json.loads(Path(gas_tariff_str_loc[key]).read_text())
+        for key in tariff_keys
+        if key in gas_tariff_str_loc
+    }
+
+
+def _monthly_gas_kwh(raw_load: pd.DataFrame) -> pl.DataFrame:
+    """Sum the hourly gas load to monthly kWh per building.
+
+    *raw_load* is the gas frame from :func:`_return_loads_combined`:
+    MultiIndex ``[bldg_id, time]``, 8,760 rows per building in building
+    order, ``load_data`` in therms. Dividing by ``_GAS_KWH_TO_THERM`` undoes
+    that conversion, so the result is ResStock's kWh.
+
+    Returns ``(bldg_id, month [1-12], gas_kwh)``, 12 rows per building.
+    """
+    n_hours = 8760
+    index = raw_load.index
+    if not isinstance(index, pd.MultiIndex) or list(index.names) != ["bldg_id", "time"]:
+        raise ValueError(f"gas load must be indexed by [bldg_id, time], got {list(index.names)}")
+    n_bldg, remainder = divmod(len(raw_load), n_hours)
+    if remainder:
+        raise ValueError(f"gas load has {len(raw_load)} rows, not a whole number of 8,760-hour buildings")
+
+    bldg_codes = np.asarray(index.codes[0]).reshape(n_bldg, n_hours)
+    if not (bldg_codes == bldg_codes[:, :1]).all() or len(np.unique(bldg_codes[:, 0])) != n_bldg:
+        raise ValueError("gas load is not one block of 8,760 rows per building")
+    bldg_ids = index.levels[0].to_numpy()[bldg_codes[:, 0]]
+
+    time_codes = np.asarray(index.codes[1]).reshape(n_bldg, n_hours)
+    if not (time_codes == time_codes[0]).all():
+        raise ValueError("gas load does not have the same 8,760 timestamps for every building")
+    months = np.asarray(cast(Any, index.levels[1][time_codes[0]]).month)
+
+    month_numbers = np.arange(1, 13)
+    hour_in_month = (months[:, None] == month_numbers[None, :]).astype(np.float64)  # (8760, 12)
+    monthly_therms = raw_load["load_data"].to_numpy().reshape(n_bldg, n_hours) @ hour_in_month
+    return pl.DataFrame(
+        {
+            "bldg_id": np.repeat(bldg_ids, 12),
+            "month": np.tile(month_numbers, n_bldg),
+            "gas_kwh": (monthly_therms / _GAS_KWH_TO_THERM).ravel(),
+        }
+    )
+
+
+def _gas_baseline_excess_by_month(
+    raw_load: pd.DataFrame,
+    gas_tariff_map: pd.DataFrame,
+    gas_tariffs: dict[str, dict],
+) -> pd.DataFrame:
+    """Compute each building's monthly customer baseline excess charge, in dollars.
+
+    The charge and its rule live in :mod:`utils.bills.gas_bills`, which the
+    master bills use too. Rates there are $/kWh, so the hourly therms are
+    turned back into monthly kWh first.
+
+    Parameters
+    ----------
+    raw_load:
+        Hourly gas load in therms (see :func:`_monthly_gas_kwh`).
+    gas_tariff_map:
+        Columns ``[bldg_id, tariff_key]``.
+    gas_tariffs:
+        ``{tariff_key: tariff JSON}`` for every key in the map.
+
+    Returns
+    -------
+    DataFrame with index ``bldg_id`` and columns ``1..12``. Buildings on a
+    tariff without the charge get zeros.
+
+    Raises
+    ------
+    ValueError
+        If the charge cannot be computed for a building, so that no bill is
+        written without it.
+    """
+    monthly = _monthly_gas_kwh(raw_load)
+    tariff_map = pl.DataFrame(
+        {"bldg_id": gas_tariff_map["bldg_id"].to_list(), "tariff_key": gas_tariff_map["tariff_key"].to_list()}
+    )
+    charges = (
+        compute_baseline_excess_charges(monthly.lazy(), tariff_map, gas_tariffs).collect().sort("bldg_id", "month")
+    )
+    missing = charges.filter(pl.col(BASELINE_EXCESS_CHARGE_COL).is_null())
+    if missing.height:
+        raise ValueError(
+            "customer baseline excess charge could not be computed for buildings "
+            f"{missing['bldg_id'].unique().sort().head(5).to_list()}"
+        )
+    n_bldg = charges.height // 12
+    return pd.DataFrame(
+        charges[BASELINE_EXCESS_CHARGE_COL].to_numpy().reshape(n_bldg, 12),
+        index=pd.Index(charges["bldg_id"].to_numpy().reshape(n_bldg, 12)[:, 0], name="bldg_id"),
+        columns=list(range(1, 13)),
+    )
+
+
 def _vectorized_calculate_gas_bills(
     aggregated_gas_load: pd.DataFrame,
     prototype_ids: list,
     gas_tariff_base: dict,
     gas_tariff_map,
+    baseline_excess_by_month: pd.DataFrame | None = None,
 ) -> pd.DataFrame:
     """
     Vectorized gas bill calculation — replaces the per-building Dask loop in
@@ -879,6 +994,10 @@ def _vectorized_calculate_gas_bills(
         Keys used: ur_ec_tou_mat, ur_monthly_fixed_charge, ur_monthly_min_charge.
     gas_tariff_map : DataFrame
         Must have columns [bldg_id, tariff_key].
+    baseline_excess_by_month : DataFrame, optional
+        From _gas_baseline_excess_by_month: index=bldg_id, columns=1..12, dollars.
+        Added to each month's energy charge before the fixed charge and the
+        minimum charge. None (no tariff has the charge) leaves bills as they were.
 
     Returns
     -------
@@ -938,6 +1057,15 @@ def _vectorized_calculate_gas_bills(
         if m not in monthly_wide.columns:
             monthly_wide[m] = 0.0
     monthly_wide = monthly_wide[list(range(1, 13))]
+
+    if baseline_excess_by_month is not None:
+        for bldg_id in prototype_ids:
+            if bldg_id not in monthly_wide.index:
+                monthly_wide.loc[bldg_id, :] = 0.0
+        missing = monthly_wide.index.difference(baseline_excess_by_month.index)
+        if len(missing):
+            raise ValueError(f"no customer baseline excess charge for buildings {list(missing[:5])}")
+        monthly_wide = monthly_wide + baseline_excess_by_month.loc[monthly_wide.index, list(range(1, 13))].to_numpy()
 
     # Vectorized fixed charge addition + min_charge per building
     for bldg_id in prototype_ids:
@@ -1015,13 +1143,20 @@ def _patched_calculate_gas_bills(
     and CAIRO's _adjust_gas_loads double-conversion), then computes bills using
     _vectorized_calculate_gas_bills.
 
-    Falls back to the original CAIRO implementation on any exception.
+    A gas tariff with a customer baseline excess charge (see
+    utils.bills.gas_bills) is billed with that charge, computed per building
+    from the hourly load.
+
+    Falls back to the original CAIRO implementation on any exception, unless a
+    tariff in use has that charge: CAIRO does not know it and would bill
+    without it, so the exception is raised instead.
     """
     log.info(
         "PATCH_CALL _patched_calculate_gas_bills target_year=%s buildings=%s",
         target_year,
         len(prototype_ids),
     )
+    has_baseline_excess = False
     try:
         # Use _initialize_tariffs (same as the original) to get PySAM tariff dicts
         # and a normalized tariff_map DataFrame.
@@ -1031,6 +1166,15 @@ def _patched_calculate_gas_bills(
             tariff_map=gas_tariff_map,
             building_stock_sample=prototype_ids,
             tariff_paths=gas_tariff_str_loc,
+        )
+
+        # Charge on use above each building's own baseline, for the tariffs that
+        # have one. Computed before the aggregation below, which can rescale
+        # raw_load in place.
+        gas_tariffs = _read_gas_tariff_jsons(gas_tariff_str_loc, tariff_map_df["tariff_key"].unique())
+        has_baseline_excess = any(has_baseline_excess_charge(t) for t in gas_tariffs.values())
+        baseline_excess = (
+            _gas_baseline_excess_by_month(raw_load, tariff_map_df, gas_tariffs) if has_baseline_excess else None
         )
 
         # raw_load is the output of _return_loads_combined gas side:
@@ -1052,6 +1196,7 @@ def _patched_calculate_gas_bills(
             prototype_ids=prototype_ids,
             gas_tariff_base=params_grid_gas,
             gas_tariff_map=tariff_map_df,
+            baseline_excess_by_month=baseline_excess,
         )
 
         # Postprocessing expects a 'weight' column (same as aggregate_system_revenues adds
@@ -1064,6 +1209,9 @@ def _patched_calculate_gas_bills(
         return gas_bills
 
     except Exception:
+        if has_baseline_excess:
+            log.error("Vectorized gas billing failed for a tariff with a customer baseline excess charge")
+            raise
         log.warning("Vectorized gas billing failed, falling back to CAIRO", exc_info=True)
         return _orig_calculate_gas_bills(
             self,

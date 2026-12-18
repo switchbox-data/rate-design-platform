@@ -1,0 +1,35 @@
+# Before-tax rates that replace a Rate Acuity row's value in a run of months,
+# where Rate Acuity has the wrong rate and the filed tariff states the right one.
+# A state with none has no file.
+#
+# fetch_gas_tariffs_rateacuity.py reads this file from next to
+# rateacuity_tariffs.yaml and applies each correction after it divides out any
+# sales tax. It stops instead of fetching:
+#   - if Rate Acuity no longer gives rateacuity_value in a corrected month
+#     (it may have fixed its data: check, then update or remove the entry);
+#   - if the window has a month after last_month (Rate Acuity is known to get
+#     the row wrong and nobody has checked the filed tariff for that month:
+#     check it, then extend last_month or remove the entry).
+# When a correction is the right tool and what evidence it needs:
+# context/methods/data_prep/tariffs/gas_tariff_fetch.md
+#
+# Fields, all required:
+#   tariff_keys                  tariffs whose row is corrected
+#   rateacuity_rate              the row's "rate" on Rate Acuity
+#   rateacuity_rate_determinant  the row's "rate_determinant" on Rate Acuity
+#   first_month, last_month      the corrected months, YYYY-MM, inclusive
+#   rateacuity_value             Rate Acuity's value in those months, before tax
+#   corrected_value              the filed tariff's rate, before tax, same unit
+#   reason                       what Rate Acuity gets wrong
+#   sources                      where the filed tariff states corrected_value
+- tariff_keys: [sjg_heating, sjg_nonheating]
+  rateacuity_rate: delivery charge
+  rateacuity_rate_determinant: per therm
+  first_month: "2026-10"
+  last_month: "2026-12"
+  rateacuity_value: 0.993712
+  corrected_value: 1.308408
+  reason: >-
+    From Oct 1, 2026 (base rate case, Docket GR25110627, tariff B.P.U.N.J. No. 15) RSG delivery is the Distribution Charge ($0.993712/therm before tax) plus the Consolidated Adjustment Charge ($0.314696), the same for heating and non-heating. Rate Acuity's delivery charge is the Distribution Charge alone, for every SJG class, and it has no other row for the Consolidated Adjustment Charge.
+  sources: >-
+    SJG, Schedule of Rate Components, Appendix A effective October 1, 2026, filed Sep 29, 2026 (https://publicaccess.bpu.state.nj.us/DocumentHandler.ashx?document_id=1441407): RSG non-heat PDF p. 30, RSG heat PDF p. 31, RATE column: DISTRIBUTION CHARGE 0.993712 and Total Consolidated Adjustment Charge 0.314696 (TARIFF RATE with tax 1.059545 and 0.335581). The price-to-compare page (PDF p. 43, RSG-FTS) gives the same total delivery with tax, 1.395126.

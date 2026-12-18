@@ -15,3 +15,26 @@ state := env_var_or_default('STATE', 'nj')
 utility := env_var_or_default('UTILITY', 'pseg')
 
 import '../Justfile'
+
+# =============================================================================
+# NJ-only: gas tariff fetch
+#
+# Fetches URDB v7 JSONs for the four NJ gas utilities (PSE&G, New Jersey
+# Natural Gas, South Jersey Gas, Elizabethtown Gas) from RateAcuity per
+# rateacuity_tariffs.yaml, for the 12 months starting at start_month (YYYY-MM).
+# Each JSON has one rate period per calendar month. Needs RATEACUITY_USERNAME
+# and RATEACUITY_PASSWORD. See
+# context/decisions/2026_nj_hp_rates/tariffs/gas_tariffs.md.
+#
+#   just s nj fetch-gas-tariffs            # January to December 2025
+#   just s nj fetch-gas-tariffs 2025-07    # July 2025 to June 2026
+#   just s nj create-gas-tariff-maps-all
+# =============================================================================
+
+gas_tariff_start_month := "2025-01"
+
+fetch-gas-tariffs start_month=gas_tariff_start_month:
+    uv run python {{ path_repo }}/utils/data_prep/tariffs/gas/fetch_gas_tariffs_rateacuity.py \
+      "{{ path_rateacuity_yaml }}" \
+      "{{ path_tariffs_gas }}" \
+      --start-month {{ start_month }}
