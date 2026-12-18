@@ -1,40 +1,38 @@
 # 2026 NJ heat pump rates: residential gas tariffs
 
-Which residential gas schedules the NJ project bills, where the rates come from, how each ResStock building is mapped to one, and what was checked against the utilities' filed tariffs. Fetch script: `utils/data_prep/tariffs/gas/fetch_gas_tariffs_rateacuity.py`. Config: `rate_design/hp_rates/nj/config/tariffs/gas/rateacuity_tariffs.yaml`. Mapper: `utils/data_prep/tariffs/mappers/gas_tariff_mapper.py`.
+Which residential gas schedules the NJ project bills, where the rates come from, how each ResStock building is mapped to one, and what was checked against the utilities' filed tariffs. Fetch script: `utils/data_prep/tariffs/gas/fetch_gas_tariffs_rateacuity.py`. Config: `rate_design/hp_rates/nj/config/tariffs/gas/rateacuity_tariffs.yaml`, and `customer_baseline_excess_charges.yaml` next to it for PSE&G's Balancing Charge. Mapper: `utils/data_prep/tariffs/mappers/gas_tariff_mapper.py`.
 
 ## Decision
 
-| Item              | Choice                                                                                                                                                                                                                                                                                                                         |
-| ----------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| Utilities         | All four NJ gas utilities: `pseg`, `njng`, `sjg`, `etg`. None is excluded; RateAcuity carries all four. NJ has no municipal gas utility in the assignment.                                                                                                                                                                     |
-| Source            | RateAcuity gas history, monthly values for the 12 months starting at `start_month` (`gas_tariff_start_month` in `nj/Justfile`, default `2025-01`, calendar 2025, the same year as the electric tariffs). Any window from January 2025 on can be fetched; each month's rates go in that calendar month's URDB period.           |
-| Supply            | Each utility's default supply, Basic Gas Supply Service (BGSS). Third-party-supply variants are not fetched.                                                                                                                                                                                                                   |
-| Tariff keys       | `pseg_residential`, `njng_heating`, `njng_nonheating`, `sjg_heating`, `sjg_nonheating`, `etg_residential`, plus `null_gas_tariff` for buildings with no gas utility. Until the Balancing Charge is billed per building, PSE&G is fetched as the interim `pseg_heating` and `pseg_nonheating`.                                  |
-| Mapping           | By gas utility and `heats_with_natgas`. Building size does not change the key: every unit is billed as its own residential customer, a deliberate simplification (see [Simplification](#simplification-every-dwelling-unit-is-billed-as-its-own-residential-customer)). See [Mapping](#mapping).                               |
-| Sales and Use Tax | Removed, as for PSE&G electric. NJNG, SJG and Elizabethtown figures on RateAcuity include the 6.625% tax and the fetch divides it out; PSE&G's are already before tax. See [Sales and Use Tax](#sales-and-use-tax).                                                                                                            |
-| PSE&G             | One tariff, `pseg_residential`, from the single RSG schedule, for every PSE&G gas building. The Balancing Charge is billed as the tariff bills it: per building, on each October–May month's use above that building's own June–September baseline. Not yet implemented; see [PSE&G Balancing Charge](#pseg-balancing-charge). |
-| Tariff maps       | `config/tariff_maps/gas/pseg_u00.csv`, `pseg_u01.csv`, `pseg_u02.csv` (PSE&G is the only electric utility in `UTILITIES`). The mapper handles every NJ building, so another electric utility needs only `create-gas-tariff-map`.                                                                                               |
+| Item              | Choice                                                                                                                                                                                                                                                                                                                |
+| ----------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Utilities         | All four NJ gas utilities: `pseg`, `njng`, `sjg`, `etg`. None is excluded; RateAcuity carries all four. NJ has no municipal gas utility in the assignment.                                                                                                                                                            |
+| Source            | RateAcuity gas history, monthly values for the 12 months starting at `start_month` (`gas_tariff_start_month` in `nj/Justfile`, default `2025-01`, calendar 2025, the same year as the electric tariffs). Any window from January 2025 on can be fetched; each month's rates go in that calendar month's URDB period.  |
+| Supply            | Each utility's default supply, Basic Gas Supply Service (BGSS). Third-party-supply variants are not fetched.                                                                                                                                                                                                          |
+| Tariff keys       | `pseg_residential`, `njng_heating`, `njng_nonheating`, `sjg_heating`, `sjg_nonheating`, `etg_residential`, plus `null_gas_tariff` for buildings with no gas utility.                                                                                                                                                  |
+| Mapping           | By gas utility, and by `heats_with_natgas` for NJNG and SJG. Building size does not change the key: every unit is billed as its own residential customer, a deliberate simplification (see [Simplification](#simplification-every-dwelling-unit-is-billed-as-its-own-residential-customer)). See [Mapping](#mapping). |
+| Sales and Use Tax | Removed, as for PSE&G electric. NJNG, SJG and Elizabethtown figures on RateAcuity include the 6.625% tax and the fetch divides it out; PSE&G's are already before tax. See [Sales and Use Tax](#sales-and-use-tax).                                                                                                   |
+| PSE&G             | One tariff, `pseg_residential`, from the single RSG schedule, for every PSE&G gas building. The Balancing Charge is billed as the tariff bills it: per building, on each October–May month's use above that building's own June–September baseline. See [PSE&G Balancing Charge](#pseg-balancing-charge).             |
+| Tariff maps       | None yet. They are written with the tariff key mappers, a separate ticket, and CAIRO runs wait for them. The current mapper already gives every NJ building a key that has a JSON (see [Mapping](#mapping)).                                                                                                          |
 
 ```bash
 cd rate_design/hp_rates
-just s nj fetch-gas-tariffs              # Jan-Dec 2025: 7 JSONs + raw CSVs; needs RATEACUITY_USERNAME / RATEACUITY_PASSWORD
+just s nj fetch-gas-tariffs              # Jan-Dec 2025: 6 JSONs + raw CSVs; needs RATEACUITY_USERNAME / RATEACUITY_PASSWORD
 just s nj fetch-gas-tariffs 2025-07      # Jul 2025-Jun 2026 instead
-just s nj create-gas-tariff-maps-all     # pseg_u00.csv, pseg_u02.csv
-just s nj create-gas-tariff-map pseg 01 "$(git rev-parse --show-toplevel)/rate_design/hp_rates/nj/config/tariff_maps/gas"
 ```
 
 Each `<tariff_key>.csv` is the report as RateAcuity returned it. Each `<tariff_key>.json` is the URDB tariff CAIRO reads, after the tax and balancing adjustments below. `null_gas_tariff.json` is the same zero-rate file the other states use.
 
 ## Schedules
 
-| `std_name` | Utility                | RateAcuity utility name           | Filed schedule                    | RateAcuity schedule                                  | Tariff key                                                         |
-| ---------- | ---------------------- | --------------------------------- | --------------------------------- | ---------------------------------------------------- | ------------------------------------------------------------------ |
-| `pseg`     | PSE&G                  | `Public Service Electric and Gas` | RSG, Residential Service          | `RGS-RESIDENTIAL SERVICE-Basic Gas Supply Service--` | `pseg_residential` (interim: `pseg_heating` and `pseg_nonheating`) |
-| `njng`     | New Jersey Natural Gas | `New Jersey Natural Gas`          | RS, Residential Service           | `RS-RESIDENTIAL-BGSS, Heating--`                     | `njng_heating`                                                     |
-|            |                        |                                   |                                   | `RS-RESIDENTIAL-BGSS, Non-Heating--`                 | `njng_nonheating`                                                  |
-| `sjg`      | South Jersey Gas       | `South Jersey Gas`                | RSG, Residential Service          | `RSG-RESIDENTIAL-Firm Sales, Heating--`              | `sjg_heating`                                                      |
-|            |                        |                                   |                                   | `RSG-RESIDENTIAL-Firm Sales, Non-Heating--`          | `sjg_nonheating`                                                   |
-| `etg`      | Elizabethtown Gas      | `Elizabethtown Gas`               | RDS, Residential Delivery Service | `RDS-RESIDENTIAL DELIVERY SERVICE-BGSS--`            | `etg_residential`                                                  |
+| `std_name` | Utility                | RateAcuity utility name           | Filed schedule                    | RateAcuity schedule                                  | Tariff key         |
+| ---------- | ---------------------- | --------------------------------- | --------------------------------- | ---------------------------------------------------- | ------------------ |
+| `pseg`     | PSE&G                  | `Public Service Electric and Gas` | RSG, Residential Service          | `RGS-RESIDENTIAL SERVICE-Basic Gas Supply Service--` | `pseg_residential` |
+| `njng`     | New Jersey Natural Gas | `New Jersey Natural Gas`          | RS, Residential Service           | `RS-RESIDENTIAL-BGSS, Heating--`                     | `njng_heating`     |
+|            |                        |                                   |                                   | `RS-RESIDENTIAL-BGSS, Non-Heating--`                 | `njng_nonheating`  |
+| `sjg`      | South Jersey Gas       | `South Jersey Gas`                | RSG, Residential Service          | `RSG-RESIDENTIAL-Firm Sales, Heating--`              | `sjg_heating`      |
+|            |                        |                                   |                                   | `RSG-RESIDENTIAL-Firm Sales, Non-Heating--`          | `sjg_nonheating`   |
+| `etg`      | Elizabethtown Gas      | `Elizabethtown Gas`               | RDS, Residential Delivery Service | `RDS-RESIDENTIAL DELIVERY SERVICE-BGSS--`            | `etg_residential`  |
 
 RateAcuity labels PSE&G's schedule "RGS"; the tariff calls it RSG.
 
@@ -82,31 +80,29 @@ Shared gas heat is `in.hvac_has_shared_system` of "Heating Only" or "Heating and
 
 `_tariff_key_expr` in `gas_tariff_mapper.py`:
 
-| `sb.gas_utility`      | `heats_with_natgas` | Tariff key             |
-| --------------------- | ------------------- | ---------------------- |
-| `pseg`, `njng`, `sjg` | true                | `<utility>_heating`    |
-| `pseg`, `njng`, `sjg` | false               | `<utility>_nonheating` |
-| `etg`                 | either              | `etg_residential`      |
-| null                  | either              | `null_gas_tariff`      |
+| `sb.gas_utility` | `heats_with_natgas` | Tariff key             |
+| ---------------- | ------------------- | ---------------------- |
+| `njng`, `sjg`    | true                | `<utility>_heating`    |
+| `njng`, `sjg`    | false               | `<utility>_nonheating` |
+| `pseg`           | either              | `pseg_residential`     |
+| `etg`            | either              | `etg_residential`      |
+| null             | either              | `null_gas_tariff`      |
 
-This is the interim mapping. Once the Balancing Charge is billed per building, `pseg` maps to `pseg_residential` whatever `heats_with_natgas` is, as `etg` does now.
-
-In the heat-pump upgrades `heats_with_natgas` is false for every building, so a converted home's remaining gas use is billed at the non-heating rate, as in the other states.
+In the heat-pump upgrades `heats_with_natgas` is false for every building, so a converted NJNG or SJG home's remaining gas use is billed at the non-heating rate, as in the other states. A PSE&G home stays on `pseg_residential`, and its Balancing Charge falls with its winter gas use.
 
 Every NJ building in the `_sb` release maps to a key that has a JSON, for upgrades 00, 01 and 02 and for every electric utility (14,802 buildings; no null `heats_with_natgas`). Upgrade 00, all electric utilities:
 
-| Gas utility | Tariff key        | Buildings | Weighted homes |
-| ----------- | ----------------- | --------- | -------------- |
-| `pseg`      | `pseg_heating`    | 6,685     | 1,686,636      |
-| `pseg`      | `pseg_nonheating` | 659       | 166,267        |
-| `njng`      | `njng_heating`    | 2,074     | 523,274        |
-| `njng`      | `njng_nonheating` | 155       | 39,107         |
-| `sjg`       | `sjg_heating`     | 1,521     | 383,751        |
-| `sjg`       | `sjg_nonheating`  | 122       | 30,781         |
-| `etg`       | `etg_residential` | 1,316     | 332,029        |
-| none        | `null_gas_tariff` | 2,270     | 572,725        |
+| Gas utility | Tariff key         | Buildings | Weighted homes |
+| ----------- | ------------------ | --------- | -------------- |
+| `pseg`      | `pseg_residential` | 7,344     | 1,852,903      |
+| `njng`      | `njng_heating`     | 2,074     | 523,274        |
+| `njng`      | `njng_nonheating`  | 155       | 39,107         |
+| `sjg`       | `sjg_heating`      | 1,521     | 383,751        |
+| `sjg`       | `sjg_nonheating`   | 122       | 30,781         |
+| `etg`       | `etg_residential`  | 1,316     | 332,029        |
+| none        | `null_gas_tariff`  | 2,270     | 572,725        |
 
-PSE&G electric buildings (8,101, the three written maps) fall under all four gas utilities: `pseg` 5,969, `etg` 909, `sjg` 261, `njng` 5, and 957 with no gas utility.
+PSE&G electric buildings (8,101) fall under all four gas utilities: `pseg` 5,969, `etg` 909, `sjg` 261, `njng` 5, and 957 with no gas utility.
 
 ## Sales and Use Tax
 
@@ -147,22 +143,26 @@ It is a charge on winter use above each customer's own summer baseline, which fo
 
 The baseline comes from the same simulated year as the winter months it is compared with. The tariff compares each winter month with the preceding summer; with one weather year the platform uses that year's summer, a negligible simplification.
 
-A URDB tariff cannot hold a per-building tier, so the platform computes the charge itself. Both places that bill gas, the CAIRO run and the master bills, call one shared gas-bill module, `utils/bills/gas_bills.py`, and the master-bill validator still requires their totals to match. The fetch keeps the Balancing Charge row out of the tariff's volumetric rate and stores it in the JSON under `customer_baseline_excess_charge`, the platform's name for any charge on a customer's use above a baseline computed from that customer's own use. The entry holds `name` (what the utility's tariff calls the charge, here "Balancing Charge"), the baseline months and a $/kWh rate for each month the charge is billed. `name` is required, and it matches the `rate` column of the Rate Acuity row in the raw CSV next to the JSON (`balancing charge`, billed `per balancing use therm`), so the entry can be traced to the utility's charge. A tariff without the key has no such charge and is billed as before, so no other utility changes. The calculation exists and is tested (`compute_baseline_excess_charges`; on ResStock it gives the table below's "charge under the rule"); the fetch, mapper and the two bill paths do not use it yet. This replaces the heating and non-heating split below, which is an interim approximation, committed before the module exists.
+A URDB tariff cannot hold a per-building tier, so the platform computes the charge itself. Three pieces each do one job:
 
-**Interim, until the module exists.** RSG is fetched under two keys. For `pseg_heating`, `RATE_DETERMINANT_OVERRIDES` bills the row `per therm`; the row keeps its `10/01 - 05/31` season, so $0.094491 is added to every therm in October through May. `pseg_nonheating` leaves the row dropped. The mapper assigns the two by `heats_with_natgas`.
+- **Which charge it is: `config/tariffs/gas/customer_baseline_excess_charges.yaml`.** The file lists, by tariff key, each charge that is billed on a customer's use above a baseline computed from that customer's own use. Whether one of a utility's charges is of this kind is decided case by case from its tariff, and the file records the decision: the utility's name for the charge, the Rate Acuity row that carries it (`rate` and `rate_determinant`), the unit of its rate, the baseline months, and where the tariff states it. For NJ it has one entry, `pseg_residential`: the row `balancing charge`, billed `per balancing use therm`, baseline months June through September. A state without such a charge has no file.
+- **The fetch.** For a tariff listed in that file, the fetch takes the named row out of the volumetric rate and writes it to the JSON under `customer_baseline_excess_charge`: `name` ("Balancing Charge"), `baseline_months`, and a $/kWh rate for each month of the row's season on Rate Acuity (`10/01 - 05/31`), each taken from that month of the fetched window. The fetch fails if the row is missing, if two rows match, or if the season is not whole months, so a row Rate Acuity renames cannot drop out of the tariff unnoticed.
+- **The bill.** `utils/bills/gas_bills.py` (`compute_baseline_excess_charges`) bills the entry for any tariff that has one. Both places that bill gas call it. The master bills add the charge to `gas_volumetric_bill` (`utils/post/gas_bills.py`). The CAIRO patch adds it to each month's gas bill before the fixed and minimum charges (`utils/mid/patches.py`), and raises instead of falling back to CAIRO's own billing when a tariff in use has the entry, because CAIRO would bill without it. Both compute it in kWh at the entry's $/kWh rate, so the charge is the same dollars in each.
 
-**What the interim gets wrong.** Applying the tariff's rule to ResStock monthly gas use for the 7,344 upgrade-00 buildings with PSE&G gas (weighted means per home):
+A tariff without the key has no such charge and is billed as before, so no other utility changes.
 
-| Group       | Buildings | Annual therms | October–May therms | Balancing Use Therms under the rule | Charge under the rule | Charge as billed here | Charge if the row is dropped |
-| ----------- | --------- | ------------- | ------------------ | ----------------------------------- | --------------------- | --------------------- | ---------------------------- |
-| Heating     | 6,685     | 882           | 830                | 727                                 | $68.69                | $78.44                | $0                           |
-| Non-heating | 659       | 60            | 43                 | 8                                   | $0.76                 | $0                    | $0                           |
+**What the charge comes to.** The rule applied to ResStock monthly gas use for the 7,344 upgrade-00 buildings with PSE&G gas, at the 2025 rate (weighted means per home):
 
-"Charge under the rule" is what the decision bills. Billing every October–May therm overstates a heating home's gas bill by about $10 a year, roughly 1% of the bill. Dropping the row would understate it by about $69. A non-heating home is understated by under $1. In the heat-pump upgrades, where every building maps to `pseg_nonheating`, the interim misses the rule's charge on whatever gas use remains: $2.29 a year per home in upgrade 02.
+| Group          | Buildings | Annual therms | October–May therms | Balancing Use Therms | Balancing Charge per year |
+| -------------- | --------- | ------------- | ------------------ | -------------------- | ------------------------- |
+| Heats with gas | 6,685     | 882           | 830                | 727                  | $68.69                    |
+| Does not       | 659       | 60            | 43                 | 8                    | $0.76                     |
+
+Across all PSE&G gas homes the charge is $62.60 of a $911 annual gas bill. In upgrade 02, where heat pumps replace gas heating, it is $2.29 a year per home on the gas use that remains.
 
 **The other three utilities need no such choice.** NJNG and SJG include a balancing charge in the delivery charge on every therm in every month (NJNG $0.1983 with tax on Sheet 252; SJG BS-1 $0.068583 with tax in Appendix A). Elizabethtown RDS has no balancing charge for customers on default supply; its Load Balancing Charge is billed to third-party suppliers.
 
-**Other rows dropped from the PSE&G JSONs.** The weather normalization charge (`per balancing therm`) is $0 in every month of 2025, and one row is the text of the Balancing Use Therms definition.
+**Other rows left out of the PSE&G JSON.** RateAcuity still lists a weather normalization charge (`per balancing therm`), $0 in every month from January 2025 through December 2026; no Tariff No. 17 edition in that period has such a charge. One more row is the text of the Balancing Use Therms definition.
 
 ## Checks against the filed tariffs
 
@@ -217,28 +217,29 @@ RSG Sheets 65–67 list no other charge; RateAcuity's `weather normalization cha
 
 Sheet 52 first appears in the Jun 1, 2025 edition, which moves Sheets 54 and 65 one page later. Two other editions are not needed. Feb 15, 2025 is in force on the first of no month; its Societal Benefits rate is billed from March and reprinted in the Mar 1 edition. Dec 1, 2024 is superseded on Jan 1, 2025.
 
+`pseg_residential.json` was rechecked against those filed figures on Dec 18, 2026, for three windows: January–December 2025 (the committed file), January–December 2026, and July 2025–June 2026. In every month the volumetric rate is the sum of the filed per-therm charges other than the Balancing Charge, the fixed charge is $9.38, and the `customer_baseline_excess_charge` rate is the filed Balancing Charge for October through May ($0.094491 per therm, 0.003225 $/kWh; $0.089501, 0.003055 $/kWh from October 2026) with no rate for June through September.
+
 ## Rates in the JSONs
 
-Before tax, calendar year 2025. Volumetric rates are stored as $/kWh (1 therm = 29.3001 kWh) and shown here per therm, delivery plus supply.
+Before tax, calendar year 2025. Volumetric rates are stored as $/kWh (`tariff_fetch` converts at 29.3 kWh per therm) and shown here per therm, delivery plus supply.
 
-| Tariff key        | Fixed charge, $/month | $/therm, January | $/therm, July | $/therm, December |
-| ----------------- | --------------------- | ---------------- | ------------- | ----------------- |
-| `pseg_heating`    | 9.38                  | 0.9848           | 0.9111        | 1.0602            |
-| `pseg_nonheating` | 9.38                  | 0.8903           | 0.9111        | 0.9657            |
-| `njng_heating`    | 11.25                 | 1.5621           | 1.5675        | 1.6501            |
-| `njng_nonheating` | 11.25                 | 1.5158           | 1.5211        | 1.6038            |
-| `sjg_heating`     | 9.85                  | 1.6303           | 1.6583        | 1.7248            |
-| `sjg_nonheating`  | 9.85                  | 1.5257           | 1.5536        | 1.8186            |
-| `etg_residential` | 10.79                 | 1.4167           | 1.4379        | 1.4497            |
+| Tariff key         | Fixed charge, $/month | $/therm, January | $/therm, July | $/therm, December |
+| ------------------ | --------------------- | ---------------- | ------------- | ----------------- |
+| `pseg_residential` | 9.38                  | 0.8903           | 0.9111        | 0.9657            |
+| `njng_heating`     | 11.25                 | 1.5621           | 1.5675        | 1.6501            |
+| `njng_nonheating`  | 11.25                 | 1.5158           | 1.5211        | 1.6038            |
+| `sjg_heating`      | 9.85                  | 1.6303           | 1.6583        | 1.7248            |
+| `sjg_nonheating`   | 9.85                  | 1.5257           | 1.5536        | 1.8186            |
+| `etg_residential`  | 10.79                 | 1.4167           | 1.4379        | 1.4497            |
 
-Each JSON has one tier and a period for each distinct monthly rate. SJG's non-heating rate is above its heating rate in December because the Conservation Incentive Program rates for the two groups changed on Dec 1, 2025.
+Each JSON has one tier and a period for each distinct monthly rate. `pseg_residential` also has the Balancing Charge entry, $0.094491 per Balancing Use Therm (0.003225 $/kWh) in each month from October through May, which is not in the rates above. SJG's non-heating rate is above its heating rate in December because the Conservation Incentive Program rates for the two groups changed on Dec 1, 2025.
 
 ## Rates in 2026
 
 Checked on Dec 17, 2026 by fetching calendar 2026 into a scratch folder (`--year 2026`; not committed) and listing RateAcuity's NJ schedules again. Nothing in the mechanisms changed:
 
 - RateAcuity lists the same residential schedules for all four utilities.
-- All seven reports have the same rows, seasons and billing units (`rate_determinant`) as in 2025, including PSE&G's `per balancing use therm` row with its `10/01 - 05/31` season.
+- Every report have the same rows, seasons and billing units (`rate_determinant`) as in 2025, including PSE&G's `per balancing use therm` row with its `10/01 - 05/31` season.
 - Which rows carry Sales and Use Tax is unchanged. PSE&G's Balancing Charge is 0.091629 from Jun 1 and 0.089501 from Oct 1, the [Sep 2026 BPU order](https://www.nj.gov/bpu/pdf/boardorders/2026/20260923/2I%20ORDER%20PS%2026-27%20BGSS%20Provisional%20Rates.pdf)'s $0.097699 and $0.095430 divided by 1.06625. SJG's BGSS (0.550954, then 0.503602 from Oct 1) is the [price to compare](https://southjerseygas.com/SJG/media/pdf/pdf-regulatory/Price-to-Compare.pdf) ($0.587455, $0.536966) divided by 1.06625. NJNG's and Elizabethtown's rows still include tax.
 
 What changed:
@@ -254,8 +255,9 @@ The direction is toward one residential rate per utility: Elizabethtown merged i
 
 ## Open items
 
-- **PSE&G Balancing Charge per building.** Decided, not yet built: a shared gas-bill module that bills the charge on each building's October–May use above its own June–September baseline, called by both the CAIRO run and the master bills; the fetch storing the monthly rate in the JSON; and `pseg_residential` replacing `pseg_heating` and `pseg_nonheating` in the config, mapper and tariff maps. See [PSE&G Balancing Charge](#pseg-balancing-charge).
-- **Other electric utilities.** Gas tariff maps exist for `pseg` only. JCP&L, ACE and RECO buildings need `create-gas-tariff-map` once those utilities are in `UTILITIES`; the tariffs and mapper already cover them.
+- **Tariff maps.** No NJ gas tariff map is committed. The tariff key mappers are a separate ticket, and CAIRO runs wait for them.
+- **Gas bills in a CAIRO run (RDP-320).** A run bills therms at the tariff JSON's $/kWh rates, so the gas energy charges in a run's own `bills/gas_bills_year_*.csv` are about 29 times too low, in every state. The master bills compute gas from the tariff JSONs and ResStock kWh and are not affected. Until RDP-320 is fixed, the master-bill validator's check that the two gas totals match fails.
+- **Other electric utilities.** JCP&L, ACE and RECO buildings need gas tariff maps too once those utilities are in `UTILITIES`; the tariffs and the mapper already cover them.
 - **Elizabethtown heating homes, January–November 2025.** RateAcuity's single RDS schedule carries the non-heating Conservation Incentive Program rate ($0.1605 with tax). Heating customers paid $0.0977 until Dec 1, 2025, so `etg_residential` overbills a heating home by $0.0628/therm with tax ($0.0589 before) in those months. The fix is `etg_heating` and `etg_nonheating` keys, with the heating rate entered by hand from the Apr 23, 2025 BPU order. December 2025 onward is correct for everyone.
 - **SJG delivery charge from Oct 1, 2026.** RateAcuity's 1.059545 is 28.5¢ below September's heating rate. The proposed CIP change explains about 9¢ of that, and the proposed Balancing Service Charge increase goes the other way. SJG's posted tariff runs only to Sep 1, 2026, so the value is unverified. It does not affect the 2025 tariffs.
 - **Tariff window.** A window other than calendar 2025 is `gas_tariff_start_month` in `nj/Justfile`, or the recipe's argument. Check the tax table again after a re-fetch: whether a RateAcuity row carries tax was read off the 2025 values, and the 2026 check above found it unchanged.

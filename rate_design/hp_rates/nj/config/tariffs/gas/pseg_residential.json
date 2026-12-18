@@ -4,19 +4,19 @@
       "energyratestructure": [
         [
           {
-            "rate": 0.033611,
+            "rate": 0.030386,
             "unit": "kWh"
           }
         ],
         [
           {
-            "rate": 0.033627,
+            "rate": 0.030402,
             "unit": "kWh"
           }
         ],
         [
           {
-            "rate": 0.033689,
+            "rate": 0.030464,
             "unit": "kWh"
           }
         ],
@@ -34,13 +34,13 @@
         ],
         [
           {
-            "rate": 0.03498,
+            "rate": 0.031756,
             "unit": "kWh"
           }
         ],
         [
           {
-            "rate": 0.036183,
+            "rate": 0.032958,
             "unit": "kWh"
           }
         ]
@@ -677,7 +677,27 @@
       "fixedchargeunits": "$/month",
       "utility": "Public Service Electric and Gas",
       "name": "RGS-RESIDENTIAL SERVICE-Basic Gas Supply Service--",
-      "description": "Rows billed 'per balancing use therm' on Rate Acuity are billed 'per therm'."
+      "description": "Monthly rates for 2025-01 to 2025-12, each month in its calendar-month period. The Balancing Charge is not in the volumetric rates: it is billed on each customer's use above their own baseline (customer_baseline_excess_charge).",
+      "customer_baseline_excess_charge": {
+        "name": "Balancing Charge",
+        "baseline_months": [
+          6,
+          7,
+          8,
+          9
+        ],
+        "rate_unit": "$/kWh",
+        "rate_by_month": {
+          "1": 0.003225,
+          "2": 0.003225,
+          "3": 0.003225,
+          "4": 0.003225,
+          "5": 0.003225,
+          "10": 0.003225,
+          "11": 0.003225,
+          "12": 0.003225
+        }
+      }
     }
   ]
 }

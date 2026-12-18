@@ -1,21 +1,26 @@
 """Tests for gas Rate Acuity fetch script (shortcode resolution and YAML config; no live browser)."""
 
+import dataclasses
 from datetime import date
 from pathlib import Path
 
 import polars as pl
 import pytest
 
+from utils.bills.gas_bills import BASELINE_EXCESS_CHARGE_KEY, parse_baseline_excess_charge
 from utils.data_prep.tariffs.gas.fetch_gas_tariffs_rateacuity import (
-    RATE_DETERMINANT_OVERRIDES,
+    BASELINE_EXCESS_CONFIG_FILENAME,
     UTILITY_EMBEDDED_SALES_TAX_RATES,
     UTILITY_PRE_TAX_RATE_NAMES,
+    BaselineExcessChargeSource,
     _resolve_utility,
-    apply_rate_determinant_overrides,
+    _season_months,
+    load_baseline_excess_config,
     load_config,
     parse_start_month,
     relabel_month_columns,
     remove_embedded_sales_tax,
+    split_baseline_excess_charge,
     window_months,
 )
 from utils.utility_codes import get_rate_acuity_utility_names, get_utilities_for_state
@@ -169,17 +174,15 @@ def test_resolve_utility_shortcode_nj(shortcode: str, expected_match: str) -> No
 
 
 def test_load_config_nj() -> None:
-    """NJ YAML covers all four gas utilities; PSE&G RSG is fetched as a heating and a non-heating key."""
+    """NJ YAML covers all four gas utilities; PSE&G RSG and Elizabethtown RDS are one key each."""
     project_root = Path(__file__).resolve().parents[1]
     yaml_path = project_root / "rate_design/hp_rates/nj/config/tariffs/gas/rateacuity_tariffs.yaml"
     state, utilities = load_config(yaml_path)
     assert state == "NJ"
     assert set(utilities) == set(get_utilities_for_state("NJ", "gas"))
-    assert utilities["pseg"]["pseg_heating"] == utilities["pseg"]["pseg_nonheating"]
+    assert set(utilities["pseg"]) == {"pseg_residential"}
     assert set(utilities["etg"]) == {"etg_residential"}
-    # The determinant override and the tax removal are keyed by names in this YAML.
-    all_keys = {key for tariffs in utilities.values() for key in tariffs}
-    assert set(RATE_DETERMINANT_OVERRIDES) <= all_keys
+    # The tax removal is keyed by utility names in this YAML.
     assert {"njng", "sjg", "etg"} <= set(UTILITY_EMBEDDED_SALES_TAX_RATES)
     assert "pseg" not in UTILITY_EMBEDDED_SALES_TAX_RATES
     assert set(UTILITY_PRE_TAX_RATE_NAMES) <= set(UTILITY_EMBEDDED_SALES_TAX_RATES)
@@ -216,19 +219,6 @@ def test_remove_embedded_sales_tax_unknown_pre_tax_row_raises() -> None:
     """A pre-tax row name that matches nothing is an error, not a silent no-op."""
     with pytest.raises(ValueError, match="match no row"):
         remove_embedded_sales_tax(_history_frame(), 0.06625, {"bgss"})
-
-
-def test_apply_rate_determinant_overrides_replaces_only_the_named_determinant() -> None:
-    """The overridden determinant becomes one the converter bills; other rows are unchanged."""
-    out = apply_rate_determinant_overrides(_history_frame(), {"per balancing use therm": "per therm"})
-    assert out["rate_determinant"].to_list() == ["per therm", "per therm", "per therm", "per month", None]
-    assert out.drop("rate_determinant").equals(_history_frame().drop("rate_determinant"))
-
-
-def test_apply_rate_determinant_overrides_unmatched_raises() -> None:
-    """An override that matches no row is an error: the charge would be dropped unnoticed."""
-    with pytest.raises(ValueError, match="match no row"):
-        apply_rate_determinant_overrides(_history_frame(), {"per balancing therm used": "per therm"})
 
 
 @pytest.mark.parametrize(
@@ -280,3 +270,303 @@ def test_relabel_month_columns_calendar_year_is_unchanged() -> None:
 def test_relabel_month_columns_rejects_a_report_for_another_window() -> None:
     with pytest.raises(ValueError, match="expected 2025-07 through 2026-06"):
         relabel_month_columns(_window_frame(date(2025, 1, 1)), date(2025, 7, 1))
+
+
+# ── Customer baseline excess charges (customer_baseline_excess_charges.yaml) ──
+
+_PROJECT_ROOT = Path(__file__).resolve().parents[1]
+_NJ_GAS_DIR = _PROJECT_ROOT / "rate_design/hp_rates/nj/config/tariffs/gas"
+_OCT_TO_MAY = [10, 11, 12, 1, 2, 3, 4, 5]
+
+_PSEG_SOURCE = BaselineExcessChargeSource(
+    name="Balancing Charge",
+    rateacuity_rate="balancing charge",
+    rateacuity_rate_determinant="per balancing use therm",
+    billed_per="therm",
+    baseline_months=(6, 7, 8, 9),
+    source="Rate Schedule RSG, Sheet No. 65 and 67",
+)
+
+_VALID_ENTRY = {
+    "name": "Balancing Charge",
+    "rateacuity_rate": "balancing charge",
+    "rateacuity_rate_determinant": "per balancing use therm",
+    "billed_per": "therm",
+    "baseline_months": [6, 7, 8, 9],
+    "source": "Rate Schedule RSG, Sheet No. 65 and 67",
+}
+
+
+def _write_excess_config(tmp_path: Path, content: object) -> Path:
+    import yaml
+
+    path = tmp_path / BASELINE_EXCESS_CONFIG_FILENAME
+    path.write_text(yaml.safe_dump(content))
+    return path
+
+
+def test_load_baseline_excess_config_missing_file_means_no_such_charges(tmp_path: Path) -> None:
+    assert load_baseline_excess_config(tmp_path / BASELINE_EXCESS_CONFIG_FILENAME, {"rie_heating"}) == {}
+
+
+def test_load_baseline_excess_config_reads_an_entry(tmp_path: Path) -> None:
+    path = _write_excess_config(tmp_path, {"pseg_residential": _VALID_ENTRY})
+    assert load_baseline_excess_config(path, {"pseg_residential", "etg_residential"}) == {
+        "pseg_residential": _PSEG_SOURCE
+    }
+
+
+def test_load_baseline_excess_config_rejects_a_tariff_key_that_is_not_fetched(tmp_path: Path) -> None:
+    """A renamed tariff key must not leave its charge out of every tariff unnoticed."""
+    path = _write_excess_config(tmp_path, {"pseg_heating": _VALID_ENTRY})
+    with pytest.raises(ValueError, match=r"\['pseg_heating'\] are not in the Rate Acuity config"):
+        load_baseline_excess_config(path, {"pseg_residential"})
+
+
+@pytest.mark.parametrize(
+    ("content", "message"),
+    [
+        ([], "expected a mapping of tariff_key"),
+        ({}, "expected a mapping of tariff_key"),
+        ("pseg_residential", "expected a mapping of tariff_key"),
+        ({"pseg_residential": "balancing charge"}, "expected a mapping"),
+        ({"pseg_residential": {k: v for k, v in _VALID_ENTRY.items() if k != "source"}}, "missing source"),
+        (
+            {"pseg_residential": {k: v for k, v in _VALID_ENTRY.items() if k not in ("name", "billed_per")}},
+            "missing name, billed_per",
+        ),
+        ({"pseg_residential": {**_VALID_ENTRY, "charge_months": [1, 2]}}, r"unknown field\(s\) charge_months"),
+        ({"pseg_residential": {**_VALID_ENTRY, "name": "  "}}, "name must be a non-empty string"),
+        ({"pseg_residential": {**_VALID_ENTRY, "rateacuity_rate": None}}, "rateacuity_rate must be a non-empty string"),
+        (
+            {"pseg_residential": {**_VALID_ENTRY, "rateacuity_rate_determinant": 3}},
+            "rateacuity_rate_determinant must be a non-empty string",
+        ),
+        ({"pseg_residential": {**_VALID_ENTRY, "source": ""}}, "source must be a non-empty string"),
+        ({"pseg_residential": {**_VALID_ENTRY, "billed_per": "kWh"}}, "billed_per must be 'therm' or 'ccf'"),
+        ({"pseg_residential": {**_VALID_ENTRY, "baseline_months": []}}, "baseline_months must be"),
+        ({"pseg_residential": {**_VALID_ENTRY, "baseline_months": [6, 7, 13]}}, "baseline_months must be"),
+        ({"pseg_residential": {**_VALID_ENTRY, "baseline_months": [0, 6]}}, "baseline_months must be"),
+        ({"pseg_residential": {**_VALID_ENTRY, "baseline_months": [6, 6, 7]}}, "baseline_months must be"),
+        ({"pseg_residential": {**_VALID_ENTRY, "baseline_months": ["6", "7"]}}, "baseline_months must be"),
+        ({"pseg_residential": {**_VALID_ENTRY, "baseline_months": [True, 7]}}, "baseline_months must be"),
+        ({"pseg_residential": {**_VALID_ENTRY, "baseline_months": "6-9"}}, "baseline_months must be"),
+        ({"pseg_residential": {**_VALID_ENTRY, "baseline_months": 6}}, "baseline_months must be"),
+    ],
+)
+def test_load_baseline_excess_config_rejects_a_malformed_file(tmp_path: Path, content: object, message: str) -> None:
+    path = _write_excess_config(tmp_path, content)
+    with pytest.raises(ValueError, match=message):
+        load_baseline_excess_config(path, {"pseg_residential"})
+
+
+@pytest.mark.parametrize(
+    ("season", "expected"),
+    [
+        ("10/01 - 05/31", _OCT_TO_MAY),
+        ("06/01 - 09/30", [6, 7, 8, 9]),
+        ("11/01-03/31", [11, 12, 1, 2, 3]),
+        ("1/1 - 12/31", list(range(1, 13))),
+        ("02/01 - 02/28", [2]),
+        ("02/01 - 02/29", [2]),
+        (" 12/01 - 12/31 ", [12]),
+        ("12/01 - 01/31", [12, 1]),
+    ],
+)
+def test_season_months(season: str, expected: list[int]) -> None:
+    assert _season_months(season, "x") == expected
+
+
+@pytest.mark.parametrize(
+    "season",
+    [None, "", "winter", 5, "10/15 - 05/31", "10/01 - 05/15", "10/01 - 02/30", "13/01 - 05/31", "10/01 - 00/31"],
+)
+def test_season_months_rejects_a_season_that_is_not_whole_months(season: object) -> None:
+    with pytest.raises(ValueError, match="season"):
+        _season_months(season, "x")
+
+
+def _excess_report(start: date = date(2025, 1, 1), **overrides: list) -> pl.DataFrame:
+    """A Rate Acuity report with a balancing row whose rate changes every month (0.10 + month / 1000)."""
+    months = window_months(start)
+    columns: dict[str, list] = {
+        "rate": ["distribution", "balancing charge", "weather normalization charge", "service charge", "a note"],
+        "season": [None, "10/01 - 05/31", "10/01 - 05/31", None, None],
+        "rate_determinant": ["per therm", "per balancing use therm", "per balancing therm", "per month", None],
+    }
+    for d in months:
+        columns[f"{d.month}/{d.day}/{d.year}"] = [0.5, 0.10 + d.month / 1000 + (d.year - 2025) / 100, 0.0, 9.38, None]
+    columns.update(overrides)
+    return pl.DataFrame(columns, strict=False)
+
+
+def test_split_baseline_excess_charge_takes_the_row_out_and_converts_its_rates() -> None:
+    report = _excess_report()
+    rest, charge = split_baseline_excess_charge(report, _PSEG_SOURCE, "pseg_residential")
+    assert rest["rate"].to_list() == ["distribution", "weather normalization charge", "service charge", "a note"]
+    assert rest.columns == report.columns
+    assert rest.equals(report.filter(pl.col("rate") != "balancing charge"))
+    assert charge.name == "Balancing Charge"
+    assert charge.baseline_months == (6, 7, 8, 9)
+    assert charge.charge_months == tuple(sorted(_OCT_TO_MAY))
+    for month in _OCT_TO_MAY:
+        # tariff_fetch converts $/therm to $/kWh with 29.3 kWh per therm and keeps six decimals.
+        assert charge.rate_per_kwh_by_month[month] == round((0.10 + month / 1000) / 29.3, 6)
+
+
+def test_split_baseline_excess_charge_entry_reads_back_as_the_bill_calculation_expects() -> None:
+    _rest, charge = split_baseline_excess_charge(_excess_report(), _PSEG_SOURCE, "pseg_residential")
+    parsed = parse_baseline_excess_charge({BASELINE_EXCESS_CHARGE_KEY: charge.to_tariff_entry()}, "pseg_residential")
+    assert parsed == charge
+
+
+def test_split_baseline_excess_charge_in_a_window_that_crosses_the_year() -> None:
+    """July 2025 to June 2026: January-May take 2026's rates, October-December take 2025's."""
+    _rest, charge = split_baseline_excess_charge(_excess_report(date(2025, 7, 1)), _PSEG_SOURCE, "pseg_residential")
+    for month in (1, 2, 3, 4, 5):
+        assert charge.rate_per_kwh_by_month[month] == round((0.10 + month / 1000 + 0.01) / 29.3, 6)
+    for month in (10, 11, 12):
+        assert charge.rate_per_kwh_by_month[month] == round((0.10 + month / 1000) / 29.3, 6)
+    assert set(charge.rate_per_kwh_by_month) == set(_OCT_TO_MAY)
+
+
+def test_split_baseline_excess_charge_reads_string_month_columns() -> None:
+    """Rate Acuity's month columns can arrive as strings."""
+    report = _excess_report().with_columns(pl.col(c).cast(pl.String) for c in _excess_report().columns if "/" in c)
+    _rest, charge = split_baseline_excess_charge(report, _PSEG_SOURCE, "pseg_residential")
+    assert charge.rate_per_kwh_by_month[1] == round(0.101 / 29.3, 6)
+
+
+def test_split_baseline_excess_charge_billed_per_ccf() -> None:
+    source = dataclasses.replace(_PSEG_SOURCE, billed_per="ccf")
+    _rest, charge = split_baseline_excess_charge(_excess_report(), source, "x")
+    assert charge.rate_per_kwh_by_month[1] == round(0.101 / 29.31, 6)
+
+
+def test_split_baseline_excess_charge_matches_on_rate_and_determinant_together() -> None:
+    """A row with the same name billed another way, or the same determinant under another name, is not the charge."""
+    report = _excess_report(
+        rate=["balancing charge", "balancing charge", "other charge", "service charge", "a note"],
+        season=[None, "10/01 - 05/31", "10/01 - 05/31", None, None],
+        rate_determinant=["per therm", "per balancing use therm", "per balancing use therm", "per month", None],
+    )
+    rest, charge = split_baseline_excess_charge(report, _PSEG_SOURCE, "x")
+    assert rest["rate"].to_list() == ["balancing charge", "other charge", "service charge", "a note"]
+    assert rest["rate_determinant"].to_list() == ["per therm", "per balancing use therm", "per month", None]
+    assert charge.rate_per_kwh_by_month[10] == round(0.110 / 29.3, 6)
+
+
+def test_split_baseline_excess_charge_missing_row_raises() -> None:
+    """A row Rate Acuity renamed must not be dropped from the tariff unnoticed."""
+    report = _excess_report().with_columns(pl.col("rate_determinant").str.replace("balancing use therm", "bal therm"))
+    with pytest.raises(ValueError, match=r"expected one row .* found 0\. .*'per bal therm'"):
+        split_baseline_excess_charge(report, _PSEG_SOURCE, "pseg_residential")
+
+
+def test_split_baseline_excess_charge_two_matching_rows_raises() -> None:
+    report = pl.concat([_excess_report(), _excess_report().filter(pl.col("rate") == "balancing charge")])
+    with pytest.raises(
+        ValueError, match=r"^pseg_residential customer_baseline_excess_charge: expected one row .* found 2"
+    ):
+        split_baseline_excess_charge(report, _PSEG_SOURCE, "pseg_residential")
+
+
+@pytest.mark.parametrize("season", [None, "10/15 - 05/31", "all year"])
+def test_split_baseline_excess_charge_needs_a_whole_month_season(season: str | None) -> None:
+    report = _excess_report(season=[None, season, "10/01 - 05/31", None, None])
+    with pytest.raises(ValueError, match="season"):
+        split_baseline_excess_charge(report, _PSEG_SOURCE, "x")
+
+
+def test_split_baseline_excess_charge_season_overlapping_the_baseline_raises() -> None:
+    report = _excess_report(season=[None, "09/01 - 05/31", "10/01 - 05/31", None, None])
+    with pytest.raises(ValueError, match=r"months \[9\] are both baseline months and charge months"):
+        split_baseline_excess_charge(report, _PSEG_SOURCE, "x")
+
+
+@pytest.mark.parametrize("missing", [None, "", "  "])
+def test_split_baseline_excess_charge_missing_rate_in_a_charge_month_raises(missing: str | None) -> None:
+    report = _excess_report().with_columns(pl.col(c).cast(pl.String) for c in _excess_report().columns if "/" in c)
+    report = report.with_columns(
+        pl.when(pl.col("rate") == "balancing charge")
+        .then(pl.lit(missing))
+        .otherwise(pl.col("11/1/2025"))
+        .alias("11/1/2025")
+    )
+    with pytest.raises(ValueError, match=r"no rate for month 11 \(11/1/2025\)"):
+        split_baseline_excess_charge(report, _PSEG_SOURCE, "x")
+
+
+def test_split_baseline_excess_charge_missing_rate_outside_the_season_is_fine() -> None:
+    report = _excess_report().with_columns(
+        pl.when(pl.col("rate") == "balancing charge").then(None).otherwise(pl.col("7/1/2025")).alias("7/1/2025")
+    )
+    _rest, charge = split_baseline_excess_charge(report, _PSEG_SOURCE, "x")
+    assert 7 not in charge.rate_per_kwh_by_month
+
+
+def test_split_baseline_excess_charge_needs_twelve_month_columns() -> None:
+    with pytest.raises(ValueError, match="expected one column for each of 12 months"):
+        split_baseline_excess_charge(_excess_report().drop("3/1/2025"), _PSEG_SOURCE, "x")
+
+
+def _gas_config_dirs() -> list[Path]:
+    return sorted(
+        p.parent for p in (_PROJECT_ROOT / "rate_design/hp_rates").glob("*/config/tariffs/gas/rateacuity_tariffs.yaml")
+    )
+
+
+def test_committed_baseline_excess_configs_agree_with_the_tariff_jsons() -> None:
+    """In every state, the tariffs listed in the config are exactly the JSONs that carry the charge."""
+    import json
+
+    checked = 0
+    for gas_dir in _gas_config_dirs():
+        _state, utilities = load_config(gas_dir / "rateacuity_tariffs.yaml")
+        tariff_keys = {key for tariffs in utilities.values() for key in tariffs}
+        sources = load_baseline_excess_config(gas_dir / BASELINE_EXCESS_CONFIG_FILENAME, tariff_keys)
+        with_entry = {
+            path.stem
+            for path in gas_dir.glob("*.json")
+            if BASELINE_EXCESS_CHARGE_KEY in json.loads(path.read_text())["items"][0]
+        }
+        assert with_entry == set(sources), gas_dir
+        for tariff_key, source in sources.items():
+            charge = parse_baseline_excess_charge(json.loads((gas_dir / f"{tariff_key}.json").read_text()), tariff_key)
+            assert charge is not None
+            assert charge.name == source.name
+            assert charge.baseline_months == source.baseline_months
+            checked += 1
+    assert checked >= 1  # NJ: pseg_residential
+
+
+def test_committed_nj_config_names_the_pseg_balancing_charge() -> None:
+    _state, utilities = load_config(_NJ_GAS_DIR / "rateacuity_tariffs.yaml")
+    tariff_keys = {key for tariffs in utilities.values() for key in tariffs}
+    sources = load_baseline_excess_config(_NJ_GAS_DIR / BASELINE_EXCESS_CONFIG_FILENAME, tariff_keys)
+    assert set(sources) == {"pseg_residential"}
+    source = sources["pseg_residential"]
+    assert (source.name, source.rateacuity_rate, source.rateacuity_rate_determinant, source.billed_per) == (
+        "Balancing Charge",
+        "balancing charge",
+        "per balancing use therm",
+        "therm",
+    )
+    assert source.baseline_months == (6, 7, 8, 9)
+    assert "Sheet No. 65" in source.source and "Sheet No. 67" in source.source
+
+
+def test_committed_nj_pseg_entry_is_what_the_raw_csv_and_the_config_give() -> None:
+    """The JSON's entry is the balancing row of the raw Rate Acuity CSV next to it, in $/kWh, October to May."""
+    import json
+
+    _state, utilities = load_config(_NJ_GAS_DIR / "rateacuity_tariffs.yaml")
+    tariff_keys = {key for tariffs in utilities.values() for key in tariffs}
+    source = load_baseline_excess_config(_NJ_GAS_DIR / BASELINE_EXCESS_CONFIG_FILENAME, tariff_keys)["pseg_residential"]
+    raw = pl.read_csv(_NJ_GAS_DIR / "pseg_residential.csv", infer_schema_length=None)
+    rest, charge = split_baseline_excess_charge(raw, source, "pseg_residential")
+    assert rest.height == raw.height - 1
+    tariff = json.loads((_NJ_GAS_DIR / "pseg_residential.json").read_text())["items"][0]
+    assert tariff[BASELINE_EXCESS_CHARGE_KEY] == charge.to_tariff_entry()
+    # 2025: $0.094491 per balancing use therm before tax in every month (Tariff No. 17 Gas, Sheet No. 65).
+    assert charge.rate_per_kwh_by_month == {month: round(0.094491 / 29.3, 6) for month in _OCT_TO_MAY}

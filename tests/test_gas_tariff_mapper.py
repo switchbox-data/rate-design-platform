@@ -907,8 +907,8 @@ def _nj_metadata(rows: list[tuple[str | None, str, bool]]) -> pl.LazyFrame:
 @pytest.mark.parametrize(
     "gas_utility,heats_with_natgas,expected_key",
     [
-        ("pseg", True, "pseg_heating"),
-        ("pseg", False, "pseg_nonheating"),
+        ("pseg", True, "pseg_residential"),
+        ("pseg", False, "pseg_residential"),
         ("njng", True, "njng_heating"),
         ("njng", False, "njng_nonheating"),
         ("sjg", True, "sjg_heating"),
@@ -921,7 +921,7 @@ def _nj_metadata(rows: list[tuple[str | None, str, bool]]) -> pl.LazyFrame:
 def test_map_gas_tariff_nj_key_by_utility_and_heating(
     gas_utility: str | None, heats_with_natgas: bool, expected_key: str
 ) -> None:
-    """NJ keys depend on the gas utility and heating fuel, never on building size."""
+    """NJ keys depend on the gas utility and, for NJNG and SJG, the heating fuel; never on building size."""
     metadata = _nj_metadata([(gas_utility, building_type, heats_with_natgas) for building_type in _NJ_BUILDING_TYPES])
     df = map_gas_tariff(SB_metadata=metadata, electric_utility_name="pseg").collect()
     assert df["tariff_key"].to_list() == [expected_key] * len(_NJ_BUILDING_TYPES)
@@ -951,20 +951,19 @@ def test_map_gas_tariff_nj_keys_match_yaml_and_tariff_json_files() -> None:
     assert produced_keys == json_stems
 
 
-def test_nj_pseg_heating_tariff_adds_balancing_charge_october_through_may() -> None:
-    """pseg_heating is pseg_nonheating plus the Balancing Charge on October-May therms."""
+def test_nj_pseg_residential_bills_the_balancing_charge_as_a_baseline_excess_charge() -> None:
+    """pseg_residential keeps the Balancing Charge out of its rates and carries it as its own entry."""
     import json
 
-    def monthly_rates(tariff_key: str) -> list[float]:
-        tariff = json.loads((_NJ_TARIFFS_DIR / f"{tariff_key}.json").read_text())["items"][0]
-        return [
-            tariff["energyratestructure"][month_schedule[0]][0]["rate"]
-            for month_schedule in tariff["energyweekdayschedule"]
-        ]
+    from utils.bills.gas_bills import parse_baseline_excess_charge
 
-    heating = monthly_rates("pseg_heating")
-    nonheating = monthly_rates("pseg_nonheating")
-    balancing_per_kwh = 0.094491 / 29.3001  # RSG Balancing Charge before tax, constant through 2025
-    for month_index, (h, n) in enumerate(zip(heating, nonheating, strict=True)):
-        expected = 0.0 if month_index in (5, 6, 7, 8) else balancing_per_kwh
-        assert h - n == pytest.approx(expected, abs=2e-6), f"month {month_index + 1}"
+    tariff = json.loads((_NJ_TARIFFS_DIR / "pseg_residential.json").read_text())
+    charge = parse_baseline_excess_charge(tariff, "pseg_residential")
+    assert charge is not None
+    assert charge.name == "Balancing Charge"
+    assert charge.baseline_months == (6, 7, 8, 9)
+    assert charge.charge_months == (1, 2, 3, 4, 5, 10, 11, 12)
+    # No other NJ tariff has such a charge.
+    for path in _NJ_TARIFFS_DIR.glob("*.json"):
+        if path.stem != "pseg_residential":
+            assert parse_baseline_excess_charge(json.loads(path.read_text()), path.stem) is None, path.stem

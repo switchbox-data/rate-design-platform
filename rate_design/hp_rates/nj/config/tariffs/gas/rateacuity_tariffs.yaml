@@ -8,10 +8,12 @@
 # checked against the filed tariffs, and how buildings map to them:
 # context/decisions/2026_nj_hp_rates/tariffs/gas_tariffs.md
 #
-#   PSE&G RSG: one residential schedule, fetched twice. pseg_heating bills the
-#     Balancing Charge (October-May) on every therm; pseg_nonheating leaves it
-#     out (RATE_DETERMINANT_OVERRIDES in the fetch script). The Off-Peak Use
-#     variant (gas central air conditioning) is not fetched.
+#   PSE&G RSG: one residential schedule, one tariff. Its Balancing Charge
+#     (October-May, on use above the customer's June-September baseline) is
+#     kept out of the volumetric rate and written to the JSON as
+#     customer_baseline_excess_charge; customer_baseline_excess_charges.yaml in
+#     this directory says which Rate Acuity row it is. The Off-Peak Use variant
+#     (gas central air conditioning) is not fetched.
 #   NJNG RS and SJG RSG: one schedule each with a heating and a non-heating
 #     delivery charge. The two differ only by the Conservation Incentive
 #     Program rate.
@@ -23,8 +25,7 @@
 # files keep Rate Acuity's figures.
 state: NJ
 pseg:
-  pseg_nonheating: "RGS-RESIDENTIAL SERVICE-Basic Gas Supply Service--"
-  pseg_heating: "RGS-RESIDENTIAL SERVICE-Basic Gas Supply Service--"
+  pseg_residential: "RGS-RESIDENTIAL SERVICE-Basic Gas Supply Service--"
 njng:
   njng_nonheating: "RS-RESIDENTIAL-BGSS, Non-Heating--"
   njng_heating: "RS-RESIDENTIAL-BGSS, Heating--"

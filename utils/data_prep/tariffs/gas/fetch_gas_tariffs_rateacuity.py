@@ -8,8 +8,11 @@ schedule names against the Rate Acuity dropdown before downloading; writes one
 <tariff_key>.csv exactly as Rate Acuity returned it.
 
 Two adjustments are applied to the URDB JSON and not to the raw CSV:
-RATE_DETERMINANT_OVERRIDES bills a row on a determinant the converter knows, and
-UTILITY_EMBEDDED_SALES_TAX_RATES divides a sales tax out of the rows that carry it.
+UTILITY_EMBEDDED_SALES_TAX_RATES divides a sales tax out of the rows that carry
+it, and a customer_baseline_excess_charges.yaml next to the config, if there is
+one, names the row that is billed on each customer's use above their own
+baseline. That row is kept out of the volumetric rate and written to the JSON
+as "customer_baseline_excess_charge" (see utils/bills/gas_bills.py).
 
 Requires RATEACUITY_USERNAME and RATEACUITY_PASSWORD in the environment.
 """
@@ -23,7 +26,9 @@ import logging
 import os
 import re
 import time
+from calendar import monthrange
 from collections.abc import Collection
+from dataclasses import dataclass
 from datetime import date, datetime
 from pathlib import Path
 from statistics import mean
@@ -37,7 +42,13 @@ from tariff_fetch.urdb.rateacuity_history_gas.history_data import (
     PercentageRow,
     Row,
 )
+from tariff_fetch.urdb.rateacuity_history_gas.shared import kwh_multiplier
 
+from utils.bills.gas_bills import (
+    BASELINE_EXCESS_CHARGE_KEY,
+    BaselineExcessCharge,
+    parse_baseline_excess_charge,
+)
 from utils.utility_codes import get_rate_acuity_utility_names, get_utilities_for_state
 
 # Load .env from project root (same as utils/__init__.py)
@@ -80,17 +91,41 @@ _PRE_TAX_DECIMALS_PER_UNIT = 6
 _DATE_COLUMN = re.compile(r"^\d{1,2}/\d{1,2}/\d{4}$")
 _START_MONTH = re.compile(r"^(\d{4})-(\d{2})$")
 
-# Rows whose rate_determinant tariff_fetch does not know are dropped from the
-# URDB JSON. For the tariff keys below, the named determinant is billed as
-# another one instead: {tariff_key: {determinant on Rate Acuity: billed as}}.
-RATE_DETERMINANT_OVERRIDES: dict[str, dict[str, str]] = {
-    # PSE&G RSG Balancing Charge: October-May therms above the customer's own
-    # June-September average daily use. For a gas-heated home that is nearly
-    # every October-May therm, so pseg_heating bills it on all of them (the row
-    # keeps its 10/01 - 05/31 season). pseg_nonheating leaves the row dropped.
-    # See context/decisions/2026_nj_hp_rates/tariffs/gas_tariffs.md.
-    "pseg_heating": {"per balancing use therm": "per therm"},
-}
+# The file, next to rateacuity_tariffs.yaml, that says which Rate Acuity row is a
+# tariff's customer baseline excess charge. A state without such a charge has
+# no file.
+BASELINE_EXCESS_CONFIG_FILENAME = "customer_baseline_excess_charges.yaml"
+_BASELINE_EXCESS_CONFIG_FIELDS = (
+    "name",
+    "rateacuity_rate",
+    "rateacuity_rate_determinant",
+    "billed_per",
+    "baseline_months",
+    "source",
+)
+_SEASON = re.compile(r"^\s*(\d{1,2})/(\d{1,2})\s*-\s*(\d{1,2})/(\d{1,2})\s*$")
+# Decimal places of a $/kWh rate, as tariff_fetch rounds the volumetric rates.
+_RATE_PER_KWH_DECIMALS = 6
+
+
+@dataclass(frozen=True)
+class BaselineExcessChargeSource:
+    """Which Rate Acuity row is a tariff's customer baseline excess charge.
+
+    One entry of customer_baseline_excess_charges.yaml. ``name`` is the
+    utility's name for the charge, ``rateacuity_rate`` and
+    ``rateacuity_rate_determinant`` identify the row, ``billed_per`` is the
+    unit of its rate ("therm" or "ccf"), ``baseline_months`` are the months
+    whose average daily use is the customer's baseline, and ``source`` says
+    where the utility's tariff states the charge.
+    """
+
+    name: str
+    rateacuity_rate: str
+    rateacuity_rate_determinant: str
+    billed_per: str
+    baseline_months: tuple[int, ...]
+    source: str
 
 
 def _get_rateacuity_credentials() -> tuple[str, str]:
@@ -198,19 +233,128 @@ def relabel_month_columns(df: pl.DataFrame, start_month: date) -> pl.DataFrame:
     return df.rename({c: f"{d.month}/1/{february_year}" for c, d in zip(columns, dates, strict=True)})
 
 
-def apply_rate_determinant_overrides(df: pl.DataFrame, overrides: dict[str, str]) -> pl.DataFrame:
-    """Return df with each overridden rate_determinant replaced.
+def load_baseline_excess_config(yaml_path: Path, tariff_keys: Collection[str]) -> dict[str, BaselineExcessChargeSource]:
+    """Load customer_baseline_excess_charges.yaml as ``{tariff_key: BaselineExcessChargeSource}``.
 
-    Raises if an override matches no row: a determinant Rate Acuity has renamed
-    would otherwise be dropped from the URDB JSON without notice.
+    Returns an empty dict if the file does not exist: the state has no such
+    charge. Raises if an entry is malformed or names a tariff key that
+    ``tariff_keys`` (the keys being fetched) does not have, since that charge
+    would otherwise be left out of every tariff without notice.
     """
-    present = set(df["rate_determinant"].drop_nulls().to_list())
-    missing = sorted(set(overrides) - present)
-    if missing:
-        raise ValueError(
-            f"rate_determinant override(s) {missing} match no row; rate_determinant values present: {sorted(present)}"
+    if not yaml_path.exists():
+        return {}
+    data = yaml.safe_load(yaml_path.read_text())
+    if not isinstance(data, dict) or not data:
+        raise ValueError(f"{yaml_path}: expected a mapping of tariff_key -> charge")
+    unknown_keys = sorted(str(k) for k in data if k not in tariff_keys)
+    if unknown_keys:
+        raise ValueError(f"{yaml_path}: tariff key(s) {unknown_keys} are not in the Rate Acuity config")
+    sources: dict[str, BaselineExcessChargeSource] = {}
+    for tariff_key, entry in data.items():
+        where = f"{yaml_path}: {tariff_key}"
+        if not isinstance(entry, dict):
+            raise ValueError(f"{where}: expected a mapping")
+        missing = [f for f in _BASELINE_EXCESS_CONFIG_FIELDS if f not in entry]
+        if missing:
+            raise ValueError(f"{where}: missing {', '.join(missing)}")
+        unknown = sorted(str(f) for f in entry if f not in _BASELINE_EXCESS_CONFIG_FIELDS)
+        if unknown:
+            raise ValueError(f"{where}: unknown field(s) {', '.join(unknown)}")
+        for field in ("name", "rateacuity_rate", "rateacuity_rate_determinant", "source"):
+            if not isinstance(entry[field], str) or not entry[field].strip():
+                raise ValueError(f"{where}: {field} must be a non-empty string, got {entry[field]!r}")
+        if entry["billed_per"] not in ("therm", "ccf"):
+            raise ValueError(f"{where}: billed_per must be 'therm' or 'ccf', got {entry['billed_per']!r}")
+        months = entry["baseline_months"]
+        if (
+            not isinstance(months, list)
+            or not months
+            or not all(isinstance(m, int) and not isinstance(m, bool) and 1 <= m <= 12 for m in months)
+            or len(set(months)) != len(months)
+        ):
+            raise ValueError(f"{where}: baseline_months must be a list of distinct months 1-12, got {months!r}")
+        sources[tariff_key] = BaselineExcessChargeSource(
+            name=entry["name"].strip(),
+            rateacuity_rate=entry["rateacuity_rate"].strip(),
+            rateacuity_rate_determinant=entry["rateacuity_rate_determinant"].strip(),
+            billed_per=entry["billed_per"],
+            baseline_months=tuple(months),
+            source=entry["source"].strip(),
         )
-    return df.with_columns(pl.col("rate_determinant").replace(overrides))
+    return sources
+
+
+def _season_months(season: object, where: str) -> list[int]:
+    """Return the calendar months a Rate Acuity season such as ``10/01 - 05/31`` covers.
+
+    Raises unless the season starts on the first day of a month and ends on
+    the last day of one: the charge is billed by whole billing months.
+    """
+    match = _SEASON.fullmatch(season) if isinstance(season, str) else None
+    if match is None:
+        raise ValueError(f"{where}: season {season!r} does not say which months the charge is billed in")
+    start_month, start_day, end_month, end_day = (int(part) for part in match.groups())
+    if not (1 <= start_month <= 12 and 1 <= end_month <= 12):
+        raise ValueError(f"{where}: season {season!r} is not a range of months")
+    # 2024 is a leap year, so a season may end on February 28 or 29.
+    last_days = {monthrange(2024, end_month)[1], monthrange(2025, end_month)[1]}
+    if start_day != 1 or end_day not in last_days:
+        raise ValueError(f"{where}: season {season!r} does not cover whole months")
+    months = [start_month]
+    while months[-1] != end_month:
+        months.append(months[-1] % 12 + 1)
+    return months
+
+
+def split_baseline_excess_charge(
+    df: pl.DataFrame, source: BaselineExcessChargeSource, tariff_key: str
+) -> tuple[pl.DataFrame, BaselineExcessCharge]:
+    """Take a tariff's customer baseline excess charge out of a Rate Acuity report.
+
+    Returns the report without the row ``source`` names, and that row as a
+    :class:`BaselineExcessCharge`: its rate in each month of its season, in
+    $/kWh. ``df`` still has Rate Acuity's dated month columns, so each
+    calendar month takes the rate of that month in the fetched window.
+
+    Raises unless exactly one row matches: a row Rate Acuity has renamed would
+    otherwise be dropped from the tariff without notice, and a second match
+    would be billed twice or not at all.
+    """
+    where = f"{tariff_key} {BASELINE_EXCESS_CHARGE_KEY}"
+    is_charge = (
+        (pl.col("rate") == source.rateacuity_rate) & (pl.col("rate_determinant") == source.rateacuity_rate_determinant)
+    ).fill_null(False)
+    matched = df.filter(is_charge)
+    if matched.height != 1:
+        present = sorted(
+            {
+                (rate, determinant)
+                for rate, determinant in df.select("rate", "rate_determinant").iter_rows()
+                if determinant is not None
+            }
+        )
+        raise ValueError(
+            f"{where}: expected one row with rate {source.rateacuity_rate!r} and rate_determinant "
+            f"{source.rateacuity_rate_determinant!r}, found {matched.height}. "
+            f"(rate, rate_determinant) pairs present: {present}"
+        )
+    row = matched.row(0, named=True)
+    charge_months = _season_months(row["season"], where)
+    month_columns = [c for c in df.columns if _DATE_COLUMN.match(c)]
+    column_by_month = {datetime.strptime(c, "%m/%d/%Y").month: c for c in month_columns}
+    if len(month_columns) != 12 or len(column_by_month) != 12:
+        raise ValueError(f"{where}: expected one column for each of 12 months, got {month_columns}")
+    kwh_per_unit = kwh_multiplier("per therm" if source.billed_per == "therm" else "per ccf")
+    rates: dict[int, float] = {}
+    for month in charge_months:
+        value = row[column_by_month[month]]
+        if value is None or (isinstance(value, str) and not value.strip()):
+            raise ValueError(f"{where}: no rate for month {month} ({column_by_month[month]})")
+        rates[month] = round(float(value) / kwh_per_unit, _RATE_PER_KWH_DECIMALS)
+    charge = BaselineExcessCharge(name=source.name, baseline_months=source.baseline_months, rate_per_kwh_by_month=rates)
+    # Reading the entry back applies the bill calculation's own checks to it.
+    parse_baseline_excess_charge({BASELINE_EXCESS_CHARGE_KEY: charge.to_tariff_entry()}, tariff_key)
+    return df.filter(~is_charge), charge
 
 
 def remove_embedded_sales_tax(
@@ -272,11 +416,15 @@ def fetch_gas_urdb(
     *,
     start_month: date = date(2025, 1, 1),
     apply_percentages: bool = False,
+    path_baseline_excess_yaml: Path | None = None,
 ) -> None:
     """Load YAML config and fetch all listed gas tariffs; write <tariff_key>.json to output_dir.
 
     Each tariff holds the rates of the 12 months starting at start_month, one
     URDB period per calendar month. The raw CSV keeps Rate Acuity's dates.
+
+    path_baseline_excess_yaml defaults to customer_baseline_excess_charges.yaml
+    next to yaml_path; it need not exist.
     """
     months = window_months(start_month)
     window_label = f"{months[0]:%Y-%m} to {months[-1]:%Y-%m}"
@@ -291,6 +439,17 @@ def fetch_gas_urdb(
         total_tariffs,
     )
     valid_std = get_utilities_for_state(state_upper, "gas")
+    if path_baseline_excess_yaml is None:
+        path_baseline_excess_yaml = yaml_path.parent / BASELINE_EXCESS_CONFIG_FILENAME
+    baseline_excess_sources = load_baseline_excess_config(
+        path_baseline_excess_yaml, {key for tariff_map in utilities_config.values() for key in tariff_map}
+    )
+    if baseline_excess_sources:
+        log.info(
+            "Customer baseline excess charges from %s: %s",
+            path_baseline_excess_yaml,
+            {key: source.name for key, source in baseline_excess_sources.items()},
+        )
 
     output_dir = output_dir.resolve()
     output_dir.mkdir(parents=True, exist_ok=True)
@@ -390,10 +549,6 @@ def fetch_gas_urdb(
                 df.write_csv(csv_path)
                 log.info("Wrote raw CSV %s", csv_path)
                 log.info("Converting %s to URDB...", tariff_key)
-                determinant_overrides = RATE_DETERMINANT_OVERRIDES.get(tariff_key, {})
-                if determinant_overrides:
-                    log.info("Billing rate determinants for %s as %s", tariff_key, determinant_overrides)
-                    df = apply_rate_determinant_overrides(df, determinant_overrides)
                 tax_rate = UTILITY_EMBEDDED_SALES_TAX_RATES.get(utility_shortcode)
                 pre_tax_rate_names = UTILITY_PRE_TAX_RATE_NAMES.get(utility_shortcode, frozenset())
                 if tax_rate is not None:
@@ -404,6 +559,16 @@ def fetch_gas_urdb(
                         sorted(pre_tax_rate_names) or "none",
                     )
                     df = remove_embedded_sales_tax(df, tax_rate, pre_tax_rate_names)
+                baseline_excess_source = baseline_excess_sources.get(tariff_key)
+                baseline_excess_charge: BaselineExcessCharge | None = None
+                if baseline_excess_source is not None:
+                    df, baseline_excess_charge = split_baseline_excess_charge(df, baseline_excess_source, tariff_key)
+                    log.info(
+                        "%s: %r is the customer baseline excess charge, billed in months %s",
+                        tariff_key,
+                        baseline_excess_source.name,
+                        list(baseline_excess_charge.charge_months),
+                    )
                 df = relabel_month_columns(df, start_month)
                 hd = HistoryData(df)
                 validation_errors = hd.validate_rows()
@@ -417,16 +582,22 @@ def fetch_gas_urdb(
                 notes: list[str] = [f"Monthly rates for {window_label}, each month in its calendar-month period."]
                 if tax_rate is not None:
                     notes.append(f"Rates are before sales tax: {tax_rate:.3%} divided out of the Rate Acuity figures.")
-                for original, billed_as in determinant_overrides.items():
-                    notes.append(f"Rows billed {original!r} on Rate Acuity are billed {billed_as!r}.")
+                if baseline_excess_charge is not None:
+                    notes.append(
+                        f"The {baseline_excess_charge.name} is not in the volumetric rates: it is billed on "
+                        f"each customer's use above their own baseline ({BASELINE_EXCESS_CHARGE_KEY})."
+                    )
                 urdb["utility"] = selected_utility
                 urdb["name"] = schedule_name
                 if notes:
                     urdb["description"] = " ".join(notes)
+                item: dict[str, object] = dict(urdb)
+                if baseline_excess_charge is not None:
+                    item[BASELINE_EXCESS_CHARGE_KEY] = baseline_excess_charge.to_tariff_entry()
                 out_path = output_dir / f"{tariff_key}.json"
                 if out_path.exists():
                     log.info("Overwriting existing %s", out_path)
-                out_path.write_text(json.dumps({"items": [urdb]}, indent=2) + "\n")
+                out_path.write_text(json.dumps({"items": [item]}, indent=2) + "\n")
                 written.append((tariff_key, out_path))
                 log.info("Wrote %s -> %s", tariff_key, out_path)
 
