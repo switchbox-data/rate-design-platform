@@ -695,3 +695,36 @@ class TestGasTariffsDir:
     def test_md_pipelines(self, pipeline_yaml: str, expected: str) -> None:
         path = Path(__file__).parents[1] / "rate_design/hp_rates/md/config/scenarios" / pipeline_yaml
         assert load_pipeline_config(path).run_defaults.path_tariffs_gas == expected
+
+
+class TestMasterBillsGasDirGuard:
+    """The master bills builder refuses to bill gas from a directory the runs didn't use."""
+
+    @staticmethod
+    def _settings(directory: str) -> dict[str, Any]:
+        return {
+            "path_tariffs_gas": {
+                k: f"/home/x/repo/rate_design/hp_rates/md/config/{directory}/{k}.json"
+                for k in ("bge_residential", "null_gas_tariff")
+            }
+        }
+
+    @pytest.mark.parametrize(
+        ("run_dir", "config_dir", "ok"),
+        [
+            ("tariffs/gas/cy2025", "tariffs/gas/cy2025", True),
+            ("tariffs/gas", "tariffs/gas", True),
+            ("tariffs/gas/cy2025", "tariffs/gas", False),
+            ("tariffs/gas", "tariffs/gas/cy2025", False),
+        ],
+    )
+    def test_match(self, run_dir: str, config_dir: str, ok: bool) -> None:
+        from utils.post.build_master_bills_prefect import _run_gas_tariff_dirs, runs_used_gas_dir
+
+        used = _run_gas_tariff_dirs(self._settings(run_dir))
+        assert runs_used_gas_dir(used, "md", config_dir) is ok
+
+    def test_runs_without_gas_settings_pass(self) -> None:
+        from utils.post.build_master_bills_prefect import _run_gas_tariff_dirs, runs_used_gas_dir
+
+        assert runs_used_gas_dir(_run_gas_tariff_dirs({}), "md", "tariffs/gas")

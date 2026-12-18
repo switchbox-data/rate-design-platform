@@ -307,20 +307,14 @@ class TestNormalizeTariffJson:
 class TestLoadGasTariffsDir:
     """`load_gas_tariffs` reads the directory it is given, default tariffs/gas."""
 
-    def test_md_cy2025_dir_differs_from_default(self) -> None:
+    def test_md_cy2025_dir_is_read(self) -> None:
         from utils.post.gas_bills import load_gas_tariffs
 
-        default = load_gas_tariffs("md")
         cy2025 = load_gas_tariffs("md", "tariffs/gas/cy2025")
-        assert set(cy2025) == {
-            "bge_residential",
-            "null_gas_tariff",
-            "ugi_central_penn_residential",
-            "washington_gas_heating",
-            "washington_gas_nonheating",
-        }
-        jan = lambda t: t["energyratestructure"][0][0]["rate"]  # noqa: E731
-        assert jan(cy2025["bge_residential"]) < jan(default["bge_residential"])
+        assert {"bge_residential", "washington_gas_heating", "null_gas_tariff"} <= set(cy2025)
+        # Jan 2025 BGE Schedule D: delivery + commodity + EmPOWER + Rider 7, at 29.3 kWh/therm.
+        jan = cy2025["bge_residential"]["energyratestructure"][0][0]["rate"]
+        assert jan == pytest.approx((0.8963 + 0.6230 + 0.1087 - 0.0001) / 29.3, abs=1e-6)
 
     def test_missing_dir_raises(self) -> None:
         from utils.post.gas_bills import load_gas_tariffs

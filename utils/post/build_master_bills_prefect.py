@@ -178,6 +178,22 @@ def _read_utilities(state: str) -> list[str]:
     raise ValueError(f"UTILITIES not found in {env_file}")
 
 
+def _run_gas_tariff_dirs(settings: dict) -> set[str]:
+    """Directories a run's ``scenario_settings.json`` says it read gas tariffs from."""
+    paths = settings.get("path_tariffs_gas") or {}
+    return {Path(str(v)).parent.as_posix() for v in paths.values()}
+
+
+def runs_used_gas_dir(used_dirs: set[str], state: str, path_tariffs_gas: str) -> bool:
+    """True if every directory in *used_dirs* is ``<state>/config/<path_tariffs_gas>``.
+
+    Compares path endings, since runs record absolute paths from whatever
+    machine ran them.
+    """
+    suffix = f"/{state.lower()}/config/{path_tariffs_gas.strip('/')}"
+    return all(d.rstrip("/").endswith(suffix) for d in used_dirs)
+
+
 def _s3_get_json(uri: str) -> dict:
     """Fetch and parse a JSON file from S3 via boto3."""
     import boto3
@@ -1007,6 +1023,20 @@ def main() -> None:
     if len(gas_dirs) != 1:
         raise ValueError(f"Pipeline configs disagree on path_tariffs_gas: {sorted(gas_dirs)}")
     path_tariffs_gas = gas_dirs.pop()
+    mismatched = [
+        f"{run_dir}: {used}"
+        for per_utility in run_pairs.values()
+        for pair in per_utility.values()
+        for run_dir in (pair.dir_delivery, pair.dir_supply)
+        if (used := _run_gas_tariff_dirs(_s3_get_json(f"{run_dir.rstrip('/')}/scenario_settings.json")))
+        and not runs_used_gas_dir(used, state, path_tariffs_gas)
+    ]
+    if mismatched:
+        raise ValueError(
+            f"Pipeline config says path_tariffs_gas={path_tariffs_gas!r}, but these runs billed gas from "
+            "other directories (wrong PIPELINE_VARIANT, or the YAML changed since the batch ran):\n  "
+            + "\n  ".join(mismatched)
+        )
     t = _log(f"Loading gas tariffs for {state} from {path_tariffs_gas}...")
     gas_tariffs = load_gas_tariffs(state, path_tariffs_gas)
     gas_rate_table = build_rate_table(gas_tariffs)

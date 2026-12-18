@@ -163,6 +163,7 @@ Documents that answer **"What did this project choose?"** One directory per proj
 | File                            | Purpose                                                                                                                                                                                                                                                                                               |
 | ------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | md_hp_report_bge_pepco_rates.md | MD HP legislative report (BGE + Pepco), separate from the BGE rate-case testimony: calendar-2025 rates (one rate year per utility, matching 2025 marginal costs), the cy2025 monthly-rate files, the hand-made `default_cy2025` tariffs, and Pepco Schedule R charge decisions mapped to BGE analogs. |
+| md_hp_report_gas_tariffs.md     | MD HP report gas tariffs: the calendar-2025 `tariffs/gas/cy2025/` files (BGE Schedule D, Washington Gas Rate Schedule 1, UGI Rate B), why they keep the Rate Acuity file names (`path_tariffs_gas`), component-by-component in/out with sources, and what is still unconfirmed.                       |
 
 ### decisions/2026_nj_hp_rates/tariffs/
 
