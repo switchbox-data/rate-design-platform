@@ -106,7 +106,7 @@ On ResStock upgrade 00 the charge averages $62.60 a year per PSE&G gas home, of 
 | ------------- | --------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------ |
 | PSE&G         | Every charge in every month, January 2025 to December 2026. The tariff JSON for each of the thirteen windows that end by December 2026. | All match.                                 |
 | NJNG          | Every charge in every month, January 2025 to December 2026, for heating and non-heating. The tariff JSONs for 2025 and 2026.            | All match.                                 |
-| SJG           | Customer charge; delivery for October–November 2025 and in force Sep 1, 2026; supply for 2025 and 2026.                                 | Other months not checked. Two values open. |
+| SJG           | Every charge in every month, January 2025 to December 2026, for heating and non-heating.                                                | All match, after one correction (below).   |
 | Elizabethtown | Service charge, distribution, supply and two riders for 2025; all rates from Oct 1, 2026.                                               | Other months not checked. One known error. |
 
 The open values and the known error are under [Open items](#open-items).
@@ -153,10 +153,26 @@ Every RS charge is on one page per rate: Sheet 252 for heating and Sheet 253 for
 - **January–April 2025** rests on NJNG's own price table, which lists the with-tax charges month by month and matches RateAcuity. The sheets in force then (Second Revised, after the Jan 1, 2025 energy-efficiency change) are not online.
 - **The Oct 1, 2026 edition misprints the supply charge** as "04017". The Nov 1, 2026 edition, the price table and RateAcuity give 0.4017.
 
+### SJG
+
+SJG files a "Schedule of Rate Components" (Appendix A) with each rate change; it gives every RSG charge before tax, the tax, and with tax, on one page each for non-heating and heating. Those pages, not the tariff book, are the check.
+
+| Months            | Appendix A effective                                                                                                                                                  | PDF pages, non-heat / heat |
+| ----------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------- |
+| Jan–Apr 2025      | Tariff No. 14 as of Mar 25, 2025 ([Wayback](https://web.archive.org/web/20250325124556/https://southjerseygas.com/SJG/media/pdf/pdf-regulatory/SJG-Tariff-No-14.pdf)) | 164 / 165                  |
+| May–Sep 2025      | [May 1, 2025](https://publicaccess.bpu.state.nj.us/DocumentHandler.ashx?document_id=1382339)                                                                          | 30 / 31                    |
+| Oct–Nov 2025      | [Oct 1, 2025](https://publicaccess.bpu.state.nj.us/DocumentHandler.ashx?document_id=1398819)                                                                          | 17 / 18                    |
+| Dec 2025–Jan 2026 | [Dec 1, 2025](https://publicaccess.bpu.state.nj.us/DocumentHandler.ashx?document_id=1405027)                                                                          | 20 / 21                    |
+| Feb–Apr 2026      | [Feb 1, 2026](https://publicaccess.bpu.state.nj.us/DocumentHandler.ashx?document_id=1407818)                                                                          | 13 / 14                    |
+| May–Sep 2026      | [May 1, 2026](https://publicaccess.bpu.state.nj.us/DocumentHandler.ashx?document_id=1422418)                                                                          | 21 / 22                    |
+| Oct–Dec 2026      | [Oct 1, 2026](https://publicaccess.bpu.state.nj.us/DocumentHandler.ashx?document_id=1441407), Tariff No. 15                                                           | 30 / 31                    |
+
+- **December 2025** is 1.1¢ above the BPU order's appendix because the compliance filing raised the IIP rate to 0.034335; RateAcuity follows the filing.
+- **October–December 2026 is corrected** in `rate_corrections.yaml`. The base rate case (GR25110627) split delivery into a Distribution Charge (0.993712 before tax) and a Consolidated Adjustment Charge (0.314696). RateAcuity's delivery row is the Distribution Charge alone, for every SJG class, and it has no row for the other. The correction sets delivery to 1.308408 for both keys, and the fetch stops on any month after December 2026 until someone checks the filing for it.
+
 ## Open items
 
 - **Tariff maps.** None is committed for NJ. The tariff key mappers are a separate ticket, and CAIRO runs wait for them.
-- **SJG and Elizabethtown, month by month.** PSE&G and NJNG have been checked for every month.
+- **Elizabethtown, month by month.** PSE&G, NJNG and SJG have been checked for every month.
 - **Elizabethtown heating homes, January–November 2025.** RateAcuity's one schedule carries the non-heating Conservation Incentive Program rate ($0.1605 with tax). Heating customers paid $0.0977 until Nov 30, 2025 ([BPU order, Apr 23, 2025](https://nj.gov/bpu/pdf/boardorders/2025/20250423/2E%20ORDER%20ETG%20BGSS%20CIP%20Final%20Rates.pdf)), so `etg_residential` overbills a heating home by $0.0589 per therm before tax in those months. The fix is `etg_heating` and `etg_nonheating` keys with the heating rate entered by hand. December 2025 onward is one rate for everyone.
-- **SJG delivery charge.** Two RateAcuity values are unexplained: December 2025 is 1.1¢ above the BPU order, and October 2026 (1.059545) is 28.5¢ below September. SJG's posted tariff ends Sep 1, 2026.
 - **Gas bills in a CAIRO run.** Use the master bills. A run's own gas bills are wrong in every state until two issues are fixed: RDP-320 (therms are billed at $/kWh rates, so energy charges are about 29 times too low) and RDP-321 (gas months start two days late, about $1 a year per home).

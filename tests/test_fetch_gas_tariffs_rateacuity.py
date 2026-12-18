@@ -10,13 +10,16 @@ import pytest
 from utils.bills.gas_bills import BASELINE_EXCESS_CHARGE_KEY, parse_baseline_excess_charge
 from utils.data_prep.tariffs.gas.fetch_gas_tariffs_rateacuity import (
     BASELINE_EXCESS_CONFIG_FILENAME,
+    RATE_CORRECTIONS_CONFIG_FILENAME,
     UTILITY_EMBEDDED_SALES_TAX_RATES,
     UTILITY_PRE_TAX_RATE_NAMES,
     BaselineExcessChargeSource,
     _resolve_utility,
     _season_months,
+    apply_rate_corrections,
     load_baseline_excess_config,
     load_config,
+    load_rate_corrections,
     parse_start_month,
     relabel_month_columns,
     remove_embedded_sales_tax,
@@ -570,3 +573,107 @@ def test_committed_nj_pseg_entry_is_what_the_raw_csv_and_the_config_give() -> No
     assert tariff[BASELINE_EXCESS_CHARGE_KEY] == charge.to_tariff_entry()
     # 2025: $0.094491 per balancing use therm before tax in every month (Tariff No. 17 Gas, Sheet No. 65).
     assert charge.rate_per_kwh_by_month == {month: round(0.094491 / 29.3, 6) for month in _OCT_TO_MAY}
+
+
+# --- Rate corrections ---------------------------------------------------------
+
+_CORRECTION_YAML = """
+- tariff_keys: [sjg_heating, sjg_nonheating]
+  rateacuity_rate: delivery charge
+  rateacuity_rate_determinant: per therm
+  first_month: "2026-10"
+  last_month: "2026-12"
+  rateacuity_value: 0.993712
+  corrected_value: 1.308408
+  reason: Rate Acuity leaves out the Consolidated Adjustment Charge.
+  sources: Appendix A effective October 1, 2026.
+"""
+_SJG_KEYS = {"sjg_heating", "sjg_nonheating"}
+
+
+def _sjg_window(start: date, delivery: float) -> pl.DataFrame:
+    """A before-tax SJG report for the window starting at start, delivery the same in every month."""
+    months = window_months(start)
+    columns = {f"{d.month}/{d.day}/{d.year}": [delivery, 0.503602] for d in months}
+    return pl.DataFrame(
+        {"rate": ["delivery charge", "basic gas supply"], "rate_determinant": ["per therm", "per therm"], **columns}
+    )
+
+
+def _corrections(tmp_path: Path, text: str = _CORRECTION_YAML) -> list:
+    path = tmp_path / RATE_CORRECTIONS_CONFIG_FILENAME
+    path.write_text(text)
+    return load_rate_corrections(path, _SJG_KEYS)
+
+
+def test_load_rate_corrections_missing_file_means_none(tmp_path: Path) -> None:
+    assert load_rate_corrections(tmp_path / RATE_CORRECTIONS_CONFIG_FILENAME, _SJG_KEYS) == []
+
+
+def test_load_rate_corrections_reads_an_entry(tmp_path: Path) -> None:
+    (c,) = _corrections(tmp_path)
+    assert c.tariff_keys == ("sjg_heating", "sjg_nonheating")
+    assert (c.first_month, c.last_month) == (date(2026, 10, 1), date(2026, 12, 1))
+    assert (c.rateacuity_value, c.corrected_value) == (0.993712, 1.308408)
+
+
+def test_load_rate_corrections_refuses_unknown_tariff_key(tmp_path: Path) -> None:
+    with pytest.raises(ValueError, match="not in the Rate Acuity config"):
+        _corrections(tmp_path, _CORRECTION_YAML.replace("sjg_nonheating", "sjg_other"))
+
+
+def test_load_rate_corrections_refuses_missing_field(tmp_path: Path) -> None:
+    with pytest.raises(ValueError, match="missing sources"):
+        _corrections(tmp_path, _CORRECTION_YAML.replace("  sources: Appendix A effective October 1, 2026.\n", ""))
+
+
+def test_load_rate_corrections_refuses_reversed_months(tmp_path: Path) -> None:
+    with pytest.raises(ValueError, match="first_month is after last_month"):
+        _corrections(tmp_path, _CORRECTION_YAML.replace('last_month: "2026-12"', 'last_month: "2026-09"'))
+
+
+def test_load_rate_corrections_refuses_two_corrections_of_one_row(tmp_path: Path) -> None:
+    with pytest.raises(ValueError, match="more than one correction"):
+        _corrections(tmp_path, _CORRECTION_YAML + _CORRECTION_YAML)
+
+
+def test_apply_rate_corrections_replaces_only_corrected_months(tmp_path: Path) -> None:
+    """Window Jan-Dec 2026: Oct-Dec delivery becomes the filed rate; other months and rows are untouched."""
+    df = _sjg_window(date(2026, 1, 1), 0.993712)
+    out, notes = apply_rate_corrections(df, _corrections(tmp_path), "sjg_heating")
+    delivery = out.filter(pl.col("rate") == "delivery charge").row(0, named=True)
+    assert [delivery[f"{m}/1/2026"] for m in range(1, 13)] == [0.993712] * 9 + [1.308408] * 3
+    assert (
+        out.filter(pl.col("rate") == "basic gas supply").row(0)[2:]
+        == df.filter(pl.col("rate") == "basic gas supply").row(0)[2:]
+    )
+    assert len(notes) == 1
+    assert "2026-10 to 2026-12" in notes[0]
+
+
+def test_apply_rate_corrections_ignores_other_tariffs_and_earlier_windows(tmp_path: Path) -> None:
+    corrections = _corrections(tmp_path)
+    df = _sjg_window(date(2026, 1, 1), 0.993712)
+    assert apply_rate_corrections(df, corrections, "njng_heating") == (df, [])
+    earlier = _sjg_window(date(2025, 1, 1), 1.258315)
+    assert apply_rate_corrections(earlier, corrections, "sjg_heating") == (earlier, [])
+
+
+def test_apply_rate_corrections_stops_when_rate_acuity_changed(tmp_path: Path) -> None:
+    with pytest.raises(ValueError, match=r"not the 0\.993712 the correction was written for"):
+        apply_rate_corrections(_sjg_window(date(2026, 1, 1), 1.308408), _corrections(tmp_path), "sjg_heating")
+
+
+def test_apply_rate_corrections_stops_after_last_corrected_month(tmp_path: Path) -> None:
+    """Feb 2026 to Jan 2027: January 2027 is past the last month anyone checked."""
+    with pytest.raises(ValueError, match="window includes 2027-01"):
+        apply_rate_corrections(_sjg_window(date(2026, 2, 1), 0.993712), _corrections(tmp_path), "sjg_nonheating")
+
+
+def test_nj_rate_corrections_file_loads() -> None:
+    """The committed NJ file is valid against the NJ Rate Acuity config."""
+    config_dir = Path(__file__).resolve().parents[1] / "rate_design/hp_rates/nj/config/tariffs/gas"
+    _, utilities = load_config(config_dir / "rateacuity_tariffs.yaml")
+    keys = {key for tariff_map in utilities.values() for key in tariff_map}
+    corrections = load_rate_corrections(config_dir / RATE_CORRECTIONS_CONFIG_FILENAME, keys)
+    assert [c.tariff_keys for c in corrections] == [("sjg_heating", "sjg_nonheating")]

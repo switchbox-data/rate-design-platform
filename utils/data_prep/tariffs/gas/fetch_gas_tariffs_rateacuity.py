@@ -51,6 +51,7 @@ from utils.bills.gas_bills import (
     BaselineExcessCharge,
     parse_baseline_excess_charge,
 )
+from utils.data_prep.tariffs.fetch_dates import check_month_not_after_current
 from utils.utility_codes import get_rate_acuity_utility_names, get_utilities_for_state
 
 # Load .env from project root (same as utils/__init__.py)
@@ -106,6 +107,25 @@ _BASELINE_EXCESS_CONFIG_FIELDS = (
     "source",
 )
 _SEASON = re.compile(r"^\s*(\d{1,2})/(\d{1,2})\s*-\s*(\d{1,2})/(\d{1,2})\s*$")
+
+# The file, next to rateacuity_tariffs.yaml, of before-tax rates that replace a
+# Rate Acuity row's value in given months, where Rate Acuity has it wrong. A
+# state without such corrections has no file.
+RATE_CORRECTIONS_CONFIG_FILENAME = "rate_corrections.yaml"
+_RATE_CORRECTION_FIELDS = (
+    "tariff_keys",
+    "rateacuity_rate",
+    "rateacuity_rate_determinant",
+    "first_month",
+    "last_month",
+    "rateacuity_value",
+    "corrected_value",
+    "reason",
+    "sources",
+)
+# How far a Rate Acuity value may be from the recorded one and still match:
+# half a unit in the sixth decimal place, the precision of the tariff books.
+_RATE_CORRECTION_TOLERANCE = 5e-7
 # Decimal places of a $/kWh rate, as tariff_fetch rounds the volumetric rates.
 _RATE_PER_KWH_DECIMALS = 6
 
@@ -128,6 +148,167 @@ class BaselineExcessChargeSource:
     billed_per: str
     baseline_months: tuple[int, ...]
     source: str
+
+
+@dataclass(frozen=True)
+class RateCorrection:
+    """A before-tax rate that replaces a Rate Acuity row's value in a run of months.
+
+    One entry of rate_corrections.yaml. The row is the one whose ``rate`` and
+    ``rate_determinant`` are ``rateacuity_rate`` and ``rateacuity_rate_determinant``
+    in each tariff of ``tariff_keys``. From ``first_month`` to ``last_month``
+    (first-of-month dates) its value, after any sales tax is divided out, is
+    ``rateacuity_value``, and the filed tariff's is ``corrected_value``.
+    ``reason`` says what Rate Acuity gets wrong; ``sources`` where the filed
+    tariff states the corrected rate.
+    """
+
+    tariff_keys: tuple[str, ...]
+    rateacuity_rate: str
+    rateacuity_rate_determinant: str
+    first_month: date
+    last_month: date
+    rateacuity_value: float
+    corrected_value: float
+    reason: str
+    sources: str
+
+    @property
+    def label(self) -> str:
+        return f"{self.rateacuity_rate!r} ({self.rateacuity_rate_determinant})"
+
+
+def load_rate_corrections(yaml_path: Path, tariff_keys: Collection[str]) -> list[RateCorrection]:
+    """Load rate_corrections.yaml as a list of :class:`RateCorrection`.
+
+    Returns an empty list if the file does not exist. Raises if an entry is
+    malformed or names a tariff key that ``tariff_keys`` (the keys being
+    fetched) does not have, or if two entries correct the same row of the same
+    tariff, since the fetch could then not tell which months are corrected.
+    """
+    if not yaml_path.exists():
+        return []
+    data = yaml.safe_load(yaml_path.read_text())
+    if not isinstance(data, list) or not data:
+        raise ValueError(f"{yaml_path}: expected a list of corrections")
+    corrections: list[RateCorrection] = []
+    for index, entry in enumerate(data, 1):
+        where = f"{yaml_path}: correction {index}"
+        if not isinstance(entry, dict):
+            raise ValueError(f"{where}: expected a mapping")
+        missing = [f for f in _RATE_CORRECTION_FIELDS if f not in entry]
+        if missing:
+            raise ValueError(f"{where}: missing {', '.join(missing)}")
+        unknown = sorted(str(f) for f in entry if f not in _RATE_CORRECTION_FIELDS)
+        if unknown:
+            raise ValueError(f"{where}: unknown field(s) {', '.join(unknown)}")
+        keys = entry["tariff_keys"]
+        if not isinstance(keys, list) or not keys or not all(isinstance(k, str) for k in keys):
+            raise ValueError(f"{where}: tariff_keys must be a non-empty list of tariff keys, got {keys!r}")
+        unknown_keys = sorted(k for k in keys if k not in tariff_keys)
+        if unknown_keys:
+            raise ValueError(f"{where}: tariff key(s) {unknown_keys} are not in the Rate Acuity config")
+        for field in ("rateacuity_rate", "rateacuity_rate_determinant", "reason", "sources"):
+            if not isinstance(entry[field], str) or not entry[field].strip():
+                raise ValueError(f"{where}: {field} must be a non-empty string, got {entry[field]!r}")
+        months: dict[str, date] = {}
+        for field in ("first_month", "last_month"):
+            try:
+                months[field] = parse_start_month(str(entry[field]))
+            except ValueError:
+                raise ValueError(f"{where}: {field} must be YYYY-MM, got {entry[field]!r}") from None
+        if months["first_month"] > months["last_month"]:
+            raise ValueError(f"{where}: first_month is after last_month")
+        values: dict[str, float] = {}
+        for field in ("rateacuity_value", "corrected_value"):
+            value = entry[field]
+            if isinstance(value, bool) or not isinstance(value, int | float):
+                raise ValueError(f"{where}: {field} must be a number, got {value!r}")
+            values[field] = float(value)
+        corrections.append(
+            RateCorrection(
+                tariff_keys=tuple(keys),
+                rateacuity_rate=entry["rateacuity_rate"].strip(),
+                rateacuity_rate_determinant=entry["rateacuity_rate_determinant"].strip(),
+                first_month=months["first_month"],
+                last_month=months["last_month"],
+                rateacuity_value=values["rateacuity_value"],
+                corrected_value=values["corrected_value"],
+                reason=entry["reason"].strip(),
+                sources=entry["sources"].strip(),
+            )
+        )
+    seen: set[tuple[str, str, str]] = set()
+    for c in corrections:
+        for key in c.tariff_keys:
+            row = (key, c.rateacuity_rate, c.rateacuity_rate_determinant)
+            if row in seen:
+                raise ValueError(f"{yaml_path}: more than one correction of {c.label} for {key}")
+            seen.add(row)
+    return corrections
+
+
+def apply_rate_corrections(
+    df: pl.DataFrame, corrections: Collection[RateCorrection], tariff_key: str
+) -> tuple[pl.DataFrame, list[str]]:
+    """Replace Rate Acuity's value with the filed tariff's in each corrected month.
+
+    ``df`` is a report after any sales tax is divided out, with Rate Acuity's
+    dated month columns. Only corrections that list ``tariff_key`` apply.
+    Returns the corrected report and one note per correction applied.
+
+    Raises, so a wrong rate never reaches a tariff without notice:
+
+    - unless exactly one row matches a correction;
+    - if Rate Acuity's value in a corrected month is no longer
+      ``rateacuity_value``: Rate Acuity may have fixed or changed it, and the
+      correction must be checked again;
+    - if the window has a month after ``last_month``: Rate Acuity is known to
+      get this row wrong, and nobody has checked the filed tariff for that month.
+    """
+    month_columns = {datetime.strptime(c, "%m/%d/%Y").date(): c for c in df.columns if _DATE_COLUMN.match(c)}
+    notes: list[str] = []
+    for c in corrections:
+        if tariff_key not in c.tariff_keys:
+            continue
+        where = f"{tariff_key}: correction of {c.label}"
+        later = sorted(m for m in month_columns if m > c.last_month)
+        if later:
+            raise ValueError(
+                f"{where}: Rate Acuity is known to get this row wrong ({c.reason}) and the correction ends in "
+                f"{c.last_month:%Y-%m}, but the window includes {', '.join(f'{m:%Y-%m}' for m in later)}. "
+                "Check the filed tariff for those months and extend the correction, or remove it if Rate Acuity "
+                "now has the right value."
+            )
+        corrected = sorted(m for m in month_columns if c.first_month <= m <= c.last_month)
+        if not corrected:
+            continue
+        is_row = (
+            (pl.col("rate") == c.rateacuity_rate) & (pl.col("rate_determinant") == c.rateacuity_rate_determinant)
+        ).fill_null(False)
+        matched = df.filter(is_row)
+        if matched.height != 1:
+            raise ValueError(f"{where}: expected one matching row, found {matched.height}")
+        row = matched.row(0, named=True)
+        for month in corrected:
+            value = row[month_columns[month]]
+            if value is None or abs(float(value) - c.rateacuity_value) > _RATE_CORRECTION_TOLERANCE:
+                raise ValueError(
+                    f"{where}: Rate Acuity gives {value!r} for {month:%Y-%m}, not the {c.rateacuity_value} "
+                    "the correction was written for. Check whether Rate Acuity has fixed its data, then update "
+                    "or remove the correction."
+                )
+        df = df.with_columns(
+            pl.when(is_row).then(pl.lit(c.corrected_value)).otherwise(pl.col(month_columns[m])).alias(month_columns[m])
+            for m in corrected
+        )
+        span = f"{corrected[0]:%Y-%m}" + (f" to {corrected[-1]:%Y-%m}" if len(corrected) > 1 else "")
+        notes.append(
+            f"Rate Acuity's {c.rateacuity_rate} ({c.rateacuity_value}) is replaced by the filed tariff's "
+            f"{c.corrected_value} before tax in {span}: {c.reason}"
+        )
+        log.info("%s: %s -> %s in %s", where, c.rateacuity_value, c.corrected_value, span)
+    return df, notes
 
 
 def _get_rateacuity_credentials() -> tuple[str, str]:
@@ -419,6 +600,7 @@ def fetch_gas_urdb(
     start_month: date = date(2025, 1, 1),
     apply_percentages: bool = False,
     path_baseline_excess_yaml: Path | None = None,
+    path_rate_corrections_yaml: Path | None = None,
 ) -> None:
     """Load YAML config and fetch all listed gas tariffs; write <tariff_key>.json to output_dir.
 
@@ -426,10 +608,12 @@ def fetch_gas_urdb(
     URDB period per calendar month. The raw CSV keeps Rate Acuity's dates.
 
     path_baseline_excess_yaml defaults to customer_baseline_excess_charges.yaml
-    next to yaml_path; it need not exist.
+    and path_rate_corrections_yaml to rate_corrections.yaml, both next to
+    yaml_path; neither need exist.
     """
     months = window_months(start_month)
     window_label = f"{months[0]:%Y-%m} to {months[-1]:%Y-%m}"
+    check_month_not_after_current(months[-1], what=f"The 12-month window starting {months[0]:%Y-%m}")
     log.info("Rate window: %s", window_label)
     log.info("Loading config from %s", yaml_path)
     state_upper, utilities_config = load_config(yaml_path)
@@ -443,9 +627,13 @@ def fetch_gas_urdb(
     valid_std = get_utilities_for_state(state_upper, "gas")
     if path_baseline_excess_yaml is None:
         path_baseline_excess_yaml = yaml_path.parent / BASELINE_EXCESS_CONFIG_FILENAME
-    baseline_excess_sources = load_baseline_excess_config(
-        path_baseline_excess_yaml, {key for tariff_map in utilities_config.values() for key in tariff_map}
-    )
+    all_tariff_keys = {key for tariff_map in utilities_config.values() for key in tariff_map}
+    baseline_excess_sources = load_baseline_excess_config(path_baseline_excess_yaml, all_tariff_keys)
+    if path_rate_corrections_yaml is None:
+        path_rate_corrections_yaml = yaml_path.parent / RATE_CORRECTIONS_CONFIG_FILENAME
+    rate_corrections = load_rate_corrections(path_rate_corrections_yaml, all_tariff_keys)
+    if rate_corrections:
+        log.info("Rate corrections from %s: %d", path_rate_corrections_yaml, len(rate_corrections))
     if baseline_excess_sources:
         log.info(
             "Customer baseline excess charges from %s: %s",
@@ -561,6 +749,7 @@ def fetch_gas_urdb(
                         sorted(pre_tax_rate_names) or "none",
                     )
                     df = remove_embedded_sales_tax(df, tax_rate, pre_tax_rate_names)
+                df, correction_notes = apply_rate_corrections(df, rate_corrections, tariff_key)
                 baseline_excess_source = baseline_excess_sources.get(tariff_key)
                 baseline_excess_charge: BaselineExcessCharge | None = None
                 if baseline_excess_source is not None:
@@ -584,6 +773,7 @@ def fetch_gas_urdb(
                 notes: list[str] = [f"Monthly rates for {window_label}, each month in its calendar-month period."]
                 if tax_rate is not None:
                     notes.append(f"Rates are before sales tax: {tax_rate:.3%} divided out of the Rate Acuity figures.")
+                notes.extend(correction_notes)
                 if baseline_excess_charge is not None:
                     notes.append(
                         f"The {baseline_excess_charge.name} is not in the volumetric rates: it is billed on "

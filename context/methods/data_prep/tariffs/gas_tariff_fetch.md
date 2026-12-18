@@ -4,18 +4,19 @@ Residential gas tariffs come from RateAcuity's gas history reports. One script, 
 
 This document says what the fetch does, which config files steer it, and how to check its output. It applies to every state. A project's own choices (which schedules, which keys, what was checked) go in its decision doc under `context/decisions/`.
 
-Most of a tariff needs no config beyond the schedule name. One kind of charge does: a charge billed on each customer's use above a baseline computed from that customer's own use. It has its own config file, described in [Customer baseline excess charges](#customer-baseline-excess-charges).
+Most of a tariff needs no config beyond the schedule name. One kind of charge does: a charge billed on each customer's use above a baseline computed from that customer's own use. It has its own config file, described in [Customer baseline excess charges](#customer-baseline-excess-charges). So does a rate RateAcuity has wrong: see [Rate corrections](#rate-corrections).
 
 ## What the fetch does
 
 For each tariff key in the state's `rateacuity_tariffs.yaml`:
 
-1. **Downloads the report.** One row per charge, one column per month, for 12 months. `--year` picks a calendar year. `--start-month YYYY-MM` picks any 12 months, and each month's rates go in that calendar month's period of the JSON.
+1. **Downloads the report.** One row per charge, one column per month, for 12 months. `--year` picks a calendar year. `--start-month YYYY-MM` picks any 12 months, and each month's rates go in that calendar month's period of the JSON. A window that ends after the current month stops with an error, as does every tariff fetch asked for a date after today (`utils/data_prep/tariffs/fetch_dates.py`): future rates are not known yet.
 2. **Writes the report as fetched** to `<tariff_key>.csv`. Nothing below changes this file, so it shows what RateAcuity returned.
 3. **Divides out a sales tax** for utilities whose RateAcuity rates include one (`UTILITY_EMBEDDED_SALES_TAX_RATES`). See [Rates are before tax](#rates-are-before-tax).
-4. **Takes out a customer baseline excess charge**, if the tariff key is listed in `customer_baseline_excess_charges.yaml`.
-5. **Converts the rest to URDB** with `tariff_fetch`. All rows billed per therm or per ccf are summed into one volumetric rate for each month, in $/kWh (29.3 kWh per therm, 29.31 per ccf, six decimals). Rows billed per month are summed into the fixed charge.
-6. **Writes `<tariff_key>.json`**, with the customer baseline excess charge, if any, as its own entry.
+4. **Applies rate corrections**, if `rate_corrections.yaml` lists the tariff key. See [Rate corrections](#rate-corrections).
+5. **Takes out a customer baseline excess charge**, if the tariff key is listed in `customer_baseline_excess_charges.yaml`.
+6. **Converts the rest to URDB** with `tariff_fetch`. All rows billed per therm or per ccf are summed into one volumetric rate for each month, in $/kWh (29.3 kWh per therm, 29.31 per ccf, six decimals). Rows billed per month are summed into the fixed charge.
+7. **Writes `<tariff_key>.json`**, with the customer baseline excess charge, if any, as its own entry.
 
 ## Rates are before tax
 
@@ -37,10 +38,11 @@ Record what you found for each utility in the project's decision doc, with the t
 
 All are in `rate_design/hp_rates/<state>/config/tariffs/gas/`.
 
-| File                                    | Required                           | What it says                                                                                |
-| --------------------------------------- | ---------------------------------- | ------------------------------------------------------------------------------------------- |
-| `rateacuity_tariffs.yaml`               | Yes                                | The state, and for each gas utility, each tariff key and the RateAcuity schedule it fetches |
-| `customer_baseline_excess_charges.yaml` | Only if a tariff has such a charge | For each such tariff key, which RateAcuity row is the charge and what its baseline is       |
+| File                                    | Required                            | What it says                                                                                |
+| --------------------------------------- | ----------------------------------- | ------------------------------------------------------------------------------------------- |
+| `rateacuity_tariffs.yaml`               | Yes                                 | The state, and for each gas utility, each tariff key and the RateAcuity schedule it fetches |
+| `customer_baseline_excess_charges.yaml` | Only if a tariff has such a charge  | For each such tariff key, which RateAcuity row is the charge and what its baseline is       |
+| `rate_corrections.yaml`                 | Only if RateAcuity has a rate wrong | For each correction, the tariff keys, RateAcuity row and months, and the filed rate         |
 
 The tax rates are not in a config file. They are `UTILITY_EMBEDDED_SALES_TAX_RATES` and `UTILITY_PRE_TAX_RATE_NAMES` in the fetch script.
 
@@ -57,6 +59,17 @@ So after the first fetch of a schedule, read the raw CSV and account for every r
 A `percent` row is applied only with `--apply-percentages`. Demand charges (for example a maximum daily quantity charge on a multi-family schedule) are left out, and the gas bill calculations cannot bill them.
 
 Then check the values against the utility's filed tariff, month by month, as [rate_corrections.md](rate_corrections.md#how-to-find-a-wrong-rate) describes for electric rates. RateAcuity's `effective_date` column is the date of a row's latest change, not the date of each monthly value.
+
+## Rate corrections
+
+RateAcuity's copy of a tariff is sometimes wrong, and the filed tariff is the authority. Where a row is wrong in some months and RateAcuity has no other row with the right value, `rate_corrections.yaml` replaces RateAcuity's value in those months with the filed rate. The electric fetch has the same tool ([rate_corrections.md](rate_corrections.md)), and the same evidence rules apply: cite the filed tariff page that states the rate, never a secondary source.
+
+Each entry names the tariff keys, the RateAcuity row (`rateacuity_rate`, `rateacuity_rate_determinant`), the months (`first_month` to `last_month`), RateAcuity's value in those months and the filed rate, both before tax and in the row's unit, and the reason and sources. The file's header lists the fields. The fetch applies corrections after it divides out a sales tax, and notes each one in the JSON's `description`.
+
+The fetch stops instead of writing a tariff:
+
+- **If RateAcuity's value has changed** in a corrected month. RateAcuity may have fixed its data: check, then update or remove the entry.
+- **If the window has a month after `last_month`.** RateAcuity is known to get the row wrong, and nobody has checked the filed tariff for that month. Check it, then extend `last_month` (or add an entry if the rate changed), or remove the entry if RateAcuity now has it right.
 
 ## Customer baseline excess charges
 

@@ -37,6 +37,8 @@ from pathlib import Path
 
 import requests
 
+from utils.data_prep.tariffs.fetch_dates import check_month_not_after_current
+
 log = logging.getLogger(__name__)
 
 _SOURCE_URL = "https://www.pennsylvaniaenergy.com/pricing-history/"
@@ -138,6 +140,7 @@ def fetch_ugi_pgc(
     end_date = _ym_to_date(end)
     if start_date > end_date:
         raise ValueError(f"--start {start} is after --end {end}")
+    check_month_not_after_current(end_date, what="--end")
 
     log.info("Fetching UGI pricing history from %s", _SOURCE_URL)
     resp = requests.get(_SOURCE_URL, timeout=30)
