@@ -8,6 +8,8 @@
 # Acuity row out of the tariff's volumetric rate and writes it to the tariff
 # JSON as "customer_baseline_excess_charge", which utils/bills/gas_bills.py
 # bills. The fetch fails if the row is missing or matches more than one row.
+# When a charge belongs here and how to write an entry:
+# context/methods/data_prep/tariffs/gas_tariff_fetch.md
 #
 # Fields, all required:
 #   name                         what the utility's tariff calls the charge

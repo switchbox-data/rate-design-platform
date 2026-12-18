@@ -1,6 +1,6 @@
 # 2026 NJ heat pump rates: residential gas tariffs
 
-Which residential gas schedules the NJ project bills, where the rates come from, how each ResStock building is mapped to one, and what was checked against the utilities' filed tariffs. Fetch script: `utils/data_prep/tariffs/gas/fetch_gas_tariffs_rateacuity.py`. Config: `rate_design/hp_rates/nj/config/tariffs/gas/rateacuity_tariffs.yaml`, and `customer_baseline_excess_charges.yaml` next to it for PSE&G's Balancing Charge. Mapper: `utils/data_prep/tariffs/mappers/gas_tariff_mapper.py`.
+Which residential gas schedules the NJ project bills, where the rates come from, how each ResStock building is mapped to one, and what was checked against the utilities' filed tariffs. Fetch script: `utils/data_prep/tariffs/gas/fetch_gas_tariffs_rateacuity.py` (how it works: [gas_tariff_fetch.md](../../../methods/data_prep/tariffs/gas_tariff_fetch.md)). Config: `rate_design/hp_rates/nj/config/tariffs/gas/rateacuity_tariffs.yaml`, and `customer_baseline_excess_charges.yaml` next to it for PSE&G's Balancing Charge. Mapper: `utils/data_prep/tariffs/mappers/gas_tariff_mapper.py`.
 
 ## Decision
 
@@ -143,7 +143,7 @@ It is a charge on winter use above each customer's own summer baseline, which fo
 
 The baseline comes from the same simulated year as the winter months it is compared with. The tariff compares each winter month with the preceding summer; with one weather year the platform uses that year's summer, a negligible simplification.
 
-A URDB tariff cannot hold a per-building tier, so the platform computes the charge itself. Three pieces each do one job:
+A URDB tariff cannot hold a per-building tier, so the platform computes the charge itself. The method, for any state, is in [gas_tariff_fetch.md](../../../methods/data_prep/tariffs/gas_tariff_fetch.md#customer-baseline-excess-charges). Three pieces each do one job:
 
 - **Which charge it is: `config/tariffs/gas/customer_baseline_excess_charges.yaml`.** The file lists, by tariff key, each charge that is billed on a customer's use above a baseline computed from that customer's own use. Whether one of a utility's charges is of this kind is decided case by case from its tariff, and the file records the decision: the utility's name for the charge, the Rate Acuity row that carries it (`rate` and `rate_determinant`), the unit of its rate, the baseline months, and where the tariff states it. For NJ it has one entry, `pseg_residential`: the row `balancing charge`, billed `per balancing use therm`, baseline months June through September. A state without such a charge has no file.
 - **The fetch.** For a tariff listed in that file, the fetch takes the named row out of the volumetric rate and writes it to the JSON under `customer_baseline_excess_charge`: `name` ("Balancing Charge"), `baseline_months`, and a $/kWh rate for each month of the row's season on Rate Acuity (`10/01 - 05/31`), each taken from that month of the fetched window. The fetch fails if the row is missing, if two rows match, or if the season is not whole months, so a row Rate Acuity renames cannot drop out of the tariff unnoticed.

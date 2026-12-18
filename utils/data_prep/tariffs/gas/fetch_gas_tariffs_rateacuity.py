@@ -12,7 +12,9 @@ UTILITY_EMBEDDED_SALES_TAX_RATES divides a sales tax out of the rows that carry
 it, and a customer_baseline_excess_charges.yaml next to the config, if there is
 one, names the row that is billed on each customer's use above their own
 baseline. That row is kept out of the volumetric rate and written to the JSON
-as "customer_baseline_excess_charge" (see utils/bills/gas_bills.py).
+as "customer_baseline_excess_charge" (see utils/bills/gas_bills.py). What the
+fetch does, the config files and how to check the output are in
+context/methods/data_prep/tariffs/gas_tariff_fetch.md.
 
 Requires RATEACUITY_USERNAME and RATEACUITY_PASSWORD in the environment.
 """
