@@ -8,7 +8,7 @@ Every charge on a Rhode Island default residential electric bill — Rhode Islan
 
 ## Charge type taxonomy
 
-Charges are classified into families based on their economic structure, not their tariff name.
+Charges are classified into families based on their economic structure, not their tariff name. Whether an included charge is a delivery top-up (`add_to_drr`) or a supply top-up (`add_to_srr`) follows the cross-state rule in [charge_decisions.md](../data_prep/tariffs/charge_decisions.md).
 
 | Type                          | What it is                                                                          | Cross-subsidy?                             | Decision               |
 | ----------------------------- | ----------------------------------------------------------------------------------- | ------------------------------------------ | ---------------------- |

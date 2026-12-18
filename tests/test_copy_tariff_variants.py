@@ -2,7 +2,7 @@ from __future__ import annotations
 
 import json
 
-from utils.pre.copy_tariff_variants import (
+from utils.data_prep.tariffs.electric.copy_tariff_variants import (
     _copy_utility_tariffs,
     _derive_variant_name,
     _discover_utilities,

@@ -17,13 +17,13 @@ create-scenario-yamls state="" sheet_id=env_var_or_default('SCENARIO_SHEET_ID', 
 
 # Write electric tariff map CSVs for all runs in a single scenario file.
 write-tariff-maps scenario_config:
-    uv run python {{ project_root }}/utils/pre/write_tariff_maps_from_scenario.py \
+    uv run python {{ project_root }}/utils/data_prep/tariffs/mappers/write_tariff_maps_from_scenario.py \
         --scenario-config "{{ scenario_config }}"
 
 # Write electric tariff map CSVs for every scenario YAML in a scenarios directory.
 write-tariff-maps-all scenarios_dir:
     for f in "{{ scenarios_dir }}"/*.yaml; do \
-        uv run python {{ project_root }}/utils/pre/write_tariff_maps_from_scenario.py \
+        uv run python {{ project_root }}/utils/data_prep/tariffs/mappers/write_tariff_maps_from_scenario.py \
             --scenario-config "$f"; \
     done
 
@@ -31,7 +31,7 @@ write-tariff-maps-all scenarios_dir:
 # path_load_curve_annual: optional; needed for MD Chesapeake RES-1/RES-2 (annual therms).
 # If empty, the mapper auto-derives the raw-release sibling of an *_sb metadata root.
 create-gas-tariff-map metadata_path utility_assignment_path state electric_utility upgrade_id output_dir path_load_curve_annual="":
-    uv run python {{ project_root }}/utils/pre/gas_tariff_mapper.py \
+    uv run python {{ project_root }}/utils/data_prep/tariffs/mappers/gas_tariff_mapper.py \
       --metadata_path "{{ metadata_path }}" \
       --utility_assignment_path "{{ utility_assignment_path }}" \
       --state "{{ state }}" \
@@ -47,7 +47,7 @@ create-gas-tariff-map metadata_path utility_assignment_path state electric_utili
 
 # Uses resstock_base + state + upgrade for hive-partitioned load scan (no globbing).
 create-seasonal-tou path_supply_energy_mc path_supply_capacity_mc state utility year dist_and_sub_tx_mc_path path_utility_assignment resstock_base upgrade path_electric_utility_stats tou_tariff_key output_dir periods_yaml="" reference_tariff="" run_dir="" bulk_tx_mc_path="" has_hp="true":
-    uv run python {{ project_root }}/utils/pre/derive_seasonal_tou.py \
+    uv run python {{ project_root }}/utils/data_prep/tariffs/electric/derive_seasonal_tou.py \
       --path-supply-energy-mc "{{ path_supply_energy_mc }}" \
       --path-supply-capacity-mc "{{ path_supply_capacity_mc }}" \
       --state "{{ state }}" \
@@ -68,7 +68,7 @@ create-seasonal-tou path_supply_energy_mc path_supply_capacity_mc state utility 
 
 # Sweep TOU window widths (1-23) and write optimal tou_window_hours to periods YAML.
 sweep-tou-window path_supply_energy_mc path_supply_capacity_mc state utility year dist_and_sub_tx_mc_path path_utility_assignment resstock_base upgrade path_electric_utility_stats periods_yaml="" run_dir="" bulk_tx_mc_path="" output_dir="" no_write_yaml="" has_hp="true":
-    uv run python {{ project_root }}/utils/pre/derive_seasonal_tou_window.py \
+    uv run python {{ project_root }}/utils/data_prep/tariffs/electric/derive_seasonal_tou_window.py \
       --path-supply-energy-mc "{{ path_supply_energy_mc }}" \
       --path-supply-capacity-mc "{{ path_supply_capacity_mc }}" \
       --state "{{ state }}" \

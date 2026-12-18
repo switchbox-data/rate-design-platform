@@ -13,7 +13,7 @@ For each run the script:
 
 Usage::
 
-    uv run python utils/pre/write_tariff_maps_from_scenario.py \\
+    uv run python utils/data_prep/tariffs/mappers/write_tariff_maps_from_scenario.py \\
         --scenario-config rate_design/hp_rates/ri/config/scenarios/scenarios_rie.yaml
 """
 
@@ -27,8 +27,8 @@ from typing import Any
 import polars as pl
 import yaml
 
+from utils.data_prep.tariffs.mappers.electric_tariff_mapper import generate_tariff_map_from_scenario_keys
 from utils.file_io import get_aws_storage_options
-from utils.pre.electric_tariff_mapper import generate_tariff_map_from_scenario_keys
 
 _S3_OPTS = get_aws_storage_options()
 

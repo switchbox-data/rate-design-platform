@@ -3,8 +3,8 @@
 Reference document for electric and gas tariff data fetched for Maryland utilities.
 Covers the fetch scripts, source data, rate classification decisions, and per-utility
 findings for all 10 electric and 8 gas LDCs in scope. See
-`utils/pre/rev_requirement/fetch_electric_tariffs_genability.py` and
-`utils/pre/fetch_gas_tariffs_rateacuity.py` for the fetch scripts.
+`utils/data_prep/tariffs/electric/fetch_electric_tariffs_genability.py` and
+`utils/data_prep/tariffs/gas/fetch_gas_tariffs_rateacuity.py` for the fetch scripts.
 
 ---
 
@@ -245,7 +245,7 @@ based on **annual consumption** reviewed at calendar year-end:
 - **RES-1** (≤ 150 therms/year): lower volumetric rate, lower fixed charge (`$8/month`)
 - **RES-2** (> 150 therms/year): lower volumetric rate but higher fixed charge (`$10/month`)
 
-`utils/pre/gas_tariff_mapper.py` derives annual therms from
+`utils/data_prep/tariffs/mappers/gas_tariff_mapper.py` derives annual therms from
 `out.natural_gas.total.energy_consumption.kwh` in the generated Switchbox
 `res_2024_amy2018_2_sb/load_curve_annual` dataset (÷ 29.3001 kWh/therm). The shared
 `rate_design/hp_rates/Justfile` passes the `_sb` annual directory for the requested
@@ -378,7 +378,7 @@ comparison site ([pennsylvaniaenergy.com/pricing-history](https://www.pennsylvan
 which tracks the full commodity pass-through (Rider B + Rider D + Rider E). The site
 publishes a rolling ~24-month window of static HTML.
 
-The fetch is automated via `utils/data_prep/tariffs/fetch_ugi_pgc.py` and the `fetch-ugi-pgc` Justfile
+The fetch is automated via `utils/data_prep/tariffs/gas/fetch_ugi_pgc.py` and the `fetch-ugi-pgc` Justfile
 recipe, which runs automatically as the final step of `fetch-gas-tariffs`. The script
 merges new rows into any existing CSV content so re-running updates only the requested
 window without discarding rows outside it.
@@ -494,7 +494,7 @@ Combined (dist + commodity): `~$0.052/kWh` in `easton_muni_residential.json`.
 ## Remaining work (not in scope for this PR)
 
 1. **Add commodity charges to UGI and Easton URDB JSONs** ✅ Done — script
-   `utils/data_prep/tariffs/add_pgc_to_gas_urdb.py` reads the PGC CSV,
+   `utils/data_prep/tariffs/gas/add_pgc_to_gas_urdb.py` reads the PGC CSV,
    averages all available months of the target year (filling any missing month
    with the Jan–Nov mean), converts `$/ccf → $/kWh` (÷ 29.3001), and adds the
    scalar to every tier. The operation is **idempotent**: RateAcuity writes

@@ -28,6 +28,9 @@ from utils.cairo import (
     add_bulk_tx_and_dist_and_sub_tx_marginal_cost,
     load_dist_and_sub_tx_marginal_costs,
 )
+from utils.data_prep.tariffs.electric.compute_tou import (
+    compute_mc_seasonal_ratio,
+)
 from utils.file_io import get_aws_storage_options
 from utils.loads import (
     ELECTRIC_LOAD_COL,
@@ -60,9 +63,6 @@ from utils.mid.create_fair_default_tariff import (
     _read_json,
     _write_json,
     create_fair_default_tariff,
-)
-from utils.pre.compute_tou import (
-    compute_mc_seasonal_ratio,
 )
 from utils.scenario_config import get_residential_customer_count_from_utility_stats
 from utils.utility_codes import standard_tz
@@ -131,7 +131,7 @@ ALL_COMBOS: list[FairDefaultCombo] = [
 def _align_load_to_mc(hourly_load: pd.Series, mc_index: pd.DatetimeIndex) -> pd.Series:
     """Align an hourly load series to an MC index by position when lengths match.
 
-    Mirrors :func:`utils.pre.derive_seasonal_tou.derive_seasonal_tou`'s alignment
+    Mirrors :func:`utils.data_prep.tariffs.electric.derive_seasonal_tou.derive_seasonal_tou`'s alignment
     so the demand-weighted MC averages line up the same way both workflows do.
     ResStock loads can come from a different calendar year than MC; if they have
     the same length we trust the positional alignment, otherwise we forward-fill
@@ -157,7 +157,7 @@ def _load_utility_hourly_load(
     """Load utility-aggregate hourly ResStock load for demand-weighting MC.
 
     Mirrors the load-loading pattern in
-    :func:`utils.pre.derive_seasonal_tou.load_tou_inputs`: pull all buildings
+    :func:`utils.data_prep.tariffs.electric.derive_seasonal_tou.load_tou_inputs`: pull all buildings
     assigned to ``utility`` from ``utility_assignment.parquet``, rescale weights
     to the EIA residential customer count, then sum weighted hourly load.
     """

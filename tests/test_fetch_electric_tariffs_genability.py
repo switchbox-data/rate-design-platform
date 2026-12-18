@@ -1,6 +1,6 @@
 import pytest
 
-from utils.pre.rev_requirement.fetch_electric_tariffs_genability import (
+from utils.data_prep.tariffs.electric.fetch_electric_tariffs_genability import (
     filter_config_by_tariff_keys,
 )
 

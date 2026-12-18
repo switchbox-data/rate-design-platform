@@ -45,9 +45,9 @@ from utils.cairo import (
     assign_hourly_periods,
     extract_tou_period_rates,
 )
+from utils.data_prep.tariffs.electric.compute_tou import SeasonTouSpec, load_season_specs
 from utils.file_io import get_aws_storage_options
 from utils.numeric import as_float
-from utils.pre.compute_tou import SeasonTouSpec, load_season_specs
 from utils.scenario_config import get_residential_customer_count_from_utility_stats
 
 log = logging.getLogger(__name__)

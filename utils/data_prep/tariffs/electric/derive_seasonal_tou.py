@@ -29,7 +29,7 @@ automatically when the path contains ``cambium``).
 
 Or directly::
 
-    uv run python -m utils.pre.derive_seasonal_tou <args>
+    uv run python -m utils.data_prep.tariffs.electric.derive_seasonal_tou <args>
 """
 
 from __future__ import annotations
@@ -47,12 +47,13 @@ from utils.cairo import (
     load_bulk_tx_marginal_costs,
     load_dist_and_sub_tx_marginal_costs,
 )
-from utils.loads import (
-    ELECTRIC_LOAD_COL,
-    hourly_resstock_load_from_parquet,
-    scan_resstock_loads,
+from utils.data_prep.tariffs.create_tariff import (
+    SeasonalTouTariffSpec,
+    create_seasonal_tou_tariff,
+    extract_base_rate_and_fixed_charge,
+    write_tariff_json,
 )
-from utils.pre.compute_tou import (
+from utils.data_prep.tariffs.electric.compute_tou import (
     SeasonTouSpec,
     combine_marginal_costs,
     compute_seasonal_base_rates,
@@ -62,11 +63,10 @@ from utils.pre.compute_tou import (
     save_season_specs,
     season_mask,
 )
-from utils.pre.create_tariff import (
-    SeasonalTouTariffSpec,
-    create_seasonal_tou_tariff,
-    extract_base_rate_and_fixed_charge,
-    write_tariff_json,
+from utils.loads import (
+    ELECTRIC_LOAD_COL,
+    hourly_resstock_load_from_parquet,
+    scan_resstock_loads,
 )
 from utils.pre.season_config import (
     DEFAULT_TOU_WINTER_MONTHS,
@@ -504,7 +504,7 @@ def main() -> None:
     logging.basicConfig(level=logging.INFO, format="%(name)s %(levelname)s: %(message)s")
     args = _parse_args()
 
-    project_root = Path(__file__).resolve().parents[2]
+    project_root = Path(__file__).resolve().parents[4]
     periods_yaml_path = (
         Path(args.periods_yaml)
         if args.periods_yaml

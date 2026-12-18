@@ -20,7 +20,7 @@ before the rolling window, a warning is emitted and the fetch is clipped to the
 earliest available month — existing rows before that are kept by the merge.
 
 Usage:
-    uv run python utils/data_prep/tariffs/fetch_ugi_pgc.py \\
+    uv run python utils/data_prep/tariffs/gas/fetch_ugi_pgc.py \\
         --start 2025-01 --end 2025-12 \\
         --path-output rate_design/hp_rates/md/config/tariffs/gas/ugi_central_penn_pgc.csv
 """

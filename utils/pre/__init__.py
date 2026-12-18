@@ -1,1 +1,1 @@
-"""Preprocessing utilities: tariff mapping, precalc mapping, reweighting, flat tariff creation."""
+"""Preprocessing utilities: scenario YAMLs, revenue requirements, precalc mapping, config validation."""

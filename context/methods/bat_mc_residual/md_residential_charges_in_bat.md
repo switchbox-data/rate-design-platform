@@ -17,7 +17,7 @@ Every charge on a Baltimore Gas and Electric (BGE) default residential electric 
 
 ## Charge type taxonomy
 
-Charges are classified by **economic structure**, not tariff label. BGE's bill groups charges into Delivery, Supply, and Taxes & Fees (Frain, Part I).
+Charges are classified by **economic structure**, not tariff label. BGE's bill groups charges into Delivery, Supply, and Taxes & Fees (Frain, Part I). Whether an included charge is a delivery top-up (`add_to_drr`) or a supply top-up (`add_to_srr`) follows the cross-state rule in [charge_decisions.md](../data_prep/tariffs/charge_decisions.md).
 
 | Type                       | What it is                                                                       | Cross-subsidy?                                             | Decision                       |
 | -------------------------- | -------------------------------------------------------------------------------- | ---------------------------------------------------------- | ------------------------------ |
@@ -111,6 +111,7 @@ These collect the **delivery revenue requirement** filed in Docket 331766 (Karas
 - Volumetric recovery of transmission costs → structural HP cross-subsidy if treated as a fixed pool
 - **Decision:** `add_to_drr` _(draft — team chose to top up into delivery RR for BAT; confirm whether supply-side treatment is preferred)_
 - **MC note:** Bulk TX marginal cost input is separate (`context/methods/marginal_costs/md_bulk_transmission.md`); topping TX into DRR is about revenue collection, not MC double-counting, but alignment with Frain's bill presentation should be reviewed
+- **Settled by the cross-state rule:** transmission is delivery in every state (step 1 of [charge_decisions.md](../data_prep/tariffs/charge_decisions.md)), because the bulk transmission marginal cost is a delivery marginal cost
 
 #### Universal Service Charge (EUSP; no rider in Karas index)
 
@@ -189,7 +190,7 @@ These collect the **delivery revenue requirement** filed in Docket 331766 (Karas
 
 ## Open questions (for meeting)
 
-1. **Transmission in DRR vs supply RR:** Frain places FERC transmission on the SOS bill. We currently `add_to_drr`. Should BAT top-ups mirror **bill presentation** (supply) or **cost-causation treatment** (delivery MC pipeline)?
+1. **Transmission in DRR vs supply RR:** Frain places FERC transmission on the SOS bill. We currently `add_to_drr`. Should BAT top-ups mirror **bill presentation** (supply) or **cost-causation treatment** (delivery MC pipeline)? _Settled: delivery, by step 1 of [charge_decisions.md](../data_prep/tariffs/charge_decisions.md)._
 
 2. **Universal Service amount:** Genability $0.32/mo vs OPC $0.36/mo — which is authoritative for the test year?
 

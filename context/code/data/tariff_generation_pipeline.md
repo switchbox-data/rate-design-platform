@@ -54,7 +54,7 @@ Genability API  ──→  fetch_monthly_rates.py  ──→  monthly_rates YAML
 
 ## Step 1: Fetch monthly rates from Genability
 
-**Script:** `utils/pre/rev_requirement/fetch_monthly_rates.py`
+**Script:** `utils/data_prep/tariffs/electric/fetch_monthly_rates.py`
 
 **Justfile recipe:** `fetch-monthly-rates` (from `rate_design/hp_rates/Justfile`)
 
@@ -76,9 +76,41 @@ with a `decision` label:
 | `add_to_srr`     | Supply charges (commodity, merchant function charge, CES supply). Used for `_supply.json` tariffs.                                                                 |
 | `exclude_*`      | Excluded charges (true-ups, taxes, zonal adjustments, percentage-of-bill). Not included in tariffs.                                                                |
 
+An entry may also carry `"exclude_from": "YYYY-MM"` and `"exclude_from_reason"`.
+Its decision then holds before that month only, and the fetch writes zero from
+that month on. Use it when one Arcadia tariffRateId changes meaning partway
+through the window, for example a program charge that later becomes a refund
+of past collections on the same rate ID.
+
+The rule for `add_to_drr` versus `add_to_srr` is in
+[charge_decisions.md](../../methods/data_prep/tariffs/charge_decisions.md):
+transmission is delivery, and every other top-up is delivery if all customers
+pay it and supply if only default-supply customers do.
+
+**Rate corrections (optional).** Where Arcadia has a utility's rate wrong for a
+month, for example a rate change applied a month late, a
+`rate_corrections/<utility>_rate_corrections.yaml` file next to
+`charge_decisions/` replaces that month's rate with the tariff's. Each entry
+gives `charge` (the charge key in the output), `month`, `arcadia_rate` (the
+before-tax rate Arcadia gave), `rate_segments` (each `from` date in the month
+and its before-tax `rate`, weighted by days), `reason` and `sources`. The fetch
+applies them after removing embedded tax, records them under `rate_corrections`
+in the output, skips months outside the window, and stops if Arcadia no longer
+returns `arcadia_rate`. Only flat charges can be corrected. The
+`fetch-monthly-rates` recipe passes the file when it exists. When to write one,
+what evidence it needs and how to check it are in
+[rate_corrections.md](../../methods/data_prep/tariffs/rate_corrections.md). The
+one in use is PSE&G's (see
+`context/decisions/2026_nj_hp_rates/tariffs/pseg_residential_charges.md`).
+
 ### Output: monthly_rates YAML
 
 Path: `config/rev_requirement/top-ups/monthly_rates/{utility}_monthly_rates_{year}.yaml`
+
+Rates are before taxes passed through on the bill. Where a sales tax is
+inside every rate (PSE&G: New Jersey Sales and Use Tax), the fetch divides it
+out and adds `embedded_sales_tax_removed: <rate>` after `end_month`; see
+[charge_decisions.md](../../methods/data_prep/tariffs/charge_decisions.md#taxes).
 
 Structure:
 
@@ -171,7 +203,7 @@ Key fields:
 
 ## Step 3a: Generate flat tariffs
 
-**Script:** `utils/pre/create_flat_tariffs.py`
+**Script:** `utils/data_prep/tariffs/electric/create_flat_tariffs.py`
 
 **Justfile recipe:** `create-flat-tariffs`
 
@@ -189,7 +221,7 @@ entry. The flat rate is a starting point; CAIRO calibration will adjust it.
 
 ## Step 3b: Generate default-structure tariffs
 
-**Script:** `utils/pre/create_default_structure_tariffs.py`
+**Script:** `utils/data_prep/tariffs/electric/create_default_structure_tariffs.py`
 
 **Justfile recipe:** `create-default-structure-tariffs`
 
@@ -217,7 +249,24 @@ For each utility, reads the monthly_rates YAML and dispatches on
 
 For the `_supply.json` variant, supply rates (which vary monthly) are added
 on top, producing more period boundaries when supply rates change month to
-month.
+month. Supply may itself be tiered (PSE&G's BGS energy charge has a 600 kWh
+summer block): each month's supply tiers are added to the delivery tiers on
+the union of their breakpoints. Tiered supply with flat or TOU delivery is not
+supported and raises an error.
+
+**Month-by-month periods (`--periods month`).** By default (`--periods season`)
+the delivery tariff has one period per season: each base tier rate is averaged
+over the file's months and the `add_to_drr` riders are averaged over the
+season. With `--periods month`, steps 1–3 are done per month instead: each
+month's base tier rates (of the season that month is in) plus that month's
+riders, with consecutive months that have identical rates grouped into one
+period. A rate change inside a season then stays in the month it happened
+instead of being spread over the season. The `_supply.json` variant adds each
+month's supply to that month's delivery. Set per state with
+`DEFAULT_TARIFF_PERIODS=month` in `state.env` (NJ does); the default keeps the
+tariffs of the other states as they are. Flat tariffs are monthly either way,
+and `--periods month` raises an error for `seasonal_tou`. The fixed charge is
+one number, averaged over the file's months, in both modes.
 
 ### Seasonal-TOU utilities (PSEGLI)
 
@@ -243,7 +292,7 @@ calibration).
 
 ### Output format
 
-Both scripts produce URDB v7 JSON via helpers in `utils/pre/create_tariff.py`:
+Both scripts produce URDB v7 JSON via helpers in `utils/data_prep/tariffs/create_tariff.py`:
 
 - `create_default_flat_tariff()` — single-period flat
 - `create_seasonal_tiered_tariff()` — seasonal periods with optional tiers
@@ -258,7 +307,7 @@ and `fixedchargeunits` / `fixedchargefirstperiod`.
 **Recipes:** `copy-default-flat-to-nonhp-flat-all`,
 `copy-default-structure-to-nonhp-all`
 
-Uses `utils/pre/copy_tariff_variants.py` to create
+Uses `utils/data_prep/tariffs/electric/copy_tariff_variants.py` to create
 `{utility}_nonhp_default.json` and `{utility}_nonhp_default_supply.json`
 (and flat equivalents) with updated labels. These are the "counterfactual"
 tariffs for non-heat-pump customers in runs that differentiate HP vs non-HP
@@ -274,24 +323,25 @@ all-pre:
     create-scenario-yamls
     create-electric-tariff-maps-all
     create-gas-tariff-maps-all
-    ensure-gas-tariff-envelope
     compute-rr                              ← Step 2
     create-flat-tariffs                     ← Step 3a
     create-default-structure-tariffs        ← Step 3b
     copy-default-flat-to-nonhp-flat-all     ← Step 4 (flat)
     copy-default-structure-to-nonhp-all     ← Step 4 (default)
+    copy-default-structure-to-non-electric-heating-all   ← Step 4 (default)
     create-seasonal-tou-tariffs {base_tariff_pattern}
     validate-config
 ```
 
 Key Justfile variables:
 
-| Variable              | Source                                   | Purpose                                                                |
-| --------------------- | ---------------------------------------- | ---------------------------------------------------------------------- |
-| `base_tariff_pattern` | `BASE_TARIFF_PATTERN` env / `state.env`  | `flat` or `default`; controls which tariff family is used in base runs |
-| `monthly_rates_year`  | `MONTHLY_RATES_YEAR` env, default `2025` | Selects which `*_monthly_rates_{year}.yaml` to use                     |
-| `path_monthly_rates`  | derived                                  | Full path to the utility's monthly_rates YAML                          |
-| `path_genability`     | derived                                  | Parent of `monthly_rates/` and `charge_decisions/` dirs                |
+| Variable                 | Source                                         | Purpose                                                                          |
+| ------------------------ | ---------------------------------------------- | -------------------------------------------------------------------------------- |
+| `base_tariff_pattern`    | `BASE_TARIFF_PATTERN` env / `state.env`        | `flat` or `default`; controls which tariff family is used in base runs           |
+| `monthly_rates_year`     | `MONTHLY_RATES_YEAR` env, default `2025`       | Selects which `*_monthly_rates_{year}.yaml` to use                               |
+| `default_tariff_periods` | `DEFAULT_TARIFF_PERIODS` env, default `season` | `season` or `month`: delivery-rate resolution of seasonal-tiered default tariffs |
+| `path_monthly_rates`     | derived                                        | Full path to the utility's monthly_rates YAML                                    |
+| `path_genability`        | derived                                        | Parent of `monthly_rates/` and `charge_decisions/` dirs                          |
 
 ## CAIRO calibration
 

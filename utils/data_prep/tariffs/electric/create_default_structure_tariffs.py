@@ -10,6 +10,9 @@ actual filed rates in the monthly_rates YAML — preserving seasonal variation,
 consumption tiers, and TOU structure.  CAIRO precalc then calibrates the rates
 to hit the revenue requirement while preserving the relative structure.
 
+``--periods month`` keeps each month's own delivery rates in seasonal_tiered
+tariffs instead of season averages (flat tariffs are monthly either way).
+
 Dispatches on ``already_in_drr.rate_structure``:
   - ``flat``:             single-tier, detects period boundaries from monthly
                           rate changes
@@ -28,7 +31,7 @@ from typing import Any
 
 import yaml
 
-from utils.pre.create_tariff import (
+from utils.data_prep.tariffs.create_tariff import (
     create_seasonal_tiered_tariff,
     create_seasonal_tou_tariff_direct,
     write_tariff_json,
@@ -158,6 +161,74 @@ def _extract_tiered_delivery(
             tiers.append((upper, season_rates))
 
     return sm, tiers
+
+
+# Consumption tiers for one month: (upper_limit_kwh, rate) pairs in ascending
+# order. The last tier is unbounded (upper limit None).
+Tiers = list[tuple[float | None, float]]
+
+
+def _tier_rate_at(tiers: Tiers, upper: float | None) -> float:
+    """Rate of the tier that covers usage just below ``upper`` (None: the top tier)."""
+    if upper is not None:
+        for limit, rate in tiers:
+            if limit is None or limit >= upper:
+                return rate
+    return tiers[-1][1]
+
+
+def _add_tiers(a: Tiers, b: Tiers) -> Tiers:
+    """Sum two tier lists on the union of their breakpoints."""
+    limits = sorted({limit for limit, _ in a + b if limit is not None})
+    return [(limit, _tier_rate_at(a, limit) + _tier_rate_at(b, limit)) for limit in [*limits, None]]
+
+
+def _has_tiered_kwh_charge(section: dict | None) -> bool:
+    """True if the section has a $/kWh charge with consumption tiers."""
+    if not section:
+        return False
+    return any(data.get("charge_unit") == "$/kWh" and data.get("tiers") for data in section.get("charges", {}).values())
+
+
+def _section_monthly_tiers(section: dict) -> dict[str, Tiers]:
+    """Sum every $/kWh charge in a flat or seasonal_tiered section, by month.
+
+    A flat charge is one unbounded tier. A tiered charge carries, per tier, a
+    rate for every month under every season; each month takes the rate of the
+    season it falls in. Returns {month_key: tiers}.
+    """
+    sm = _season_months(section.get("seasons", {}))
+    result: dict[str, Tiers] = {}
+
+    def _add(month_key: str, tiers: Tiers) -> None:
+        result[month_key] = _add_tiers(result[month_key], tiers) if month_key in result else tiers
+
+    for _slug, data in section.get("charges", {}).items():
+        if data.get("charge_unit", "$/kWh") != "$/kWh":
+            continue
+        tier_list = data.get("tiers")
+        if tier_list:
+            month_keys = sorted({mk for tier in tier_list for rates in tier["monthly_rates"].values() for mk in rates})
+            for mk in month_keys:
+                month = _month_key_to_int(mk)
+                season = next((name for name, months in sm.items() if month in months), None)
+                if season is None:
+                    continue
+                _add(
+                    mk,
+                    [
+                        (tier.get("upper_limit_kwh"), tier["monthly_rates"].get(season, {}).get(mk, 0.0))
+                        for tier in tier_list
+                    ],
+                )
+            continue
+        mr = data.get("monthly_rates")
+        if not isinstance(mr, dict) or not mr or isinstance(next(iter(mr.values())), dict):
+            continue
+        for mk, v in mr.items():
+            _add(mk, [(None, v)])
+
+    return result
 
 
 # ---------------------------------------------------------------------------
@@ -331,6 +402,28 @@ def _detect_periods_from_multi_rate_monthly(
     return periods
 
 
+def _detect_periods_from_monthly_tiers(
+    monthly_tiers: dict[str, Tiers],
+) -> list[tuple[list[int], list[tuple[float, float | None]]]]:
+    """Group consecutive months whose tiers are identical.
+
+    Every period gets the same breakpoints (the union over all months), so a
+    month with fewer tiers repeats its rate. Returns [(months, [(rate,
+    upper_limit_kwh), ...]), ...], the ``periods`` argument of
+    ``create_seasonal_tiered_tariff``.
+    """
+    finite = sorted({limit for tiers in monthly_tiers.values() for limit, _ in tiers if limit is not None})
+    limits: list[float | None] = [*finite, None]
+    rate_vectors = {
+        f"tier_{idx}": {mk: _tier_rate_at(tiers, limit) for mk, tiers in monthly_tiers.items()}
+        for idx, limit in enumerate(limits)
+    }
+    return [
+        (months, [(rates[f"tier_{idx}"], limit) for idx, limit in enumerate(limits)])
+        for months, rates in _detect_periods_from_multi_rate_monthly(rate_vectors)
+    ]
+
+
 # ---------------------------------------------------------------------------
 # Build tariffs: flat
 # ---------------------------------------------------------------------------
@@ -362,6 +455,8 @@ def _build_flat_tariff(
 
     supply_rates: dict[str, float] = {}
     if add_srr:
+        if _has_tiered_kwh_charge(add_srr):
+            raise ValueError(f"{utility}: tiered supply with flat delivery is not supported")
         supply_rates = _extract_flat_kwh_rates(add_srr)
 
     combined_monthly: dict[str, float] = {}
@@ -391,30 +486,64 @@ def _build_seasonal_tiered_tariff(
     add_drr: dict,
     add_srr: dict | None,
     fixed_charge: float,
+    monthly_periods: bool = False,
 ) -> tuple[dict[str, Any], dict[str, Any]]:
-    """Build tariffs for a seasonal_tiered structure (ConEd, O&R)."""
+    """Build tariffs for a seasonal_tiered structure (ConEd, O&R, PSE&G).
+
+    By default the delivery tariff has one period per season: each base tier
+    rate is averaged over the file's months and the ``add_to_drr`` riders are
+    averaged over the season. With ``monthly_periods`` every month keeps its
+    own rates, and consecutive months with identical rates form one period,
+    so a rate change inside a season is not spread over the season.
+    """
     sm, tiers = _extract_tiered_delivery(already)
     topup_rates = _extract_flat_kwh_rates(add_drr)
+    supply_monthly = _section_monthly_tiers(add_srr) if add_srr else {}
 
     season_names = sorted(sm.keys())
 
-    def _avg_topup_for_months(months: list[int]) -> float:
-        vals = []
-        for mk, v in topup_rates.items():
-            if _month_key_to_int(mk) in months:
-                vals.append(v)
-        return sum(vals) / len(vals) if vals else 0.0
-
-    # Build delivery periods: one per season
+    # delivery_monthly holds each month's delivery tiers; the supply variant
+    # adds supply to it month by month.
+    delivery_monthly: dict[str, Tiers] = {}
     delivery_periods: list[tuple[list[int], list[tuple[float, float | None]]]] = []
-    for season_name in season_names:
-        months = sm[season_name]
-        topup = _avg_topup_for_months(months)
-        tier_entries: list[tuple[float, float | None]] = []
-        for upper_limit, season_rates in tiers:
-            rate = season_rates.get(season_name, 0.0) + topup
-            tier_entries.append((rate, upper_limit))
-        delivery_periods.append((months, tier_entries))
+
+    if monthly_periods:
+        base_monthly = _section_monthly_tiers(already)
+        topup_monthly = _section_monthly_tiers(add_drr)
+        for mk in sorted(base_monthly.keys() | topup_monthly.keys()):
+            delivery_monthly[mk] = _add_tiers(
+                base_monthly.get(mk, [(None, 0.0)]),
+                topup_monthly.get(mk, [(None, 0.0)]),
+            )
+        delivery_periods = _detect_periods_from_monthly_tiers(delivery_monthly)
+    else:
+
+        def _avg_topup_for_months(months: list[int]) -> float:
+            vals = []
+            for mk, v in topup_rates.items():
+                if _month_key_to_int(mk) in months:
+                    vals.append(v)
+            return sum(vals) / len(vals) if vals else 0.0
+
+        # One delivery period per season
+        for season_name in season_names:
+            months = sm[season_name]
+            topup = _avg_topup_for_months(months)
+            tier_entries: list[tuple[float, float | None]] = []
+            for upper_limit, season_rates in tiers:
+                rate = season_rates.get(season_name, 0.0) + topup
+                tier_entries.append((rate, upper_limit))
+            delivery_periods.append((months, tier_entries))
+
+        # The supply variant uses the season-average base tiers with each
+        # month's own riders.
+        for mk in sorted(topup_rates.keys() | supply_monthly.keys()):
+            month = _month_key_to_int(mk)
+            season = next((s for s, ms in sm.items() if month in ms), season_names[0])
+            topup = topup_rates.get(mk, 0.0)
+            delivery_monthly[mk] = [
+                (upper_limit, season_rates.get(season, 0.0) + topup) for upper_limit, season_rates in tiers
+            ]
 
     delivery_tariff = create_seasonal_tiered_tariff(
         label=f"{utility}_default",
@@ -423,36 +552,20 @@ def _build_seasonal_tiered_tariff(
         utility=utility,
     )
 
-    # Supply variant: supply varies monthly, so we need monthly periods
-    supply_rates: dict[str, float] = {}
-    if add_srr:
-        supply_rates = _extract_flat_kwh_rates(add_srr)
-
-    if not supply_rates:
+    if not supply_monthly:
         return delivery_tariff, delivery_tariff
 
-    # Build per-tier monthly rate vectors for period detection
-    tier_vectors: dict[str, dict[str, float]] = {}
-    for tier_idx, (_upper_limit, season_rates) in enumerate(tiers):
-        month_rates: dict[str, float] = {}
-        for mk in sorted(topup_rates.keys() | supply_rates.keys()):
-            month = _month_key_to_int(mk)
-            season = next((s for s, ms in sm.items() if month in ms), season_names[0])
-            base = season_rates.get(season, 0.0)
-            topup = topup_rates.get(mk, 0.0)
-            supply = supply_rates.get(mk, 0.0)
-            month_rates[mk] = base + topup + supply
-        tier_vectors[f"tier_{tier_idx}"] = month_rates
+    # Supply variant: supply varies monthly, so we need monthly periods.
+    # Supply may be flat or tiered; its tiers are summed with the delivery
+    # tiers on the union of their breakpoints.
+    combined_monthly: dict[str, Tiers] = {}
+    for mk in sorted(delivery_monthly.keys() | supply_monthly.keys()):
+        combined_monthly[mk] = _add_tiers(
+            delivery_monthly.get(mk, [(None, 0.0)]),
+            supply_monthly.get(mk, [(None, 0.0)]),
+        )
 
-    combined_periods_raw = _detect_periods_from_multi_rate_monthly(tier_vectors)
-
-    combined_periods: list[tuple[list[int], list[tuple[float, float | None]]]] = []
-    for months, rates_dict in combined_periods_raw:
-        tier_entries = []
-        for tier_idx, (upper_limit, _) in enumerate(tiers):
-            rate = rates_dict[f"tier_{tier_idx}"]
-            tier_entries.append((rate, upper_limit))
-        combined_periods.append((months, tier_entries))
+    combined_periods = _detect_periods_from_monthly_tiers(combined_monthly)
 
     supply_tariff = create_seasonal_tiered_tariff(
         label=f"{utility}_default_supply",
@@ -542,6 +655,8 @@ def _build_seasonal_tou_tariff(
     # Supply variant
     supply_slot_monthly: dict[str, dict[str, float]] = {}
     if add_srr:
+        if _has_tiered_kwh_charge(add_srr):
+            raise ValueError(f"{utility}: tiered supply with time-of-use delivery is not supported")
         srr_structure = add_srr.get("rate_structure", "flat")
         if srr_structure == "seasonal_tou":
             supply_slot_monthly = _extract_tou_supply_monthly(add_srr)
@@ -639,8 +754,14 @@ def process_utility(
     utility: str,
     monthly_rates_path: Path,
     output_dir: Path,
+    monthly_periods: bool = False,
 ) -> None:
-    """Generate default.json and default_supply.json for one utility."""
+    """Generate default.json and default_supply.json for one utility.
+
+    ``monthly_periods`` keeps each month's own rates in the delivery tariff
+    instead of season averages. Flat structures are monthly either way;
+    seasonal_tou does not support it.
+    """
     with open(monthly_rates_path) as f:
         mr = yaml.safe_load(f)
 
@@ -652,17 +773,22 @@ def process_utility(
 
     fixed_charge = _extract_fixed_charge_avg(already) + _extract_fixed_charge_avg(add_drr)
     log.info(
-        "%s: rate_structure=%s, fixed_charge=$%.2f/mo",
+        "%s: rate_structure=%s, periods=%s, fixed_charge=$%.2f/mo",
         utility,
         rate_structure,
+        "month" if monthly_periods else "season",
         fixed_charge,
     )
 
     if rate_structure == "flat":
         delivery, supply = _build_flat_tariff(utility, already, add_drr, add_srr, fixed_charge)
     elif rate_structure == "seasonal_tiered":
-        delivery, supply = _build_seasonal_tiered_tariff(utility, already, add_drr, add_srr, fixed_charge)
+        delivery, supply = _build_seasonal_tiered_tariff(
+            utility, already, add_drr, add_srr, fixed_charge, monthly_periods=monthly_periods
+        )
     elif rate_structure == "seasonal_tou":
+        if monthly_periods:
+            raise ValueError(f"{utility}: monthly periods are not supported for seasonal_tou tariffs")
         delivery, supply = _build_seasonal_tou_tariff(utility, already, add_drr, add_srr, fixed_charge)
     else:
         log.error("%s: unsupported rate_structure '%s' — skipping", utility, rate_structure)
@@ -709,6 +835,16 @@ def main() -> None:
         default=2025,
         help="Monthly-rates year (default: 2025)",
     )
+    parser.add_argument(
+        "--periods",
+        choices=("season", "month"),
+        default="season",
+        help=(
+            "Delivery-rate resolution for seasonal_tiered tariffs. 'season' (default) averages base "
+            "tiers and riders over each season; 'month' keeps each month's own rates and groups "
+            "consecutive months with identical rates."
+        ),
+    )
     args = parser.parse_args()
 
     pattern = f"*_monthly_rates_{args.year}.yaml"
@@ -723,7 +859,7 @@ def main() -> None:
     args.output_dir.mkdir(parents=True, exist_ok=True)
 
     for utility, mr_path in zip(utilities, mr_files, strict=False):
-        process_utility(utility, mr_path, args.output_dir)
+        process_utility(utility, mr_path, args.output_dir, monthly_periods=args.periods == "month")
 
     log.info("Done — wrote default-structure tariffs for %d utilities", len(utilities))
 

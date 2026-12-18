@@ -17,11 +17,11 @@ from dataclasses import dataclass
 from pathlib import Path
 from typing import Protocol
 
+from utils.data_prep.tariffs.create_tariff import create_flat_rate, create_seasonal_rate
 from utils.mid.compute_subclass_rr import (
     compute_subclass_flat_discount_inputs,
     compute_subclass_seasonal_discount_inputs,
 )
-from utils.pre.create_tariff import create_flat_rate, create_seasonal_rate
 
 log = logging.getLogger(__name__)
 

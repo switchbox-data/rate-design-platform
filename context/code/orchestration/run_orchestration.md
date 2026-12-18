@@ -316,9 +316,10 @@ are parameterized and reusable across jurisdictions (RI, NY, etc.). The RI
 Justfile delegates with `just -f utils/Justfile <recipe> <args>`, keeping
 state-specific paths out of the generic layer.
 
-**`utils/` directory mirrors run phases.** `utils/pre/` holds scripts that run
-before any CAIRO run (tariff creation, scenario YAML generation, marginal cost
-allocation). `utils/mid/` holds scripts that run between runs and consume
+**`utils/` directory mirrors run phases.** `utils/data_prep/` holds the scripts
+that build run inputs (`tariffs/`, `marginal_costs/`, `resstock/`). `utils/pre/`
+holds the other scripts that run before any CAIRO run (scenario YAML generation,
+revenue requirements, config validation). `utils/mid/` holds scripts that run between runs and consume
 earlier run outputs (calibrated tariff promotion, subclass revenue requirements,
 seasonal discount derivation). `utils/post/` holds scripts that run after all
 runs complete (LMI discount application). `utils/mid/` also holds the

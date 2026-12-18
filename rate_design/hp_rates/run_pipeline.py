@@ -842,7 +842,7 @@ def preflight(
         generate_scenarios_yaml,
         validate_preflight_inputs,
     )
-    from utils.pre.write_tariff_maps_from_scenario import (
+    from utils.data_prep.tariffs.mappers.write_tariff_maps_from_scenario import (
         main as write_tariff_maps,
     )
 
