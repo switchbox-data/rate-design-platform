@@ -598,6 +598,7 @@ def _process_utility(
     path_resstock_base: str,
     gas_rate_table: pl.DataFrame,
     gas_fixed_charges: pl.DataFrame,
+    gas_tariffs: dict[str, dict],
     *,
     batch: str,
     baseline: str,
@@ -700,7 +701,7 @@ def _process_utility(
     load_curves = scan_load_curves_for_utility(path_resstock_base, state.upper(), upgrade, utility, "monthly")
     _log_done("  Reading load curves", t)
 
-    gas = compute_gas_bills(load_curves, gas_tariff_map, gas_rate_table, gas_fixed_charges).collect()
+    gas = compute_gas_bills(load_curves, gas_tariff_map, gas_rate_table, gas_fixed_charges, gas_tariffs).collect()
     _log_done("  Gas bills", t, f"{gas.height} rows")
 
     gas_ids = set(gas[BLDG_ID].unique().to_list())
@@ -1057,6 +1058,7 @@ def main() -> None:
                 path_resstock_base=base,
                 gas_rate_table=gas_rate_table,
                 gas_fixed_charges=gas_fixed_charges,
+                gas_tariffs=gas_tariffs,
                 batch=args.batch,
                 baseline=baseline,
                 baseline_upgrade=baseline_upgrade,

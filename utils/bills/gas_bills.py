@@ -103,6 +103,22 @@ def _as_month(value: object, what: str) -> int:
     return month
 
 
+def _unwrap_tariff(tariff: Mapping) -> Mapping:
+    """Return the tariff dict itself, out of the ``{"items": [...]}`` envelope if it has one."""
+    if isinstance(tariff.get("items"), list) and tariff["items"]:
+        return tariff["items"][0]
+    return tariff
+
+
+def has_baseline_excess_charge(tariff: Mapping) -> bool:
+    """Say whether a tariff JSON has a customer baseline excess charge entry, valid or not.
+
+    For a caller that must not bill the tariff without the charge: use this
+    to decide that first, then :func:`parse_baseline_excess_charge` to read it.
+    """
+    return BASELINE_EXCESS_CHARGE_KEY in _unwrap_tariff(tariff)
+
+
 def parse_baseline_excess_charge(tariff: Mapping, tariff_key: str = "") -> BaselineExcessCharge | None:
     """Read a tariff's customer baseline excess charge, or return None if it has none.
 
@@ -115,8 +131,7 @@ def parse_baseline_excess_charge(tariff: Mapping, tariff_key: str = "") -> Basel
         If the entry is present but malformed. A wrong entry would bill a
         wrong charge without any other sign, so nothing is guessed.
     """
-    if isinstance(tariff.get("items"), list) and tariff["items"]:
-        tariff = tariff["items"][0]
+    tariff = _unwrap_tariff(tariff)
     if BASELINE_EXCESS_CHARGE_KEY not in tariff:
         return None
 
