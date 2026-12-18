@@ -105,7 +105,7 @@ On ResStock upgrade 00 the charge averages $62.60 a year per PSE&G gas home, of 
 | Utility       | Checked against the filed tariff                                                                                                        | Status                                     |
 | ------------- | --------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------ |
 | PSE&G         | Every charge in every month, January 2025 to December 2026. The tariff JSON for each of the thirteen windows that end by December 2026. | All match.                                 |
-| NJNG          | Customer charge; delivery for October–November 2025 and January 2026; supply from Dec 1, 2025.                                          | Other months not checked.                  |
+| NJNG          | Every charge in every month, January 2025 to December 2026, for heating and non-heating. The tariff JSONs for 2025 and 2026.            | All match.                                 |
 | SJG           | Customer charge; delivery for October–November 2025 and in force Sep 1, 2026; supply for 2025 and 2026.                                 | Other months not checked. Two values open. |
 | Elizabethtown | Service charge, distribution, supply and two riders for 2025; all rates from Oct 1, 2026.                                               | Other months not checked. One known error. |
 
@@ -136,10 +136,27 @@ Each row is the edition of Tariff No. 17 in force on the first of those months, 
 
 The riders are on the same pages in every edition: Societal Benefits, Sheet 41, p. 39; Margin Adjustment, Sheet 43, p. 41; Green Programs, Sheet 44, p. 42; Conservation Incentive Program, Sheet 48, p. 44; Tax Adjustment Credit, Sheet 51, p. 49. The Balancing Use Therms definition, Sheet 67, is two pages after Sheet 65.
 
+### Where to check NJNG, month by month
+
+Every RS charge is on one page per rate: Sheet 252 for heating and Sheet 253 for non-heating ("Summary of Residential Rate Components"). Each sheet gives the customer charge, the delivery charge (DEL) and the supply charge (BGS), with tax. NJNG posts the whole tariff every month as `https://www.njng.com/regulatory/Tariff-M-D-YY-monthly-BGSS.pdf`. The editions below are the ones in which a residential sheet changed.
+
+| Months       | Edition                                                                                                                                                       | Source library key                 | Sheet 252 / 253 (PDF pages) |
+| ------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------- | --------------------------- |
+| Jan–Apr 2025 | No edition online. [Price table, Nov 2024–Oct 2025](https://web.archive.org/web/20251016220237/https://www.njng.com/regulatory/pdf/PriceTableResidential.pdf) | `njng_ResidentialPricesTherm_2025` | –                           |
+| May–Sep 2025 | [May 1, 2025](https://web.archive.org/web/20250622174841/https://www.njng.com/regulatory/Tariff-5-1-25-monthly-BGSS.pdf) (Wayback)                            | `njng_TariffGasService_2025a`      | 125 / 126                   |
+| Oct–Nov 2025 | [Oct 1, 2025](https://www.njng.com/regulatory/Tariff-10-1-25-monthly-BGSS.pdf)                                                                                | `njng_TariffGasService_2025b`      | 125 / 126                   |
+| Dec 2025     | [Dec 1, 2025](https://www.njng.com/regulatory/Tariff-12-1-25-monthly-BGSS.pdf)                                                                                | `njng_TariffGasService_2025c`      | 125 / 126                   |
+| Jan–Mar 2026 | [Jan 1, 2026](https://www.njng.com/regulatory/Tariff-1-1-26-monthly-BGSS.pdf)                                                                                 | `njng_TariffGasService_2026a`      | 125 / 126                   |
+| Apr–Sep 2026 | [Apr 1, 2026](https://www.njng.com/regulatory/Tariff-4-1-26-monthly-BGSS.pdf)                                                                                 | `njng_TariffGasService_2026b`      | 126 / 127                   |
+| Oct–Dec 2026 | [Oct 1, 2026](https://www.njng.com/regulatory/Tariff-10-1-26-monthly-BGSS.pdf)                                                                                | `njng_TariffGasService_2026c`      | 126 / 127                   |
+
+- **January–April 2025** rests on NJNG's own price table, which lists the with-tax charges month by month and matches RateAcuity. The sheets in force then (Second Revised, after the Jan 1, 2025 energy-efficiency change) are not online.
+- **The Oct 1, 2026 edition misprints the supply charge** as "04017". The Nov 1, 2026 edition, the price table and RateAcuity give 0.4017.
+
 ## Open items
 
 - **Tariff maps.** None is committed for NJ. The tariff key mappers are a separate ticket, and CAIRO runs wait for them.
-- **NJNG, SJG and Elizabethtown, month by month.** Only PSE&G has been checked for every month.
+- **SJG and Elizabethtown, month by month.** PSE&G and NJNG have been checked for every month.
 - **Elizabethtown heating homes, January–November 2025.** RateAcuity's one schedule carries the non-heating Conservation Incentive Program rate ($0.1605 with tax). Heating customers paid $0.0977 until Nov 30, 2025 ([BPU order, Apr 23, 2025](https://nj.gov/bpu/pdf/boardorders/2025/20250423/2E%20ORDER%20ETG%20BGSS%20CIP%20Final%20Rates.pdf)), so `etg_residential` overbills a heating home by $0.0589 per therm before tax in those months. The fix is `etg_heating` and `etg_nonheating` keys with the heating rate entered by hand. December 2025 onward is one rate for everyone.
 - **SJG delivery charge.** Two RateAcuity values are unexplained: December 2025 is 1.1¢ above the BPU order, and October 2026 (1.059545) is 28.5¢ below September. SJG's posted tariff ends Sep 1, 2026.
 - **Gas bills in a CAIRO run.** Use the master bills. A run's own gas bills are wrong in every state until two issues are fixed: RDP-320 (therms are billed at $/kWh rates, so energy charges are about 29 times too low) and RDP-321 (gas months start two days late, about $1 a year per home).

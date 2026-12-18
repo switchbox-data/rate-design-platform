@@ -12,10 +12,26 @@ For each tariff key in the state's `rateacuity_tariffs.yaml`:
 
 1. **Downloads the report.** One row per charge, one column per month, for 12 months. `--year` picks a calendar year. `--start-month YYYY-MM` picks any 12 months, and each month's rates go in that calendar month's period of the JSON.
 2. **Writes the report as fetched** to `<tariff_key>.csv`. Nothing below changes this file, so it shows what RateAcuity returned.
-3. **Divides out a sales tax** for utilities whose RateAcuity rates include one (`UTILITY_EMBEDDED_SALES_TAX_RATES`). See [charge_decisions.md, Taxes](charge_decisions.md#taxes).
+3. **Divides out a sales tax** for utilities whose RateAcuity rates include one (`UTILITY_EMBEDDED_SALES_TAX_RATES`). See [Rates are before tax](#rates-are-before-tax).
 4. **Takes out a customer baseline excess charge**, if the tariff key is listed in `customer_baseline_excess_charges.yaml`.
 5. **Converts the rest to URDB** with `tariff_fetch`. All rows billed per therm or per ccf are summed into one volumetric rate for each month, in $/kWh (29.3 kWh per therm, 29.31 per ccf, six decimals). Rows billed per month are summed into the fixed charge.
 6. **Writes `<tariff_key>.json`**, with the customer baseline excess charge, if any, as its own entry.
+
+## Rates are before tax
+
+Every gas tariff JSON holds **before-tax** rates, as every electric tariff does. Taxes passed through on the bill are left out. [charge_decisions.md, Taxes](charge_decisions.md#taxes) gives the rule for all states and the reasons for it.
+
+RateAcuity is not consistent about tax, so for each new utility read the raw CSV against the filed tariff and work out, row by row, whether the value includes a tax:
+
+| What RateAcuity gives                                      | What to do                                                                                                                                                  |
+| ---------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Every rate with a sales tax inside, no tax row             | Add the utility to `UTILITY_EMBEDDED_SALES_TAX_RATES` with the tax rate. The fetch divides each rate by one plus the rate. NJ: NJNG, SJG and Elizabethtown. |
+| Most rates with tax inside, but one row already before tax | Also list that row in `UTILITY_PRE_TAX_RATE_NAMES`, so it is not divided twice. NJ: SJG's `basic gas supply`.                                               |
+| Every rate before tax                                      | Nothing. NJ: PSE&G, whose tariff prints each charge before and with tax.                                                                                    |
+| A tax as its own row, billed as a percentage               | Nothing: percentage rows are applied only with `--apply-percentages`. Do not pass it for a tariff with a tax row.                                           |
+| A tax as its own row, billed per therm or ccf              | Not handled yet: the fetch sums it into the volumetric rate. RDP-319 adds the exclusion; until then the Maryland gas tariffs include their tax rows.        |
+
+Record what you found for each utility in the project's decision doc, with the tariff's own statement about tax. Then check the JSON's rates against the before-tax figures the tariff prints, or against its with-tax figures divided by one plus the tax rate.
 
 ## Config files
 

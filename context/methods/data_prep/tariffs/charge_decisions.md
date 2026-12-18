@@ -71,13 +71,16 @@ PSEG-LI's Securitization Charge and Securitization Offset are `add_to_srr` in `p
 
 ## Taxes
 
-**Rule.** A tax that is charged on the customer's bill and passed through to a government is left out of every tariff and revenue requirement the platform builds. Bills from platform runs are before tax in every state.
+**Rule.** Every charge value in every tariff the platform builds is the **before-tax** value: electric and gas, every state, every project. A tax that is charged on the customer's bill and passed through to a government is left out of every tariff JSON, monthly-rate file and revenue requirement. Bills from platform runs, CAIRO's and the master bills, are before tax in every state.
+
+The sources do not follow this on their own. Arcadia, RateAcuity and utility price tables often give a rate with tax included, or list a tax as a row of its own. Whoever fetches a tariff has to find out which, for each utility and sometimes for each row, and check the result against the before-tax figure the tariff prints.
 
 Why:
 
 - **It is not a cost of serving customers.** The utility collects the tax and remits it. It is not in the rate-case revenue requirement and it has no marginal cost, so the Bill Alignment Test has nothing to allocate.
 - **It would inflate the top-ups.** Top-up revenue is rate times load. A tax left inside a top-up rate adds the tax to the delivery or supply revenue requirement.
-- **States tax bills differently.** Leaving taxes out keeps bills comparable across states and with rate-case figures.
+- **Bills are compared with each other.** A heat pump's savings are a home's gas bill against its added electric bill. If the gas tariff includes tax and the electric tariff does not, the switch looks better than it is. Leaving taxes out of both keeps bills comparable across fuels, utilities, states and rate-case figures.
+- **Many taxes depend on where the customer lives.** County and municipal taxes (BGE's county energy taxes, for example) vary within one utility, and the platform does not model where in a utility a building is.
 
 How the tax appears decides how it is removed:
 
@@ -94,6 +97,10 @@ For a tax inside every rate:
 3. Check the fetched rates against the pre-tax column of the tariff.
 
 The `{utility}_discovered.json` and `{utility}_charge_decisions.json` files keep Arcadia's `sample_rate` as returned, tax included. Only the monthly-rate file, and everything built from it, is before tax.
+
+Gas tariffs follow the same rule. How the RateAcuity fetch removes each kind of tax is in [gas_tariff_fetch.md, Rates are before tax](gas_tariff_fetch.md#rates-are-before-tax).
+
+**Known departure.** The Maryland gas tariffs still include $/therm tax rows: BGE's county energy taxes, and the franchise tax riders of Chesapeake Utilities and Columbia Gas of Maryland. RDP-319 removes them.
 
 Not covered by this rule:
 
