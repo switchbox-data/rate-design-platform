@@ -75,9 +75,9 @@ def test_bge_report_and_default_pipelines_share_no_generated_files() -> None:
             "md/config/scenarios/pipeline_pepco_report.yaml",
         ),
         (
-            {"PIPELINE_VARIANT": "report", "UTILITIES": "bge,pepco"},
+            {"PIPELINE_VARIANT": "report"},
             "build-master-bat-prefect b",
-            "--utilities bge,pepco --pipeline-variant report",
+            "--utilities bge --pipeline-variant report",
         ),
     ],
 )
@@ -99,3 +99,41 @@ def test_just_dispatch_passes_overrides(
         check=True,
     )
     assert expected in result.stdout
+
+
+def _run_md_recipe(tmp_path: Path, cwd: Path, env: dict[str, str], recipe: str) -> str:
+    """Run `just s md <recipe>` with a stub `uv` that prints each command instead of running it."""
+    stub = tmp_path / "uv"
+    stub.write_text('#!/bin/sh\necho "$@"\n')
+    stub.chmod(0o755)
+    clean = {k: v for k, v in os.environ.items() if k not in ("UTILITY", "UTILITIES", "PIPELINE_VARIANT", "STATE")}
+    result = subprocess.run(
+        ["just", "s", "md", *recipe.split()],
+        cwd=cwd,
+        env={**clean, "PATH": f"{tmp_path}{os.pathsep}{os.environ['PATH']}", **env},
+        capture_output=True,
+        text=True,
+        check=True,
+    )
+    return result.stdout
+
+
+@pytest.mark.skipif(shutil.which("just") is None, reason="just is not installed")
+def test_md_report_recipe_runs_both_report_pipelines_at_report_participation(tmp_path: Path) -> None:
+    out = _run_md_recipe(tmp_path, HP_RATES_DIR, {}, "run-report-with-lmi b")
+    assert "md/config/scenarios/pipeline_bge_report.yaml" in out
+    assert "md/config/scenarios/pipeline_pepco_report.yaml" in out
+    assert "--utilities bge,pepco --pipeline-variant report" in out
+    assert "--lmi-participation-rates 1.0 0.28" in out
+
+
+@pytest.mark.skipif(shutil.which("just") is None, reason="just is not installed")
+def test_md_testimony_recipe_keeps_default_pipeline_and_participation(tmp_path: Path) -> None:
+    # A UTILITIES or PIPELINE_VARIANT left in the shell must not leak into the testimony flow.
+    out = _run_md_recipe(
+        tmp_path, HP_RATES_DIR, {"UTILITIES": "bge,pepco", "PIPELINE_VARIANT": "report"}, "run-with-lmi b"
+    )
+    assert "md/config/scenarios/pipeline_bge.yaml" in out
+    assert "--utilities bge --pipeline-variant  " in out
+    assert "--lmi-participation-rates 1.0 0.48" in out
+    assert "_report" not in out

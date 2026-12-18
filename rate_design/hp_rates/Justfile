@@ -24,8 +24,7 @@ utility := env_var_or_default('UTILITY', '')
 
 # Dispatch: source state.env and re-invoke just so env_var_or_default picks
 
-# up state-level config (REGION, YEAR, UTILITIES, etc.). A UTILITIES set on the
-# command line wins over state.env.
+# up state-level config (REGION, YEAR, UTILITIES, etc.).
 s state_arg +recipe:
     #!/usr/bin/env bash
     set -euo pipefail
@@ -43,18 +42,9 @@ s state_arg +recipe:
         echo "error: cannot find ${state_arg}/state.env (justfile dir: ${jf_dir})" >&2
         exit 1
     fi
-    # just exports the invoked dir's state.env (if any) to this script, so a
-    # UTILITIES equal to that file's value is not a command-line override.
-    cli_utilities="${UTILITIES-}"
-    if [[ -f "${jf_dir}/state.env" && "${cli_utilities}" == "$(unset UTILITIES; source "${jf_dir}/state.env"; echo "${UTILITIES-}")" ]]; then
-        cli_utilities=""
-    fi
     set -a
     source "${state_dir}/state.env"
     set +a
-    if [[ -n "${cli_utilities}" ]]; then
-        export UTILITIES="${cli_utilities}"
-    fi
     just -f "${state_dir}/Justfile" {{ recipe }}
 
 # =============================================================================
@@ -1490,7 +1480,7 @@ build-master-bat batch run_delivery run_supply *batch_overrides:
 
 # script_args: optional trailing args passed to the script as-is. Use to pass
 # per-utility batch overrides (for example, --batch-override cenhud=ny_20260306_r1-8)
-# and optional LMI flags (for example, --calculate-lmi --lmi-participation-rates 1.0 0.28).
+# and optional LMI flags (for example, --calculate-lmi --lmi-participation-rates 1.0 0.48).
 
 # =============================================================================
 # PREFECT PIPELINE
@@ -1501,10 +1491,9 @@ build-master-bat batch run_delivery run_supply *batch_overrides:
 # context/code/orchestration/prefect_pipeline.md for architecture and path templates.
 #
 # PIPELINE_VARIANT=report switches to pipeline_{utility}_report.yaml, both for
-# runs and master tables. Give a variant its own batch name. From hp_rates/:
-#   PIPELINE_VARIANT=report UTILITY=bge just s md run-pipeline <batch>
-#   PIPELINE_VARIANT=report UTILITY=pepco just s md run-pipeline <batch>
-#   PIPELINE_VARIANT=report UTILITIES=bge,pepco just s md build-all-master-prefect <batch>
+# runs and master tables. Give a variant its own batch name. For the MD report,
+# use the state recipe, which sets the variant and utilities itself:
+#   just s md run-report-with-lmi <batch>
 # =============================================================================
 
 # Start a local Prefect server to track flows/tasks/run state for pipeline
