@@ -1,0 +1,53 @@
+# Before-tax rates that replace a Rate Acuity row's value in a run of months,
+# where Rate Acuity has the wrong rate and the filed tariff states the right one.
+# A state with none has no file.
+#
+# fetch_gas_tariffs_rateacuity.py reads this file from next to
+# rateacuity_tariffs.yaml and applies each correction after it divides out any
+# sales tax. It stops instead of fetching:
+#   - if Rate Acuity no longer gives rateacuity_value in a corrected month
+#     (it may have fixed its data: check, then update or remove the entry);
+#   - if the window has a month after last_month and rateacuity_correct_after
+#     is false (Rate Acuity is known to get the row wrong and nobody has
+#     checked the filed tariff for that month: check it, then extend
+#     last_month, or set rateacuity_correct_after to true if Rate Acuity has
+#     the right rate after the correction).
+# When a correction is the right tool and what evidence it needs:
+# context/methods/data_prep/tariffs/gas_tariff_fetch.md
+#
+# Fields, all required:
+#   tariff_keys                  tariffs whose row is corrected
+#   rateacuity_rate              the row's "rate" on Rate Acuity
+#   rateacuity_rate_determinant  the row's "rate_determinant" on Rate Acuity
+#   first_month, last_month      the corrected months, YYYY-MM, inclusive
+#   rateacuity_value             Rate Acuity's value in those months, before tax
+#   corrected_value              the filed tariff's rate, before tax, same unit
+#   rateacuity_correct_after     true if the filed tariff was checked for the
+#                                months after last_month and Rate Acuity has the
+#                                right rate there; false if not known
+#   reason                       what Rate Acuity gets wrong
+#   sources                      where the filed tariff states corrected_value
+- tariff_keys: [sjg_heating, sjg_nonheating]
+  rateacuity_rate: delivery charge
+  rateacuity_rate_determinant: per therm
+  first_month: "2026-10"
+  last_month: "2026-12"
+  rateacuity_value: 0.993712
+  corrected_value: 1.308408
+  rateacuity_correct_after: false
+  reason: >-
+    From Oct 1, 2026 (base rate case, Docket GR25110627, tariff B.P.U.N.J. No. 15) RSG delivery is the Distribution Charge ($0.993712/therm before tax) plus the Consolidated Adjustment Charge ($0.314696), the same for heating and non-heating. Rate Acuity's delivery charge is the Distribution Charge alone, for every SJG class, and it has no other row for the Consolidated Adjustment Charge.
+  sources: >-
+    SJG, Schedule of Rate Components, Appendix A effective October 1, 2026, filed Sep 29, 2026 (https://publicaccess.bpu.state.nj.us/DocumentHandler.ashx?document_id=1441407): RSG non-heat PDF p. 30, RSG heat PDF p. 31, RATE column: DISTRIBUTION CHARGE 0.993712 and Total Consolidated Adjustment Charge 0.314696 (TARIFF RATE with tax 1.059545 and 0.335581). The price-to-compare page (PDF p. 43, RSG-FTS) gives the same total delivery with tax, 1.395126.
+- tariff_keys: [etg_heating]
+  rateacuity_rate: conservation incentive program
+  rateacuity_rate_determinant: per therm
+  first_month: "2024-10"
+  last_month: "2025-11"
+  rateacuity_value: 0.150528
+  corrected_value: 0.0916
+  rateacuity_correct_after: true
+  reason: >-
+    From Oct 1, 2024 to Nov 30, 2025 Rider G (CIP) had one rate for RDS non-heating customers ($0.1505/therm before tax, $0.1605 with tax) and another for RDS heating customers ($0.0916 before tax, $0.0977 with tax). Rate Acuity has one RDS schedule with the non-heating rate in every month. From Dec 1, 2025 one CIP rate applies to all RDS customers (BPU order of Nov 21, 2025, Docket GR25050315), and Rate Acuity has it; checked through Dec 2026.
+  sources: >-
+    ETG CIP 12+0 update, Jul 16, 2024, Docket GR24060371 (https://publicaccess.bpu.state.nj.us/DocumentHandler.ashx?document_id=1349984), Schedule TK-1, PDF p. 4, line 9 (before tax): RDS-H $0.0916, RDS-NH $0.1505; line 11 (with tax): $0.0977, $0.1605. Tariff No. 19, Rider G, Original Sheet No. 128 eff. Dec 1, 2024 (https://web.archive.org/web/20250408104426/https://www.elizabethtowngas.com/ElizabethtownGas/media/PDF/Regulatory%20Info/Elizabethtown-Gas-TARIFF-NO-19.pdf, PDF p. 130) and 1st Revised Sheet No. 128 eff. May 1, 2025 (https://web.archive.org/web/20250516014713/https://www.elizabethtowngas.com/ElizabethtownGas/media/PDF/Regulatory%20Info/Elizabethtown-Gas-TARIFF-NO-19.pdf?ver=20250502, PDF p. 130): RDS Heat $0.0977, RDS Non-Heat $0.1605. BPU order of Apr 23, 2025 (Docket GR24060371) made these rates final.

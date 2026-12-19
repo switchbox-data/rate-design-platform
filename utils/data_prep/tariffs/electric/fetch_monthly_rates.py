@@ -40,6 +40,8 @@ import requests
 import yaml
 from dotenv import load_dotenv
 
+from utils.data_prep.tariffs.fetch_dates import check_month_not_after_current
+
 log = logging.getLogger(__name__)
 
 # Utility shortcode (scenario YAML) -> Genability masterTariffId
@@ -1075,6 +1077,7 @@ def main() -> None:
     end_year, end_month = int(end_parts[0]), int(end_parts[1])
     if (start_year, start_month) > (end_year, end_month):
         raise SystemExit("--start must be <= --end")
+    check_month_not_after_current(date(end_year, end_month, 1), what="--end")
 
     load_dotenv(Path(__file__).resolve().parents[4] / ".env")
     app_id = os.environ.get("ARCADIA_APP_ID")

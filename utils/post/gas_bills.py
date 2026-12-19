@@ -5,16 +5,26 @@ Rates and tier ceilings are in kWh terms (URDB convention); ResStock gas
 consumption is also in kWh, so rates apply directly with no unit conversion.
 
 Buildings mapped to ``null_gas_tariff`` (no gas connection) get zero bills.
+
+A tariff with a ``customer_baseline_excess_charge`` entry (see
+:mod:`utils.bills.gas_bills`) also bills each building's use above its own
+baseline; that charge is part of ``gas_volumetric_bill``.
 """
 
 from __future__ import annotations
 
 import json
 import math
+from collections.abc import Mapping
 from pathlib import Path
 
 import polars as pl
 
+from utils.bills.gas_bills import (
+    BASELINE_EXCESS_CHARGE_COL,
+    baseline_excess_charges_by_tariff,
+    compute_baseline_excess_charges,
+)
 from utils.post.io import ANNUAL_MONTH, BLDG_ID
 
 GAS_CONSUMPTION_COL = "out.natural_gas.total.energy_consumption"
@@ -139,6 +149,7 @@ def compute_gas_bills(
     gas_tariff_map: pl.DataFrame,
     rate_table: pl.DataFrame,
     fixed_charges: pl.DataFrame,
+    tariffs: Mapping[str, Mapping] | None = None,
 ) -> pl.LazyFrame:
     """Compute per-building per-month gas bills with tiered rates.
 
@@ -153,6 +164,14 @@ def compute_gas_bills(
         From :func:`build_rate_table`.
     fixed_charges:
         From :func:`build_fixed_charge_table`.
+    tariffs:
+        From :func:`load_gas_tariffs`: the tariff JSONs *rate_table* was built
+        from. When one of them has a customer baseline excess charge, that
+        charge is added to ``gas_volumetric_bill`` for the buildings on it
+        (see :func:`utils.bills.gas_bills.compute_baseline_excess_charges`).
+        A building the charge cannot be computed for, because a baseline
+        month is missing, gets a null bill. With None, or when no tariff has
+        the charge, bills are the tiered rates and fixed charge only.
 
     Returns
     -------
@@ -183,6 +202,23 @@ def compute_gas_bills(
         .group_by(BLDG_ID, "month", "tariff_key")
         .agg(pl.col("tier_cost").sum().alias("gas_volumetric_bill"))
     )
+
+    # Charge on use above each building's own baseline, for the tariffs that have one
+    if tariffs is not None and baseline_excess_charges_by_tariff(tariffs):
+        baseline_excess = compute_baseline_excess_charges(
+            consumption, gas_tariff_map, tariffs, consumption_col="gas_kwh"
+        ).select(
+            BLDG_ID,
+            pl.col("month").cast(consumption.collect_schema()["month"]),
+            BASELINE_EXCESS_CHARGE_COL,
+        )
+        monthly_volumetric = (
+            monthly_volumetric.join(baseline_excess, on=[BLDG_ID, "month"], how="left")
+            .with_columns(
+                (pl.col("gas_volumetric_bill") + pl.col(BASELINE_EXCESS_CHARGE_COL)).alias("gas_volumetric_bill")
+            )
+            .drop(BASELINE_EXCESS_CHARGE_COL)
+        )
 
     # Join fixed charges
     monthly_bills = monthly_volumetric.join(fixed_charges.lazy(), on="tariff_key", how="left").with_columns(

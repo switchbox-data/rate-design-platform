@@ -1,0 +1,31 @@
+# Gas charges billed on each customer's use above a baseline computed from that
+# customer's own use, by tariff key. Only tariffs that have such a charge are
+# listed; a state with none has no file.
+#
+# Which of a utility's charges is one of these is decided case by case from the
+# utility's tariff, and recorded here. fetch_gas_tariffs_rateacuity.py reads
+# this file from next to rateacuity_tariffs.yaml: it takes the named Rate
+# Acuity row out of the tariff's volumetric rate and writes it to the tariff
+# JSON as "customer_baseline_excess_charge", which utils/bills/gas_bills.py
+# bills. The fetch fails if the row is missing or matches more than one row.
+# When a charge belongs here and how to write an entry:
+# context/methods/data_prep/tariffs/gas_tariff_fetch.md
+#
+# Fields, all required:
+#   name                         what the utility's tariff calls the charge
+#   rateacuity_rate              the row's "rate" on Rate Acuity
+#   rateacuity_rate_determinant  the row's "rate_determinant" on Rate Acuity
+#   billed_per                   unit of the row's rate: therm or ccf
+#   baseline_months              months whose average daily use is the baseline
+#   source                       where the utility's tariff states the charge
+#
+# The months the charge is billed in are not listed: they come from the row's
+# season on Rate Acuity (10/01 - 05/31 for PSE&G).
+pseg_residential:
+  name: Balancing Charge
+  rateacuity_rate: balancing charge
+  rateacuity_rate_determinant: per balancing use therm
+  billed_per: therm
+  baseline_months: [6, 7, 8, 9]
+  source: >-
+    PSE&G Tariff for Gas Service, B.P.U.N.J. No. 17 Gas, Rate Schedule RSG: the rate is on Sheet No. 65 and the rule ("Balancing Charge", use above the June-September average daily use) on Sheet No. 67.

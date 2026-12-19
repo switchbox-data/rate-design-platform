@@ -304,6 +304,163 @@ class TestNormalizeTariffJson:
         assert result is raw
 
 
+# ---------------------------------------------------------------------------
+# Tests: customer baseline excess charge (utils.bills.gas_bills)
+# ---------------------------------------------------------------------------
+
+_WINTER = (10, 11, 12, 1, 2, 3, 4, 5)
+_MONTH_STR = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"]
+_DAYS = [31, 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31]
+
+
+def _with_baseline_excess(tariff: dict, rate: float = 0.01) -> dict:
+    """*tariff* plus a charge on October-May use above the June-September baseline."""
+    return tariff | {
+        "customer_baseline_excess_charge": {
+            "name": "Balancing Charge",
+            "baseline_months": [6, 7, 8, 9],
+            "rate_unit": "$/kWh",
+            "rate_by_month": {str(m): rate for m in _WINTER},
+        }
+    }
+
+
+def _seasonal_load_curves(use_by_bldg: dict[int, tuple[float, float]], months: range = range(1, 13)) -> pl.LazyFrame:
+    """Monthly gas use from ``{bldg_id: (kWh per summer day, kWh per winter day)}``, summer = June-September."""
+    rows = [
+        {BLDG_ID: bid, "month": m, GAS_CONSUMPTION_COL: (summer if 6 <= m <= 9 else winter) * _DAYS[m - 1]}
+        for bid, (summer, winter) in use_by_bldg.items()
+        for m in months
+    ]
+    return pl.DataFrame(rows, schema={BLDG_ID: pl.Int64, "month": pl.Int8, GAS_CONSUMPTION_COL: pl.Float64}).lazy()
+
+
+def _bills(lc: pl.LazyFrame, tariff_map: pl.DataFrame, tariffs: dict[str, dict], *, pass_tariffs: bool) -> pl.DataFrame:
+    return (
+        compute_gas_bills(
+            lc,
+            tariff_map,
+            build_rate_table(tariffs),
+            build_fixed_charge_table(tariffs),
+            tariffs if pass_tariffs else None,
+        )
+        .collect()
+        .sort(BLDG_ID, "month")
+    )
+
+
+class TestBaselineExcessCharge:
+    def test_tariffs_without_the_charge_are_billed_exactly_as_before(self, two_tier_tariff, flat_tariff):
+        """Passing the tariff JSONs changes nothing when none of them has the charge."""
+        tariffs = {**two_tier_tariff, **flat_tariff}
+        lc = _seasonal_load_curves({1: (1.0, 10.0), 2: (3.0, 3.0), 3: (0.0, 0.0)})
+        tariff_map = pl.DataFrame({BLDG_ID: [1, 2, 3], "tariff_key": ["two_tier", "flat_gas", "null_gas_tariff"]})
+
+        without = _bills(lc, tariff_map, tariffs, pass_tariffs=False)
+        with_tariffs = _bills(lc, tariff_map, tariffs, pass_tariffs=True)
+
+        assert with_tariffs.equals(without)
+        assert without.height == 3 * 13
+
+    def test_charge_is_added_to_the_volumetric_bill(self):
+        """1 kWh a day in summer, 5 in winter, $0.08/kWh, $0.01/kWh on the winter excess."""
+        tariffs = {"charged": _with_baseline_excess(_make_flat_tariff(rate=0.08, fixed=15.0))}
+        lc = _seasonal_load_curves({1: (1.0, 5.0)})
+        tariff_map = pl.DataFrame({BLDG_ID: [1], "tariff_key": ["charged"]})
+
+        result = _bills(lc, tariff_map, tariffs, pass_tariffs=True)
+
+        jan = result.filter(pl.col("month") == "Jan")
+        # 155 kWh at $0.08, plus (155 - 31) kWh above baseline at $0.01
+        assert jan["gas_volumetric_bill"][0] == pytest.approx(155 * 0.08 + 124 * 0.01)
+        assert jan["gas_fixed_charge"][0] == pytest.approx(15.0)
+        assert jan["gas_total_bill"][0] == pytest.approx(15.0 + 155 * 0.08 + 124 * 0.01)
+
+        jul = result.filter(pl.col("month") == "Jul")
+        assert jul["gas_volumetric_bill"][0] == pytest.approx(31 * 0.08)  # baseline months are not charged
+
+        winter_days = 365 - 122
+        annual = result.filter(pl.col("month") == ANNUAL_MONTH)
+        assert annual["gas_volumetric_bill"][0] == pytest.approx(
+            (122 + 5 * winter_days) * 0.08 + 4 * winter_days * 0.01
+        )
+        assert annual["gas_total_bill"][0] == pytest.approx(
+            annual["gas_fixed_charge"][0] + annual["gas_volumetric_bill"][0]
+        )
+        assert result.height == 13
+
+    def test_total_is_fixed_plus_volumetric_in_every_row(self):
+        tariffs = {"charged": _with_baseline_excess(_make_flat_tariff()), "null_gas_tariff": _make_null_tariff()}
+        lc = _seasonal_load_curves({1: (1.0, 5.0), 2: (2.0, 2.0), 3: (0.0, 0.0)})
+        tariff_map = pl.DataFrame({BLDG_ID: [1, 2, 3], "tariff_key": ["charged", "charged", "null_gas_tariff"]})
+
+        result = _bills(lc, tariff_map, tariffs, pass_tariffs=True)
+
+        diff = (result["gas_total_bill"] - result["gas_fixed_charge"] - result["gas_volumetric_bill"]).abs()
+        assert diff.max() == pytest.approx(0.0, abs=1e-9)
+        assert result.null_count().sum_horizontal().item() == 0
+
+    def test_only_buildings_on_the_charged_tariff_change(self, flat_tariff):
+        """The same use on a tariff without the charge, and on the null tariff, is billed as before."""
+        base = _make_flat_tariff(rate=0.08, fixed=15.0)
+        tariffs = {**flat_tariff, "charged": _with_baseline_excess(base)}
+        lc = _seasonal_load_curves({1: (1.0, 5.0), 2: (1.0, 5.0), 3: (1.0, 5.0)})
+        tariff_map = pl.DataFrame({BLDG_ID: [1, 2, 3], "tariff_key": ["charged", "flat_gas", "null_gas_tariff"]})
+
+        without = _bills(lc, tariff_map, tariffs, pass_tariffs=False)
+        with_charge = _bills(lc, tariff_map, tariffs, pass_tariffs=True)
+
+        others = pl.col(BLDG_ID) != 1
+        assert with_charge.filter(others).equals(without.filter(others))
+        added = with_charge.filter(~others)["gas_total_bill"] - without.filter(~others)["gas_total_bill"]
+        monthly_excess = [0.0 if 6 <= m <= 9 else 4.0 * d * 0.01 for m, d in zip(range(1, 13), _DAYS, strict=True)]
+        by_month = dict(zip(with_charge.filter(~others)["month"].to_list(), added.to_list(), strict=True))
+        for name, expected in zip(_MONTH_STR, monthly_excess, strict=True):
+            assert by_month[name] == pytest.approx(expected)
+        assert by_month[ANNUAL_MONTH] == pytest.approx(sum(monthly_excess))
+
+    def test_charge_stacks_on_tiered_rates(self, two_tier_tariff):
+        """Tiers price the month's use; the charge is on use above the building's own baseline."""
+        tariffs = {"charged": _with_baseline_excess(two_tier_tariff["two_tier"])}
+        lc = _seasonal_load_curves({1: (1.0, 5.0)})
+        tariff_map = pl.DataFrame({BLDG_ID: [1], "tariff_key": ["charged"]})
+
+        jan = _bills(lc, tariff_map, tariffs, pass_tariffs=True).filter(pl.col("month") == "Jan")
+
+        # Winter tiers: first 100 kWh at $0.05, the next 55 at $0.10
+        assert jan["gas_volumetric_bill"][0] == pytest.approx(100 * 0.05 + 55 * 0.10 + 124 * 0.01)
+
+    def test_missing_baseline_month_gives_a_null_bill_not_a_wrong_one(self):
+        tariffs = {"charged": _with_baseline_excess(_make_flat_tariff())}
+        lc = _seasonal_load_curves({1: (1.0, 5.0)}, months=range(1, 9))  # January-August: no September
+        tariff_map = pl.DataFrame({BLDG_ID: [1], "tariff_key": ["charged"]})
+
+        result = _bills(lc, tariff_map, tariffs, pass_tariffs=True)
+
+        jan = result.filter(pl.col("month") == "Jan")
+        assert jan["gas_volumetric_bill"][0] is None
+        assert jan["gas_total_bill"][0] is None
+        jul = result.filter(pl.col("month") == "Jul")
+        assert jul["gas_total_bill"][0] is not None
+
+    def test_month_column_can_be_any_integer_type(self):
+        tariffs = {"charged": _with_baseline_excess(_make_flat_tariff(rate=0.08, fixed=15.0))}
+        lc = _seasonal_load_curves({1: (1.0, 5.0)}).with_columns(pl.col("month").cast(pl.Int64))
+        tariff_map = pl.DataFrame({BLDG_ID: [1], "tariff_key": ["charged"]})
+
+        jan = _bills(lc, tariff_map, tariffs, pass_tariffs=True).filter(pl.col("month") == "Jan")
+
+        assert jan["gas_volumetric_bill"][0] == pytest.approx(155 * 0.08 + 124 * 0.01)
+
+    def test_malformed_entry_is_an_error(self):
+        tariffs = {"charged": _make_flat_tariff() | {"customer_baseline_excess_charge": {"rate": 0.01}}}
+        lc = _seasonal_load_curves({1: (1.0, 5.0)})
+        tariff_map = pl.DataFrame({BLDG_ID: [1], "tariff_key": ["charged"]})
+
+        with pytest.raises(ValueError, match="charged customer_baseline_excess_charge: missing"):
+            compute_gas_bills(lc, tariff_map, build_rate_table(tariffs), build_fixed_charge_table(tariffs), tariffs)
+
+
 class TestLoadGasTariffsDir:
     """`load_gas_tariffs` reads the directory it is given, default tariffs/gas."""
 
