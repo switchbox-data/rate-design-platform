@@ -1,6 +1,6 @@
 # Maryland low-income / energy affordability programs
 
-**Status:** OHEP **MEAP / EUSP is implemented** for master bills from the FY26 benefit matrices, DHS brochure, and income guidelines. Both legacy and Prefect master-bill builders dispatch the MD implementation with `--calculate-lmi`. **OHEP statewide participation rate is established at ~48%** (DLS FY 2026/2027 budget analyses; see §4). **LIM is not implemented and is deferred:** PC 59 design is approved, but there is still no Commission-adopted `$/kWh` / `$/therm` / flat-`$` schedule we can apply to each `bldg_id`. The only per-tier numbers on file are BGE’s **July 1, 2026 proposed** Rider 14/17 rates (not in force). Come back to LIM credits when approved tariffs (or an adopted statewide model) exist.
+**Status:** OHEP **MEAP / EUSP is implemented** for master bills from the FY26 benefit matrices, DHS brochure, and income guidelines. Both legacy and Prefect master-bill builders dispatch the MD implementation with `--calculate-lmi`. **OHEP statewide participation rate is 28%** (PSC 2024 EUSP Annual Report; decision in [participation_rate.md](../../decisions/2026_md_hp_rates/lmi/participation_rate.md)). The earlier ~48% is superseded. **LIM is not implemented and is deferred:** PC 59 design is approved, but there is still no Commission-adopted `$/kWh` / `$/therm` / flat-`$` schedule we can apply to each `bldg_id`. The only per-tier numbers on file are BGE’s **July 1, 2026 proposed** Rider 14/17 rates (not in force). Come back to LIM credits when approved tariffs (or an adopted statewide model) exist.
 
 **Utilities in scope:** Statewide OHEP and LIM apply to MD utilities generally; this repo currently emphasizes `bge` (`UTILITIES=bge` in `rate_design/hp_rates/md/state.env`). Also relevant: Pepco, Delmarva (DPL), SMECO, Potomac Edison, Columbia Gas, UGI, WGL.
 
@@ -342,13 +342,11 @@ All filed in [Administrative Docket PC 59](https://webpscxb.pscmaryland.com/DMS/
 | -------------------------------------- | ---------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------- |
 | Dual MEAP+EUSP                         | ~**0.5%** of MEAP recipients lack EUSP (implies dual receipt is typical among MEAP recipients) | PC 59 Order §III.1 ([DocumentCloud p. 8](https://www.documentcloud.org/documents/28564978-order-lim-pc59/#document/p8/a2826957)) |
 | LIM pool (future)                      | OHEP-certified, Poverty Level ≤6                                                               | PC 59 Order §III.1, §VI.1                                                                                                        |
-| **Enrollment / eligible take-up rate** | **~48%** — FY 2025 statewide estimate; see derivation below                                    | DLS FY27 OHEP (p. 22) + DBM FY27 Testimony                                                                                       |
+| **Enrollment / eligible take-up rate** | **28%** statewide — 106,832 of 380,944 households ≤175% FPL, SFY24                             | PSC 2024 EUSP Annual Report, PDF p. 20                                                                                           |
 
-**Established rate — ~48% statewide:** From DHS's own budget submissions (DLS FY 2026 and FY 2027 analyses, N00I0006), the estimated eligible household population was **270,000** for fiscal 2025 (revised to 200,000 for fiscal 2026). Full-year FY 2025 recipient counts from DBM testimony: **128,926** MEAP households and **130,046** EUSP bill assistance households. Most MEAP recipients also receive EUSP (~0.5% lack EUSP per PC 59 Order), so unique recipients ≈ 130,000. Participation rate = 130,000 / 270,000 ≈ **48%**. Full derivation in [`DLS-FY2027-OHEP-N00I0006.md`](../../sources/DLS-FY2027-OHEP-N00I0006.md).
+**Rate — 28% statewide:** The PSC's 2024 EUSP Annual Report (PDF p. 20) puts the eligible population at about 380,944 households at or below 175% FPL (ACS 2017–2022) and states that OHEP served 106,832 of them in SFY24, or 28%. A Census PUMS check at the post-2024 200% FPL limit gives 28.2% for SFY25. Why 28% and not the earlier ~48% (130,000 recipients over DHS's 270,000 planning target), and what BGE's and Pepco's rate case filings say, is in [participation_rate.md](../../decisions/2026_md_hp_rates/lmi/participation_rate.md). The general method is in [lmi_participation_rate.md](../../methods/lmi/lmi_participation_rate.md).
 
-**Caveats:** (1) Statewide figure, not BGE-specific. (2) Denominator is DHS's planning estimate, not a Census-derived count. (3) MFR vulnerable-population rates (18–39%) are subsets; overall 48% is consistent. (4) Maryland's categorical auto-enrollment (SNAP/SSI/TANF via Chapter 207 of 2023) supports a take-up rate at the high end of the national LIHEAP range (15–40%).
-
-**Model rate:** use `--lmi-participation-rates 1.0 0.48` for the production p48 scenario. p100 is retained as the upper bound.
+**Model rate:** use `--lmi-participation-rates 1.0 0.28` for the production p28 scenario. p100 is retained as the upper bound.
 
 ---
 
@@ -382,7 +380,7 @@ Vacant units are excluded from profile assignment. The remaining profiles comput
 5. **MEAP:** join `(level, primary heating fuel)` to `meap_annual_benefit`. Apply it to the matching heating-fuel bill.
 6. **EUSP:** assign the annual electric kWh band; join `(level, primary heating fuel, kWh band)` to `eusp_annual_benefit`. Apply it to the electric bill.
 7. **Stack:** electric-heated homes receive `EUSP + MEAP` on electric. Non-electric homes receive EUSP on electric and MEAP on gas, oil, or propane.
-8. **Participation:** sample the eligible pool at each requested rate. `uniform` gives eligible buildings equal probability; `weighted` favors lower FPL% using inverse-FPL weights. A fixed seed makes selection deterministic.
+8. **Participation:** at each requested rate, sample from income-eligible buildings (Poverty Levels 1–5), so the before and after tables have the same participants. `uniform` gives eligible buildings equal probability; `weighted` favors lower FPL% using inverse-FPL weights with a fixed key per building (see [lmi_participation_rate.md](../../methods/lmi/lmi_participation_rate.md)). A fixed seed makes selection deterministic.
 9. **Allocate annual grants:** for each participating building and fuel, calculate one fraction from the sum of Jan–Dec bills and its annual grant, multiply every month by that fraction, and rebuild Annual from the discounted months.
 10. **Validate:** reject null/negative LMI bills, LMI bills above base bills, Annual/monthly inconsistencies, fuel-total inconsistencies, and p100 electric eligibility/application mismatches.
 
@@ -401,12 +399,12 @@ Vacant units are excluded from profile assignment. The remaining profiles comput
 
 ### 5.5 Running the integrated Prefect build
 
-From `rate_design/hp_rates/`, build every completed segment in one Prefect batch and append p100 and p48 OHEP columns:
+From `rate_design/hp_rates/`, build every completed segment in one Prefect batch and append p100 and p28 OHEP columns:
 
 ```bash
 just s md build-master-bills-prefect <batch> \
   --calculate-lmi \
-  --lmi-participation-rates 1.0 0.48 \
+  --lmi-participation-rates 1.0 0.28 \
   --lmi-participation-mode weighted \
   --lmi-calculation-type monthly
 ```
@@ -452,7 +450,7 @@ LIM has no output columns and is not applied. **Do not add them until approved t
 | **Income timing**                          | Brochure uses **last 30 days** income; ResStock `representative_income` is an **annual** ACS-based proxy (2019$ in 2024.2). Document as approximation.                                                                                                                                                                                                       | Medium   |
 | **Sub-metered / master-meter**             | Brochure: sub-metered / roomers eligible for OHEP grants. LIM initially **does not** cover master-meter customers without unique utility accounts (Order). ResStock may not flag master-meter cleanly.                                                                                                                                                       | Medium   |
 | **Annual-to-month allocation**             | OHEP grants are annual. The model spreads each grant proportionally across Jan–Dec so no credit is lost to a low-bill month; this is a modeling allocation, not a claim that OHEP posts 12 proportional credits operationally.                                                                                                                               | Medium   |
-| **Participation rate**                     | Statewide ~**48%** (FY25); BGE-specific still open. Ship p100 + p48.                                                                                                                                                                                                                                                                                         | Medium   |
+| **Participation rate**                     | Statewide **28%** (PSC 2024 EUSP report); neither utility publishes its own rate. Ship p100 + p28.                                                                                                                                                                                                                                                           | Medium   |
 | **LIM deferred**                           | Too early to implement. Only usable per-tier numbers are BGE’s unapproved July 1, 2026 proposal. No `include_lim` path. Revisit when tariffs are concrete.                                                                                                                                                                                                   | High     |
 | **Order wording vs matrices on “Level 6”** | Order ≈ “Poverty Level 6 or lower ≈ ≤200% FPL” for LIM eligibility; matrices use Level 6 for subsidized/sub-metered. Treat Order’s “≤6 ≈ ≤200% FPL” as referring to the **income-eligible OHEP pool through L5 (+ whatever OHEP calls level 6 in eligibility systems)** — reconcile carefully when wiring LIM.                                               | Medium   |
 
@@ -527,6 +525,6 @@ LIM has no output columns and is not applied. **Do not add them until approved t
 ### A.4 Remaining research order
 
 1. Skim **Ops Manual** for L6/L7 and operational EUSP posting.
-2. Obtain utility-specific participation counts from Aug 7, 2026 PC 59 filings to refine BGE rate beyond the 48% statewide estimate.
+2. Check R-CAP enrollment reports (from January 2027) for a utility-specific participation rate; until then use the 28% statewide rate.
 3. **Pause LIM code** until approved utility schedules exist; then implement as a separate component after OHEP.
 4. Decide whether Prefect per-utility master tables should also receive LMI columns; the integrated path currently writes them only to `all_utilities`.

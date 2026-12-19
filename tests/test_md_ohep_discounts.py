@@ -4,6 +4,7 @@ from __future__ import annotations
 
 from types import ModuleType
 
+import numpy as np
 import polars as pl
 import pytest
 
@@ -24,6 +25,7 @@ from utils.post.lmi_common import (
     get_md_eusp_benefits_df,
     get_md_meap_benefits_df,
     load_md_ohep_config,
+    stable_uniform_draws,
 )
 
 MONTHS = [
@@ -458,7 +460,7 @@ def test_bge_proposed_lim_is_zero_for_nonparticipants_and_other_utilities() -> N
 
 
 def test_unknown_participation_mode_raises() -> None:
-    profiles = pl.DataFrame({"bldg_id": [1], "is_lmi_any": [True], "fpl_pct": [50.0]})
+    profiles = pl.DataFrame({"bldg_id": [1], "ohep_poverty_level": [3], "fpl_pct": [50.0]})
     with pytest.raises(ValueError, match="participation_mode"):
         _sample_md_participation(profiles, 0.4, "coin-flip", 42)
 
@@ -467,7 +469,7 @@ def test_sampling_never_selects_ineligible_profiles() -> None:
     profiles = pl.DataFrame(
         {
             "bldg_id": [1, 2],
-            "is_lmi_any": [True, False],
+            "ohep_poverty_level": [3, 0],
             "fpl_pct": [50.0, 250.0],
         }
     )
@@ -479,12 +481,89 @@ def test_weighted_sampling_handles_no_eligible_profiles() -> None:
     profiles = pl.DataFrame(
         {
             "bldg_id": [1, 2],
-            "is_lmi_any": [False, False],
+            "ohep_poverty_level": [0, 0],
             "fpl_pct": [250.0, 300.0],
         }
     )
     sampled = _sample_md_participation(profiles, 0.4, "weighted", 42)
     assert sampled["participates"].to_list() == [False, False]
+
+
+def _income_profiles(n: int = 200) -> pl.DataFrame:
+    """Profiles with a range of incomes; every fourth home is above 200% FPL."""
+    fpl = [10.0 + (i * 7) % 190 for i in range(n)]
+    return pl.DataFrame(
+        {
+            "bldg_id": list(range(1000, 1000 + n)),
+            "fpl_pct": [250.0 if i % 4 == 0 else f for i, f in enumerate(fpl)],
+        }
+    ).with_columns(assign_md_ohep_level_expr("fpl_pct").alias("ohep_poverty_level"))
+
+
+@pytest.mark.parametrize("mode", ["weighted", "uniform"])
+def test_participants_do_not_change_when_a_home_gains_a_grant_after_upgrade(mode: str) -> None:
+    """Regression: two MD homes with no heating fuel before the upgrade earn a grant only after it.
+
+    Participants used to be drawn from homes with a grant at each stage, so those homes
+    changed the pool and reshuffled the whole draw between the before and after tables.
+    """
+    before = _income_profiles().with_columns(pl.lit(True).alias("is_lmi_any"))
+    no_grant_before = before.filter(pl.col("ohep_poverty_level") > 0)["bldg_id"].head(2).to_list()
+    before = before.with_columns(
+        pl.when(pl.col("bldg_id").is_in(no_grant_before))
+        .then(False)
+        .otherwise(pl.col("is_lmi_any"))
+        .alias("is_lmi_any")
+    )
+    after = before.with_columns(pl.lit(True).alias("is_lmi_any"))
+
+    sampled_before = _sample_md_participation(before, 0.28, mode, 42)
+    sampled_after = _sample_md_participation(after, 0.28, mode, 42)
+
+    assert sampled_before.sort("bldg_id")["participates"].to_list() == (
+        sampled_after.sort("bldg_id")["participates"].to_list()
+    )
+
+
+def test_weighted_participation_counts_income_eligible_homes() -> None:
+    profiles = _income_profiles()
+    n_eligible = profiles.filter(pl.col("ohep_poverty_level") > 0).height
+    sampled = _sample_md_participation(profiles, 0.28, "weighted", 42)
+
+    assert sampled["participates"].sum() == round(n_eligible * 0.28)
+    assert sampled.filter(pl.col("participates") & (pl.col("ohep_poverty_level") < 1)).is_empty()
+
+
+def test_weighted_participation_is_stable_when_other_homes_are_added() -> None:
+    """Building one utility alone or with another should pick nearly the same homes."""
+    profiles = _income_profiles(400)
+    utility_a = profiles.filter(pl.col("bldg_id") % 2 == 0)
+
+    alone = _sample_md_participation(utility_a, 0.28, "weighted", 42).filter(pl.col("participates"))
+    together = _sample_md_participation(profiles, 0.28, "weighted", 42).filter(
+        pl.col("participates") & (pl.col("bldg_id") % 2 == 0)
+    )
+    overlap = len(set(alone["bldg_id"]) & set(together["bldg_id"]))
+
+    assert overlap >= 0.8 * min(alone.height, together.height)
+
+
+def test_weighted_participation_favors_lower_incomes() -> None:
+    profiles = _income_profiles(2000)
+    sampled = _sample_md_participation(profiles, 0.28, "weighted", 42).filter(pl.col("ohep_poverty_level") > 0)
+    mean_fpl = sampled.group_by("participates").agg(pl.col("fpl_pct").mean()).sort("participates")["fpl_pct"]
+
+    assert mean_fpl[1] < mean_fpl[0]
+
+
+def test_stable_uniform_draws_do_not_depend_on_other_buildings() -> None:
+    ids = np.array([5, 17, 123456, 999999], dtype=np.int64)
+    together = stable_uniform_draws(ids, 42)
+    alone = np.array([stable_uniform_draws(np.array([i]), 42)[0] for i in ids])
+
+    assert np.array_equal(together, alone)
+    assert np.all((together > 0) & (together < 1))
+    assert not np.array_equal(together, stable_uniform_draws(ids, 7))
 
 
 @pytest.mark.parametrize("builder", [build_master_bills, build_master_bills_prefect])

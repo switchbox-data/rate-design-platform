@@ -61,13 +61,16 @@ def _normalize_tariff_json(data: dict) -> dict:
     return data
 
 
-def load_gas_tariffs(state: str) -> dict[str, dict]:
-    """Load all gas tariff JSONs for *state*.
+def load_gas_tariffs(state: str, path_tariffs_gas: str = "tariffs/gas") -> dict[str, dict]:
+    """Load all gas tariff JSONs for *state* from one directory.
 
-    Returns ``{tariff_key: tariff_dict}`` where *tariff_key* is the filename
-    stem (e.g. ``"cenhud"``, ``"null_gas_tariff"``).
+    *path_tariffs_gas* is relative to the state config dir, as in a pipeline
+    YAML (default ``tariffs/gas``). Returns ``{tariff_key: tariff_dict}`` where
+    *tariff_key* is the filename stem (e.g. ``"cenhud"``, ``"null_gas_tariff"``).
     """
-    tariff_dir = _config_root(state) / "tariffs" / "gas"
+    tariff_dir = _config_root(state) / path_tariffs_gas
+    if not tariff_dir.is_dir():
+        raise FileNotFoundError(f"Gas tariff directory not found: {tariff_dir}")
     tariffs: dict[str, dict] = {}
     for path in sorted(tariff_dir.glob("*.json")):
         with path.open() as f:

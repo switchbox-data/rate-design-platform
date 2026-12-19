@@ -1,7 +1,7 @@
 """Derive ICOS (incremental cost of service) tariff JSONs from CAIRO outputs.
 
-Given a parent scenario's four CAIRO output directories (precalc/calibrated x
-delivery/supply), compute the ICOS delivery rate that zeroes the weighted-average
+Given a parent scenario's CAIRO output directories (precalc/calibrated delivery
+runs), compute the ICOS delivery rate that zeroes the weighted-average
 overpayment for the target population, then write delivery and supply URDB JSON
 tariff pairs.
 
@@ -9,17 +9,26 @@ The ICOS rate satisfies, in expectation over the target population:
 
     overpayment = bill_after - (bill_before + delta_MC) = 0
 
-where:
-    bill_before = r_base * kwh_before
-    bill_after  = r_new  * kwh_after
-    delta_MC    = economic_burden_after - economic_burden_before
+where delta_MC = economic_burden_after - economic_burden_before (delivery runs).
 
-Flat:
+Flat (requires a base delivery tariff with one rate all year):
     r_new = (r_base * avg_kwh_before + avg_delta_MC) / avg_kwh_after
 
-Seasonal (summer pinned at r_base, winter adjusted):
-    r_winter = (r_base * avg_kwh_before + avg_delta_MC
-                - r_base * avg_kwh_after_summer) / avg_kwh_after_winter
+Seasonal (keeps the base tariff's monthly rate steps). With r_m the posted
+delivery rate in month m, summer months stay at r_m and winter months move to
+r_m + delta:
+    bill_before = sum_m r_m * kwh_before_m
+    bill_after_posted = sum_m r_m * kwh_after_m
+    delta = (avg_bill_before + avg_delta_MC - avg_bill_after_posted)
+            / avg_winter_kwh_after
+
+The supply (delivery + supply) tariff is the posted supply rate in month m, plus
+delta in winter months, so supply itself stays at posted rates. When the base
+delivery rate is the same all year, the supply component is instead the simple
+average over the base tariff's periods.
+
+The fixed charge is the base delivery tariff's. Base tariffs with tiers or
+hour-of-day (or weekday/weekend) variation are rejected.
 
 Called from ``run_pipeline.py``'s dependent-scenario loop when
 ``scenario.derive_method == "icos"``.
@@ -37,6 +46,7 @@ from utils.data_prep.tariffs.create_tariff import (
     create_default_flat_tariff,
     create_seasonal_tariff,
     extract_base_rate_and_fixed_charge,
+    load_tariff_json,
     write_tariff_json,
 )
 from utils.pre.season_config import load_winter_months_from_periods
@@ -61,15 +71,58 @@ METADATA_CSV = "customer_metadata.csv"
 # ---------------------------------------------------------------------------
 
 
-def extract_supply_component(base_delivery_path: Path, base_supply_path: Path) -> float:
-    """Compute the average supply component from a delivery/supply tariff pair.
+def _monthly_rates(tariff_path: Path) -> list[float]:
+    """Return a tariff's effective volumetric rate (rate + adj) for Jan..Dec.
 
-    Returns supply_combined_avg - delivery_avg, both computed by simple-
-    averaging across all periods in the tariff's ``energyratestructure``.
+    Raises ``ValueError`` if the tariff has tiers, or if the rate varies by hour
+    of day or between weekdays and weekends within a month.
     """
-    d_rate, _ = extract_base_rate_and_fixed_charge(base_delivery_path)
-    s_rate, _ = extract_base_rate_and_fixed_charge(base_supply_path)
-    return s_rate - d_rate
+    item = load_tariff_json(tariff_path)["items"][0]
+    structure = item["energyratestructure"]
+    if any(len(period) != 1 for period in structure):
+        raise ValueError(f"ICOS derivation does not support tiered base tariffs: {tariff_path}")
+    period_rates = [float(period[0]["rate"]) + float(period[0].get("adj", 0.0)) for period in structure]
+
+    weekday = item["energyweekdayschedule"]
+    weekend = item["energyweekendschedule"]
+    monthly: list[float] = []
+    for month_0 in range(12):
+        rates = {period_rates[i] for i in [*weekday[month_0], *weekend[month_0]]}
+        if len(rates) != 1:
+            raise ValueError(
+                "ICOS derivation does not support base tariffs with hour-of-day or "
+                f"weekday/weekend variation: {tariff_path}, month {month_0 + 1}"
+            )
+        monthly.append(rates.pop())
+    return monthly
+
+
+def _is_flat(monthly_rates: list[float]) -> bool:
+    return len(set(monthly_rates)) == 1
+
+
+def _monthly_tariff(
+    label: str,
+    monthly_rates: list[float],
+    month_order: list[int],
+    fixed_charge: float,
+    utility: str,
+) -> dict[str, Any]:
+    """Build a tariff with one period per distinct rate, numbered in *month_order*."""
+    negative = {m: monthly_rates[m - 1] for m in month_order if monthly_rates[m - 1] < 0}
+    if negative:
+        raise ValueError(f"ICOS tariff {label} has negative rates by month: {negative}")
+
+    months_by_rate: dict[float, list[int]] = {}
+    for month in month_order:
+        months_by_rate.setdefault(round(monthly_rates[month - 1], 8), []).append(month)
+
+    return create_seasonal_tariff(
+        label=label,
+        seasons=[(sorted(months), rate) for rate, months in months_by_rate.items()],
+        fixed_charge=fixed_charge,
+        utility=utility,
+    )
 
 
 def _load_population(metadata_dir: Path, heating_types: list[str]) -> pl.DataFrame:
@@ -160,45 +213,32 @@ def _compute_icos_inputs(
         "avg_delta_mc": _weighted_avg(delta_mc, w),
         "avg_kwh_before": _weighted_avg(joined["annual_kwh_grid"], w),
         "avg_kwh_after": _weighted_avg(joined["annual_kwh_grid_kwh_post"], w),
-        "population": population,
+        "population": joined.select(BLDG_ID, WEIGHT),
     }
 
 
-def _compute_seasonal_kwh(
-    calibrated_dir: Path,
-    bldg_ids: pl.Series,
-    weights_df: pl.DataFrame,
-    winter_months: list[int],
-) -> tuple[float, float]:
-    """Compute weighted-average post-retrofit winter and summer kWh.
+def _compute_monthly_kwh(run_dir: Path, population: pl.DataFrame) -> list[float]:
+    """Weighted-average grid kWh per building for Jan..Dec.
 
-    Reads hourly grid consumption from ``billing_kwh_8760.parquet`` in the
-    calibrated (HP, u2) delivery run directory.
-
-    Returns ``(avg_kwh_after_winter, avg_kwh_after_summer)``.
+    Reads hourly grid consumption from ``billing_kwh_8760.parquet``. Every
+    building in *population* (``bldg_id``, ``weight``) must be present.
     """
-    kwh_8760 = (
-        pl.scan_parquet(calibrated_dir / KWH_8760)
-        .filter(pl.col(BLDG_ID).is_in(bldg_ids.to_list()))
-        .with_columns(pl.col("timestamp").dt.month().alias("month"))
-        .with_columns(pl.col("month").is_in(winter_months).alias("is_winter"))
-        .group_by(BLDG_ID)
-        .agg(
-            pl.when(pl.col("is_winter")).then(pl.col("grid_cons_kwh")).otherwise(0.0).sum().alias("kwh_winter"),
-            pl.when(~pl.col("is_winter")).then(pl.col("grid_cons_kwh")).otherwise(0.0).sum().alias("kwh_summer"),
-        )
+    kwh = (
+        pl.scan_parquet(run_dir / KWH_8760)
+        .filter(pl.col(BLDG_ID).is_in(population[BLDG_ID].to_list()))
+        .group_by(BLDG_ID, pl.col("timestamp").dt.month().alias("month"))
+        .agg(pl.col("grid_cons_kwh").sum())
         .collect()
     )
-    joined = weights_df.join(kwh_8760, on=BLDG_ID, how="inner")
-    w = joined[WEIGHT]
-    avg_winter = _weighted_avg(joined["kwh_winter"], w)
-    avg_summer = _weighted_avg(joined["kwh_summer"], w)
-    log.info(
-        "icos seasonal: avg_kwh_after_winter=%.1f, avg_kwh_after_summer=%.1f",
-        avg_winter,
-        avg_summer,
-    )
-    return avg_winter, avg_summer
+    missing = population.height - kwh[BLDG_ID].n_unique()
+    if missing:
+        raise ValueError(f"{missing} target buildings are missing from {run_dir / KWH_8760}")
+    joined = kwh.join(population, on=BLDG_ID, how="inner")
+    total_weight = float(population[WEIGHT].sum())
+    if total_weight == 0:
+        raise ValueError("Weights sum to zero; cannot compute weighted average.")
+    by_month = dict(joined.group_by("month").agg((pl.col("grid_cons_kwh") * pl.col(WEIGHT)).sum()).iter_rows())
+    return [float(by_month.get(month, 0.0)) / total_weight for month in range(1, 13)]
 
 
 # ---------------------------------------------------------------------------
@@ -244,14 +284,20 @@ def derive_icos_tariffs(
     base_delivery_path = tariff_json_path(config, f"{config.utility}_{parent.tariff_base}")
     base_supply_path = tariff_json_path(config, f"{config.utility}_{parent.tariff_base}_supply")
 
-    base_rate, fixed_charge = extract_base_rate_and_fixed_charge(base_delivery_path)
-    supply_component = extract_supply_component(base_delivery_path, base_supply_path)
-    log.info(
-        "icos: base_rate=%.5f, fixed_charge=%.2f, supply_component=%.5f",
-        base_rate,
-        fixed_charge,
-        supply_component,
-    )
+    _, fixed_charge = extract_base_rate_and_fixed_charge(base_delivery_path)
+    delivery_rates = _monthly_rates(base_delivery_path)
+    supply_rates = _monthly_rates(base_supply_path)
+
+    # A base delivery rate with no monthly steps keeps a single supply component.
+    if _is_flat(delivery_rates):
+        supply_avg, _ = extract_base_rate_and_fixed_charge(base_supply_path)
+        if not _is_flat(supply_rates):
+            log.warning("icos: averaging supply rate steps of %s", base_supply_path.name)
+        supply_rates = [supply_avg] * 12
+    elif scenario.structure == "flat":
+        raise ValueError(
+            f"ICOS structure 'flat' would average the monthly steps of {base_delivery_path}; use 'seasonal'."
+        )
 
     # --- Compute ICOS inputs from CAIRO outputs ---
     precalc_dir = dep_outputs["precalc_delivery"]
@@ -274,63 +320,63 @@ def derive_icos_tariffs(
     utility = config.utility
     label_d = f"{utility}_{scenario.tariff_base}"
     label_s = f"{label_d}_supply"
+    fixed = round(fixed_charge, 2)
 
     if scenario.structure == "flat":
         if avg_kwh_after == 0.0:
             raise ValueError("avg_kwh_after is zero; cannot derive ICOS flat rate.")
+        base_rate = delivery_rates[0]
         r_new = (base_rate * avg_kwh_before + avg_delta_mc) / avg_kwh_after
         log.info("icos flat: r_new=%.6f (base=%.6f)", r_new, base_rate)
+        r_supply = r_new + supply_rates[0] - base_rate
+        if min(r_new, r_supply) < 0:
+            raise ValueError(f"ICOS flat rates are negative: delivery={r_new}, supply={r_supply}")
 
         delivery_tariff = create_default_flat_tariff(
             label=label_d,
             volumetric_rate=round(r_new, 8),
-            fixed_charge=round(fixed_charge, 2),
+            fixed_charge=fixed,
             utility=utility,
         )
         supply_tariff = create_default_flat_tariff(
             label=label_s,
-            volumetric_rate=round(r_new + supply_component, 8),
-            fixed_charge=round(fixed_charge, 2),
+            volumetric_rate=round(r_supply, 8),
+            fixed_charge=fixed,
             utility=utility,
         )
 
     else:
-        # seasonal: summer = base, winter adjusted
         periods_path = config.state_config_dir / config.run_defaults.periods_yaml
         winter_months = load_winter_months_from_periods(periods_path)
-
-        bldg_ids = population[BLDG_ID]
-        avg_kwh_winter, avg_kwh_summer = _compute_seasonal_kwh(calibrated_dir, bldg_ids, population, winter_months)
-
-        if avg_kwh_winter == 0.0:
-            raise ValueError("avg_kwh_after_winter is zero; cannot concentrate ICOS adjustment in winter.")
-        r_winter = (base_rate * avg_kwh_before + avg_delta_mc - base_rate * avg_kwh_summer) / avg_kwh_winter
-        r_summer = base_rate
-        log.info(
-            "icos seasonal: r_winter=%.6f, r_summer=%.6f (base=%.6f)",
-            r_winter,
-            r_summer,
-            base_rate,
-        )
-
         summer_months = sorted(set(range(1, 13)) - set(winter_months))
-        delivery_tariff = create_seasonal_tariff(
-            label=label_d,
-            seasons=[
-                (winter_months, round(r_winter, 8)),
-                (summer_months, round(r_summer, 8)),
-            ],
-            fixed_charge=round(fixed_charge, 2),
-            utility=utility,
+
+        kwh_before_m = _compute_monthly_kwh(precalc_dir, population)
+        kwh_after_m = _compute_monthly_kwh(calibrated_dir, population)
+        winter_kwh = sum(kwh_after_m[m - 1] for m in winter_months)
+        if winter_kwh == 0.0:
+            raise ValueError("avg_kwh_after_winter is zero; cannot concentrate ICOS adjustment in winter.")
+
+        bill_before = sum(r * k for r, k in zip(delivery_rates, kwh_before_m, strict=True))
+        bill_after_posted = sum(r * k for r, k in zip(delivery_rates, kwh_after_m, strict=True))
+        delta = (bill_before + avg_delta_mc - bill_after_posted) / winter_kwh
+        log.info(
+            "icos seasonal: bill_before=%.2f, bill_after_posted=%.2f, winter_kwh_after=%.1f, winter delta=%.6f",
+            bill_before,
+            bill_after_posted,
+            winter_kwh,
+            delta,
         )
-        supply_tariff = create_seasonal_tariff(
-            label=label_s,
-            seasons=[
-                (winter_months, round(r_winter + supply_component, 8)),
-                (summer_months, round(r_summer + supply_component, 8)),
-            ],
-            fixed_charge=round(fixed_charge, 2),
-            utility=utility,
+
+        month_order = [*winter_months, *summer_months]
+        delivery_tariff, supply_tariff = (
+            _monthly_tariff(
+                label,
+                [r + delta if m in winter_months else r for m, r in enumerate(rates, start=1)],
+                month_order,
+                fixed,
+                utility,
+            )
+            for label, rates in ((label_d, delivery_rates), (label_s, supply_rates))
         )
 
     # --- Write tariff JSONs ---

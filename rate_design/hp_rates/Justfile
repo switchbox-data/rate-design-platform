@@ -92,7 +92,12 @@ path_tariffs_gas := path_config / "tariffs/gas"
 path_rateacuity_yaml := path_tariffs_gas / "rateacuity_tariffs.yaml"
 path_scenarios := path_config / "scenarios"
 path_scenario_config := path_scenarios / "scenarios_" + utility + ".yaml"
-path_pipeline_yaml := path_scenarios / ("pipeline_" + utility + ".yaml")
+
+# PIPELINE_VARIANT picks an alternate pipeline: "report" reads
+# pipeline_<utility>_report.yaml. Empty or unset reads pipeline_<utility>.yaml.
+
+pipeline_variant := env_var_or_default('PIPELINE_VARIANT', '')
+path_pipeline_yaml := path_scenarios / ("pipeline_" + utility + (if pipeline_variant != "" { "_" + pipeline_variant } else { "" }) + ".yaml")
 path_periods_yaml := path_config / "periods" / utility + ".yaml"
 path_rev_requirement := path_config / "rev_requirement"
 path_default_rev_requirement := path_rev_requirement / utility + ".yaml"
@@ -1487,6 +1492,11 @@ build-master-bat batch run_delivery run_supply *batch_overrides:
 # (config/scenarios/pipeline_{utility}.yaml) via Prefect. See
 # .agents/skills/run-hp-rates/ for how to launch, resume, and read a batch.
 # context/code/orchestration/prefect_pipeline.md for architecture and path templates.
+#
+# PIPELINE_VARIANT=report switches to pipeline_{utility}_report.yaml, both for
+# runs and master tables. Give a variant its own batch name. For the MD report,
+# use the state recipe, which sets the variant and utilities itself:
+#   just s md run-report-with-lmi <batch>
 # =============================================================================
 
 # Start a local Prefect server to track flows/tasks/run state for pipeline
@@ -1544,6 +1554,7 @@ build-master-bills-prefect batch *script_args:
         --state "{{ state }}" \
         --batch "{{ batch }}" \
         --utilities "{{ utilities }}" \
+        --pipeline-variant "{{ pipeline_variant }}" \
         --path-heating-fuel-prices "{{ path_heating_fuel_prices }}" \
         --price-year "{{ price_year }}" \
         {{ script_args }}
@@ -1554,6 +1565,7 @@ build-master-bat-prefect batch *script_args:
         --state "{{ state }}" \
         --batch "{{ batch }}" \
         --utilities "{{ utilities }}" \
+        --pipeline-variant "{{ pipeline_variant }}" \
         {{ script_args }}
 
 # Both master tables for a batch, bills first (BAT joins the baseline bills).

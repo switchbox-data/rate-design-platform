@@ -272,11 +272,11 @@ def _assert_no_nulls(df: pl.DataFrame, cols: list[str], utility: str) -> None:
 # ---------------------------------------------------------------------------
 
 
-def _load_configs(state: str, utilities: list[str]) -> dict[str, PipelineConfig]:
+def _load_configs(state: str, utilities: list[str], variant: str = "") -> dict[str, PipelineConfig]:
     """Load one pipeline YAML per utility, resolved by naming convention."""
     configs: dict[str, PipelineConfig] = {}
     for utility in utilities:
-        yaml_path = pipeline_yaml_path(state, utility)
+        yaml_path = pipeline_yaml_path(state, utility, variant)
         config = load_pipeline_config(yaml_path)
         if config.utility != utility or config.state != state:
             raise ValueError(
@@ -286,11 +286,11 @@ def _load_configs(state: str, utilities: list[str]) -> dict[str, PipelineConfig]
     return configs
 
 
-def _resolve_baseline(state: str, configs: dict[str, PipelineConfig]) -> tuple[str, str]:
+def _resolve_baseline(state: str, configs: dict[str, PipelineConfig], variant: str = "") -> tuple[str, str]:
     """The baseline segment and its upgrade, which every utility must agree on."""
     baselines: dict[str, tuple[str, str]] = {}
     for utility, config in configs.items():
-        segment = baseline_segment(config, pipeline_yaml_path(state, utility))
+        segment = baseline_segment(config, pipeline_yaml_path(state, utility, variant))
         assert config.bill_change_baseline is not None  # baseline_segment checked it
         upgrade = upgrade_for_stage(config, config.bill_change_baseline.stage)
         baselines[utility] = (segment, upgrade)
@@ -549,6 +549,11 @@ def _parse_args() -> argparse.Namespace:
         "{state}/config/scenarios/pipeline_{utility}.yaml.",
     )
     parser.add_argument(
+        "--pipeline-variant",
+        default="",
+        help="Read pipeline_{utility}_{variant}.yaml instead of pipeline_{utility}.yaml (e.g. 'report').",
+    )
+    parser.add_argument(
         "--scenarios",
         nargs="*",
         default=None,
@@ -570,8 +575,8 @@ def main() -> None:
     _log(f"Building master BAT: state={state_upper}, batch={args.batch}, utilities={utilities}")
 
     # --- Resolve the batch: configs, baseline, and completed run pairs ---
-    configs = _load_configs(state, utilities)
-    baseline, baseline_upgrade = _resolve_baseline(state, configs)
+    configs = _load_configs(state, utilities, args.pipeline_variant)
+    baseline, baseline_upgrade = _resolve_baseline(state, configs, args.pipeline_variant)
     run_pairs = _resolve_run_pairs(configs, args.batch, scenarios=args.scenarios)
     segments = _ordered_segments(run_pairs, baseline)
     _log(f"Baseline segment: {baseline} (upgrade {baseline_upgrade})")

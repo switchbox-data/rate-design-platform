@@ -8,6 +8,7 @@ tariff stems, paths, and canonical run names from a loaded config.
 
 from __future__ import annotations
 
+import csv
 import logging
 from collections.abc import Mapping
 from dataclasses import dataclass, field
@@ -255,6 +256,9 @@ class RunDefaults:
     sample_size: int | None = None
     elasticity: float = 0.0
     rr_single_rate_uncalibrated: str | None = None
+    # Directory of gas tariff JSONs (relative to the state config dir), one
+    # ``<tariff_key>.json`` per key in the gas tariff maps.
+    path_tariffs_gas: str = "tariffs/gas"
     # MC name (e.g. "dist_and_sub_tx") -> manifest key the file must carry.
     mc_expected_keys: dict[str, str] = field(default_factory=dict)
 
@@ -357,6 +361,16 @@ def canonical_run_name(
     return f"{state}_{utility}_{scenario_name}_{stage}_{variant}"
 
 
+def generated_scenarios_path(config: PipelineConfig, pipeline_yaml: Path) -> Path:
+    """Where preflight writes the scenario YAML for ``pipeline_yaml``.
+
+    ``pipeline_X.yaml`` gives ``scenarios_X.yaml``, so two pipelines for one
+    utility never overwrite each other's generated file.
+    """
+    suffix = pipeline_yaml.stem.removeprefix("pipeline_")
+    return config.state_config_dir / "scenarios" / f"scenarios_{suffix}.yaml"
+
+
 def multi_rate_rr_path(config: PipelineConfig, scenario: ScenarioConfig) -> str:
     """Derive the multi-rate RR YAML path from utility + subgroup aliases.
 
@@ -454,6 +468,7 @@ def load_pipeline_config(yaml_path: Path) -> PipelineConfig:
         periods_yaml=data.get("periods_yaml", f"periods/{data['utility']}.yaml"),
         sample_size=_parse_optional_int(data.get("sample_size")),
         elasticity=float(data.get("elasticity", 0.0)),
+        path_tariffs_gas=str(data.get("path_tariffs_gas", "tariffs/gas")),
         mc_expected_keys=mc_keys,
     )
 
@@ -868,7 +883,7 @@ def _build_run_entry(
         "path_tariff_maps_electric": map_rel,
         "path_tariff_maps_gas": gas_map,
         "path_tariffs_electric": tariffs,
-        "path_tariffs_gas": "tariffs/gas",
+        "path_tariffs_gas": rd.path_tariffs_gas,
         "path_outputs": path_outputs,
         "utility_revenue_requirement": rr_yaml,
         "run_includes_supply": is_supply,
@@ -1202,11 +1217,20 @@ def validate_preflight_inputs(
         if not rr_path.exists():
             errors.append(f"RR YAML missing: {rr_path}")
 
-    # Gas tariff maps
+    # Gas tariff maps, and a gas tariff JSON for every key they reference
+    gas_tariffs_dir = config_dir / rd.path_tariffs_gas
+    if not gas_tariffs_dir.is_dir():
+        errors.append(f"Gas tariff directory missing: {gas_tariffs_dir}")
     for upgrade in (rd.upgrade_precalc, rd.upgrade_calibrated):
         gas_map = config_dir / "tariff_maps" / "gas" / f"{config.utility}_u{upgrade}.csv"
         if not gas_map.exists():
             errors.append(f"Gas tariff map missing: {gas_map}")
+        elif gas_tariffs_dir.is_dir():
+            with gas_map.open(encoding="utf-8", newline="") as f:
+                keys = {row["tariff_key"] for row in csv.DictReader(f)}
+            missing = sorted(k for k in keys if not (gas_tariffs_dir / f"{k}.json").is_file())
+            if missing:
+                errors.append(f"Gas tariffs missing from {gas_tariffs_dir} for {gas_map.name}: {missing}")
 
     # MC state consistency check
     state_lower = config.state.lower()

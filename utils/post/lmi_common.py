@@ -183,6 +183,60 @@ def select_participants_weighted(
     )
 
 
+_SPLITMIX64_GAMMA = np.uint64(0x9E3779B97F4A7C15)
+_SPLITMIX64_MUL1 = np.uint64(0xBF58476D1CE4E5B9)
+_SPLITMIX64_MUL2 = np.uint64(0x94D049BB133111EB)
+
+
+def stable_uniform_draws(bldg_ids: np.ndarray, seed: int) -> np.ndarray:
+    """One uniform draw in (0, 1) per building, from (bldg_id, seed) alone.
+
+    Uses the SplitMix64 mixer, so a building's draw does not depend on which
+    other buildings are present, their order, or the Polars version.
+    """
+    with np.errstate(over="ignore"):
+        x = bldg_ids.astype(np.int64).astype(np.uint64)
+        x = x + np.uint64(seed & 0xFFFFFFFFFFFFFFFF) * _SPLITMIX64_GAMMA + _SPLITMIX64_GAMMA
+        x = (x ^ (x >> np.uint64(30))) * _SPLITMIX64_MUL1
+        x = (x ^ (x >> np.uint64(27))) * _SPLITMIX64_MUL2
+        x = x ^ (x >> np.uint64(31))
+    # Top 53 bits -> [0, 1); shift by half a step so the draw is never 0.
+    return ((x >> np.uint64(11)).astype(np.float64) + 0.5) / float(1 << 53)
+
+
+def select_participants_weighted_stable(
+    eligible_df: pl.DataFrame,
+    rate: float,
+    seed: int,
+    weight_col: str,
+    bldg_id_col: str = "bldg_id",
+) -> pl.DataFrame:
+    """Weighted participation that keeps each building's draw fixed.
+
+    Efraimidis-Spirakis sampling without replacement: each building gets the key
+    u ** (1 / weight), with u from ``stable_uniform_draws``, and the n buildings
+    with the largest keys participate (n = rate x eligible buildings, rounded).
+    Because the keys depend only on (bldg_id, seed, weight), the same buildings
+    are chosen whenever the eligible pool is the same, and adding or removing a
+    few buildings changes the selection only at the margin. Unlike
+    ``select_participants_weighted``, which reshuffles every draw when the pool
+    changes.
+    """
+    if rate >= 1.0:
+        return eligible_df.select(pl.col(bldg_id_col)).with_columns(pl.lit(True).alias("participates"))
+    if rate <= 0.0 or eligible_df.is_empty():
+        return eligible_df.select(pl.col(bldg_id_col)).with_columns(pl.lit(False).alias("participates"))
+    weights = eligible_df[weight_col].to_numpy().astype(np.float64)
+    if not np.all(np.isfinite(weights)) or np.any(weights <= 0):
+        raise ValueError(f"{weight_col} must be finite and positive for weighted participation")
+    n = min(max(1, int(eligible_df.height * rate + 0.5)), eligible_df.height)
+    u = stable_uniform_draws(eligible_df[bldg_id_col].to_numpy(), seed)
+    # log(u ** (1 / w)) = log(u) / w; larger is selected. Ties break by bldg_id.
+    keyed = eligible_df.select(pl.col(bldg_id_col)).with_columns(pl.Series("_key", np.log(u) / weights))
+    chosen = keyed.sort(["_key", bldg_id_col], descending=[True, False]).head(n)[bldg_id_col]
+    return keyed.select(pl.col(bldg_id_col), pl.col(bldg_id_col).is_in(chosen.to_list()).alias("participates"))
+
+
 # ---------------------------------------------------------------------------
 # MD OHEP helpers
 # ---------------------------------------------------------------------------
