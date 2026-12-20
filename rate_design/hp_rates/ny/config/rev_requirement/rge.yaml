@@ -1,10 +1,10 @@
 utility: rge
 load_method: resstock
-delivery_revenue_requirement_from_rate_case: 325582979.0
+delivery_revenue_requirement_from_rate_case: 324582979.0
 delivery_revenue_requirement_topups: 1590925.04
 supply_revenue_requirement_topups: 273845967.36
-total_delivery_revenue_requirement: 327173904.04
-total_delivery_and_supply_revenue_requirement: 601019871.4
+total_delivery_revenue_requirement: 326173904.04
+total_delivery_and_supply_revenue_requirement: 600019871.4
 total_residential_kwh: 3126386022.68
 eia_total_residential_kwh: 2842349056.0
 eia_year: 2024
