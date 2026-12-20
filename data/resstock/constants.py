@@ -80,6 +80,10 @@ def _get_config_value(key: str) -> str:
     - ``resstock_release`` — e.g. ``res_2024_amy2018_2``
     - ``resstock_release_sb`` — e.g. ``res_2024_amy2018_2_sb``
     - ``upgrade_ids_padded`` — e.g. ``00 01 02 03 04 05``
+    - ``state_upgrade_ids_padded.<STATE>`` — the upgrades of one state's release,
+      e.g. ``state_upgrade_ids_padded.NY`` gives ``00 02``. Uses the state's
+      ``upgrade_ids`` in state_configs.yaml, or ``resstock.upgrade_ids`` in
+      config.yaml when the state sets none (the rule ``run-pipeline`` uses).
 
     **Module constants** — ``path_ebs_parquet``.
 
@@ -105,6 +109,17 @@ def _get_config_value(key: str) -> str:
     }
     if key in _derived:
         return _derived[key]
+
+    if key.startswith("state_upgrade_ids_padded."):
+        # Imported here: data.resstock.utils imports this module.
+        from data.resstock.utils import resolve_upgrade_ids
+
+        state = key.split(".", 1)[1]
+        state_configs = yaml.safe_load(STATE_CONFIGS_PATH.open())
+        if state not in state_configs:
+            raise KeyError(f"State {state!r} not found in state_configs.yaml (known: {sorted(state_configs)})")
+        upgrade_ids = resolve_upgrade_ids([state], state_configs, [str(u) for u in rs["upgrade_ids"]])
+        return " ".join(u.zfill(2) for u in upgrade_ids)
 
     if key.startswith("state_config."):
         state_config = yaml.safe_load(STATE_CONFIGS_PATH.open())

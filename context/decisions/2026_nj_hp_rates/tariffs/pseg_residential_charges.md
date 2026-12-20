@@ -307,7 +307,7 @@ The gas tariff maps are written per electric utility, so PSE&G's map must cover 
 | New Jersey Natural Gas (`njng`) | 5         |
 | None                            | 957       |
 
-The gas keys and tariffs are in [gas_tariffs.md](gas_tariffs.md). The gas maps are not written yet.
+These are the baseline gas utilities. The gas keys, the three gas maps (`pseg_u00.csv`, `pseg_u01.csv`, `pseg_u02.csv`) and their counts by upgrade are in [gas_tariffs.md](gas_tariffs.md#tariff-maps).
 
 ## Checks against the tariff book
 
@@ -353,5 +353,3 @@ The monthly-rate file is before New Jersey Sales and Use Tax (SUT). The platform
 - **The default-structure builder reads one calendar year.** It keys rates by month number and `--year` must be an integer (see [Month keys](#month-keys)). A window other than one calendar year needs that changed first.
 
 - **Other NJ utilities.** JCP&L, ACE and RECO still need masterTariffIds and charge decisions. Until they have tariffs they stay on the excluded list (see [Electric utilities that are not modeled](#electric-utilities-that-are-not-modeled)).
-
-- **Gas tariff maps.** Not written yet for PSE&G's electric buildings (see [Gas for PSE&G's electric buildings](#gas-for-psegs-electric-buildings)).

@@ -381,9 +381,17 @@ create-gas-tariff-map electric_utility upgrade_id output_dir:
       "{{ output_dir }}" \
       "{{ path_resstock_release }}/load_curve_annual/state={{ state_upper }}/upgrade={{ upgrade_id }}"
 
+# One gas tariff map per upgrade in the state's ResStock release: upgrade_ids
+# for the state in data/resstock/state_configs.yaml, or resstock.upgrade_ids in
+# data/resstock/config.yaml when the state sets none.
 create-gas-tariff-maps-all:
-    just create-gas-tariff-map {{ utility }} "00" {{ path_tariff_maps }}/gas
-    just create-gas-tariff-map {{ utility }} "02" {{ path_tariff_maps }}/gas
+    #!/usr/bin/env bash
+    set -euo pipefail
+    upgrade_ids=$(uv run python -m data.resstock.constants "state_upgrade_ids_padded.{{ state_upper }}")
+    for upgrade_id in ${upgrade_ids}; do
+        echo ">> gas tariff map: utility={{ utility }} upgrade=${upgrade_id}" >&2
+        just create-gas-tariff-map "{{ utility }}" "${upgrade_id}" "{{ path_tariff_maps }}/gas"
+    done
 
 # Allocate one marginal-cost 8760 from the state's allocation.yaml.
 # variant is empty for the block's default method. Extra args pass through

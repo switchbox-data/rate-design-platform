@@ -11,16 +11,16 @@ just s nj fetch-gas-tariffs 2025-07    # the 12 months from July 2025
 
 ## Decisions
 
-| Item                   | Choice                                                                                                                                                                    |
-| ---------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Utilities              | All four NJ gas utilities: `pseg`, `njng`, `sjg`, `etg`.                                                                                                                  |
-| Source                 | RateAcuity gas history. Any 12-month window from January 2025; each month's rates go in that calendar month's period of the tariff.                                       |
-| Supply                 | Each utility's default supply (Basic Gas Supply Service). Third-party supply is not fetched.                                                                              |
-| Tax                    | Rates are before the 6.625% Sales and Use Tax. See [Sales and Use Tax](#sales-and-use-tax).                                                                               |
-| Tariff keys            | One per residential schedule, split into heating and non-heating only where the filed tariff sets two rates. See [Schedules and tariff keys](#schedules-and-tariff-keys). |
-| Multifamily            | Every dwelling unit is billed as its own residential customer. See [Multifamily buildings](#multifamily-buildings).                                                       |
-| PSE&G Balancing Charge | Billed per building, on October–May use above that building's own June–September baseline. See [PSE&G Balancing Charge](#pseg-balancing-charge).                          |
-| Tariff maps            | None yet. They come with the tariff key mappers, a separate ticket, and CAIRO runs wait for them.                                                                         |
+| Item                   | Choice                                                                                                                                                                                                                           |
+| ---------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Utilities              | All four NJ gas utilities: `pseg`, `njng`, `sjg`, `etg`.                                                                                                                                                                         |
+| Source                 | RateAcuity gas history. Any 12-month window from January 2025; each month's rates go in that calendar month's period of the tariff.                                                                                              |
+| Supply                 | Each utility's default supply (Basic Gas Supply Service). Third-party supply is not fetched.                                                                                                                                     |
+| Tax                    | Rates are before the 6.625% Sales and Use Tax. See [Sales and Use Tax](#sales-and-use-tax).                                                                                                                                      |
+| Tariff keys            | One per residential schedule, split into heating and non-heating only where the filed tariff sets two rates. See [Schedules and tariff keys](#schedules-and-tariff-keys).                                                        |
+| Multifamily            | Every dwelling unit is billed as its own residential customer. See [Multifamily buildings](#multifamily-buildings).                                                                                                              |
+| PSE&G Balancing Charge | Billed per building, on October–May use above that building's own June–September baseline. See [PSE&G Balancing Charge](#pseg-balancing-charge).                                                                                 |
+| Tariff maps            | `config/tariff_maps/gas/pseg_u00.csv`, `pseg_u01.csv` and `pseg_u02.csv`, for the buildings whose electric utility is PSE&G. A home with no gas use in an upgrade gets `null_gas_tariff` there. See [Tariff maps](#tariff-maps). |
 
 ## Schedules and tariff keys
 
@@ -33,13 +33,40 @@ just s nj fetch-gas-tariffs 2025-07    # the 12 months from July 2025
 
 A building with no gas utility gets `null_gas_tariff`, the zero-rate file the other states use.
 
-**Mapping.** NJNG, SJG and Elizabethtown buildings take the heating key when `heats_with_natgas` is true and the non-heating key otherwise. PSE&G buildings take its one key. In the heat-pump upgrades `heats_with_natgas` is false for every building, so a converted NJNG, SJG or Elizabethtown home's remaining gas use is billed at the non-heating rate, as in the other states. Every NJ building in the `_sb` release (14,802, upgrades 00, 01 and 02) maps to a key that has a tariff.
+**Mapping.** NJNG, SJG and Elizabethtown buildings take the heating key when `heats_with_natgas` is true and the non-heating key otherwise. PSE&G buildings take its one key. In the heat-pump upgrades `heats_with_natgas` is false for every building, so a converted NJNG, SJG or Elizabethtown home's remaining gas use is billed at the non-heating rate, as in the other states. A home with no gas use left in an upgrade gets `null_gas_tariff` in that upgrade (see [Tariff maps](#tariff-maps)). Every NJ building in the `_sb` release (14,802, upgrades 00, 01 and 02) maps to a key that has a tariff.
 
 **Not fetched.**
 
 - Third-party-supply versions of each schedule. Baseline runs bill default supply.
 - PSE&G's Off-Peak Use variant of RSG, for homes with gas central air conditioning. ResStock has no gas-fired cooling in NJ.
 - Residential distributed generation (NJNG DGR, SJG EGS) and every non-residential schedule.
+
+## Tariff maps
+
+The rules that apply to every state are in [gas_tariff_maps.md](../../../methods/data_prep/tariffs/gas_tariff_maps.md). To write the maps, from `rate_design/hp_rates/`:
+
+```bash
+just s nj create-gas-tariff-maps-all    # pseg_u00.csv, pseg_u01.csv, pseg_u02.csv
+```
+
+- **Which buildings.** Gas maps are written per electric utility. Only PSE&G is modeled as an electric utility, so there is one set of maps: the 8,101 buildings whose electric utility is `pseg`. Their gas comes from all four gas utilities.
+- **Which upgrades.** 00, 01 and 02, the `upgrade_ids` for NJ in `data/resstock/state_configs.yaml`.
+
+| Tariff key         | Upgrade 00 | Upgrades 01 and 02 |
+| ------------------ | ---------- | ------------------ |
+| `pseg_residential` | 5,969      | 5,827              |
+| `etg_heating`      | 849        | 0                  |
+| `etg_nonheating`   | 60         | 892                |
+| `sjg_heating`      | 244        | 0                  |
+| `sjg_nonheating`   | 17         | 258                |
+| `njng_heating`     | 5          | 0                  |
+| `njng_nonheating`  | 0          | 5                  |
+| `null_gas_tariff`  | 957        | 1,119              |
+| **Total**          | 8,101      | 8,101              |
+
+- **Upgrades 01 and 02 are the same.** No building heats with gas after either heat pump package, and the same homes keep or drop their other gas uses.
+- **Homes that stop using gas.** 162 buildings use gas in upgrade 00 and none in upgrades 01 and 02: 142 on PSE&G, 17 on Elizabethtown, 3 on South Jersey Gas. They get `null_gas_tariff` in the upgrade maps, so they pay no gas customer charge after the upgrade (PSE&G $9.38, South Jersey Gas $9.85, Elizabethtown $10.79 a month, before tax). Across all NJ electric utilities the count is 348.
+- **Checks on the three maps.** Each holds exactly the 8,101 `pseg` electric buildings, once each. Every key has a tariff JSON. No building with gas use is on `null_gas_tariff` and no building without gas use is on a gas tariff. Every key belongs to the building's assigned gas utility. Heating keys go only to buildings with `heats_with_natgas` true.
 
 ## Multifamily buildings
 
@@ -189,5 +216,5 @@ Every edition of Tariff No. 19 has a Rate Summaries sheet (Sheet 133) that lists
 
 ## Open items
 
-- **Tariff maps.** None is committed for NJ. The tariff key mappers are a separate ticket, and CAIRO runs wait for them.
+- **Gas maps for the other electric utilities.** JCP&L, Atlantic City Electric, Rockland Electric, the municipals and the co-op have no gas maps, because they are not modeled as electric utilities. Their buildings' gas keys are written when their electric utility is added.
 - **Gas bills in a CAIRO run.** Use the master bills. A run's own gas bills are wrong in every state until two issues are fixed: RDP-320 (therms are billed at $/kWh rates, so energy charges are about 29 times too low) and RDP-321 (gas months start two days late, about $1 a year per home).
