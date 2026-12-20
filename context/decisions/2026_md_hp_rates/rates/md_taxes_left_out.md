@@ -164,6 +164,7 @@ For a bill column that includes tax, such as one that reproduces figures in file
 - **Potomac Edison:** divide the fixed distribution charge, the distribution energy charge, EmPOWER and the PURPA surcharge by 0.98, then add $0.00062/kWh and $0.001446/kWh county tax (weighted).
 - **Delmarva:** divide transmission and Rider DRS by 0.98, then add $0.00062/kWh.
 - **Hagerstown, Easton:** add $0.00062/kWh.
+- **Choptank, Somerset, Berlin:** add $0.00062/kWh. The statute exempts cooperatives and municipal electric utilities from the 2% but not from the per-unit tax (§8-403(b)). Their files have no tax line; whether their rates already include it was not checked on their tariffs.
 - **SMECO:** add $0.00062/kWh franchise tax, which SMECO bills as a line of its own, and $0.001959/kWh county tax (weighted).
 
 The county figures are per unit, so they are added after the division by 0.98 and are not divided themselves.
