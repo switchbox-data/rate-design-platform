@@ -4,73 +4,73 @@
       "energyratestructure": [
         [
           {
-            "rate": 0.078361,
+            "rate": 0.078224,
             "unit": "kWh"
           }
         ],
         [
           {
-            "rate": 0.078361,
+            "rate": 0.078224,
             "unit": "kWh"
           }
         ],
         [
           {
-            "rate": 0.078361,
+            "rate": 0.078224,
             "unit": "kWh"
           }
         ],
         [
           {
-            "rate": 0.078361,
+            "rate": 0.078224,
             "unit": "kWh"
           }
         ],
         [
           {
-            "rate": 0.078361,
+            "rate": 0.078224,
             "unit": "kWh"
           }
         ],
         [
           {
-            "rate": 0.076376,
+            "rate": 0.076239,
             "unit": "kWh"
           }
         ],
         [
           {
-            "rate": 0.076376,
+            "rate": 0.076239,
             "unit": "kWh"
           }
         ],
         [
           {
-            "rate": 0.076376,
+            "rate": 0.076239,
             "unit": "kWh"
           }
         ],
         [
           {
-            "rate": 0.076376,
+            "rate": 0.076239,
             "unit": "kWh"
           }
         ],
         [
           {
-            "rate": 0.080481,
+            "rate": 0.080344,
             "unit": "kWh"
           }
         ],
         [
           {
-            "rate": 0.080481,
+            "rate": 0.080344,
             "unit": "kWh"
           }
         ],
         [
           {
-            "rate": 0.080481,
+            "rate": 0.080344,
             "unit": "kWh"
           }
         ]
@@ -706,7 +706,8 @@
       "fixedchargefirstmeter": 8.0,
       "fixedchargeunits": "$/month",
       "utility": "Chesapeake Utilities",
-      "name": "RES-1-RESIDENTIAL SERVICE-1---150 (Cecil County)"
+      "name": "RES-1-RESIDENTIAL SERVICE-1---150 (Cecil County)",
+      "description": "Rates are before tax: the Maryland Franchise Tax Rider is left out."
     }
   ]
 }

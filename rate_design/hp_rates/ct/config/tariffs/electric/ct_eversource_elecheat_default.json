@@ -635,27 +635,27 @@
       "energyratestructure": [
         [
           {
-            "rate": 0.14164,
+            "rate": 0.137893,
             "adj": 0.0,
             "unit": "kWh"
           }
         ],
         [
           {
-            "rate": 0.12704,
+            "rate": 0.123325,
             "adj": 0.0,
             "unit": "kWh"
           }
         ],
         [
           {
-            "rate": 0.12237,
+            "rate": 0.118655,
             "adj": 0.0,
             "unit": "kWh"
           }
         ]
       ],
-      "fixedchargefirstmeter": 23.75,
+      "fixedchargefirstmeter": 22.14,
       "fixedchargeunits": "$/month",
       "mincharge": 0.0,
       "minchargeunits": "$/month",

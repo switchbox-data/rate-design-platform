@@ -3,22 +3,26 @@
 # Source: Docket 331766, Karas Direct Testimony w/ Exhibits (7/2/2026)
 # https://www.documentcloud.org/documents/28475935-331766-7-karas-direct-testimony-wexhibits-7022026-f/
 utility: bge
-# --- Karas Exhibit E-2, Schedule R + RL current distribution revenue (col 5) ---
+# --- Karas Exhibit E-2, Schedule R + RL current distribution revenue (col 5), before the 2% gross receipts tax ---
 # https://www.documentcloud.org/documents/28475935-331766-7-karas-direct-testimony-wexhibits-7022026-f/#document/p40/a2823474
-delivery_revenue_requirement_from_rate_case: 780357582.0 # 731,639,007 (Schedule R) + 48,718,575 (Schedule RL)
-delivery_revenue_requirement_topups: 437626934.32 # sum(delivery_top_ups.total_budget)
-total_delivery_revenue_requirement: 1217984516.32 # delivery_revenue_requirement_from_rate_case + delivery_revenue_requirement_topups
+# Filed: 780,357,582 = 731,639,007 (Schedule R) + 48,718,575 (Schedule RL). That is revenue at rates
+# that include Maryland's franchise tax of 2% of gross receipts (same docket, Frain Exhibit JCF-4E,
+# conversion factor line 12). The platform's rates are before tax, so this is the filed figure x (1 - 0.02).
+# See context/decisions/2026_md_hp_rates/rates/md_taxes_left_out.md.
+delivery_revenue_requirement_from_rate_case: 764750430.36 # 780,357,582 x 0.98
+delivery_revenue_requirement_topups: 431863186.18 # sum(delivery_top_ups.total_budget)
+total_delivery_revenue_requirement: 1196613616.54 # delivery_revenue_requirement_from_rate_case + delivery_revenue_requirement_topups
 supply_revenue_requirement_topups: 1523698025.12 # sum(supply_top_ups.total_budget)
-total_delivery_and_supply_revenue_requirement: 2741682541.44 # total_delivery_revenue_requirement + supply_revenue_requirement_topups
+total_delivery_and_supply_revenue_requirement: 2720311641.66 # total_delivery_revenue_requirement + supply_revenue_requirement_topups
 delivery_revenue_requirement:
   customer_charge:
     charge_unit: $/month
     budget_method: rate_case
-    total_budget: 142822269.36
+    total_budget: 139965823.98
   core_delivery_rate:
     charge_unit: $/kWh
     budget_method: rate_case
-    total_budget: 621592459.03
+    total_budget: 609160609.85
 delivery_top_ups:
   empower_maryland_charge:
     charge_unit: $/kWh
@@ -27,7 +31,7 @@ delivery_top_ups:
   transmission_rate_adjustment:
     charge_unit: $/kWh
     budget_method: rate_case
-    total_budget: 288187407.18
+    total_budget: 282423659.04
   universal_service_charge:
     charge_unit: $/month
     budget_method: rate_case
@@ -36,7 +40,7 @@ delivery_top_ups:
     charge_unit: $/kWh
     budget_method: rate_case
     total_budget: 1951571.52
-  rggi_rate_credit_residential:
+  rggi_rate_credit:
     charge_unit: $/month
     budget_method: rate_case
     total_budget: 0.0
@@ -62,10 +66,11 @@ test_year_customer_bills_schedule_r: 13973317
 # Schedule RL: https://www.documentcloud.org/documents/28475935-331766-7-karas-direct-testimony-wexhibits-7022026-f/#document/p42/a2823477
 test_year_customer_bills_schedule_rl: 693925
 test_year_customer_count: 1222270.17 # (test_year_customer_bills_schedule_r + test_year_customer_bills_schedule_rl) / 12
-# --- Karas Exhibit E-3, row 1 Customer Charge: flat $10/month per testimony ---
+# --- Karas Exhibit E-3, row 1 Customer Charge: flat $10/month per testimony, before the 2% gross receipts tax ---
 # Permanent, hand-maintained reference. The Genability monthly_rates snapshot
 # blends $9.65 -> $10.00 and is regenerated, so reference this value instead.
-test_year_fixed_charge_from_rate_case: 10.0 # $/month
+# Filed $10.00 x (1 - 0.02); see delivery_revenue_requirement_from_rate_case.
+test_year_fixed_charge_from_rate_case: 9.8 # $/month; $10.00 as filed
 resstock_total_residential_kwh: 15883418277.59 # sum(grid_cons * weight) where utility = bge
 resstock_customer_count: 1235521.12 # sum(weight) where utility = bge
 resstock_customer_scale_factor: 0.9892750074479504 # test_year_customer_count / resstock_customer_count

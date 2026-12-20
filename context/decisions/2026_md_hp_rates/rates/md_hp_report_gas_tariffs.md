@@ -18,6 +18,8 @@ As for electric: keep base delivery, customer charges, gas supply and program su
 
 ## BGE Schedule D (`bge_residential`)
 
+The table gives the tariff's figures. Three of them include Maryland's 2% gross receipts tax, and the tariff file holds them × 0.98: customer charge $15.533, delivery $0.878374/therm, and Rider 7 (−$0.000098 in January, $0.005194 after). Sources: [md_taxes_left_out.md](md_taxes_left_out.md).
+
 | Component                                            | In/out | 2025 value                    | Source                                                                                                                                                                                                                               |
 | ---------------------------------------------------- | ------ | ----------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
 | Customer charge                                      | In     | $15.85/month                  | GasScheduleD.pdf (P.S.C. Md. G-9, Suppl. 520) p. 25, Rate Year 2, Case 9692 / Order 90948                                                                                                                                            |

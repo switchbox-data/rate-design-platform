@@ -4,73 +4,73 @@
       "energyratestructure": [
         [
           {
-            "rate": 0.05556,
+            "rate": 0.054948,
             "unit": "kWh"
           }
         ],
         [
           {
-            "rate": 0.05501,
+            "rate": 0.054395,
             "unit": "kWh"
           }
         ],
         [
           {
-            "rate": 0.054966,
+            "rate": 0.05435,
             "unit": "kWh"
           }
         ],
         [
           {
-            "rate": 0.056894,
+            "rate": 0.056279,
             "unit": "kWh"
           }
         ],
         [
           {
-            "rate": 0.054406,
+            "rate": 0.053791,
             "unit": "kWh"
           }
         ],
         [
           {
-            "rate": 0.05442,
+            "rate": 0.053804,
             "unit": "kWh"
           }
         ],
         [
           {
-            "rate": 0.054201,
+            "rate": 0.053586,
             "unit": "kWh"
           }
         ],
         [
           {
-            "rate": 0.054843,
+            "rate": 0.054228,
             "unit": "kWh"
           }
         ],
         [
           {
-            "rate": 0.053133,
+            "rate": 0.052518,
             "unit": "kWh"
           }
         ],
         [
           {
-            "rate": 0.052181,
+            "rate": 0.051565,
             "unit": "kWh"
           }
         ],
         [
           {
-            "rate": 0.053802,
+            "rate": 0.053187,
             "unit": "kWh"
           }
         ],
         [
           {
-            "rate": 0.05758,
+            "rate": 0.056965,
             "unit": "kWh"
           }
         ]
@@ -703,10 +703,11 @@
           11
         ]
       ],
-      "fixedchargefirstmeter": 15.85,
+      "fixedchargefirstmeter": 15.533,
       "fixedchargeunits": "$/month",
       "utility": "Baltimore Gas and Electric",
-      "name": "D-RESIDENTIAL SERVICE-BGE Commodity Service-CY2025-excl taxes and true-ups"
+      "name": "D-RESIDENTIAL SERVICE-BGE Commodity Service-CY2025-excl taxes and true-ups",
+      "description": "Customer charge, delivery and gas choice and reliability are before Maryland's franchise tax of 2% of gross receipts (filed value x 0.98)."
     }
   ]
 }

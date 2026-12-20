@@ -242,6 +242,7 @@
         "tariffBookRateName": "Energy Charge",
         "transactionType": "NET"
       }
-    ]
+    ],
+    "hasRateWhenBilledRates": false
   }
 ]

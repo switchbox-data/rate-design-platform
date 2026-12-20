@@ -26,6 +26,35 @@ These are **distinct** from the current-vintage `ct_eversource` default (fetched
 > which would rescale these away from their filed values and destroy the point of the comparison.
 > Use them **only in fixed / bill-calc runs**, where the encoded rates are applied as-is.
 
+## Gross earnings tax is left out
+
+The tariff JSONs and the two top-up YAMLs hold rates **before the 6.8% gross earnings tax (GET)**,
+like every tariff on the platform
+([`ct_taxes_left_out.md`](../../decisions/2026_ct_hp_rates/rates/ct_taxes_left_out.md)). Everything
+below this section, and `ct_eversource_tariff_summary.yaml`, gives the **filed, with-GET** figures and
+their provenance. To get from a filed figure to the JSON:
+
+- fixed charge × 0.932;
+- each volumetric rate less 6.8% of its **distribution** component (the riders and transmission carry
+  no GET).
+
+`tests/test_ct_eversource_custom_tariffs.py` checks every JSON against the summary file this way.
+
+| Tariff key                               | Fixed charge, filed → JSON | Delivery rates in the JSON ($/kWh)                                                           |
+| ---------------------------------------- | -------------------------- | -------------------------------------------------------------------------------------------- |
+| `ct_eversource_rate1_proposed`           | 12.36 → 11.52              | 0.15506 (distribution 0.12196 → 0.11367, printed in Exh 2.4)                                 |
+| `ct_eversource_rate6`                    | 30.95 → 28.8454            | Block 1 0.129287, Block 2 0.111448 (distribution 0.09431 → 0.08789692, 0.07517 → 0.07005844) |
+| `ct_eversource_rate6_ratemc`             | 30.95 → 28.8454            | Block 1 0.129287, Block 2 0.080087                                                           |
+| `ct_eversource_rate6_fixed_ratemc`       | 57.13 → 53.24516           | Block 1 0.092995, Block 2 0.043795                                                           |
+| `ct_eversource_rate6_ratemc_trans`       | 30.95 → 28.8454            | Block 1 0.129287, Block 2 0.037907                                                           |
+| `ct_eversource_rate6_fixed_ratemc_trans` | 57.13 → 53.24516           | Block 1 0.092995, Block 2 0.001615                                                           |
+| `ct_eversource_rate6_ratemc_mfc0_trans`  | 30.95 → 28.8454            | Block 1 0.129287, Block 2 0.001615                                                           |
+| `ct_eversource_synapse_tou`              | 30.95 → 28.8454            | 0.036707, 0.121721, 0.183266, 0.735598 by period                                             |
+
+Exhibit CLP-RATES-6 builds Rate 6 by multiplying before-GET unit costs by 1.068 (`$28.98 × 1.068 =
+$30.95`). The platform multiplies the filed figure by 0.932 instead (`$28.8454`), the same convention
+as Rate 1, because GET is 6.8% of the billed amount. The decision file gives the reasoning.
+
 ## Why a proposed Rate 1 exists
 
 Downstream analysis needs to decompose the **delivery bill (inclusive of transmission)** for Rate 1

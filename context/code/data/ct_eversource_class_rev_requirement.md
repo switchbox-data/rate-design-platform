@@ -3,14 +3,29 @@
 Two Track 2 revenue-requirement (RR) files for CL&P/Eversource that size the CAIRO baseline to the
 **whole residential rate class**, with every residential ResStock building modeled on **Rate 1**:
 
-| File                                                                                                                                           | Rates                                 | Base delivery RR    |
-| ---------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------- | ------------------- |
-| [`ct_eversource_rate_case_test_year.yaml`](../../../rate_design/hp_rates/ct/config/rev_requirement/ct_eversource_rate_case_test_year.yaml)     | Test Year, **current** rates          | `$714,416,964.74`   |
-| [`ct_eversource_rate_case_rate_year_1.yaml`](../../../rate_design/hp_rates/ct/config/rev_requirement/ct_eversource_rate_case_rate_year_1.yaml) | Rate Year 1, **Proposed + GET** rates | `$1,427,326,050.00` |
+| File                                                                                                                                           | Rates                           | Base delivery RR    |
+| ---------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------- | ------------------- |
+| [`ct_eversource_rate_case_test_year.yaml`](../../../rate_design/hp_rates/ct/config/rev_requirement/ct_eversource_rate_case_test_year.yaml)     | Test Year, **current** rates    | `$665,836,611.14`   |
+| [`ct_eversource_rate_case_rate_year_1.yaml`](../../../rate_design/hp_rates/ct/config/rev_requirement/ct_eversource_rate_case_rate_year_1.yaml) | Rate Year 1, **proposed** rates | `$1,330,300,970.00` |
 
 These are the delivery + supply revenue-requirement targets for CAIRO. They are distinct from the
 proposed _tariff_ JSONs documented in [`ct_eversource_custom_rates.md`](ct_eversource_custom_rates.md);
 this file covers the _revenue requirement / test-year determinant_ side.
+
+## Gross earnings tax is left out
+
+Both files are **before the gross earnings tax (GET)**, like the tariffs they calibrate
+([`ct_taxes_left_out.md`](../../decisions/2026_ct_hp_rates/rates/ct_taxes_left_out.md)):
+
+| File      | As filed, with GET                         | In the YAML, before GET       | How                                                                                         |
+| --------- | ------------------------------------------ | ----------------------------- | ------------------------------------------------------------------------------------------- |
+| Test Year | `$714,416,964.74`; fixed charge `$9.62`    | `$665,836,611.14`; `$8.96584` | × 0.932. Current-rate revenue is billing determinants times rates that include GET          |
+| Rate Year | `$1,427,326,050.00`; fixed charge `$12.36` | `$1,330,300,970.00`; `$11.52` | Printed: Exh 2.4 Proposed column, R1 `$1,139,699.00k` + R5 `$189,480.13k` + R7 `$1,121.84k` |
+
+The tables under "Test Year (current rates)" and "Rate Year 1 (Proposed + GET)" below give the
+**filed, with-GET** figures and where each sits in the exhibit. They are the starting point of the
+YAML values, not the values themselves. Billing determinants, scale factors and every top-up except
+Electric System Improvements (which carries GET, × 0.932) are the same on both bases.
 
 ## What was done, and why
 
@@ -112,15 +127,15 @@ All dollar figures are `$(000)`s in the exhibit; kWh = MWh × 1000. Line numbers
 
 ## Caveats
 
-- **Why Rate Year uses Proposed + GET.** The proposed Rate 1 tariff encodes GET (Gross Earnings Tax)
-  directly into its rates (distribution `$0.12196/kWh` incl. GET; customer charge `$12.36`). The
-  calibration target must be on the same basis, so the rate-year DRR uses the **Proposed + GET**
-  distribution functional (`$1,427,326,050`), not the pre-GET figure. Using pre-GET
-  (`≈$1,330M`) would make CAIRO scale the +GET tariff down to collect only pre-GET revenue.
+- **Tariff and revenue requirement are on the same basis.** The proposed Rate 1 tariff holds the
+  before-GET rates (distribution `$0.11367/kWh`, customer charge `$11.52`), so the rate-year DRR is the
+  before-GET distribution functional (`$1,330,300,970`). Until December 2026 both were with GET
+  (`$0.12196`, `$12.36`, `$1,427,326,050`). Mixing the two would make CAIRO scale the tariff to the
+  wrong revenue.
 - **`already_in_drr` sanity check.** The build script cross-checks the base DRR against Rate 1's rates
   applied to the class determinants (`customer_charge × bills + core_delivery_rate × kWh`). Because Rate
-  1 dominates the class, this lands within the script's 2% tolerance: `$723.4M` vs `$714.4M` (1.3%) for
-  the test year, `$1,438.4M` vs `$1,427.3M` (0.8%) for the rate year. No warning is raised.
+  1 dominates the class, this lands within the script's 2% tolerance: `$674.2M` vs `$665.8M` (1.3%) for
+  the test year, `$1,340.6M` vs `$1,330.3M` (0.8%) for the rate year (both sides before GET). No warning is raised.
 - **Test-year and rate-year files sit on different rider vintages.** The test-year build uses the
   current-vintage RateAcuity riders ([`ct_eversource_monthly_rates_2025.yaml`](../../../rate_design/hp_rates/ct/config/rev_requirement/top-ups/monthly_rates/ct_eversource_monthly_rates_2025.yaml)),
   while the rate-year build uses the filed-2026 proposed riders ([`ct_eversource_rate1_proposed_monthly_rates_ry1.yaml`](../../../rate_design/hp_rates/ct/config/rev_requirement/top-ups/monthly_rates/ct_eversource_rate1_proposed_monthly_rates_ry1.yaml),

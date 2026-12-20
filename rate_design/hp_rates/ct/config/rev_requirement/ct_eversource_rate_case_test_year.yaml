@@ -22,26 +22,30 @@
 #   ct_eversource_elecheat_rate_case_test_year.yaml (R5), ct_eversource_tou_rate_case_test_year.yaml (R7).
 utility: ct_eversource
 # --- Whole-class base delivery RR at CURRENT rates (Customer Charge + Distribution), Test Year ---
-# Exh 2.4 Distribution functional (current normalized revenue), summed across residential rates.
-delivery_revenue_requirement_from_rate_case: 714416964.74 # 614,065,520.87 (R1) + 99,778,890.00 (R5) + 572,553.87 (R7) TY Dist. functional
-delivery_revenue_requirement_topups: 975167544.56 # sum(delivery_top_ups.total_budget)
-total_delivery_revenue_requirement: 1689584509.3 # delivery_revenue_requirement_from_rate_case + delivery_revenue_requirement_topups
+# Exh 2.4 Distribution functional (current normalized revenue), summed across residential rates:
+# 714,416,964.74 = 614,065,520.87 (R1) + 99,778,890.00 (R5) + 572,553.87 (R7). Current rates include the
+# gross earnings tax (GET, 6.8% of residential distribution revenue; Exh 2.1 takes GET out of this same
+# revenue). The platform's rates are before tax, so this is the exhibit figure x (1 - 0.068).
+# See context/decisions/2026_ct_hp_rates/rates/ct_taxes_left_out.md.
+delivery_revenue_requirement_from_rate_case: 665836611.14 # 714,416,964.74 x 0.932, TY Dist. functional before GET
+delivery_revenue_requirement_topups: 961991580.87 # sum(delivery_top_ups.total_budget)
+total_delivery_revenue_requirement: 1627828192.01 # delivery_revenue_requirement_from_rate_case + delivery_revenue_requirement_topups
 supply_revenue_requirement_topups: 1052690485.7 # sum(supply_top_ups.total_budget)
-total_delivery_and_supply_revenue_requirement: 2742274995.0 # total_delivery_revenue_requirement + supply_revenue_requirement_topups
+total_delivery_and_supply_revenue_requirement: 2680518677.71 # total_delivery_revenue_requirement + supply_revenue_requirement_topups
 delivery_revenue_requirement:
   customer_charge:
     charge_unit: $/month
     budget_method: rate_case
-    total_budget: 136463828.9
+    total_budget: 127184288.54
   core_delivery_rate:
     charge_unit: $/kWh
     budget_method: rate_case
-    total_budget: 586893017.63
+    total_budget: 546984292.43
 delivery_top_ups:
   electric_system_improvements_esi:
     charge_unit: $/kWh
     budget_method: rate_case
-    total_budget: 193764171.79
+    total_budget: 180588208.1
   transmission_charge:
     charge_unit: $/kWh
     budget_method: rate_case
@@ -71,8 +75,8 @@ supply_top_ups:
 test_year_residential_kwh: 10042659439.21 # 8,440,795,309.21 (R1) + 1,593,009,920.00 (R5) + 8,854,210.00 (R7)
 # --- Whole-class average monthly customer bills (Exh 2.10 p.1 Avg # Customer Bills Rendered), summed ---
 test_year_customer_count: 1182119.1 # 1,046,314.60 (R1) + 135,073.20 (R5) + 731.30 (R7)
-# Fixed charge is Rate 1's current customer charge (all buildings are modeled on Rate 1).
-test_year_fixed_charge_from_rate_case: 9.62 # $/month — Exh 2.4 R1 TY Customer Charge current rate
+# Fixed charge is Rate 1's current customer charge before GET (all buildings are modeled on Rate 1).
+test_year_fixed_charge_from_rate_case: 8.96584 # $/month — Exh 2.4 R1 TY Customer Charge current rate $9.62 x 0.932
 resstock_total_residential_kwh: 7634855865.62 # sum(grid_cons * weight) where utility = ct_eversource
 resstock_customer_count: 892895.5 # sum(weight) where utility = ct_eversource
 resstock_customer_scale_factor: 1.3239165173376855 # test_year_customer_count / resstock_customer_count

@@ -660,7 +660,8 @@
       "fixedchargefirstmeter": 0.0,
       "fixedchargeunits": "$/month",
       "utility": "UGI Utilities, Inc.",
-      "name": "B-DOMESTIC RATE---"
+      "name": "B-DOMESTIC RATE---",
+      "description": "Monthly rates for 2025-01 to 2025-12, each month in its calendar-month period."
     }
   ]
 }

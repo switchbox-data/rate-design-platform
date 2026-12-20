@@ -11,17 +11,27 @@ from utils.bills.gas_bills import BASELINE_EXCESS_CHARGE_KEY, parse_baseline_exc
 from utils.data_prep.tariffs.gas.fetch_gas_tariffs_rateacuity import (
     BASELINE_EXCESS_CONFIG_FILENAME,
     RATE_CORRECTIONS_CONFIG_FILENAME,
+    RATE_NAMES_THAT_ARE_NOT_TAXES,
+    TAX_ROWS_CONFIG_FILENAME,
     UTILITY_EMBEDDED_SALES_TAX_RATES,
     UTILITY_PRE_TAX_RATE_NAMES,
     BaselineExcessChargeSource,
+    EmbeddedRevenueTax,
+    TaxRow,
     _resolve_utility,
     _season_months,
     apply_rate_corrections,
+    build_tariff_item,
+    drop_tax_rows,
     load_baseline_excess_config,
     load_config,
+    load_embedded_revenue_taxes,
+    load_fetch_configs,
     load_rate_corrections,
+    load_tax_rows,
     parse_start_month,
     relabel_month_columns,
+    remove_embedded_revenue_taxes,
     remove_embedded_sales_tax,
     split_baseline_excess_charge,
     window_months,
@@ -701,3 +711,276 @@ def test_nj_rate_corrections_file_loads() -> None:
         (("sjg_heating", "sjg_nonheating"), False),
         (("etg_heating",), True),
     ]
+
+
+# --- Tax rows -----------------------------------------------------------------
+
+_MD_GAS_DIR = _PROJECT_ROOT / "rate_design/hp_rates/md/config/tariffs/gas"
+
+_TAX_ROWS_YAML = """
+- tariff_keys: [bge_residential]
+  rateacuity_rate: county energy tax
+  rateacuity_rate_determinant: per therm
+  tax: Prince George's County energy tax
+  source: County Code, Subtitle 10.
+"""
+
+_BGE_TAX = TaxRow(
+    tariff_keys=("bge_residential",),
+    rateacuity_rate="county energy tax",
+    rateacuity_rate_determinant="per therm",
+    tax="Prince George's County energy tax",
+    source="County Code, Subtitle 10.",
+)
+
+
+def _tax_report(**extra_rows: tuple[str | None, float | None]) -> pl.DataFrame:
+    """Two months of a report with a delivery row and a county tax row; extra rows are name=(determinant, value)."""
+    rows: dict[str, tuple[str | None, float | None]] = {
+        "delivery": ("per therm", 0.8963),
+        "county energy tax": ("per therm", 0.086519),
+        "customer charge": ("per month", 15.85),
+    }
+    rows.update({name.replace("_", " "): value for name, value in extra_rows.items()})
+    return pl.DataFrame(
+        {
+            "rate": list(rows),
+            "rate_determinant": [determinant for determinant, _ in rows.values()],
+            "1/1/2025": [value for _, value in rows.values()],
+            "2/1/2025": [value for _, value in rows.values()],
+        }
+    )
+
+
+def _write_tax_rows(tmp_path: Path, text: str = _TAX_ROWS_YAML) -> Path:
+    path = tmp_path / TAX_ROWS_CONFIG_FILENAME
+    path.write_text(text)
+    return path
+
+
+def test_load_tax_rows_missing_file_means_none(tmp_path: Path) -> None:
+    assert load_tax_rows(tmp_path / TAX_ROWS_CONFIG_FILENAME, {"bge_residential"}) == []
+
+
+def test_load_tax_rows_reads_an_entry(tmp_path: Path) -> None:
+    assert load_tax_rows(_write_tax_rows(tmp_path), {"bge_residential"}) == [_BGE_TAX]
+
+
+def test_load_tax_rows_refuses_unknown_tariff_key(tmp_path: Path) -> None:
+    with pytest.raises(ValueError, match="not in the Rate Acuity config"):
+        load_tax_rows(_write_tax_rows(tmp_path), {"washington_gas_heating"})
+
+
+@pytest.mark.parametrize(
+    "old,new,message",
+    [
+        ("  source: County Code, Subtitle 10.\n", "", "missing source"),
+        ("  tax: Prince George's County energy tax\n", "  tax: ''\n", "tax must be a non-empty string"),
+        ("per therm", "percent", "never summed into a rate"),
+        ("  source:", "  note: x\n  source:", "unknown field"),
+        ("[bge_residential]", "bge_residential", "tariff_keys must be a non-empty list"),
+    ],
+)
+def test_load_tax_rows_refuses_a_malformed_entry(tmp_path: Path, old: str, new: str, message: str) -> None:
+    assert old in _TAX_ROWS_YAML
+    with pytest.raises(ValueError, match=message):
+        load_tax_rows(_write_tax_rows(tmp_path, _TAX_ROWS_YAML.replace(old, new)), {"bge_residential"})
+
+
+def test_load_tax_rows_refuses_one_row_listed_twice(tmp_path: Path) -> None:
+    with pytest.raises(ValueError, match="listed more than once"):
+        load_tax_rows(_write_tax_rows(tmp_path, _TAX_ROWS_YAML + _TAX_ROWS_YAML), {"bge_residential"})
+
+
+def test_drop_tax_rows_takes_the_tax_out_and_leaves_the_rest() -> None:
+    out, notes = drop_tax_rows(_tax_report(), [_BGE_TAX], "bge_residential")
+    assert out["rate"].to_list() == ["delivery", "customer charge"]
+    assert len(notes) == 1 and "county energy tax" in notes[0] and "Prince George's" in notes[0]
+
+
+def test_drop_tax_rows_takes_out_every_row_with_the_name() -> None:
+    """Rate Acuity repeats a tax once per location; each of those rows is the tax."""
+    report = pl.concat([_tax_report(), _tax_report().filter(pl.col("rate") == "county energy tax")])
+    out, _notes = drop_tax_rows(report, [_BGE_TAX], "bge_residential")
+    assert out["rate"].to_list() == ["delivery", "customer charge"]
+
+
+def test_drop_tax_rows_stops_when_a_listed_row_is_missing() -> None:
+    """A row Rate Acuity renamed would be summed into the rate under its new name."""
+    report = _tax_report().filter(pl.col("rate") != "county energy tax")
+    with pytest.raises(ValueError, match="lists as a tax"):
+        drop_tax_rows(report, [_BGE_TAX], "bge_residential")
+
+
+@pytest.mark.parametrize("name", ["franchise_fee", "state_tax", "county_taxes", "Maryland_Franchise_Tax_rider"])
+def test_drop_tax_rows_stops_on_an_unlisted_row_that_looks_like_a_tax(name: str) -> None:
+    report = _tax_report(**{name: ("per therm", 0.0041)})
+    with pytest.raises(ValueError, match="look like a tax"):
+        drop_tax_rows(report, [_BGE_TAX], "bge_residential")
+
+
+def test_drop_tax_rows_checks_a_tariff_with_no_listed_tax() -> None:
+    """The check for unlisted tax rows runs for every tariff, in every state."""
+    with pytest.raises(ValueError, match="look like a tax"):
+        drop_tax_rows(_tax_report(), [_BGE_TAX], "washington_gas_heating")
+    with pytest.raises(ValueError, match="look like a tax"):
+        drop_tax_rows(_tax_report(), [], "bge_residential")
+
+
+def test_drop_tax_rows_leaves_rows_that_only_look_like_a_tax() -> None:
+    """Credits that return tax savings, percentage rows and notes without a billing unit are not dropped."""
+    report = _tax_report(
+        tax_adjustment_credit=("per therm", -0.01),
+        tax_credit=("per therm", -0.002),
+        revenue_tax_surcharge=("percent", 2.5),
+        franchise_tax_adjustment_applies=(None, None),
+        syntax_charge=("per therm", 0.001),
+    )
+    out, _notes = drop_tax_rows(report, [_BGE_TAX], "bge_residential")
+    assert out.height == report.height - 1
+    assert {"tax adjustment credit", "tax credit"} <= RATE_NAMES_THAT_ARE_NOT_TAXES
+
+
+def _gas_config_tariff_keys(gas_dir: Path) -> set[str]:
+    keys: set[str] = set()
+    for config in sorted(gas_dir.glob("rateacuity_tariffs*.yaml")):
+        _state, utilities = load_config(config)
+        keys.update(key for tariffs in utilities.values() for key in tariffs)
+    return keys
+
+
+def test_committed_raw_csvs_have_no_unlisted_tax_row() -> None:
+    """In every state, each raw Rate Acuity CSV passes the fetch's tax check with the state's tax_rows.yaml.
+
+    So no tariff JSON built from them can hold a per-therm, per-ccf or
+    per-month tax row that nobody classified.
+    """
+    checked = 0
+    for gas_dir in _gas_config_dirs():
+        tariff_keys = _gas_config_tariff_keys(gas_dir)
+        tax_rows = load_tax_rows(gas_dir / TAX_ROWS_CONFIG_FILENAME, tariff_keys)
+        for tariff_key in sorted(tariff_keys):
+            csv_path = gas_dir / f"{tariff_key}.csv"
+            if not csv_path.is_file():
+                continue
+            drop_tax_rows(pl.read_csv(csv_path, infer_schema_length=None), tax_rows, tariff_key)
+            checked += 1
+    assert checked >= 30
+
+
+def test_committed_md_tariffs_are_the_raw_csvs_without_the_tax_rows() -> None:
+    """Maryland's tariff JSONs are what the raw CSVs and tax_rows.yaml give, so none still holds a tax row.
+
+    Maryland only, on purpose: it is the one state whose Rate Acuity reports
+    list a tax per therm (RDP-319), and its calendar-2025 window is assumed
+    here. A state that gains a tax_rows.yaml needs its own case; this test is
+    not meant to cover it.
+    """
+    import json
+
+    yaml_path = _MD_GAS_DIR / "rateacuity_tariffs.yaml"
+    _, utilities_config = load_config(yaml_path)
+    configs = load_fetch_configs(yaml_path, utilities_config)
+    checked = 0
+    with_tax_note = set()
+    for utility_shortcode, tariff_map in utilities_config.items():
+        for tariff_key, schedule_name in tariff_map.items():
+            committed = json.loads((_MD_GAS_DIR / f"{tariff_key}.json").read_text())
+            item = build_tariff_item(
+                pl.read_csv(_MD_GAS_DIR / f"{tariff_key}.csv", infer_schema_length=None),
+                tariff_key=tariff_key,
+                utility_shortcode=utility_shortcode,
+                utility_name=committed["items"][0]["utility"],
+                schedule_name=schedule_name,
+                start_month=date(2025, 1, 1),
+                apply_percentages=False,
+                configs=configs,
+            )
+            assert json.loads(json.dumps({"items": [item]})) == committed, tariff_key
+            checked += 1
+            if "before tax" in committed["items"][0]["description"]:
+                with_tax_note.add(tariff_key)
+    assert checked == 8
+    assert with_tax_note == {
+        "bge_residential",
+        "chesapeake_utilities_res1",
+        "chesapeake_utilities_res2",
+        "columbia_gas_md_residential",
+        "washington_gas_heating",
+        "washington_gas_nonheating",
+    }
+
+    # BGE, January 2025: delivery 0.8963 + commodity 0.623 + efficiency 0.0628 + monthly rate adjustment 0.0828
+    # + gas choice -0.0001 = $1.6648 per therm. With the two county taxes averaged in it was $1.7567.
+    # embedded_revenue_taxes.yaml then takes the 2% gross receipts tax out of delivery, gas choice and
+    # the $15.85 customer charge: 1.6648 - 0.02 x (0.8963 - 0.0001) = $1.646876 per therm, and $15.533.
+    bge = json.loads((_MD_GAS_DIR / "bge_residential.json").read_text())["items"][0]
+    assert bge["energyratestructure"][0][0]["rate"] == pytest.approx(1.646876 / 29.3, abs=1e-6)
+    assert bge["fixedchargefirstmeter"] == pytest.approx(15.85 * 0.98)
+    assert "Maryland franchise tax of 2% of gross receipts" in bge["description"]
+    # Washington Gas heating, January 2025: $1.0573 per therm with the $0.0041 franchise tax surcharge, $1.0532 without.
+    wgl = json.loads((_MD_GAS_DIR / "washington_gas_heating.json").read_text())["items"][0]
+    assert wgl["energyratestructure"][0][0]["rate"] == pytest.approx(1.0532 / 29.3, abs=1e-6)
+
+
+_REVENUE_TAX = EmbeddedRevenueTax(
+    tariff_keys=("x_res",),
+    tax="franchise tax of 2% of gross receipts",
+    tax_rate=0.02,
+    rateacuity_rates=("customer charge", "delivery"),
+    source="a filing",
+)
+
+
+def _revenue_tax_report() -> pl.DataFrame:
+    return pl.DataFrame(
+        {
+            "rate": ["customer charge", "delivery", "gas commodity price"],
+            "rate_determinant": ["per month", "per therm", "per therm"],
+            "1/1/2025": ["15.85", "0.8963", "0.623"],
+            "2/1/2025": ["15.85", "0.8963", "0.6015"],
+        }
+    )
+
+
+def test_remove_embedded_revenue_taxes_scales_only_the_listed_rows() -> None:
+    df, notes = remove_embedded_revenue_taxes(_revenue_tax_report(), [_REVENUE_TAX], "x_res")
+    assert df["1/1/2025"].to_list() == pytest.approx([15.533, 0.878374, 0.623])
+    assert df["2/1/2025"].to_list() == pytest.approx([15.533, 0.878374, 0.6015])
+    assert len(notes) == 1
+    assert "customer charge, delivery" in notes[0]
+
+
+def test_remove_embedded_revenue_taxes_leaves_other_tariffs_alone() -> None:
+    df, notes = remove_embedded_revenue_taxes(_revenue_tax_report(), [_REVENUE_TAX], "y_res")
+    assert df.equals(_revenue_tax_report())
+    assert notes == []
+
+
+def test_remove_embedded_revenue_taxes_needs_every_listed_row() -> None:
+    report = _revenue_tax_report().filter(pl.col("rate") != "delivery")
+    with pytest.raises(ValueError, match="delivery"):
+        remove_embedded_revenue_taxes(report, [_REVENUE_TAX], "x_res")
+
+
+def test_load_embedded_revenue_taxes(tmp_path: Path) -> None:
+    path = tmp_path / "embedded_revenue_taxes.yaml"
+    assert load_embedded_revenue_taxes(path, {"x_res"}) == []
+    entry = (
+        "embedded_revenue_taxes:\n"
+        "  - tariff_keys: [x_res]\n"
+        "    tax: franchise tax of 2% of gross receipts\n"
+        "    tax_rate: 0.02\n"
+        "    rateacuity_rates: [customer charge, delivery]\n"
+        "    source: a filing\n"
+    )
+    path.write_text(entry)
+    assert load_embedded_revenue_taxes(path, {"x_res"}) == [_REVENUE_TAX]
+    with pytest.raises(ValueError, match="not in the Rate Acuity config"):
+        load_embedded_revenue_taxes(path, {"other"})
+    path.write_text(entry.replace("tax_rate: 0.02", "tax_rate: 2"))
+    with pytest.raises(ValueError, match="fraction"):
+        load_embedded_revenue_taxes(path, {"x_res"})
+    path.write_text(entry.replace("    source: a filing\n", ""))
+    with pytest.raises(ValueError, match="source"):
+        load_embedded_revenue_taxes(path, {"x_res"})

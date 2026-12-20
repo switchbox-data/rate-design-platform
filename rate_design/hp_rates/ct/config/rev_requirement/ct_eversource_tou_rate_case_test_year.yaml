@@ -30,7 +30,9 @@ utility: ct_eversource_tou
 #   Distribution:    8,854,210 kWh × $0.05513 = $488,132.60
 #     (on-peak and off-peak Distribution rates are both $0.05513)
 #   Total: $572,553.87
-delivery_revenue_requirement_from_rate_case: 572553.87 # TY Dist. functional (Customer + Distribution)
+# Before the gross earnings tax: $572,553.87 x (1 - 0.068).
+# See context/decisions/2026_ct_hp_rates/rates/ct_taxes_left_out.md.
+delivery_revenue_requirement_from_rate_case: 533620.21 # TY Dist. functional (Customer + Distribution) x 0.932
 test_year_residential_kwh: 8854210 # Exh 2.10 p.1 Rate 7 Total Sales 8,854.21 MWh × 1000
 test_year_customer_count: 731.3 # Exh 2.10 p.1 Rate 7 Avg # Customer Bills Rendered
-test_year_fixed_charge_from_rate_case: 9.62 # $/month — Exh 2.4 R7 Customer Charge current rate (same as Rate 1)
+test_year_fixed_charge_from_rate_case: 8.96584 # $/month — Exh 2.4 R7 Customer Charge current rate $9.62 x 0.932 (same as Rate 1)

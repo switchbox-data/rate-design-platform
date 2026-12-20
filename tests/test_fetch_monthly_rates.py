@@ -5,12 +5,15 @@ from __future__ import annotations
 import pytest
 
 from utils.data_prep.tariffs.electric.fetch_monthly_rates import (
+    UTILITY_EMBEDDED_REVENUE_TAXES,
+    EmbeddedRevenueTax,
     _build_grouped_output,
     _collapse_redundant_bands,
     _day_weighted_month_rate,
     _determine_rate_structure,
     _extract_bands,
     _match_charge_slug,
+    _remove_embedded_revenue_tax,
     _remove_embedded_tax,
     _season_contains_month,
     _signed_rate,
@@ -714,6 +717,67 @@ class TestEmbeddedSalesTax:
         assert "embedded_sales_tax_removed" not in out
         assert out["add_to_drr"]["charges"]["societal_benefits_charge"]["monthly_rates"]["2026-10"] == 0.010443
         assert out["already_in_drr"]["charges"]["customer_charge"]["monthly_rates"]["2026-10"] == 6.00
+
+
+class TestEmbeddedRevenueTax:
+    """A tax on the utility's revenue inside some rates (BGE: Maryland's 2% of gross receipts)."""
+
+    def test_before_tax_rate_is_the_rate_less_the_tax_share(self):
+        # Pepco bills the same tax as a 2.0408% line on the before-tax charge:
+        # 9.80 * (1 + 0.02 / 0.98) = 10.00.
+        assert _remove_embedded_revenue_tax(10.00, 0.02) == 9.8
+        # Connecticut's exhibit prints both sides: $12.36 with the 6.8% tax, $11.52 before.
+        assert round(_remove_embedded_revenue_tax(12.36, 0.068), 2) == 11.52
+        assert _remove_embedded_revenue_tax(0.04859, 0.02) == 0.0476182
+        assert _remove_embedded_revenue_tax(0.0, 0.02) == 0.0
+
+    def test_bge_lists_the_charges_with_a_filed_source(self):
+        bge = UTILITY_EMBEDDED_REVENUE_TAXES["bge"]
+        assert bge.rate == 0.02
+        assert bge.charges == {"customer_charge", "core_delivery_rate", "transmission_rate_adjustment"}
+
+    @pytest.mark.parametrize("utility", ["ct_eversource", "ct_eversource_elecheat", "ct_eversource_tou"])
+    def test_ct_eversource_lists_the_charges_the_rate_exhibit_adjusts(self, utility):
+        # Exhibit CLP-RATES-2: a GET adjustment on the customer charge and distribution only;
+        # Exh 2.1 also takes GET out of Electric System Improvements revenue.
+        get = UTILITY_EMBEDDED_REVENUE_TAXES[utility]
+        assert get.rate == 0.068
+        assert get.charges == {"customer_charge", "core_delivery_rate", "electric_system_improvements_esi"}
+
+    def test_only_listed_charges_change(self, tmp_path, monkeypatch):
+        from utils.data_prep.tariffs.electric import fetch_monthly_rates as fmr
+
+        monkeypatch.setattr(
+            fmr,
+            "UTILITY_EMBEDDED_REVENUE_TAXES",
+            {"pseg": EmbeddedRevenueTax(rate=0.02, charges=frozenset({"customer_charge", "core_delivery_rate"}))},
+        )
+        out = TestEmbeddedSalesTax._run(tmp_path, monkeypatch, tax_rates={})
+        assert out["embedded_revenue_tax_removed"] == {
+            "rate": 0.02,
+            "charges": ["core_delivery_rate", "customer_charge"],
+        }
+        base = out["already_in_drr"]["charges"]
+        assert base["customer_charge"]["monthly_rates"]["2026-10"] == 5.88
+        tiers = base["core_delivery_rate"]["tiers"]
+        assert [t["monthly_rates"]["summer"]["2026-10"] for t in tiers] == [0.08218182, 0.08617532]
+        # Not listed, so left as fetched.
+        assert out["add_to_drr"]["charges"]["societal_benefits_charge"]["monthly_rates"]["2026-10"] == 0.010443
+
+    def test_listed_charge_missing_from_the_charge_list_fails(self, tmp_path, monkeypatch):
+        from utils.data_prep.tariffs.electric import fetch_monthly_rates as fmr
+
+        monkeypatch.setattr(
+            fmr,
+            "UTILITY_EMBEDDED_REVENUE_TAXES",
+            {"pseg": EmbeddedRevenueTax(rate=0.02, charges=frozenset({"transmission_rate_adjustment"}))},
+        )
+        with pytest.raises(SystemExit, match="transmission_rate_adjustment"):
+            TestEmbeddedSalesTax._run(tmp_path, monkeypatch, tax_rates={})
+
+    def test_utility_not_listed_has_no_note(self, tmp_path, monkeypatch):
+        out = TestEmbeddedSalesTax._run(tmp_path, monkeypatch, tax_rates={})
+        assert "embedded_revenue_tax_removed" not in out
 
 
 class TestExcludeFrom:

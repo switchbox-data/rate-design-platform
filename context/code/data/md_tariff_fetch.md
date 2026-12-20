@@ -48,7 +48,7 @@ findings for all 10 electric and 8 gas LDCs in scope. See
 
 - `config/tariffs/electric/{std_name}_default.json` — delivery-only URDB (DISTRIBUTION + TRANSMISSION + OTHER)
 - `config/tariffs/electric/{std_name}_default_supply.json` — delivery + supply URDB (adds SUPPLY + CONTRACTED)
-- `config/rev_requirement/top-ups/default_tariffs/{std_name}_default_2025-01-01.json` — raw Genability snapshot (not URDB; reference for revenue-requirement pipeline)
+- `config/rev_requirement/top-ups/default_tariffs/{std_name}_default_2025-01-01.json` — raw Genability snapshot (not URDB; reference for revenue-requirement pipeline). Delmarva's is `dpl_3153958_2025-01-01.json`, because its tariff is picked by ID (see below).
 
 All 10 electric utilities converted successfully. All 20 URDB files are present in
 `config/tariffs/electric/`. All 10 Genability snapshots are in `top-ups/default_tariffs/`.
@@ -96,6 +96,35 @@ These JSONs were fetched with **`--effective-date 2026-01-01`**, not the Justfil
 just -f md/Justfile fetch-default-electric-tariffs 2026-01-01 bge_rd
 ```
 
+### Taxes are left out
+
+Every tariff holds before-tax rates ([charge_decisions.md, Taxes](../../methods/data_prep/tariffs/charge_decisions.md#taxes)). The URDB files from this route used to keep any tax Arcadia does not class `TAX`, because the converter keeps a rate that has one of the wanted charge classes and also a rate that has no charge class. The fetch now leaves out a rate if Arcadia classes it `TAX` or if its own name contains "tax" and not "credit" (`rate_is_a_tax` in `fetch_electric_tariffs_genability.py`). A credit that returns tax savings, such as Delmarva's Excess Deferred Income Tax Credit, stays.
+
+What that removed from the four files it changed (RDP-319, refetched 2026-12-20 for 2025-01-01):
+
+| File                           | Left out                                                                                                 | Change                                       |
+| ------------------------------ | -------------------------------------------------------------------------------------------------------- | -------------------------------------------- |
+| `hagerstown_muni_default.json` | Franchise Tax Surcharge, $0.00062/kWh (no charge class in Arcadia)                                       | −$0.00062/kWh every month                    |
+| `easton_muni_default.json`     | Franchise Tax, $0.00062/kWh (no charge class)                                                            | −$0.00062/kWh every month                    |
+| `pepco_default.json`           | Four Gross Receipts Tax components (class `DISTRIBUTION` or `TRANSMISSION`) and Delivery Tax Surcharge   | −$0.0210/kWh in January; fixed $8.98 → $8.81 |
+| `dpl_default.json`             | Nothing by name: Maryland's Franchise Tax is class `TAX`. The file was Delaware's tariff (see Delmarva). | Rebuilt from the Maryland tariff             |
+
+The same change applies to each `_supply` file. `tests/test_fetch_electric_tariffs_genability.py` lists every rate name in Maryland's snapshots that is read as a tax.
+
+**BGE's 2% gross receipts tax has no line.** It is inside the customer charge, the delivery service charge and the transmission rate ([md_taxes_left_out.md](../../decisions/2026_md_hp_rates/rates/md_taxes_left_out.md)). This route takes it out by tariff key and rate name (`EMBEDDED_REVENUE_TAXES` in `fetch_electric_tariffs_genability.py`): each band of a matching rate is multiplied by 0.98, and the fetch stops if no rate matches. It applies to `bge` and `bge_rd`, and to the sourced charges of `poted` (distribution, EmPOWER, Cogeneration PURPA surcharge) and `dpl` (transmission, Rider DRS); `poted_default.json` and `dpl_default.json` were refetched for 2025-01-01 with it.
+
+Only `bge_rd_default.json` and its `_supply` file were refetched through this route (2026-12-20, for 2026-01-01): fixed charge $10.32 → $10.12, delivery and transmission × 0.98. The refetch also picked up Arcadia's current rider values for September to December 2026, which the earlier fetch did not have (October off-peak $0.06286 → $0.04881, for example). That part of the change is not tax. `bge_default.json` is built by hand from the monthly-rate file and was restated there.
+
+**Pepco's transmission tax component was the whole transmission rate.** "Transmission Charge Component - Gross Receipts Tax" has a `rateAmount` of 0, a `calculationFactor` of 0.020408 and a variable rate key. The `calculation_factor` patch below folds the factor into the 0, and the variable rate lookup then supplies the full transmission rate ($0.01951/kWh in January 2025). So the old `pepco_default.json` counted transmission twice. That is most of the $0.0210: $0.01951 for this line, $0.00088 for the distribution energy component and $0.00062 for the Delivery Tax Surcharge. No run uses `pepco_default.json`; the report uses `pepco_default_cy2025.json`, built from charge decisions.
+
+### Delmarva: the Maryland tariff is picked by ID
+
+Delmarva Power is one utility in Arcadia (EIA 5027) with two `RESIDENTIAL` `DEFAULT` tariffs, one per state. `default` in `tariffs_by_utility.yaml` picks the first, masterTariffId 2639, which is Delaware's: it carries Delaware's Green Energy Fund, Renewable Portfolio Standard, Qualified Fuel Cell Provider and Distribution System Improvement Charge riders. `dpl_default.json` was built from it until RDP-319 ($15.08 a month and about $0.062/kWh for delivery).
+
+`tariffs_by_utility.yaml` now names masterTariffId 3153958, the Maryland tariff (P.S.C. Md. No. 12, Service Classification "R"). Its customer charge and distribution rate for 2025, $9.43 a month and $0.071482/kWh, match Leaf 45 of the Maryland tariff ("Rate Year 3 Effective January 1, 2025"). The new file is $9.67 a month, with the Universal Service Program charge and RGGI credit, and $0.092 to $0.112/kWh for delivery by month, with transmission and the per-kWh riders.
+
+Pepco also has two `RESIDENTIAL` `DEFAULT` tariffs. `default` picks masterTariffId 832, which is Maryland's ($8.44 customer charge).
+
 ### Genability bug patches
 
 Four utilities (BGE, Pepco, DPL, Hagerstown) were affected by bugs in `tariff_fetch`. All
@@ -138,8 +167,11 @@ were found in Arcadia and converted successfully.
 **Most MD gas tariffs are fully bundled (delivery + supply + riders).** BGE, Columbia Gas,
 Washington Gas, and Chesapeake all produce correct fully-loaded $/kWh values in the JSON.
 The RateAcuity CSV rows include non-fuel energy charges, gas supply service rates (commodity
-pass-through), franchise taxes, GSRs, and other riders — summed to a single $/therm value
-per month. The `fetch_gas_tariffs_rateacuity.py` script converts per-therm sums to $/kWh
+pass-through), GSRs, and other riders — summed to a single $/therm value
+per month. Tax rows are left out: `config/tariffs/gas/tax_rows.yaml` lists them (BGE's two
+county energy taxes, and the franchise tax rows of Washington Gas, Columbia Gas and
+Chesapeake), and the fetch drops them before it sums. See
+[md_taxes_left_out.md](../../decisions/2026_md_hp_rates/rates/md_taxes_left_out.md). The `fetch_gas_tariffs_rateacuity.py` script converts per-therm sums to $/kWh
 (÷ 29.3001) for CAIRO compatibility.
 
 **UGI and Easton are distribution-only; commodity charges must be added separately.** Their
@@ -272,13 +304,13 @@ county-group JSONs are the authoritative tariff files.
 | Cecil County                             | Elkton Gas     | `chesapeake_cecil_res1.json`     | `chesapeake_cecil_res2.json`     |
 | Worcester County                         | Sandpiper      | `chesapeake_worcester_res1.json` | `chesapeake_worcester_res2.json` |
 
-**Per-therm charge components by county group** (all summed, then ÷ 29.3001 for $/kWh):
+**Per-therm charge components by county group** (summed, then ÷ 29.3001 for $/kWh; the franchise tax rider is a tax and is left out):
 
 | Charge                        | Main | Cecil         | Worcester | Notes                          |
 | ----------------------------- | ---- | ------------- | --------- | ------------------------------ |
 | Non-Fuel Energy Charge (NFEC) | ✓    | ✓ (levelized) | ✓         | Delivery; varies by county     |
 | Gas Sales Service Rate (GSR)  | ✓    | ✓             | ✓         | Supply; quarterly commodity    |
-| Maryland Franchise Tax Rider  | ✓    | ✓             | ✓         | `$0.00402/therm`, uniform      |
+| Maryland Franchise Tax Rider  | out  | out           | out       | `$0.00402/therm`; a tax        |
 | System Improvement Rate (SIR) | —    | —             | ✓         | Worcester only; non-Ocean City |
 
 ### Sandpiper Energy → Chesapeake Worcester County
@@ -327,8 +359,8 @@ Phase 3 is the time-weighted average of Phases 1 and 2:
 **Implementation:** `split_chesapeake_gas_tariffs.py` fetches Phase 1 (via `--year 2025`)
 and Phase 2 (via `--year 2027`) CSVs from RateAcuity. It extracts the Cecil County NFEC
 from each, computes the levelized Phase 3 rate, and applies it as a constant for all 12
-months in the Cecil County URDB JSONs. All other charges (GSR, franchise tax) come from the
-Phase 1 CSV.
+months in the Cecil County URDB JSONs. The GSR comes from the Phase 1 CSV. The franchise
+tax rider is left out (`TAX_RATE_NAMES` in the script).
 
 #### Why not interpolate phase values?
 
@@ -467,19 +499,20 @@ December 2025, the script fills with the Jan–Nov average.
 ## Gas rate verification findings (2026-06-27)
 
 All JSON rates were verified against the raw RateAcuity CSVs and, where available, against
-PSC tariff filings.
+PSC tariff filings. The $/therm figures are January 2025, before tax: they were restated on
+2026-12-20 when the tax rows were taken out (RDP-319). Before that BGE was `$1.76`, Columbia` $1.53`, Washington Gas heating `$1.06`and Chesapeake main RES-1`$2.08`.
 
-**BGE** — `$1.76/therm` (`$0.060/kWh`), `$15.85/month` fixed. Verified against PSC
+**BGE** — `$1.66/therm` (`$0.057/kWh`), `$15.85/month` fixed. Verified against PSC
 Schedule D. Bundled delivery + supply.
 
-**Columbia Gas MD** — `$1.53/therm` (`$0.052/kWh`), `$16.42/month` fixed (annual average
+**Columbia Gas MD** — `$1.52/therm` (`$0.052/kWh`), `$16.42/month` fixed (annual average
 of charges that change mid-year — correct behavior from `build_urdb`). Bundled delivery +
 supply.
 
-**Washington Gas heating** — `$1.06/therm` (`$0.036/kWh`), `$13.78/month` fixed. Bundled
+**Washington Gas heating** — `$1.05/therm` (`$0.036/kWh`), `$13.78/month` fixed. Bundled
 delivery + supply + STRIDE. Washington Gas non-heating: `$1.01/therm`, `$13.12/month`.
 
-**Chesapeake main RES-1** — `$2.08/therm` (`$0.071/kWh`), `$8/month` fixed. Chesapeake
+**Chesapeake main RES-1** — `$2.07/therm` (`$0.071/kWh`), `$8/month` fixed. Chesapeake
 main RES-2: `$1.64/therm`, `$10/month` fixed. Cecil and Worcester county groups differ by
 NFEC (see above).
 

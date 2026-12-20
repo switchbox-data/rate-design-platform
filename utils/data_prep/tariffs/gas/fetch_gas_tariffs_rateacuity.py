@@ -7,9 +7,13 @@ schedule names against the Rate Acuity dropdown before downloading; writes one
 <tariff_key>.json per entry to the output directory, next to the raw
 <tariff_key>.csv exactly as Rate Acuity returned it.
 
-Two adjustments are applied to the URDB JSON and not to the raw CSV:
+Four adjustments are applied to the URDB JSON and not to the raw CSV. A
+tax_rows.yaml next to the config, if there is one, names the rows that are a
+tax billed per therm, per ccf or per month; they are left out of the tariff.
 UTILITY_EMBEDDED_SALES_TAX_RATES divides a sales tax out of the rows that carry
-it, and a customer_baseline_excess_charges.yaml next to the config, if there is
+it. An embedded_revenue_taxes.yaml next to the config, if there is one, names
+the rows that include a tax on the utility's revenue with no row of its own;
+that share is taken out of them. A customer_baseline_excess_charges.yaml next to the config, if there is
 one, names the row that is billed on each customer's use above their own
 baseline. That row is kept out of the volumetric rate and written to the JSON
 as "customer_baseline_excess_charge" (see utils/bills/gas_bills.py). What the
@@ -31,6 +35,7 @@ import time
 from calendar import monthrange
 from collections.abc import Collection
 from dataclasses import dataclass
+from dataclasses import field as dataclass_field
 from datetime import date, datetime
 from pathlib import Path
 from statistics import mean
@@ -108,6 +113,36 @@ _BASELINE_EXCESS_CONFIG_FIELDS = (
 )
 _SEASON = re.compile(r"^\s*(\d{1,2})/(\d{1,2})\s*-\s*(\d{1,2})/(\d{1,2})\s*$")
 
+# The file, next to rateacuity_tariffs.yaml, that says which Rate Acuity rows are
+# a tax billed per therm, per ccf or per month. A state without such rows has
+# no file.
+TAX_ROWS_CONFIG_FILENAME = "tax_rows.yaml"
+_TAX_ROW_FIELDS = (
+    "tariff_keys",
+    "rateacuity_rate",
+    "rateacuity_rate_determinant",
+    "tax",
+    "source",
+)
+# A row whose name matches this may be a tax. The fetch stops on one that
+# tax_rows.yaml does not list, so a tax row can never be summed into a rate
+# because nobody looked at it.
+_TAX_LIKE_RATE_NAME = re.compile(r"\btax(es)?\b|franchise", re.IGNORECASE)
+# Rows whose name matches _TAX_LIKE_RATE_NAME and that are not a tax: each
+# returns tax savings to customers, which the platform treats as a revenue
+# offset (context/methods/data_prep/tariffs/charge_decisions.md, "Taxes").
+RATE_NAMES_THAT_ARE_NOT_TAXES: frozenset[str] = frozenset(
+    {
+        # PSE&G (NJ) Tax Adjustment Credit: returns excess deferred income taxes.
+        "tax adjustment credit",
+        # NYSEG and RG&E (NY) Tax Credit: returns federal income tax savings.
+        "tax credit",
+    }
+)
+# Rate Acuity's rate_determinant for a row billed as a percentage of the bill.
+# Those rows are applied only with --apply-percentages, so they are not checked.
+_PERCENT_DETERMINANT = "percent"
+
 # The file, next to rateacuity_tariffs.yaml, of before-tax rates that replace a
 # Rate Acuity row's value in given months, where Rate Acuity has it wrong. A
 # state without such corrections has no file.
@@ -149,6 +184,142 @@ class BaselineExcessChargeSource:
     billed_per: str
     baseline_months: tuple[int, ...]
     source: str
+
+
+@dataclass(frozen=True)
+class TaxRow:
+    """A Rate Acuity row that is a tax, left out of the tariffs it is listed for.
+
+    One entry of tax_rows.yaml. The rows are those whose ``rate`` and
+    ``rate_determinant`` are ``rateacuity_rate`` and
+    ``rateacuity_rate_determinant`` in each tariff of ``tariff_keys``. ``tax``
+    names the tax and who levies it; ``source`` says where the filed tariff or
+    the law states it.
+    """
+
+    tariff_keys: tuple[str, ...]
+    rateacuity_rate: str
+    rateacuity_rate_determinant: str
+    tax: str
+    source: str
+
+    @property
+    def label(self) -> str:
+        return f"{self.rateacuity_rate!r} ({self.rateacuity_rate_determinant})"
+
+
+def load_tax_rows(yaml_path: Path, tariff_keys: Collection[str]) -> list[TaxRow]:
+    """Load tax_rows.yaml as a list of :class:`TaxRow`.
+
+    Returns an empty list if the file does not exist. Raises if an entry is
+    malformed, names a tariff key that ``tariff_keys`` (the keys being
+    fetched) does not have, or repeats a row of a tariff another entry lists.
+    """
+    if not yaml_path.exists():
+        return []
+    data = yaml.safe_load(yaml_path.read_text())
+    if not isinstance(data, list) or not data:
+        raise ValueError(f"{yaml_path}: expected a list of tax rows")
+    tax_rows: list[TaxRow] = []
+    for index, entry in enumerate(data, 1):
+        where = f"{yaml_path}: tax row {index}"
+        if not isinstance(entry, dict):
+            raise ValueError(f"{where}: expected a mapping")
+        missing = [f for f in _TAX_ROW_FIELDS if f not in entry]
+        if missing:
+            raise ValueError(f"{where}: missing {', '.join(missing)}")
+        unknown = sorted(str(f) for f in entry if f not in _TAX_ROW_FIELDS)
+        if unknown:
+            raise ValueError(f"{where}: unknown field(s) {', '.join(unknown)}")
+        keys = entry["tariff_keys"]
+        if not isinstance(keys, list) or not keys or not all(isinstance(k, str) for k in keys):
+            raise ValueError(f"{where}: tariff_keys must be a non-empty list of tariff keys, got {keys!r}")
+        unknown_keys = sorted(k for k in keys if k not in tariff_keys)
+        if unknown_keys:
+            raise ValueError(f"{where}: tariff key(s) {unknown_keys} are not in the Rate Acuity config")
+        for field in ("rateacuity_rate", "rateacuity_rate_determinant", "tax", "source"):
+            if not isinstance(entry[field], str) or not entry[field].strip():
+                raise ValueError(f"{where}: {field} must be a non-empty string, got {entry[field]!r}")
+        if entry["rateacuity_rate_determinant"].strip() == _PERCENT_DETERMINANT:
+            raise ValueError(
+                f"{where}: a {_PERCENT_DETERMINANT} row is never summed into a rate, so it is not listed here"
+            )
+        tax_rows.append(
+            TaxRow(
+                tariff_keys=tuple(keys),
+                rateacuity_rate=entry["rateacuity_rate"].strip(),
+                rateacuity_rate_determinant=entry["rateacuity_rate_determinant"].strip(),
+                tax=entry["tax"].strip(),
+                source=entry["source"].strip(),
+            )
+        )
+    seen: set[tuple[str, str, str]] = set()
+    for t in tax_rows:
+        for key in t.tariff_keys:
+            row = (key, t.rateacuity_rate, t.rateacuity_rate_determinant)
+            if row in seen:
+                raise ValueError(f"{yaml_path}: {t.label} is listed more than once for {key}")
+            seen.add(row)
+    return tax_rows
+
+
+def drop_tax_rows(df: pl.DataFrame, tax_rows: Collection[TaxRow], tariff_key: str) -> tuple[pl.DataFrame, list[str]]:
+    """Take the tax rows listed for ``tariff_key`` out of a Rate Acuity report.
+
+    Returns the report without them and one note per tax. Every row with the
+    entry's ``rate`` and ``rate_determinant`` is dropped: Rate Acuity repeats a
+    tax once per location or season.
+
+    Raises, so a tax never reaches a tariff without notice:
+
+    - if an entry matches no row: Rate Acuity may have renamed the row, and
+      the tax would be summed into the rate under its new name;
+    - if a row that is billed per unit or per month has a name that looks like
+      a tax (``_TAX_LIKE_RATE_NAME``) and is neither listed for this tariff nor
+      in ``RATE_NAMES_THAT_ARE_NOT_TAXES``.
+    """
+    notes: list[str] = []
+    for t in tax_rows:
+        if tariff_key not in t.tariff_keys:
+            continue
+        is_tax = (
+            (pl.col("rate") == t.rateacuity_rate) & (pl.col("rate_determinant") == t.rateacuity_rate_determinant)
+        ).fill_null(False)
+        matched = df.filter(is_tax).height
+        if matched == 0:
+            present = sorted(
+                {
+                    (rate, determinant)
+                    for rate, determinant in df.select("rate", "rate_determinant").iter_rows()
+                    if determinant is not None
+                }
+            )
+            raise ValueError(
+                f"{tariff_key}: no row with rate {t.rateacuity_rate!r} and rate_determinant "
+                f"{t.rateacuity_rate_determinant!r}, which {TAX_ROWS_CONFIG_FILENAME} lists as a tax ({t.tax}). "
+                f"(rate, rate_determinant) pairs present: {present}"
+            )
+        df = df.filter(~is_tax)
+        notes.append(f"Rates are before tax: Rate Acuity's {t.rateacuity_rate} row ({t.tax}) is left out.")
+        log.info("%s: left out %d tax row(s) %s (%s)", tariff_key, matched, t.label, t.tax)
+    unlisted = sorted(
+        {
+            (rate, determinant)
+            for rate, determinant in df.select("rate", "rate_determinant").iter_rows()
+            if rate is not None
+            and determinant is not None
+            and determinant != _PERCENT_DETERMINANT
+            and _TAX_LIKE_RATE_NAME.search(rate)
+            and rate.strip().lower() not in RATE_NAMES_THAT_ARE_NOT_TAXES
+        }
+    )
+    if unlisted:
+        raise ValueError(
+            f"{tariff_key}: row(s) {unlisted} look like a tax and would be summed into the tariff. Read the filed "
+            f"tariff: list a tax in {TAX_ROWS_CONFIG_FILENAME}, or add the name of a row that is not a tax to "
+            "RATE_NAMES_THAT_ARE_NOT_TAXES in the fetch script."
+        )
+    return df, notes
 
 
 @dataclass(frozen=True)
@@ -603,6 +774,243 @@ def list_utilities(state: str) -> list[str]:
         return [u for u in scraping_state.get_utilities() if u]
 
 
+EMBEDDED_REVENUE_TAXES_CONFIG_FILENAME = "embedded_revenue_taxes.yaml"
+_EMBEDDED_REVENUE_TAX_FIELDS = ("tariff_keys", "tax", "tax_rate", "rateacuity_rates", "source")
+
+
+@dataclass(frozen=True)
+class EmbeddedRevenueTax:
+    """A tax on the utility's revenue that is inside some rows, with no row of its own.
+
+    One entry of embedded_revenue_taxes.yaml. The utility pays the tax on what
+    it bills, so a row that includes it is ``before_tax / (1 - tax_rate)`` and
+    the before-tax value is ``row * (1 - tax_rate)``.
+    """
+
+    tariff_keys: tuple[str, ...]
+    tax: str
+    tax_rate: float
+    rateacuity_rates: tuple[str, ...]
+    source: str
+
+
+def load_embedded_revenue_taxes(yaml_path: Path, tariff_keys: Collection[str]) -> list[EmbeddedRevenueTax]:
+    """Load embedded_revenue_taxes.yaml; a missing file means no tariff has one.
+
+    Every entry must give all of ``tariff_keys``, ``tax``, ``tax_rate``,
+    ``rateacuity_rates`` and ``source``, and name only tariff keys of the Rate
+    Acuity configs next to it.
+    """
+    if not yaml_path.exists():
+        return []
+    data = yaml.safe_load(yaml_path.read_text()) or {}
+    entries = data.get("embedded_revenue_taxes") if isinstance(data, dict) else None
+    if not isinstance(entries, list):
+        raise ValueError(f"{yaml_path}: expected a top-level 'embedded_revenue_taxes' list")
+    taxes: list[EmbeddedRevenueTax] = []
+    for i, entry in enumerate(entries):
+        if not isinstance(entry, dict):
+            raise ValueError(f"{yaml_path}: entry {i} is not a mapping")
+        missing = [f for f in _EMBEDDED_REVENUE_TAX_FIELDS if not entry.get(f)]
+        unknown = sorted(str(f) for f in entry if f not in _EMBEDDED_REVENUE_TAX_FIELDS)
+        if missing or unknown:
+            raise ValueError(f"{yaml_path}: entry {i} is missing {missing} or has unknown fields {unknown}")
+        keys = tuple(str(k) for k in entry["tariff_keys"])
+        not_in_config = sorted(set(keys) - set(tariff_keys))
+        if not_in_config:
+            raise ValueError(f"{yaml_path}: entry {i} names tariff keys {not_in_config} not in the Rate Acuity config")
+        tax_rate = float(entry["tax_rate"])
+        if not 0 < tax_rate < 1:
+            raise ValueError(f"{yaml_path}: entry {i} has tax_rate {tax_rate}; give it as a fraction (0.02 for 2%)")
+        taxes.append(
+            EmbeddedRevenueTax(
+                tariff_keys=keys,
+                tax=str(entry["tax"]),
+                tax_rate=tax_rate,
+                rateacuity_rates=tuple(str(r) for r in entry["rateacuity_rates"]),
+                source=str(entry["source"]).strip(),
+            )
+        )
+    return taxes
+
+
+def remove_embedded_revenue_taxes(
+    df: pl.DataFrame, taxes: Collection[EmbeddedRevenueTax], tariff_key: str
+) -> tuple[pl.DataFrame, list[str]]:
+    """Return df with each embedded revenue tax taken out of its rows, and a note for each.
+
+    Raises if a listed row is not in the report: a row Rate Acuity has renamed
+    would otherwise keep the tax without anyone noticing.
+    """
+    notes: list[str] = []
+    month_columns = [c for c in df.columns if _DATE_COLUMN.match(c)]
+    for t in taxes:
+        if tariff_key not in t.tariff_keys:
+            continue
+        present = set(df["rate"].drop_nulls().to_list())
+        missing = sorted(set(t.rateacuity_rates) - present)
+        if missing:
+            raise ValueError(
+                f"{tariff_key}: row(s) {missing} listed in {EMBEDDED_REVENUE_TAXES_CONFIG_FILENAME} ({t.tax}) "
+                f"are not in the report; rate names present: {sorted(present)}"
+            )
+        carries_tax = pl.col("rate").is_in(list(t.rateacuity_rates))
+        df = df.with_columns(
+            pl.when(carries_tax)
+            .then((pl.col(c).cast(pl.Float64) * (1 - t.tax_rate)).round(_EMBEDDED_REVENUE_TAX_DECIMALS))
+            .otherwise(pl.col(c).cast(pl.Float64))
+            .alias(c)
+            for c in month_columns
+        )
+        rows = ", ".join(t.rateacuity_rates)
+        notes.append(f"Rates are before the {t.tax}: {t.tax_rate:.3%} of these rows is left out: {rows}.")
+        log.info("%s: took %.3f%% (%s) out of rows %s", tariff_key, t.tax_rate * 100, t.tax, list(t.rateacuity_rates))
+    return df, notes
+
+
+# Decimal places kept in a row with a revenue tax taken out. No tariff prints
+# this figure, so it is not rounded to tariff precision.
+_EMBEDDED_REVENUE_TAX_DECIMALS = 8
+
+
+@dataclass(frozen=True)
+class FetchConfigs:
+    """The optional config files next to rateacuity_tariffs.yaml, loaded."""
+
+    baseline_excess_sources: dict[str, BaselineExcessChargeSource]
+    rate_corrections: list[RateCorrection]
+    tax_rows: list[TaxRow]
+    embedded_revenue_taxes: list[EmbeddedRevenueTax] = dataclass_field(default_factory=list)
+
+
+def load_fetch_configs(
+    yaml_path: Path,
+    utilities_config: dict[str, dict[str, str]],
+    *,
+    path_baseline_excess_yaml: Path | None = None,
+    path_rate_corrections_yaml: Path | None = None,
+    path_tax_rows_yaml: Path | None = None,
+) -> FetchConfigs:
+    """Load the optional config files, each from next to ``yaml_path`` unless a path is given."""
+    all_tariff_keys = {key for tariff_map in utilities_config.values() for key in tariff_map}
+    if path_baseline_excess_yaml is None:
+        path_baseline_excess_yaml = yaml_path.parent / BASELINE_EXCESS_CONFIG_FILENAME
+    baseline_excess_sources = load_baseline_excess_config(path_baseline_excess_yaml, all_tariff_keys)
+    if path_rate_corrections_yaml is None:
+        path_rate_corrections_yaml = yaml_path.parent / RATE_CORRECTIONS_CONFIG_FILENAME
+    rate_corrections = load_rate_corrections(path_rate_corrections_yaml, all_tariff_keys)
+    if path_tax_rows_yaml is None:
+        path_tax_rows_yaml = yaml_path.parent / TAX_ROWS_CONFIG_FILENAME
+    tax_rows = load_tax_rows(path_tax_rows_yaml, all_tariff_keys | _sibling_config_tariff_keys(yaml_path))
+    if tax_rows:
+        log.info("Tax rows from %s: %d", path_tax_rows_yaml, len(tax_rows))
+    path_embedded_yaml = yaml_path.parent / EMBEDDED_REVENUE_TAXES_CONFIG_FILENAME
+    embedded_revenue_taxes = load_embedded_revenue_taxes(
+        path_embedded_yaml, all_tariff_keys | _sibling_config_tariff_keys(yaml_path)
+    )
+    if embedded_revenue_taxes:
+        log.info("Embedded revenue taxes from %s: %d", path_embedded_yaml, len(embedded_revenue_taxes))
+    if rate_corrections:
+        log.info("Rate corrections from %s: %d", path_rate_corrections_yaml, len(rate_corrections))
+    if baseline_excess_sources:
+        log.info(
+            "Customer baseline excess charges from %s: %s",
+            path_baseline_excess_yaml,
+            {key: source.name for key, source in baseline_excess_sources.items()},
+        )
+    return FetchConfigs(baseline_excess_sources, rate_corrections, tax_rows, embedded_revenue_taxes)
+
+
+def _sibling_config_tariff_keys(yaml_path: Path) -> set[str]:
+    """Tariff keys of every rateacuity_tariffs*.yaml next to ``yaml_path``.
+
+    A directory can hold more than one fetch config (Maryland fetches
+    Chesapeake's phase 2 rates from a second one), and one tax_rows.yaml serves
+    them all, so it may name keys of a config that is not the one being fetched.
+    """
+    keys: set[str] = set()
+    for path in sorted(yaml_path.parent.glob("rateacuity_tariffs*.yaml")):
+        _state, utilities = load_config(path)
+        keys.update(key for tariff_map in utilities.values() for key in tariff_map)
+    return keys
+
+
+def _window_label(start_month: date) -> str:
+    months = window_months(start_month)
+    return f"{months[0]:%Y-%m} to {months[-1]:%Y-%m}"
+
+
+def build_tariff_item(
+    df: pl.DataFrame,
+    *,
+    tariff_key: str,
+    utility_shortcode: str,
+    utility_name: str,
+    schedule_name: str,
+    start_month: date,
+    apply_percentages: bool,
+    configs: FetchConfigs,
+) -> dict[str, object]:
+    """Turn one Rate Acuity report, as fetched, into the tariff's URDB item.
+
+    ``df`` has Rate Acuity's dated month columns for the 12 months starting at
+    ``start_month``. Applies, in order: tax rows, the embedded sales tax, embedded
+    revenue taxes, rate corrections and the customer baseline excess charge.
+    """
+    log.info("Converting %s to URDB...", tariff_key)
+    df, tax_notes = drop_tax_rows(df, configs.tax_rows, tariff_key)
+    tax_rate = UTILITY_EMBEDDED_SALES_TAX_RATES.get(utility_shortcode)
+    pre_tax_rate_names = UTILITY_PRE_TAX_RATE_NAMES.get(utility_shortcode, frozenset())
+    if tax_rate is not None:
+        log.info(
+            "Dividing %.3f%% sales tax out of %s (rows already before tax: %s)",
+            tax_rate * 100,
+            tariff_key,
+            sorted(pre_tax_rate_names) or "none",
+        )
+        df = remove_embedded_sales_tax(df, tax_rate, pre_tax_rate_names)
+    df, revenue_tax_notes = remove_embedded_revenue_taxes(df, configs.embedded_revenue_taxes, tariff_key)
+    df, correction_notes = apply_rate_corrections(df, configs.rate_corrections, tariff_key)
+    baseline_excess_source = configs.baseline_excess_sources.get(tariff_key)
+    baseline_excess_charge: BaselineExcessCharge | None = None
+    if baseline_excess_source is not None:
+        df, baseline_excess_charge = split_baseline_excess_charge(df, baseline_excess_source, tariff_key)
+        log.info(
+            "%s: %r is the customer baseline excess charge, billed in months %s",
+            tariff_key,
+            baseline_excess_source.name,
+            list(baseline_excess_charge.charge_months),
+        )
+    df = relabel_month_columns(df, start_month)
+    hd = HistoryData(df)
+    validation_errors = hd.validate_rows()
+    if validation_errors:
+        for err in validation_errors:
+            log.warning("Validation: %s", err.row)
+    rows = list(hd.rows())
+    pct_columns = _get_percentage_columns(rows)
+    apply_pct = apply_percentages and bool(pct_columns)
+    urdb = build_urdb(rows, apply_pct)
+    notes: list[str] = [f"Monthly rates for {_window_label(start_month)}, each month in its calendar-month period."]
+    notes.extend(tax_notes)
+    if tax_rate is not None:
+        notes.append(f"Rates are before sales tax: {tax_rate:.3%} divided out of the Rate Acuity figures.")
+    notes.extend(revenue_tax_notes)
+    notes.extend(correction_notes)
+    if baseline_excess_charge is not None:
+        notes.append(
+            f"The {baseline_excess_charge.name} is not in the volumetric rates: it is billed on "
+            f"each customer's use above their own baseline ({BASELINE_EXCESS_CHARGE_KEY})."
+        )
+    urdb["utility"] = utility_name
+    urdb["name"] = schedule_name
+    urdb["description"] = " ".join(notes)
+    item: dict[str, object] = dict(urdb)
+    if baseline_excess_charge is not None:
+        item[BASELINE_EXCESS_CHARGE_KEY] = baseline_excess_charge.to_tariff_entry()
+    return item
+
+
 def fetch_gas_urdb(
     yaml_path: Path,
     output_dir: Path,
@@ -611,20 +1019,20 @@ def fetch_gas_urdb(
     apply_percentages: bool = False,
     path_baseline_excess_yaml: Path | None = None,
     path_rate_corrections_yaml: Path | None = None,
+    path_tax_rows_yaml: Path | None = None,
 ) -> None:
     """Load YAML config and fetch all listed gas tariffs; write <tariff_key>.json to output_dir.
 
     Each tariff holds the rates of the 12 months starting at start_month, one
     URDB period per calendar month. The raw CSV keeps Rate Acuity's dates.
 
-    path_baseline_excess_yaml defaults to customer_baseline_excess_charges.yaml
-    and path_rate_corrections_yaml to rate_corrections.yaml, both next to
-    yaml_path; neither need exist.
+    path_baseline_excess_yaml defaults to customer_baseline_excess_charges.yaml,
+    path_rate_corrections_yaml to rate_corrections.yaml and path_tax_rows_yaml
+    to tax_rows.yaml, all next to yaml_path; none need exist.
     """
     months = window_months(start_month)
-    window_label = f"{months[0]:%Y-%m} to {months[-1]:%Y-%m}"
     check_month_not_after_current(months[-1], what=f"The 12-month window starting {months[0]:%Y-%m}")
-    log.info("Rate window: %s", window_label)
+    log.info("Rate window: %s", _window_label(start_month))
     log.info("Loading config from %s", yaml_path)
     state_upper, utilities_config = load_config(yaml_path)
     total_tariffs = sum(len(m) for m in utilities_config.values())
@@ -635,21 +1043,13 @@ def fetch_gas_urdb(
         total_tariffs,
     )
     valid_std = get_utilities_for_state(state_upper, "gas")
-    if path_baseline_excess_yaml is None:
-        path_baseline_excess_yaml = yaml_path.parent / BASELINE_EXCESS_CONFIG_FILENAME
-    all_tariff_keys = {key for tariff_map in utilities_config.values() for key in tariff_map}
-    baseline_excess_sources = load_baseline_excess_config(path_baseline_excess_yaml, all_tariff_keys)
-    if path_rate_corrections_yaml is None:
-        path_rate_corrections_yaml = yaml_path.parent / RATE_CORRECTIONS_CONFIG_FILENAME
-    rate_corrections = load_rate_corrections(path_rate_corrections_yaml, all_tariff_keys)
-    if rate_corrections:
-        log.info("Rate corrections from %s: %d", path_rate_corrections_yaml, len(rate_corrections))
-    if baseline_excess_sources:
-        log.info(
-            "Customer baseline excess charges from %s: %s",
-            path_baseline_excess_yaml,
-            {key: source.name for key, source in baseline_excess_sources.items()},
-        )
+    configs = load_fetch_configs(
+        yaml_path,
+        utilities_config,
+        path_baseline_excess_yaml=path_baseline_excess_yaml,
+        path_rate_corrections_yaml=path_rate_corrections_yaml,
+        path_tax_rows_yaml=path_tax_rows_yaml,
+    )
 
     output_dir = output_dir.resolve()
     output_dir.mkdir(parents=True, exist_ok=True)
@@ -748,54 +1148,16 @@ def fetch_gas_urdb(
                     log.info("Overwriting existing %s", csv_path)
                 df.write_csv(csv_path)
                 log.info("Wrote raw CSV %s", csv_path)
-                log.info("Converting %s to URDB...", tariff_key)
-                tax_rate = UTILITY_EMBEDDED_SALES_TAX_RATES.get(utility_shortcode)
-                pre_tax_rate_names = UTILITY_PRE_TAX_RATE_NAMES.get(utility_shortcode, frozenset())
-                if tax_rate is not None:
-                    log.info(
-                        "Dividing %.3f%% sales tax out of %s (rows already before tax: %s)",
-                        tax_rate * 100,
-                        tariff_key,
-                        sorted(pre_tax_rate_names) or "none",
-                    )
-                    df = remove_embedded_sales_tax(df, tax_rate, pre_tax_rate_names)
-                df, correction_notes = apply_rate_corrections(df, rate_corrections, tariff_key)
-                baseline_excess_source = baseline_excess_sources.get(tariff_key)
-                baseline_excess_charge: BaselineExcessCharge | None = None
-                if baseline_excess_source is not None:
-                    df, baseline_excess_charge = split_baseline_excess_charge(df, baseline_excess_source, tariff_key)
-                    log.info(
-                        "%s: %r is the customer baseline excess charge, billed in months %s",
-                        tariff_key,
-                        baseline_excess_source.name,
-                        list(baseline_excess_charge.charge_months),
-                    )
-                df = relabel_month_columns(df, start_month)
-                hd = HistoryData(df)
-                validation_errors = hd.validate_rows()
-                if validation_errors:
-                    for err in validation_errors:
-                        log.warning("Validation: %s", err.row)
-                rows = list(hd.rows())
-                pct_columns = _get_percentage_columns(rows)
-                apply_pct = apply_percentages and bool(pct_columns)
-                urdb = build_urdb(rows, apply_pct)
-                notes: list[str] = [f"Monthly rates for {window_label}, each month in its calendar-month period."]
-                if tax_rate is not None:
-                    notes.append(f"Rates are before sales tax: {tax_rate:.3%} divided out of the Rate Acuity figures.")
-                notes.extend(correction_notes)
-                if baseline_excess_charge is not None:
-                    notes.append(
-                        f"The {baseline_excess_charge.name} is not in the volumetric rates: it is billed on "
-                        f"each customer's use above their own baseline ({BASELINE_EXCESS_CHARGE_KEY})."
-                    )
-                urdb["utility"] = selected_utility
-                urdb["name"] = schedule_name
-                if notes:
-                    urdb["description"] = " ".join(notes)
-                item: dict[str, object] = dict(urdb)
-                if baseline_excess_charge is not None:
-                    item[BASELINE_EXCESS_CHARGE_KEY] = baseline_excess_charge.to_tariff_entry()
+                item = build_tariff_item(
+                    df,
+                    tariff_key=tariff_key,
+                    utility_shortcode=utility_shortcode,
+                    utility_name=selected_utility,
+                    schedule_name=schedule_name,
+                    start_month=start_month,
+                    apply_percentages=apply_percentages,
+                    configs=configs,
+                )
                 out_path = output_dir / f"{tariff_key}.json"
                 if out_path.exists():
                     log.info("Overwriting existing %s", out_path)
@@ -860,10 +1222,11 @@ def main() -> None:
     if not args.yaml_path.is_file():
         raise SystemExit(f"YAML file not found: {args.yaml_path}")
 
+    start_month = args.start_month or date(args.year or 2025, 1, 1)
     fetch_gas_urdb(
         args.yaml_path,
         args.output_dir,
-        start_month=args.start_month or date(args.year or 2025, 1, 1),
+        start_month=start_month,
         apply_percentages=args.apply_percentages,
     )
 

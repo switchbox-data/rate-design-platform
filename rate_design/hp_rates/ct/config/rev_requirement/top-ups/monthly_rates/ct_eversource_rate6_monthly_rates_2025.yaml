@@ -24,10 +24,22 @@
 # The _2025 suffix is a naming convention only: these hand-built tariffs are not consumed by the
 # year-driven fetch pipeline. Delivery is filed-2026 vintage; supply is Genability 2025.
 # master_tariff_id is null because this is a proposed rate with no RateAcuity ID.
+#
+# Rates are BEFORE the Connecticut gross earnings tax (GET, 6.8% of residential distribution revenue).
+# Exhibit CLP-RATES-6 gives Rate 6 with GET only: customer charge $30.95, distribution $0.09431 and
+# $0.07517. The tax is 6.8% of what is billed, so each is written at filed value x (1 - 0.068):
+# $28.8454, $0.08789692 and $0.07005844. (The exhibit builds $30.95 as $28.98 x 1.068, a slightly
+# different gross-up from Rate 1's $11.52 / 0.932; x 0.932 is used for both rates so that Rate 6 stays
+# revenue neutral with proposed Rate 1.) See context/decisions/2026_ct_hp_rates/rates/ct_taxes_left_out.md.
 utility: ct_eversource_rate6
 master_tariff_id: null
 start_month: 2025-01
 end_month: 2025-12
+embedded_revenue_tax_removed:
+  rate: 0.068
+  charges:
+    - core_delivery_rate
+    - customer_charge
 add_to_drr:
   rate_structure: flat
   charges:
@@ -178,36 +190,37 @@ already_in_drr:
     customer_charge:
       charge_unit: $/month
       monthly_rates:
-        2025-01: 30.95
-        2025-02: 30.95
-        2025-03: 30.95
-        2025-04: 30.95
-        2025-05: 30.95
-        2025-06: 30.95
-        2025-07: 30.95
-        2025-08: 30.95
-        2025-09: 30.95
-        2025-10: 30.95
-        2025-11: 30.95
-        2025-12: 30.95
+        2025-01: 28.8454
+        2025-02: 28.8454
+        2025-03: 28.8454
+        2025-04: 28.8454
+        2025-05: 28.8454
+        2025-06: 28.8454
+        2025-07: 28.8454
+        2025-08: 28.8454
+        2025-09: 28.8454
+        2025-10: 28.8454
+        2025-11: 28.8454
+        2025-12: 28.8454
     core_delivery_rate:
       charge_unit: $/kWh
-      # 0.09431 = winter first-700 kWh / all non-heating-month distribution rate.
-      # Heating season (Nov–Mar) consumption over 700 kWh/month is billed at 0.07517
+      # 0.08789692 = winter first-700 kWh / all non-heating-month distribution rate before GET
+      # (0.09431 filed, with GET). Heating season (Nov–Mar) consumption over 700 kWh/month is billed
+      # at 0.07005844 before GET (0.07517 filed)
       # (encoded in ct_eversource_rate6.json); the flat shape here cannot represent that block.
       monthly_rates:
-        2025-01: 0.09431
-        2025-02: 0.09431
-        2025-03: 0.09431
-        2025-04: 0.09431
-        2025-05: 0.09431
-        2025-06: 0.09431
-        2025-07: 0.09431
-        2025-08: 0.09431
-        2025-09: 0.09431
-        2025-10: 0.09431
-        2025-11: 0.09431
-        2025-12: 0.09431
+        2025-01: 0.08789692
+        2025-02: 0.08789692
+        2025-03: 0.08789692
+        2025-04: 0.08789692
+        2025-05: 0.08789692
+        2025-06: 0.08789692
+        2025-07: 0.08789692
+        2025-08: 0.08789692
+        2025-09: 0.08789692
+        2025-10: 0.08789692
+        2025-11: 0.08789692
+        2025-12: 0.08789692
 excluded:
   # RDM/RAM revenue is rolled into base distribution in the proposed rates (see add_to_drr note).
   revenue_adjustment_mechanism:

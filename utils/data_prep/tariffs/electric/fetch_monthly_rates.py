@@ -32,6 +32,7 @@ import re
 import time
 from collections import defaultdict
 from collections.abc import Collection
+from dataclasses import dataclass
 from datetime import date, datetime
 from itertools import pairwise
 from pathlib import Path
@@ -63,6 +64,17 @@ UTILITY_MASTER_TARIFF_IDS: dict[str, int] = {
     "pseg": 577,  # NJ PSE&G Rate Schedule RS (Residential, DEFAULT), EIA 15477, lse_id 918. Not PSEG-LI (psegli).
 }
 
+
+@dataclass(frozen=True)
+class EmbeddedRevenueTax:
+    """A tax on the utility's revenue that is inside some of its rates, with no line."""
+
+    rate: float
+    # Keys of the charges that carry it, as written in the monthly-rate file
+    # (the slug of the charge's master_charge, e.g. "customer_charge").
+    charges: frozenset[str]
+
+
 # Utilities whose rates in Arcadia have a sales tax inside every rate. The
 # platform does not model taxes, and a tax that is part of each rate cannot be
 # dropped with an exclude_* decision, so the fetch divides it out. See
@@ -72,6 +84,47 @@ UTILITY_EMBEDDED_SALES_TAX_RATES: dict[str, float] = {
     # prints each rate before and including SUT; Arcadia carries the latter.
     "pseg": 0.06625,
 }
+
+# Utilities whose rates carry a tax on the utility's revenue that the tariff
+# does not print as a line. The utility pays the tax on what it bills, so a
+# rate that includes it is rate_before_tax / (1 - tax rate), and the before-tax
+# rate is rate * (1 - tax rate). Other utilities bill the same tax as a line
+# (Pepco's 2.0408% Gross Receipts Tax is 0.02 / 0.98) and it is excluded there
+# as a tax, so it is taken out here too. Only the charges a filed document shows
+# the tax in are listed, by their key in the monthly-rate file. See
+# context/methods/data_prep/tariffs/charge_decisions.md ("Taxes").
+_CT_EVERSOURCE_GROSS_EARNINGS_TAX = EmbeddedRevenueTax(
+    rate=0.068,
+    charges=frozenset({"customer_charge", "core_delivery_rate", "electric_system_improvements_esi"}),
+)
+UTILITY_EMBEDDED_REVENUE_TAXES: dict[str, EmbeddedRevenueTax] = {
+    # Maryland franchise tax, 2% of gross receipts (Tax-General 8-403(a)).
+    # Base distribution: BGE's revenue conversion factor lists "Gross Receipts
+    # Tax 2.0000%" (Case 9888, Frain Direct, Exhibit JCF-4E). Transmission:
+    # Rider 1 prints the "Transm. Rate incl. GRT, PSC Assess." with "Gross
+    # Receipts Tax (GRT) = 2% (Transmission only)". BGE's other riders do not
+    # say and are left as fetched. See
+    # context/decisions/2026_md_hp_rates/rates/md_taxes_left_out.md.
+    "bge": EmbeddedRevenueTax(
+        rate=0.02,
+        charges=frozenset({"customer_charge", "core_delivery_rate", "transmission_rate_adjustment"}),
+    ),
+    # Connecticut gross earnings tax, 6.8% of residential distribution revenue.
+    # Eversource's rate exhibit (PURA Docket 26-05-10, Exhibit CLP-RATES-2.4)
+    # adds a "GET Adj. (6.8%)" to the customer charge and the distribution
+    # charge only ($11.52 -> $12.36: 11.52 / 0.932), and Exh 2.1 takes GET out
+    # of current-rate revenue from the customer charge, distribution, Electric
+    # System Improvements and decoupling. Transmission and the other riders
+    # have no GET adjustment. See
+    # context/decisions/2026_ct_hp_rates/rates/ct_taxes_left_out.md.
+    "ct_eversource": _CT_EVERSOURCE_GROSS_EARNINGS_TAX,
+    "ct_eversource_elecheat": _CT_EVERSOURCE_GROSS_EARNINGS_TAX,
+    "ct_eversource_tou": _CT_EVERSOURCE_GROSS_EARNINGS_TAX,
+}
+
+# Decimal places kept in a rate with a revenue tax taken out. No tariff prints
+# this figure, so it is not rounded to tariff precision.
+_REVENUE_TAX_DECIMALS = 8
 
 # Decimal places tariff books print, by charge unit. Rounding the pre-tax rate
 # to these places recovers the tariff's own pre-tax figure ($6.00 -> $5.63),
@@ -170,6 +223,11 @@ def _zero_months_from(monthly_rates: dict[str, float], exclude_from: str) -> Non
     for month_key in monthly_rates:
         if month_key >= exclude_from:
             monthly_rates[month_key] = 0.0
+
+
+def _remove_embedded_revenue_tax(rate: float, tax_rate: float) -> float:
+    """Return ``rate`` before a tax of ``tax_rate`` on the utility's revenue."""
+    return round(rate * (1.0 - tax_rate), _REVENUE_TAX_DECIMALS)
 
 
 def _remove_embedded_tax(rate: float, tax_rate: float, charge_unit: str) -> float:
@@ -870,11 +928,13 @@ def _build_grouped_output(
     charges_data: dict[str, dict],
     excluded_entries: dict[int, dict],
     embedded_sales_tax_removed: float = 0.0,
+    embedded_revenue_tax_removed: EmbeddedRevenueTax | None = None,
 ) -> dict:
     """Build the decision-grouped YAML output structure.
 
-    ``embedded_sales_tax_removed`` is recorded in the output when nonzero; the
-    rates in ``charges_data`` must already be pre-tax.
+    ``embedded_sales_tax_removed`` is recorded in the output when nonzero, and
+    ``embedded_revenue_tax_removed`` when given; the rates in ``charges_data``
+    must already be pre-tax.
     """
 
     # Group per-trid entries by (decision, master_charge)
@@ -896,6 +956,11 @@ def _build_grouped_output(
     }
     if embedded_sales_tax_removed:
         result["embedded_sales_tax_removed"] = embedded_sales_tax_removed
+    if embedded_revenue_tax_removed is not None:
+        result["embedded_revenue_tax_removed"] = {
+            "rate": embedded_revenue_tax_removed.rate,
+            "charges": sorted(embedded_revenue_tax_removed.charges),
+        }
 
     for decision in ("add_to_drr", "add_to_srr", "already_in_drr"):
         entry_groups: list[list[dict]] = decision_sections.get(decision, [])
@@ -1401,6 +1466,25 @@ def main() -> None:
                 for month_key, rate in monthly_rates.items():
                     monthly_rates[month_key] = _remove_embedded_tax(rate, tax_rate, unit)
 
+    # Take a tax on the utility's revenue out of the charges that carry it.
+    revenue_tax = UTILITY_EMBEDDED_REVENUE_TAXES.get(utility)
+    if revenue_tax is not None:
+        present = {_slug(info["master_charge"]) for info in charges_data.values()}
+        missing = sorted(revenue_tax.charges - present)
+        if missing:
+            raise SystemExit(
+                f"{utility}: charge(s) {missing} listed in UTILITY_EMBEDDED_REVENUE_TAXES are not in the "
+                f"charge list (charges present: {sorted(present)})"
+            )
+        log.info("Removing embedded revenue tax of %.3f%% from %s", revenue_tax.rate * 100, sorted(revenue_tax.charges))
+        for info in charges_data.values():
+            if _slug(info["master_charge"]) not in revenue_tax.charges:
+                continue
+            series = [info["monthly_rates"]] + [b["monthly_rates"] for b in info["band_monthly_rates"] or []]
+            for monthly_rates in series:
+                for month_key, rate in monthly_rates.items():
+                    monthly_rates[month_key] = _remove_embedded_revenue_tax(rate, revenue_tax.rate)
+
     # -----------------------------------------------------------------------
     # Build grouped YAML output
     # -----------------------------------------------------------------------
@@ -1412,6 +1496,7 @@ def main() -> None:
         charges_data,
         excluded_entries,
         embedded_sales_tax_removed=tax_rate,
+        embedded_revenue_tax_removed=revenue_tax,
     )
 
     # Replace rates Arcadia has wrong with the tariff's figures, after tax

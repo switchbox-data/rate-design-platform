@@ -1,0 +1,26 @@
+# Taxes on the utility's revenue that are inside a gas rate, with no row of their own.
+#
+# Every gas tariff holds before-tax rates
+# (context/methods/data_prep/tariffs/charge_decisions.md, "Taxes"). A tax with a
+# row of its own is listed in tax_rows.yaml and left out. A tax on the utility's
+# revenue that is built into a rate has no row: the fetch multiplies the rows
+# listed here by (1 - tax_rate). Only rows a filed document shows the tax in are
+# listed. What is known for every Maryland gas utility, and the rows left as
+# fetched, is in context/decisions/2026_md_hp_rates/rates/md_taxes_left_out.md.
+#
+# Each entry:
+#   tariff_keys       tariff keys from rateacuity_tariffs*.yaml the entry applies to
+#   tax               what the tax is
+#   tax_rate          share of the row that is the tax (0.02 for 2%)
+#   rateacuity_rates  the rows, by Rate Acuity "rate" name (lower case)
+#   source            the filed documents that show the tax is in these rows
+embedded_revenue_taxes:
+  - tariff_keys: [bge_residential]
+    tax: Maryland franchise tax of 2% of gross receipts
+    tax_rate: 0.02
+    rateacuity_rates:
+      - customer charge
+      - delivery
+      - gas choice and reliability
+    source: >-
+      Md. Code, Tax-General 8-402(a)(2) and 8-403(a): 2% of gross receipts from the delivery of natural gas; BGE's gas bill has no line for it. Base rates (customer charge, delivery): Case 9692, which set current rates, Frain Direct (MailLog 301409), Exhibit JCF-4G lists "Gross Receipts Tax 2.0000%" in the gas revenue conversion factor (1.41722 for 2024-2026). Gas choice and reliability: BGE Gas Service Tariff P.S.C. Md. G-9, Rider 7, "adjusted for Gross Receipt Taxes and PSC Assessment".

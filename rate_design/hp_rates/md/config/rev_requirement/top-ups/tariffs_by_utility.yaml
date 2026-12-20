@@ -11,7 +11,10 @@ bge:
   bge_rd: 3350180 # Schedule RD;
 pepco: default
 poted: default
-dpl: default
+# Delmarva has two RESIDENTIAL DEFAULT tariffs in Arcadia, one per state, and
+# "default" picks Delaware's (masterTariffId 2639). 3153958 is the Maryland one
+# (P.S.C. Md. No. 12, Service Classification "R").
+dpl: 3153958
 smeco: default
 choptank: default
 somerset_rec: default
