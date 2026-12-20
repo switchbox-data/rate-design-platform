@@ -305,10 +305,11 @@ def main() -> None:
         args.path_rate_case_rr,
         rr_data,
         (
-            "Rate-case delivery revenue requirements (from PUC filings / revenue_requirements CSV).\n"
-            "One entry per utility. Used as input to compute_rr.py; do not overwrite with computed values.\n"
-            f"Note: {args.output_key} is estimated from LIPA budget via estimate_psegli_rr.py\n"
-            "Source: s3://data.sb/switchbox/revenue_requirements/ny/revenue_requirements_dummy.csv"
+            "Rate-case delivery revenue requirements, residential, before tax. One entry per utility.\n"
+            "Used as input to compute_rr.py; do not overwrite with computed values.\n"
+            "Source of each value and why it is before tax: the Revenue requirements table in\n"
+            "context/decisions/2026_ny_hp_rates/rates/ny_taxes_left_out.md\n"
+            f"Note: {args.output_key} is estimated from LIPA budget via estimate_psegli_rr.py"
         ),
     )
     log.info("Wrote %s = %.2f to %s", args.output_key, delivery_rr, args.path_rate_case_rr)

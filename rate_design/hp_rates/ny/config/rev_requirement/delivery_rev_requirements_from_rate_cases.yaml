@@ -1,11 +1,12 @@
-# Rate-case delivery revenue requirements (from PUC filings / revenue_requirements CSV).
-# One entry per utility. Used as input to compute_rr.py; do not overwrite with computed values.
+# Rate-case delivery revenue requirements, residential, before tax. One entry per utility.
+# Used as input to compute_rr.py; do not overwrite with computed values.
+# Source of each value and why it is before tax: the Revenue requirements table in
+# context/decisions/2026_ny_hp_rates/rates/ny_taxes_left_out.md
 # Note: psegli is estimated from LIPA budget via estimate_psegli_rr.py
-# Source: s3://data.sb/switchbox/revenue_requirements/ny/revenue_requirements_dummy.csv
 cenhud: 394388063.0
 coned: 3116197000.0
 psegli: 1116520087.6
-rge: 325582979.0
+rge: 324582979.0
 nyseg: 834673681.0
 nimo: 1314441124.0
 or: 248359000.0
