@@ -144,10 +144,72 @@ The nine gas utilities' tariffs are before tax: the RateAcuity reports list the 
 | National Fuel  | 1.01% and 3.093%, by municipality                                                    |
 | National Grid  | Delivery 2.04082% and 3.09278% by municipality; commodity 1.0101%                    |
 | NYSEG          | Delivery 2.0408% to 3.2615% and commodity 0.1154% to 1.1755%, by municipality        |
-| O&R            | Gross receipts tax 3.0 delivery, 1.0 commodity; MTA surcharge factor 0.99453         |
+| O&R            | Gross receipts tax 3.0 delivery, 1.0 commodity; MTA surcharge multiplier 0.99453     |
 | RG&E           | Delivery 2.0408%, 3.0928%, 5.2632%; commodity 0%, 1.0101%, 3.0928%                   |
 
-No weighted gas percentage has been computed. The method above carries over: the registry has gas use by community (`data_class = 'natural_gas'`), and the municipality lists are in the CSV rows. The local sales tax table is the same for gas (Publication 718-R, Part 1). Part 2 of the publication covers fuel oil, coal and wood.
+The table shows the values in the January 2025 column. The weights below use the December 2025 column, the last statement of the run year.
+
+### Weighted gas percentages
+
+The same method as electric: residential therms by community from the registry (2025), matched to each utility's municipality rows.
+
+| Utility                        | Delivery | Commodity | Local sales tax |
+| ------------------------------ | -------- | --------- | --------------- |
+| Central Hudson                 | 2.611%   | 0.548%    | 0.86%           |
+| ConEd                          | 3.370%   | 2.162%    | 4.52%           |
+| KEDLI                          | 2.645%   | 0.587%    | 1.24%           |
+| KEDNY                          | 4.780%   | 2.639%    | 4.50%           |
+| National Fuel                  | 3.058%   | 0.977%    | 4.22%           |
+| National Grid (Niagara Mohawk) | 2.553%   | 0.492%    | 1.11%           |
+| NYSEG                          | 2.595%   | 0.532%    | 1.20%           |
+| O&R                            | 1.967%   | -0.081%   | 0.25%           |
+| RG&E                           | 2.966%   | 0.888%    | 0.00%           |
+
+The groups behind them:
+
+| Utility        | Group                                                                 | Therm share | Delivery         | Commodity        |
+| -------------- | --------------------------------------------------------------------- | ----------- | ---------------- | ---------------- |
+| Central Hudson | Beacon, Newburgh, Poughkeepsie and six villages                       | 27.92%      | 3.297%           | 1.206%           |
+| Central Hudson | Kingston and four villages                                            | 10.29%      | 3.135%           | 1.051%           |
+| Central Hudson | Other areas of Orange, Dutchess and Putnam                            | 51.42%      | 2.241%           | 0.192%           |
+| Central Hudson | All other areas                                                       | 10.37%      | 2.082%           | 0.040%           |
+| ConEd          | New York City                                                         | 80.29%      | 3.6202%          | 2.4066%          |
+| ConEd          | Yonkers                                                               | 3.82%       | 4.3228%          | 3.0928%          |
+| ConEd          | Other Westchester cities and villages                                 | 11.06%      | 2.1906%          | 1.0101%          |
+| ConEd          | Westchester towns                                                     | 4.82%       | 1.1569%          | 0%               |
+| KEDLI          | Cities and villages in Nassau and Suffolk, except six exempt villages | 31.25%      | 3.275%           | 1.192%           |
+| KEDLI          | Unincorporated areas and the six villages                             | 65.05%      | 2.223%           | 0.182%           |
+| KEDLI          | Fifth Ward of Queens (the Rockaways)                                  | 3.70%       | 4.730%           | 2.589%           |
+| KEDNY          | New York City                                                         | 100%        | 4.780%           | 2.639%           |
+| National Fuel  | Buffalo                                                               | 24.01%      | 5.2632%          | 3.0928%          |
+| National Fuel  | 49 listed cities and villages                                         | 23.15%      | 3.0928%          | 1.0101%          |
+| National Fuel  | All other                                                             | 52.83%      | 2.0408%          | 0%               |
+| National Grid  | 67 listed cities and villages                                         | 48.73%      | 3.0928%          | 1.0101%          |
+| National Grid  | All other                                                             | 51.27%      | 2.0408%          | 0%               |
+| NYSEG          | 59 listed cities and villages                                         | 50.96%      | 3.0928%          | 1.0101%          |
+| NYSEG          | Brewster; Goshen and Walden                                           | 1.42%       | 3.1882%; 3.2168% | 1.1035%; 1.1316% |
+| NYSEG          | Other areas of Putnam; of Orange                                      | 1.20%       | 2.1352%; 2.1635% | 0.0926%; 0.1202% |
+| NYSEG          | All other                                                             | 46.42%      | 2.0408%          | 0%               |
+| O&R            | 30 listed cities and villages                                         | 41.41%      | 2.580%           | 0.508%           |
+| O&R            | All other                                                             | 58.59%      | 1.533%           | -0.498%          |
+| RG&E           | Rochester                                                             | 26.35%      | 5.2632%          | 3.0928%          |
+| RG&E           | 19 listed villages                                                    | 7.26%       | 3.0928%          | 1.0101%          |
+| RG&E           | All other                                                             | 66.39%      | 2.0408%          | 0%               |
+
+What differs from electric, and what each figure rests on:
+
+- **National Grid's three companies.** The registry reports them under one name. They are split by county: Kings, Queens and Richmond are KEDNY, Nassau and Suffolk are KEDLI, the rest is Niagara Mohawk.
+- **ConEd's New York City share.** The registry has ConEd's Westchester communities only (194.9 million therms in 2025). ConEd's total residential deliveries are from its EIA-176 filing for 2025: 96,041,526 Mcf of sales and transportation, 989 million therms at 1.03 Dth/Mcf. New York City is the difference, 80.3%. The EIA table carries operator numbers, not names; ConEd is taken to be operator 17602810NY (918,882 residential customers), matched by size. ResStock puts New York City at 71.6% of ConEd's residential gas use; with that share the figures are 3.260%, 2.055% and 4.53%.
+- **ConEd's percentages** are from ConEd's own table of gas revenue tax percentages, for the period July 2, 2025 to March 31, 2026, not from the CSV: its RateAcuity rows for January to April 2025 are out of line with the columns. ConEd's figures include reconciliations, which is why the towns' 1.1569% is below 2.0408%.
+- **KEDNY's delivery percentage.** The CSV has one revenue tax row, 2.407%, which is the commodity rate. The delivery rate is 4.548%, from a bill calculation in KEDNY's rate case ("GRT on Delivery 4.548000%", "GRT on Supply 2.407000%"). Both equal the statute: 1 / (1 - 0.02 - 0.0235) - 1 and 1 / (1 - 0.0235) - 1. The MTA surcharge, 0.232% in December 2025, is added to both. All of KEDNY is in New York City, so nothing is weighted.
+- **KEDLI.** The CSV's rows are 3.093% and 1.01% in cities and incorporated villages, 2.041% in six exempt villages, and the Fifth Ward of Queens. Unincorporated areas are taken to pay 2.041% and no commodity tax. The MTA surcharge, 0.182%, is added to all of them. The CSV's Fifth Ward transportation figure is 5.548%; 4.548% is used, the New York City rate that KEDNY bills, on the reading that the CSV has a typing error. The registry puts all of Queens under one "National Grid", so the Fifth Ward's share, 3.70%, is ResStock's share of KEDLI gas use in Queens. Without the Fifth Ward the figures are 2.564%, 0.510% and 1.11%.
+- **O&R's MTA surcharge is a credit.** RTS Statement No. 71 (April 1, 2025) divides rates by 1.0050 because the MTA tax expense being trued up is negative. RateAcuity carries it as the multiplier 0.995025. The percentages are 1 / (1.0050 x 0.97) - 1 = 2.580% and so on, and the commodity figure outside the listed municipalities is negative. The electric surcharge runs the other way (a divisor of 0.9984).
+- **National Fuel.** The CSV has one row per municipality, 1.01% in 50 cities and villages and 3.093% in Buffalo, with no delivery row. The table reads those as the commodity percentages and takes delivery to be 3.0928% in the 50, 5.2632% in Buffalo and 2.0408% elsewhere, as at the other upstate utilities. National Fuel's statement was not read.
+- **Central Hudson** has its municipality rows in the CSV, so gas does not depend on the statement that could not be read for electric.
+- **Name matching.** Of the listed municipalities, five are not in the registry: Brownville and Victory Mills (National Grid), Forestville (National Fuel), Kiryas Joel and South Nyack (O&R). Cities and villages in the registry that are on no list hold 2.4% of National Grid's therms, 1.6% of National Fuel's, 3.2% of NYSEG's and 0.8% of RG&E's.
+- **The registry against EIA-176.** The registry's 2025 residential therms are within 5% of each company's EIA-176 residential deliveries for Central Hudson, KEDLI, National Fuel, Niagara Mohawk and NYSEG, 7% below for RG&E and 13% below for O&R. For KEDNY the registry has 340 million therms and EIA-176 about 1,250 million; KEDNY is not weighted, so this does not matter here.
+- **Accounts.** No accounts-weighted bound is given for gas: the account counts in the gas pull were not checked.
+- **Local sales tax** uses the same table as electric (Publication 718-R, Part 1). Part 2 of the publication covers fuel oil, coal and wood.
 
 ## Gaps
 
@@ -158,7 +220,7 @@ No weighted gas percentage has been computed. The method above carries over: the
 - **The MTA surcharge changes during the year.** O&R's divisor went from 0.9992 in February 2025 to 0.9984 in April. The tables use the latest statement read.
 - **PSEG Long Island's Rockaways customers** (Fifth Ward of Queens: 5.0613% and 2.5404%, and New York City's 4.5% sales tax) are not in the registry and are left out of its average. The LIPA statement read is the January 1, 2019 one; Arcadia's 2025 lines carry the same 3.5921% and 1.1404%.
 - **Sales tax rates are the June 2026 edition.** Chemung County's tax is suspended from June 1, 2026 through February 28, 2027 and is counted as zero. School districts are matched to the city of the same name, which misses district territory outside the city.
-- **Gas** has no weights yet.
+- **Gas.** The weights rest on the readings listed under [Weighted gas percentages](#weighted-gas-percentages): National Fuel's delivery percentages are inferred, KEDLI's unincorporated rate and Fifth Ward share are assumed, and ConEd's New York City share moves the delivery figure by 0.11 points between the two sources.
 
 ## Sources
 
@@ -172,3 +234,4 @@ No weighted gas percentage has been computed. The method above carries over: the
 - New York State Department of Taxation and Finance, Publication 718-R, effective June 1, 2026: <https://www.tax.ny.gov/forms/publications/st/pub718r.htm>
 - NYSERDA Utility Energy Registry, Monthly Community Energy Use: <https://data.ny.gov/resource/4txm-py4p.json>
 - EIA-861 residential sales and customers: `s3://data.sb/eia/861/electric_utility_stats/`
+- Gas: ConEd, gas revenue tax percentages, <https://www.coned.com/-/media/files/coned/documents/rates/gas/allrates.pdf> (pp. 7-8); KEDNY rate case Exhibit 727 (Exhibit RDP-4ATS, Schedule 4, p. 14); O&R, PSC 4 Gas, RTS Statement No. 71 (April 1, 2025), <https://www.oru.com/-/media/files/oru/documents/rates/new-york/gas/increase-rates-charges/rts-202504.pdf>; EIA-176 residential deliveries by company, 2025, from PUDL table `core_eia176__yearly_gas_disposition_by_consumer`.
