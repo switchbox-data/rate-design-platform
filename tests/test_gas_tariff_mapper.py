@@ -37,6 +37,7 @@ def test_map_gas_tariff_uses_crosswalk_for_tariff_key():
                 "Multi-Family with 2 - 4 Units",
             ],
             "heats_with_natgas": [True, True, True],
+            "has_natgas_connection": [True] * 3,
         }
     )
     result = map_gas_tariff(
@@ -62,6 +63,7 @@ def test_map_gas_tariff_coned_building_types():
                 "Multi-Family with 2 - 4 Units",
             ],
             "heats_with_natgas": [False, True, True],
+            "has_natgas_connection": [True] * 3,
         }
     )
     result = map_gas_tariff(
@@ -86,6 +88,7 @@ def test_map_gas_tariff_kedny_heating_conditions():
                 "Multi-Family with 5+ units",
             ],
             "heats_with_natgas": [True, False, True],
+            "has_natgas_connection": [True] * 3,
         }
     )
     result = map_gas_tariff(
@@ -111,6 +114,7 @@ def test_map_gas_tariff_kedli_all_conditions():
                 "Multi-Family with 5+ units",
             ],
             "heats_with_natgas": [True, False, True, False],
+            "has_natgas_connection": [True] * 4,
         }
     )
     result = map_gas_tariff(
@@ -140,6 +144,7 @@ def test_map_gas_tariff_nyseg_heating_conditions():
                 "Multi-Family with 5+ units",
             ],
             "heats_with_natgas": [True, False],
+            "has_natgas_connection": [True] * 2,
         }
     )
     result = map_gas_tariff(
@@ -166,6 +171,7 @@ def test_map_gas_tariff_simple_utilities_no_suffix():
                 "Single-Family Detached",
             ],
             "heats_with_natgas": [True, False, True, True, False],
+            "has_natgas_connection": [True] * 5,
         }
     )
     result = map_gas_tariff(
@@ -191,6 +197,7 @@ def test_map_gas_tariff_rie_heating_conditions():
                 "Multi-Family with 5+ units",
             ],
             "heats_with_natgas": [True, False, False],
+            "has_natgas_connection": [True] * 3,
         }
     )
     result = map_gas_tariff(
@@ -215,6 +222,7 @@ def test_map_gas_tariff_null_gas_utility():
                 "Single-Family Detached",
             ],
             "heats_with_natgas": [True, True],
+            "has_natgas_connection": [True] * 2,
         }
     )
     result = map_gas_tariff(
@@ -239,6 +247,7 @@ def test_map_gas_tariff_small_utilities_become_null():
                 "Single-Family Detached",
             ],
             "heats_with_natgas": [True, True, True],
+            "has_natgas_connection": [True] * 3,
         }
     )
     result = map_gas_tariff(
@@ -315,6 +324,7 @@ def test_map_gas_tariff_ny_keys_match_yaml() -> None:
                 True,
                 False,
             ],
+            "has_natgas_connection": [True] * 14,
         }
     )
     result = map_gas_tariff(
@@ -340,6 +350,7 @@ def test_map_gas_tariff_md_single_key_utilities():
                 "Single-Family Attached",
             ],
             "heats_with_natgas": [True, False, True],
+            "has_natgas_connection": [True] * 3,
         }
     )
     result = map_gas_tariff(SB_metadata=metadata, electric_utility_name="bge")
@@ -364,6 +375,7 @@ def test_map_gas_tariff_md_washington_gas_heating():
                 "Single-Family Detached",
             ],
             "heats_with_natgas": [True, False, False],
+            "has_natgas_connection": [True] * 3,
         }
     )
     result = map_gas_tariff(SB_metadata=metadata, electric_utility_name="pepco")
@@ -387,6 +399,7 @@ def test_map_gas_tariff_md_easton_muni_residential():
                 "Single-Family Detached",
             ],
             "heats_with_natgas": [True, True],
+            "has_natgas_connection": [True] * 2,
         }
     )
     result = map_gas_tariff(SB_metadata=metadata, electric_utility_name="bge")
@@ -413,6 +426,7 @@ def test_map_gas_tariff_md_chesapeake_res1_res2():
             ],
             "in.geometry_building_type_recs": ["Single-Family Detached"] * 6,
             "heats_with_natgas": [True] * 6,
+            "has_natgas_connection": [True] * 6,
         }
     )
     # 150 therms is still RES-1; >150 is RES-2.
@@ -447,6 +461,7 @@ def test_map_gas_tariff_md_chesapeake_requires_annual_therms():
             "sb.gas_utility": ["sandpiper"],
             "in.geometry_building_type_recs": ["Single-Family Detached"],
             "heats_with_natgas": [True],
+            "has_natgas_connection": [True] * 1,
         }
     )
     with pytest.raises(ValueError, match="annual_gas_therms"):
@@ -510,6 +525,7 @@ def _md_metadata(
             "sb.gas_utility": gas_utilities,
             "in.geometry_building_type_recs": ["Single-Family Detached"] * len(bldg_ids),
             "heats_with_natgas": heats_with_natgas,
+            "has_natgas_connection": [True] * len(heats_with_natgas),
         }
     )
 
@@ -721,6 +737,7 @@ def _ct_metadata(
             "sb.gas_utility": gas_utilities,
             "in.geometry_building_type_recs": building_types,
             "heats_with_natgas": heats_with_natgas,
+            "has_natgas_connection": [True] * len(heats_with_natgas),
         }
     )
 
@@ -899,6 +916,7 @@ def _nj_metadata(rows: list[tuple[str | None, str, bool]]) -> pl.LazyFrame:
             "sb.gas_utility": [r[0] for r in rows],
             "in.geometry_building_type_recs": [r[1] for r in rows],
             "heats_with_natgas": [r[2] for r in rows],
+            "has_natgas_connection": [True] * len(rows),
         },
         schema_overrides={"sb.gas_utility": pl.String},
     )
@@ -967,3 +985,54 @@ def test_nj_pseg_residential_bills_the_balancing_charge_as_a_baseline_excess_cha
     for path in _NJ_TARIFFS_DIR.glob("*.json"):
         if path.stem != "pseg_residential":
             assert parse_baseline_excess_charge(json.loads(path.read_text()), path.stem) is None, path.stem
+
+
+@pytest.mark.parametrize(
+    "electric_utility,gas_utility",
+    [
+        ("coned", "coned"),
+        ("coned", "kedny"),
+        ("rie", "rie"),
+        ("bge", "bge"),
+        ("pepco", "washington_gas"),
+        ("ct_eversource", "yankee_gas"),
+        ("pseg", "pseg"),
+        ("pseg", "njng"),
+    ],
+)
+def test_map_gas_tariff_no_gas_connection_gets_null_tariff(electric_utility: ElectricUtility, gas_utility: str) -> None:
+    """A building with a gas utility but no gas connection in the upgrade gets null_gas_tariff.
+
+    The utility assignment is built from the baseline, so a home that stops
+    using gas after an upgrade keeps its sb.gas_utility. has_natgas_connection
+    is the upgrade's own and decides whether the home has a gas bill.
+    """
+    metadata = pl.LazyFrame(
+        {
+            "bldg_id": [1, 2],
+            "sb.electric_utility": [electric_utility] * 2,
+            "sb.gas_utility": [gas_utility] * 2,
+            "in.geometry_building_type_recs": ["Single-Family Detached"] * 2,
+            "heats_with_natgas": [False] * 2,
+            "has_natgas_connection": [True, False],
+        }
+    )
+    df = map_gas_tariff(SB_metadata=metadata, electric_utility_name=electric_utility).collect().sort("bldg_id")
+    connected_key, disconnected_key = df["tariff_key"].to_list()
+    assert connected_key != "null_gas_tariff"
+    assert disconnected_key == "null_gas_tariff"
+
+
+def test_map_gas_tariff_requires_has_natgas_connection() -> None:
+    """Metadata without has_natgas_connection is an error, not a silent fall back to the gas utility."""
+    metadata = pl.LazyFrame(
+        {
+            "bldg_id": [1],
+            "sb.electric_utility": ["pseg"],
+            "sb.gas_utility": ["pseg"],
+            "in.geometry_building_type_recs": ["Single-Family Detached"],
+            "heats_with_natgas": [False],
+        }
+    )
+    with pytest.raises(pl.exceptions.ColumnNotFoundError, match="has_natgas_connection"):
+        map_gas_tariff(SB_metadata=metadata, electric_utility_name="pseg").collect()

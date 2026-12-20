@@ -62,6 +62,23 @@ After zeroing excluded gas utilities (and optionally replacing bad-PUMA rows wit
 
 ---
 
+## Excluded electric utilities
+
+A state can list electric utilities that are assigned but not modeled. The list does not touch the assignment. It only stops the rate design side from writing an electric tariff map for those utilities.
+
+- **Where:** `excluded_electric_utilities` at the state level of `data/resstock/state_configs.yaml` (a sibling of `utility_assignment`, not one of its `kwargs`). Read with `get_excluded_electric_utilities(state)` in `data/resstock/utils.py`; with no state it returns the union across states.
+- **Current lists:** NJ only: `jcpl`, `ace`, `reco`, `sussex_rec` and the nine municipals. PSE&G is the one NJ electric utility modeled. See [pseg_residential_charges.md](../../decisions/2026_nj_hp_rates/tariffs/pseg_residential_charges.md#electric-utilities-that-are-not-modeled).
+- **What it does:** `utils/data_prep/tariffs/mappers/write_tariff_maps_from_scenario.py` raises on a run whose `utility` is on the list. With no tariff map, the utility's buildings are in no run.
+- **What it does not do:** Change `sb.electric_utility`. The buildings keep the excluded utility's name in `utility_assignment.parquet`.
+- **Removing a utility:** Add its tariffs, then take it off the list.
+
+| List                          | Location in `state_configs.yaml`    | Effect on the assignment                                 | Effect on tariff maps                                 |
+| ----------------------------- | ----------------------------------- | -------------------------------------------------------- | ----------------------------------------------------- |
+| `excluded_gas_utilities`      | `<STATE>.utility_assignment.kwargs` | Probability set to zero, so no building gets the utility | Gas mapper gives the utility `null_gas_tariff`        |
+| `excluded_electric_utilities` | `<STATE>`                           | None                                                     | No electric tariff map can be written for the utility |
+
+---
+
 ## Invocation and data flow
 
 **Recommended (via main.py):** Utility assignment runs as step 2b inside `data/resstock/main.py` (`_assign_utility` function), immediately after metadata transforms (step 2a) and before load curve modifications. It operates directly on the `_sb` release — reads `metadata-sb.parquet` from the `_sb` tree (after all metadata transforms have been applied), routes to `assign_utility()` in `data/resstock/utility_assignment/assign_utility.py` which loads state configuration from `state_configs.yaml` internally, and writes `metadata_utility/state=<XX>/utility_assignment.parquet` into the `_sb` tree on local EBS, then uploads immediately to S3 via `aws s3 cp`. No separate copy step is needed. See `context/code/data/resstock_sb_release_pipeline_main_py.md` for details.
@@ -189,6 +206,8 @@ place_year: 2019
 
 `place_year` is the Census place vintage used to give blocks an `in.city` value. It must be the vintage whose cells match ResStock's.
 
+NJ also sets `excluded_electric_utilities` at the state level, outside `kwargs` (see [Excluded electric utilities](#excluded-electric-utilities)).
+
 ### Running it
 
 Utility assignment runs as step 2b of `data/resstock/main.py` (see [Invocation and data flow](#invocation-and-data-flow)). To run it alone, reading the `_sb` metadata from S3 and writing the assignment to S3:
@@ -244,6 +263,16 @@ XX:
       gas_poly_filename: xx_gas_utilities_YYYYMMDD.csv
       excluded_gas_utilities:    # optional — gas utility names to zero before sampling
         - smallutil1
+```
+
+**Optional, for either kind of state:** a state-level `excluded_electric_utilities` list of electric utilities that are assigned but have no tariffs. It sits beside `utility_assignment`, not under `kwargs` (see [Excluded electric utilities](#excluded-electric-utilities)).
+
+```yaml
+XX:
+  excluded_electric_utilities:
+    - smallutil2
+  utility_assignment:
+    module: data.resstock.utility_assignment.assign_utility_xx
 ```
 
 **How `SUPPORTED_UTILITY_STATES` is derived:** `assign_utility.py` reads `state_configs.yaml` at import time and includes every state whose entry contains a `utility_assignment` key. Adding the key is enough; no manual set update is needed.

@@ -1,6 +1,6 @@
 # 2026 NJ heat pump rates: PSE&G residential electric charges
 
-Which PSE&G residential schedule the NJ project models, how each Arcadia charge on it is classified, what the monthly-rate files hold, and how the default tariffs are built for calendar year 2025. The taxonomy and decision rules are the ones in [md_residential_charges_in_bat.md](../../../methods/bat_mc_residual/md_residential_charges_in_bat.md) and [ny_residential_charges_in_bat.md](../../../methods/bat_mc_residual/ny_residential_charges_in_bat.md); each PSE&G charge is mapped to its MD or NY analog. Whether a top-up is delivery or supply follows [charge_decisions.md](../../../methods/data_prep/tariffs/charge_decisions.md). The tariff-building pipeline is [tariff_generation_pipeline.md](../../../code/data/tariff_generation_pipeline.md).
+Which PSE&G residential schedule the NJ project models, how each Arcadia charge on it is classified, what the monthly-rate files hold, how the default tariffs are built for calendar year 2025, and which buildings are billed on them. The taxonomy and decision rules are the ones in [md_residential_charges_in_bat.md](../../../methods/bat_mc_residual/md_residential_charges_in_bat.md) and [ny_residential_charges_in_bat.md](../../../methods/bat_mc_residual/ny_residential_charges_in_bat.md); each PSE&G charge is mapped to its MD or NY analog. Whether a top-up is delivery or supply follows [charge_decisions.md](../../../methods/data_prep/tariffs/charge_decisions.md). The tariff-building pipeline is [tariff_generation_pipeline.md](../../../code/data/tariff_generation_pipeline.md).
 
 ## Decision
 
@@ -15,6 +15,7 @@ Which PSE&G residential schedule the NJ project models, how each Arcadia charge 
 | Charge decisions    | `charge_decisions/pseg_charge_decisions.json`, 59 tariffRateIds under 19 rate names, from a union of discovery runs on the 1st of each month                                                                                                                                               |
 | Default tariffs     | `config/tariffs/electric/pseg_default.json` (delivery) and `pseg_default_supply.json` (delivery plus BGS), month-by-month rates, before tax                                                                                                                                                |
 | Distribution riders | The RS distribution rate includes the Infrastructure Advancement Program from May 1, 2025 and the Clean Energy Future–EV program from Oct 1, 2026. Neither is in the 2024 rate case revenue requirement. See [Infrastructure riders](#infrastructure-riders-inside-the-distribution-rate). |
+| Tariff maps         | `config/tariff_maps/electric/pseg_default.csv` and `pseg_default_supply.csv`: every building assigned to `pseg` as its electric utility. The other 13 NJ electric utilities are not modeled and get no map. See [Tariff maps](#tariff-maps).                                               |
 | Rate corrections    | May and September 2025 and July 2026 BGS transmission replaced with the tariff's rates, `rate_corrections/pseg_rate_corrections.yaml`. See [Corrections](#corrections-to-arcadias-transmission-dates).                                                                                     |
 
 ```bash
@@ -22,6 +23,7 @@ cd rate_design/hp_rates
 just s nj discover-charges 2026-10-01          # one date; see "Charge list" for the 24-month union
 just s nj fetch-monthly-rates                  # calendar 2025 -> pseg_monthly_rates_2025.yaml
 just s nj create-default-structure-tariffs     # -> pseg_default.json, pseg_default_supply.json
+just s nj create-electric-tariff-maps          # -> tariff_maps/electric/pseg_default.csv, pseg_default_supply.csv
 ```
 
 ## Schedule choice: RS only
@@ -263,6 +265,50 @@ Checks run on the two files:
 - **Against the tariff book, January 2025.** Every component matches the Oct 15, 2024 edition (see [Checks against the tariff book](#checks-against-the-tariff-book)).
 - **Format.** Same fields and tier layout as `ny/config/tariffs/electric/coned_default.json`.
 
+## Tariff maps
+
+A tariff map is a CSV with one row per building and the key of the tariff that bills it. PSE&G has two, in `config/tariff_maps/electric/`:
+
+| Map                       | Tariff key            | Runs that use it     | Buildings |
+| ------------------------- | --------------------- | -------------------- | --------- |
+| `pseg_default.csv`        | `pseg_default`        | Delivery only        | 8,101     |
+| `pseg_default_supply.csv` | `pseg_default_supply` | Supply plus delivery | 8,101     |
+
+- **Who is mapped.** Every building the [utility assignment](../resstock/utility_assignment.md) gives to `pseg` as its electric utility: 8,101 of the 14,802 NJ buildings in the `_sb` release. A building's gas utility plays no part.
+- **One key per map.** RS is the only schedule modeled, so every PSE&G building takes the same key. Nothing splits by heating fuel, building type or heat pump.
+- **Upgrades.** Upgrades 00, 01 and 02 hold the same 14,802 buildings, so the two maps serve all three.
+- **Written from a placeholder scenario YAML.** `just s nj create-electric-tariff-maps` is the recipe the other states use. It reads `config/scenarios/scenarios_pseg.yaml` and writes one map per run. NJ has no pipeline YAML yet, because PSE&G's marginal costs and revenue requirement are not done, so that file is a placeholder: two runs, delivery and supply, holding only the utility, the ResStock paths and the tariff each map points to. It cannot be passed to a CAIRO run. The pipeline's preflight step writes `scenarios_pseg.yaml` from `pipeline_pseg.yaml`, so the placeholder is replaced the first time that pipeline runs.
+
+### Electric utilities that are not modeled
+
+| Electric utility                             | Buildings     |
+| -------------------------------------------- | ------------- |
+| JCP&L (`jcpl`)                               | 4,138         |
+| Atlantic City Electric (`ace`)               | 2,058         |
+| Rockland Electric (`reco`)                   | 251           |
+| Nine municipals and the co-op (`sussex_rec`) | 254           |
+| **Total**                                    | 6,701 (45.3%) |
+
+- **Choice.** Only PSE&G is modeled for now. The other 13 electric utilities are listed under `excluded_electric_utilities` for NJ in `data/resstock/state_configs.yaml`.
+- **What the list does.** A utility on it has no tariff JSON and gets no tariff map, so its buildings are in no run. The list does not change the utility assignment: the buildings keep their `sb.electric_utility` value.
+- **Municipals and the co-op.** They are on the list with the three investor-owned utilities. Their 254 buildings are left out, not billed at a neighbor's rates.
+- **Check.** `write_tariff_maps_from_scenario.py` stops on a run whose utility is on the list. Nothing checks the reverse, that every utility off the list has tariffs: a utility with neither simply has no run.
+- **Adding a utility.** Build its two default tariffs and take it off the list.
+
+### Gas for PSE&G's electric buildings
+
+The gas tariff maps are written per electric utility, so PSE&G's map must cover every gas utility its 8,101 buildings have:
+
+| Gas utility                     | Buildings |
+| ------------------------------- | --------- |
+| PSE&G (`pseg`)                  | 5,969     |
+| Elizabethtown (`etg`)           | 909       |
+| South Jersey Gas (`sjg`)        | 261       |
+| New Jersey Natural Gas (`njng`) | 5         |
+| None                            | 957       |
+
+These are the baseline gas utilities. The gas keys, the three gas maps (`pseg_u00.csv`, `pseg_u01.csv`, `pseg_u02.csv`) and their counts by upgrade are in [gas_tariffs.md](gas_tariffs.md#tariff-maps).
+
 ## Checks against the tariff book
 
 Checked against three editions of Tariff No. 17, using each sheet's before-tax column: the Oct 15, 2024 edition for Jan 2025, the Feb 1, 2026 edition for Feb 2026, and the Oct 1, 2026 edition for Oct 2026. In each, every included charge in force that month matches the monthly-rate file: the Service Charge, both distribution tiers in both seasons, BGS-RSCP energy (winter and both summer tiers), BGS transmission, SBC, GPRC, NGC, ZEC, Solar Pilot and, from Feb 2026, COVID-19. The Jan 2025 and Feb 2026 checks confirm that each value appears on the edition as a printed before-tax figure; the Oct 2026 check was sheet by sheet. Every 2025 month was later checked against the edition in force on each of its days (see [Built tariffs](#built-tariffs)).
@@ -306,4 +352,4 @@ The monthly-rate file is before New Jersey Sales and Use Tax (SUT). The platform
 
 - **The default-structure builder reads one calendar year.** It keys rates by month number and `--year` must be an integer (see [Month keys](#month-keys)). A window other than one calendar year needs that changed first.
 
-- **Other NJ utilities.** JCP&L, ACE and RECO still need masterTariffIds and charge decisions.
+- **Other NJ utilities.** JCP&L, ACE and RECO still need masterTariffIds and charge decisions. Until they have tariffs they stay on the excluded list (see [Electric utilities that are not modeled](#electric-utilities-that-are-not-modeled)).

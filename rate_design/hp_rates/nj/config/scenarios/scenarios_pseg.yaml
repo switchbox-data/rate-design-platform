@@ -1,0 +1,30 @@
+# Placeholder. NJ has no pipeline YAML yet: PSE&G's marginal costs and revenue
+# requirement are not done. These two runs hold only what
+# `just s nj create-electric-tariff-maps` reads to write the PSE&G electric
+# tariff maps, so they cannot be passed to a CAIRO run.
+#
+# The pipeline's preflight step writes scenarios_pseg.yaml from
+# pipeline_pseg.yaml, so this file is replaced the first time that pipeline runs.
+runs:
+  nj_pseg_default_precalc_delivery:
+    run_name: nj_pseg_default_precalc_delivery
+    state: NJ
+    utility: pseg
+    path_resstock_metadata: /ebs/data/nrel/resstock/res_2024_amy2018_2_sb/metadata/state=NJ/upgrade=00/metadata-sb.parquet
+    path_utility_assignment: /ebs/data/nrel/resstock/res_2024_amy2018_2_sb/metadata_utility/state=NJ/utility_assignment.parquet
+    path_tariff_maps_electric: tariff_maps/electric/pseg_default.csv
+    path_tariffs_electric:
+      all: tariffs/electric/pseg_default.json
+    run_includes_supply: false
+    run_includes_subclasses: false
+  nj_pseg_default_precalc_supply:
+    run_name: nj_pseg_default_precalc_supply
+    state: NJ
+    utility: pseg
+    path_resstock_metadata: /ebs/data/nrel/resstock/res_2024_amy2018_2_sb/metadata/state=NJ/upgrade=00/metadata-sb.parquet
+    path_utility_assignment: /ebs/data/nrel/resstock/res_2024_amy2018_2_sb/metadata_utility/state=NJ/utility_assignment.parquet
+    path_tariff_maps_electric: tariff_maps/electric/pseg_default_supply.csv
+    path_tariffs_electric:
+      all: tariffs/electric/pseg_default_supply.json
+    run_includes_supply: true
+    run_includes_subclasses: false

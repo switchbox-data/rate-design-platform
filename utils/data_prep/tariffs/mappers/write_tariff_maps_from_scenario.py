@@ -11,6 +11,10 @@ For each run the script:
    ``path_tariffs_electric`` dict to assign a tariff_key per building.
 4. Writes the result CSV to ``config_dir / run["path_tariff_maps_electric"]``.
 
+A run whose ``utility`` is in a state's ``excluded_electric_utilities`` list
+(``data/resstock/state_configs.yaml``) is an error: those utilities are not
+modeled and get no tariff map.
+
 Usage::
 
     uv run python utils/data_prep/tariffs/mappers/write_tariff_maps_from_scenario.py \\
@@ -27,10 +31,16 @@ from typing import Any
 import polars as pl
 import yaml
 
+from data.resstock.utils import get_excluded_electric_utilities
 from utils.data_prep.tariffs.mappers.electric_tariff_mapper import generate_tariff_map_from_scenario_keys
 from utils.file_io import get_aws_storage_options
 
 _S3_OPTS = get_aws_storage_options()
+
+# Electric utilities we do not model: no tariffs, so no tariff map. Canonical
+# per-state lists live in data/resstock/state_configs.yaml under
+# excluded_electric_utilities; this is the cross-state union.
+EXCLUDED_ELECTRIC_UTILITIES = get_excluded_electric_utilities()
 
 
 def _to_uri(path: str) -> tuple[str, dict[str, str] | None]:
@@ -82,6 +92,12 @@ def _process_run(
     subclass_config: dict[str, Any] | None = run.get("subclass_config", scenario_subclass_config)
 
     utility: str = run["utility"]
+    if utility in EXCLUDED_ELECTRIC_UTILITIES:
+        raise ValueError(
+            f"Run {run_id}: utility '{utility}' is in excluded_electric_utilities "
+            "(data/resstock/state_configs.yaml), so it gets no electric tariff map. "
+            "Remove it from that list once it has tariffs."
+        )
 
     def _resolve(val: str) -> str:
         """Return val unchanged if S3 URI or /data.sb/ mount path, else resolve relative to config_dir."""

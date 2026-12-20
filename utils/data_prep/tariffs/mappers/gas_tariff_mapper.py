@@ -2,6 +2,7 @@
 
 For one electric utility, maps each building to a gas ``tariff_key`` from its gas
 utility, building type and heating fuel (and annual therms for Chesapeake RES-1/RES-2).
+A building with no gas connection in the upgrade being mapped gets ``null_gas_tariff``.
 """
 
 import argparse
@@ -105,6 +106,7 @@ def _tariff_key_expr() -> pl.Expr:
     building_type_column = pl.col("in.geometry_building_type_recs")
     is_mf = building_type_column.str.contains("5+", literal=True)
     heats_with_natgas_column = pl.col("heats_with_natgas")
+    has_natgas_connection_column = pl.col("has_natgas_connection")
     gas_utility_col = pl.col("sb.gas_utility")
 
     # Chesapeake: RES-1 (≤150 therms/yr) vs RES-2 (>150 therms/yr)
@@ -112,10 +114,19 @@ def _tariff_key_expr() -> pl.Expr:
     chesapeake_is_res2 = pl.col("annual_gas_therms") > CHESAPEAKE_RES1_MAX_THERMS
 
     return (
+        #### No gas connection in this upgrade ####
+        # sb.gas_utility comes from the utility assignment, which is built once
+        # from the baseline. has_natgas_connection is this upgrade's own: true
+        # when the building uses any gas in the year. A building that used gas
+        # at baseline and none after the upgrade has closed its gas account, so
+        # it pays no customer charge.
+        pl.when(has_natgas_connection_column.eq(False))
+        .then(pl.lit("null_gas_tariff"))
+        #### No gas connection in this upgrade ####
         #### coned ####
         # coned: single non-heating rate; separate heating rates for SF vs MF
         # Non-heating (any building type)
-        pl.when((gas_utility_col == "coned") & heats_with_natgas_column.eq(False))
+        .when((gas_utility_col == "coned") & heats_with_natgas_column.eq(False))
         .then(pl.lit("coned_nonheating"))
         # Heating + SF (1-4 units)
         .when((gas_utility_col == "coned") & heats_with_natgas_column.eq(True) & ~is_mf)
@@ -261,9 +272,12 @@ def map_gas_tariff(
     """Map buildings for one electric utility to gas ``tariff_key`` values.
 
     Args:
-        SB_metadata: Metadata with ``bldg_id``, ``sb.electric_utility``,
-            ``sb.gas_utility``, ``in.geometry_building_type_recs``,
-            ``heats_with_natgas``.
+        SB_metadata: Metadata for one upgrade with ``bldg_id``,
+            ``sb.electric_utility``, ``sb.gas_utility``,
+            ``in.geometry_building_type_recs``, ``heats_with_natgas``,
+            ``has_natgas_connection``. A building whose
+            ``has_natgas_connection`` is false gets ``null_gas_tariff``
+            whatever its ``sb.gas_utility``.
         electric_utility_name: Keep only buildings with this electric utility.
         annual_gas_therms: Optional LazyFrame with ``bldg_id`` and
             ``annual_gas_therms``. Required when any retained building has
@@ -311,6 +325,7 @@ def map_gas_tariff(
             "sb.gas_utility",
             "in.geometry_building_type_recs",
             "heats_with_natgas",
+            "has_natgas_connection",
         )
     )
     if annual_gas_therms is not None:
@@ -339,6 +354,7 @@ def map_gas_tariff(
         "sb.gas_utility",
         "in.geometry_building_type_recs",
         "heats_with_natgas",
+        "has_natgas_connection",
         "annual_gas_therms",
     )
 

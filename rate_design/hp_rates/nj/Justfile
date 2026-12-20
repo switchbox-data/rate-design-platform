@@ -8,6 +8,12 @@
 # state.env sets MONTHLY_RATES_YEAR=2025-2026, so the monthly-rates file covers
 # 24 months. create-default-structure-tariffs needs a 12-month file and an integer
 # year, so the tariff window is chosen (and its file cut) before building JSONs.
+#
+# Electric tariff maps, from rate_design/hp_rates/:
+#   just s nj create-electric-tariff-maps      # pseg_default.csv, pseg_default_supply.csv
+# This reads config/scenarios/scenarios_pseg.yaml, a placeholder until NJ has a
+# pipeline YAML. Only PSE&G is modeled: the other NJ electric utilities are under
+# excluded_electric_utilities in data/resstock/state_configs.yaml.
 
 set dotenv-path := "state.env"
 
