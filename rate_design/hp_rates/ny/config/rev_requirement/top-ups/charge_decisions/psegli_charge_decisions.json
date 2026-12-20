@@ -20,9 +20,9 @@
     "season": null,
     "time_of_use": null,
     "source": "rider_resolved",
-    "decision": "exclude_percentage",
-    "master_charge": "Rate for Cities and Incorporated Villages - Transportation",
-    "master_type": "Percentage of bill"
+    "decision": "exclude_tax",
+    "master_charge": "PILOTs (Cities/Villages)",
+    "master_type": "Tax pass-through"
   },
   "17165509": {
     "rate_name": "Rate for Cities and Incorporated Villages - Commodity",
@@ -45,9 +45,9 @@
     "season": null,
     "time_of_use": null,
     "source": "rider_resolved",
-    "decision": "exclude_percentage",
-    "master_charge": "Rate for Cities and Incorporated Villages - Commodity",
-    "master_type": "Percentage of bill"
+    "decision": "exclude_tax",
+    "master_charge": "PILOTs (Cities/Villages)",
+    "master_type": "Tax pass-through"
   },
   "20416295": {
     "rate_name": "Merchant Function Charge",
@@ -270,7 +270,8 @@
     "source": "base_tariff",
     "decision": "exclude_percentage",
     "master_charge": "Shoreham Property Tax (SPT) Settlement Factors",
-    "master_type": "Percentage of bill"
+    "master_type": "Percentage of bill",
+    "_exclude_reason": "Not a tax. Would be add_to_drr (Shoreham Property Tax Settlement; Sunk-cost recovery), but it is a percentage of the bill, which the pipeline cannot apply."
   },
   "20423257": {
     "rate_name": "Shoreham Property Tax (SPT) Settlement Factors",
@@ -295,7 +296,8 @@
     "source": "base_tariff",
     "decision": "exclude_percentage",
     "master_charge": "Shoreham Property Tax (SPT) Settlement Factors",
-    "master_type": "Percentage of bill"
+    "master_type": "Percentage of bill",
+    "_exclude_reason": "Not a tax. Would be add_to_drr (Shoreham Property Tax Settlement; Sunk-cost recovery), but it is a percentage of the bill, which the pipeline cannot apply."
   },
   "20423258": {
     "rate_name": "Distributed Energy Resources Cost Recovery Rate",
@@ -345,7 +347,8 @@
     "source": "base_tariff",
     "decision": "exclude_percentage",
     "master_charge": "New York State Assessment",
-    "master_type": "Percentage of bill"
+    "master_type": "Percentage of bill",
+    "_exclude_reason": "Not a tax. Would be add_to_drr (NY State Surcharge (\u00a718-a); Program surcharge), but it is a percentage of the bill, which the pipeline cannot apply."
   },
   "20423260": {
     "rate_name": "Revenue Decoupling Mechanism",
@@ -368,9 +371,9 @@
     "season": null,
     "time_of_use": null,
     "source": "base_tariff",
-    "decision": "exclude_percentage",
-    "master_charge": "Revenue Decoupling Mechanism",
-    "master_type": "Percentage of bill"
+    "decision": "exclude_trueup",
+    "master_charge": "Revenue Decoupling (RDM)",
+    "master_type": "Revenue true-up"
   },
   "20423261": {
     "rate_name": "Securitization Offset Charge",
@@ -443,9 +446,9 @@
     "season": null,
     "time_of_use": null,
     "source": "base_tariff",
-    "decision": "exclude_percentage",
-    "master_charge": "Delivery Service Adjustment",
-    "master_type": "Percentage of bill"
+    "decision": "exclude_trueup",
+    "master_charge": "Delivery cost true-up (MAC / RAM / DSA)",
+    "master_type": "Cost recon"
   },
   "20423264": {
     "rate_name": "Minimum",
@@ -629,7 +632,7 @@
     "rate_group_name": "Costumer Benefit Contribution",
     "rider_tariff_id": 3494571,
     "master_tariff_rate_id": 19242497,
-    "charge_unit": "%",
+    "charge_unit": "$/kW",
     "sample_rate": 0.033,
     "is_tiered": false,
     "rate_bands": [
@@ -641,8 +644,8 @@
     "season": null,
     "time_of_use": null,
     "source": "rider_resolved",
-    "decision": "exclude_percentage",
-    "master_charge": "Costumer Benefit Contribution",
-    "master_type": "Percentage of bill"
+    "decision": "exclude_eligibility",
+    "master_charge": "CBC (solar only)",
+    "master_type": "Eligibility / optional"
   }
 }

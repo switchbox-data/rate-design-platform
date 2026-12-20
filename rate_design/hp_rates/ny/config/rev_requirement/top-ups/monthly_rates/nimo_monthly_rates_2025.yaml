@@ -281,6 +281,6 @@ excluded:
   net_utility_plant_and_depreciation_expense_reconciliation_mechanism:
     decision: exclude_trueup
   customer_benefit_contribution:
-    decision: exclude_percentage
+    decision: exclude_eligibility
   greenup_charge:
     decision: exclude_eligibility

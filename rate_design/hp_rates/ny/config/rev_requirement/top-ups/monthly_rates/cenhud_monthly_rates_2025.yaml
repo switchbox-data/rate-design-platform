@@ -103,7 +103,7 @@ already_in_drr:
         2025-12: 0.1386
 excluded:
   customer_benefit_contribution:
-    decision: exclude_percentage
+    decision: exclude_eligibility
   low_income_discount:
     decision: exclude_eligibility
   revenue_decoupling_mechanism:

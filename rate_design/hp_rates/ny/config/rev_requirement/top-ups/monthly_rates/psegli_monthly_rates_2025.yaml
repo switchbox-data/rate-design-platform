@@ -227,9 +227,9 @@ already_in_drr:
           2025-12: 0.0891
 excluded:
   rate_for_cities_and_incorporated_villages_transportation:
-    decision: exclude_percentage
+    decision: exclude_tax
   rate_for_cities_and_incorporated_villages_commodity:
-    decision: exclude_percentage
+    decision: exclude_tax
   shoreham_property_tax_spt_settlement_factors:
     decision: exclude_percentage
   shoreham_property_tax_spt_settlement_factors_1:
@@ -237,10 +237,10 @@ excluded:
   new_york_state_assessment:
     decision: exclude_percentage
   revenue_decoupling_mechanism:
-    decision: exclude_percentage
+    decision: exclude_trueup
   delivery_service_adjustment:
-    decision: exclude_percentage
+    decision: exclude_trueup
   minimum:
     decision: exclude_redundant
   costumer_benefit_contribution:
-    decision: exclude_percentage
+    decision: exclude_eligibility

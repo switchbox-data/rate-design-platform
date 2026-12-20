@@ -162,4 +162,4 @@ excluded:
   low_income_program_discount:
     decision: exclude_eligibility
   customer_benefit_contribution:
-    decision: exclude_percentage
+    decision: exclude_eligibility

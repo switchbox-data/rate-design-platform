@@ -22,10 +22,10 @@ Charges are classified into families based on their economic structure, not thei
 | **Supply commodity**       | Main supply charge (MSC or equivalent) bundling NYISO wholesale costs                 | Mixed — see sub-components                | `add_to_srr`                   |
 | **Merchant function**      | Supply administration costs (procurement, working capital, bad debt)                  | Weak                                      | `add_to_srr`                   |
 | **CES supply**             | Per-MWh LSE obligation to NYSERDA for RECs/ZECs — cost scales with load               | No                                        | `add_to_srr` + MC 8760         |
-| **Tax pass-through**       | GRT (% of bill) or PILOTs (fixed per-customer)                                        | No                                        | `exclude_trueup` (tax)         |
+| **Tax pass-through**       | GRT and PSEG-LI's PILOT recovery, both a % of the bill                                | No                                        | `exclude_tax`                  |
 | **Eligibility / optional** | Solar CBC, agricultural discounts, LMI credits, GreenUp — $0 for default customer     | N/A                                       | `exclude_eligibility`          |
 | **Zonal duplicate**        | Same charge repeated per geographic zone/territory; only one representative is needed | No — already counted via representative   | `exclude_zonal`                |
-| **Percentage of bill**     | QUANTITY/% charges the pipeline can't process (only $/kWh, $/month, $/day supported)  | Varies                                    | `exclude_percentage`           |
+| **Percentage of bill**     | A % charge that would otherwise be kept; the pipeline can't apply it. Not a tax       | Varies                                    | `exclude_percentage`           |
 | **Redundant**              | Bill floor (minimum charge) that rarely binds; redundant with customer charge         | N/A                                       | `exclude_redundant`            |
 | **Expired**                | Stale/expired charge; zero or near-zero value                                         | N/A                                       | `exclude_expired`              |
 
@@ -74,8 +74,8 @@ The MSC (Market Supply Charge) bundles several NYISO cost components into one $/
 | **↳ MSC: Working Capital**                                  | Supply sub-component  | All 7                     | $/kWh (embedded)                 | **No**          | **No**               | **No**               | Scales with procurement volume                               | (in s.r.r.)             | No—residual            |
 | **Merchant Function Charge**                                | Merchant function     | All 7                     | $/kWh                            | **No**          | Mixed                | **Weak**             | Fixed admin + load-proportional costs                        | Add to s.r.r.           | No—residual            |
 | **CES Supply Surcharge**                                    | CES supply            | CE, RG, NY, NG            | $/kWh                            | **No**          | **No**               | **No**               | Per-MWh LSE obligation; cost scales with load                | Add to s.r.r.           | Yes—flat $/kWh all hrs |
-| **GRT**                                                     | Tax pass-through      | CE                        | % of charges                     | **No**          | **No**               | **No**               | % of own bill; no fixed pool                                 | `exclude_trueup`        | —                      |
-| **PILOTs (Cities/Villages)**                                | Tax pass-through      | LI                        | $/mo (fixed)                     | **No**          | Yes (PILOT)          | **No**               | Fixed per-customer; not volumetric                           | `exclude_trueup`        | —                      |
+| **GRT**                                                     | Tax pass-through      | CE                        | % of charges                     | **No**          | **No**               | **No**               | % of own bill; no fixed pool                                 | `exclude_tax`           | —                      |
+| **PILOTs (Cities/Villages)**                                | Tax pass-through      | LI                        | % of charges                     | **No**          | Yes (PILOT)          | **No**               | % of own bill; no fixed pool                                 | `exclude_tax`           | —                      |
 | _**CBC (solar only)**_                                      | _Eligibility_         | _All 7_                   | _$/kW_                           | _No_            | _N/A_                | _N/A_                | _Solar-only; $0 for non-solar_                               | _`exclude_eligibility`_ | _—_                    |
 | _**RAD (agricultural)**_                                    | _Eligibility_         | _NY, RG_                  | _$/kWh credit_                   | _N/A_           | _—_                  | _N/A_                | _$0 for non-ag customers_                                    | _`exclude_eligibility`_ | _—_                    |
 | _**Low-income discounts**_                                  | _Eligibility_         | _RG, OR, CH, NG_          | _$/mo or $/kWh credit_           | _N/A_           | _—_                  | _N/A_                | _$0 for non-LMI; use in LMI analysis_                        | _`exclude_eligibility`_ | _—_                    |
@@ -334,11 +334,11 @@ Present at ConEd, RG&E, NYSEG, and National Grid. Recovers the cost of RECs (Tie
 
 ### Tax pass-throughs
 
-**GRT (Gross Receipts Tax) — ConEd.** NY municipalities levy a GRT on utilities, applied as a percentage of each customer's charges (not a flat $/kWh; not a fixed budget). Zone H (Upper Westchester): 3.33% delivery / 1.01% supply; Zone I (Lower Westchester): 5.51% / 3.09%; Zone J (NYC): 4.79% / 2.41%. Self-contained: each customer's GRT = their charges × tax rate. If an HP customer's charges go up, their GRT goes up proportionally, but it doesn't lower anyone else's GRT. No fixed pool, no cross-subsidy.
+**GRT (Gross Receipts Tax) — ConEd.** NY municipalities levy a GRT on utilities, applied as a percentage of each customer's charges (not a flat $/kWh; not a fixed budget). Zone H (Upper Westchester): 3.33% delivery / 1.01% supply; Zone I (Lower Westchester): 5.51% / 3.09%; Zone J (NYC): 4.79% / 2.41%. Self-contained: each customer's GRT = their charges × tax rate. If an HP customer's charges go up, their GRT goes up proportionally, but it doesn't lower anyone else's GRT. No fixed pool, no cross-subsidy. Arcadia's three "zones" for the GRT are the municipality groups of ConEd's Statement of Percentage Increase in Rates and Charges (General Rule 30): New York City (J), Yonkers (I), and the other cities and all villages (H). The statement's fourth group, All Towns (2.2753% on delivery and none on commodity in Statement No. 30, effective April 1, 2025), is not in Arcadia.
 
-**PILOTs (Rates to Recover Costs for Cities/Villages) — PSEG-LI.** LIPA makes Payments in Lieu of Taxes (~$346–351M/year, ~8% of operating budget) to municipalities. The bulk is in base delivery rates. This separate line item recovers incremental PILOT obligations for customers in cities and incorporated villages on Long Island. Two fixed per-customer charges: $1.1404/mo + $3.5921/mo (combined ~$4.73/mo). Because these are fixed per-customer (not $/kWh), there is no HP cross-subsidy — doubling consumption doesn't change the PILOT charge. Structurally the safest type of charge from a cross-subsidy perspective.
+**PILOTs (Rates to Recover Costs for Cities/Villages) — PSEG-LI.** LIPA makes Payments in Lieu of Taxes (~$346–351M/year, ~8% of operating budget) to municipalities. The bulk is in base delivery rates. This separate line item recovers the gross receipts tax PILOTs LIPA pays to cities and incorporated villages, from customers in those municipalities only (LIPA Tariff, Leaf 170). It is a percentage increase in the bill: 3.5921% of the transportation (delivery) component and 1.1404% of the commodity component (Genability: QUANTITY, PERCENTAGE). Like ConEd's GRT, each customer's amount is their own charges × the rate, so there is no fixed pool and no cross-subsidy.
 
-**Decision.** `exclude_trueup` (tax pass-throughs are not utility cost-of-service and don't belong in the BAT; $/kWh variants get `exclude_trueup`, QUANTITY/% variants get `exclude_percentage` in Phase 0 of the classifier).
+**Decision.** `exclude_tax`, whatever the unit (tax pass-throughs are not utility cost-of-service and don't belong in the BAT; see [charge_decisions.md, Taxes](../data_prep/tariffs/charge_decisions.md#taxes)). `exclude_percentage` is kept for percentage charges that are not taxes and would otherwise be included: PSEG-LI's Shoreham Property Tax Settlement Factor and New York State Assessment.
 
 ---
 
@@ -424,12 +424,12 @@ Three NY utilities have zone- or territory-specific rates that appear as separat
 
 **ConEd — 3 NYISO zones (H, I, J):**
 
-| Charge           | Zone H (representative) | Zone I                 | Zone J                 |
-| ---------------- | ----------------------- | ---------------------- | ---------------------- |
-| MSC Rate         | `add_to_srr`            | `exclude_zonal`        | `exclude_zonal`        |
-| MSC I Adjustment | `exclude_trueup`        | `exclude_trueup`       | `exclude_trueup`       |
-| GRT Distribution | `exclude_trueup` (tax)  | `exclude_trueup` (tax) | `exclude_trueup` (tax) |
-| GRT Supply       | `exclude_trueup` (tax)  | `exclude_trueup` (tax) | `exclude_trueup` (tax) |
+| Charge           | Zone H (representative) | Zone I           | Zone J           |
+| ---------------- | ----------------------- | ---------------- | ---------------- |
+| MSC Rate         | `add_to_srr`            | `exclude_zonal`  | `exclude_zonal`  |
+| MSC I Adjustment | `exclude_trueup`        | `exclude_trueup` | `exclude_trueup` |
+| GRT Distribution | `exclude_tax`           | `exclude_tax`    | `exclude_tax`    |
+| GRT Supply       | `exclude_tax`           | `exclude_tax`    | `exclude_tax`    |
 
 Zone H is the representative zone for ConEd supply. The MSC I Adjustments and GRT entries are excluded for substantive reasons regardless of zone, so they don't need `exclude_zonal`. Zonal entries are identifiable by `rate_name` containing "Zone H/I/J".
 

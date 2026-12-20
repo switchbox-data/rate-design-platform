@@ -20,9 +20,9 @@
     "season": null,
     "time_of_use": null,
     "source": "rider_resolved",
-    "decision": "exclude_percentage",
+    "decision": "exclude_tax",
     "master_charge": "Gross Earnings Tax",
-    "master_type": "Percentage of bill"
+    "master_type": "Tax pass-through"
   },
   "20233340": {
     "rate_name": "Customer Charge",

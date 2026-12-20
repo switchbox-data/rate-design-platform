@@ -474,7 +474,7 @@
     "rate_group_name": "Customer Benefit Contribution",
     "rider_tariff_id": 3493172,
     "master_tariff_rate_id": 19244612,
-    "charge_unit": "%",
+    "charge_unit": "$/kW",
     "sample_rate": 1.2672,
     "is_tiered": false,
     "rate_bands": [
@@ -486,9 +486,9 @@
     "season": null,
     "time_of_use": null,
     "source": "rider_resolved",
-    "decision": "exclude_percentage",
-    "master_charge": "Customer Benefit Contribution",
-    "master_type": "Percentage of bill"
+    "decision": "exclude_eligibility",
+    "master_charge": "CBC (solar only)",
+    "master_type": "Eligibility / optional"
   },
   "20942066": {
     "rate_name": "Electric Vehicle Make Ready Surcharge",

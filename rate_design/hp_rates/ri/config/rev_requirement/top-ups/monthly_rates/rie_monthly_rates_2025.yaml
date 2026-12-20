@@ -343,6 +343,6 @@ already_in_drr:
         2025-12: 0.0458
 excluded:
   gross_earnings_tax:
-    decision: exclude_percentage
+    decision: exclude_tax
   minimum:
     decision: exclude_redundant

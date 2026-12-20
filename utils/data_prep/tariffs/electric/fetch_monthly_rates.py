@@ -457,8 +457,24 @@ def _fetch_tariff_rates(
 # ---------------------------------------------------------------------------
 
 
-def _derive_charge_unit(charge_type: str | None, charge_period: str | None) -> str:
-    """Best-effort charge_unit from Genability chargeType + chargePeriod."""
+# Arcadia quantityKey -> the unit a QUANTITY charge is priced per.
+_QUANTITY_KEY_UNITS: dict[str, str] = {
+    # Installed solar capacity: New York's Customer Benefit Contribution.
+    "systemSize": "$/kW",
+}
+
+
+def _derive_charge_unit(
+    charge_type: str | None,
+    charge_period: str | None,
+    rate_unit: str | None = None,
+    quantity_key: str | None = None,
+) -> str:
+    """Best-effort charge_unit from Genability chargeType, chargePeriod and the band's rateUnit.
+
+    A QUANTITY charge is a percentage of the bill only when its bands say
+    ``rateUnit: PERCENTAGE``. The rest are priced per unit of ``quantityKey``.
+    """
     if charge_type == "CONSUMPTION_BASED":
         return "$/kWh"
     if charge_type == "FIXED_PRICE":
@@ -466,10 +482,49 @@ def _derive_charge_unit(charge_type: str | None, charge_period: str | None) -> s
             return "$/day"
         return "$/month"
     if charge_type == "QUANTITY":
-        return "%"
+        if rate_unit == "PERCENTAGE":
+            return "%"
+        return _QUANTITY_KEY_UNITS.get(quantity_key or "", "unknown")
     if charge_type == "MINIMUM":
         return "$/month"
     return "unknown"
+
+
+def _band_factor(band: dict) -> float | None:
+    """The band's calculationFactor, or None when it has none or it is 1."""
+    factor = band.get("calculationFactor")
+    return None if factor is None or factor == 1 else factor
+
+
+def _charged_rate(band: dict) -> float | None:
+    """What a band charges per unit: the signed rateAmount times its calculationFactor.
+
+    Arcadia bills ``rateAmount x calculationFactor x quantity``. Pepco's Gross
+    Receipts Tax components carry the charge they tax as ``rateAmount`` ($8.44
+    for the customer charge) and 0.020408 as the factor, so the tax is $0.17,
+    not $8.44.
+    """
+    amount = _signed_rate(band)
+    factor = _band_factor(band)
+    if amount is None or factor is None:
+        return amount
+    return round(amount * factor, 8)
+
+
+def _discovered_rate_fields(r: dict) -> dict:
+    """charge_unit, sample_rate and (when the rate has one) calculation_factor, for discovery."""
+    bands = r.get("rateBands", [])
+    first = bands[0] if bands else {}
+    fields: dict = {
+        "charge_unit": _derive_charge_unit(
+            r.get("chargeType"), r.get("chargePeriod"), first.get("rateUnit"), r.get("quantityKey")
+        ),
+        "sample_rate": _charged_rate(first) if bands else None,
+    }
+    factor = _band_factor(first)
+    if factor is not None:
+        fields["calculation_factor"] = factor
+    return fields
 
 
 def _discover_tariff_rates(
@@ -523,7 +578,6 @@ def _discover_tariff_rates(
         if rider_tariff_id:
             resolved_rider_ids.add(rider_tariff_id)
 
-        first_amt = _signed_rate(bands[0]) if bands else None
         any_credit = any(b.get("isCredit") for b in bands)
         source = "rider_resolved" if rider_tariff_id else "base_tariff"
 
@@ -537,13 +591,12 @@ def _discover_tariff_rates(
                 "rate_group_name": r.get("rateGroupName"),
                 "rider_tariff_id": rider_tariff_id,
                 "master_tariff_rate_id": r.get("masterTariffRateId"),
-                "charge_unit": _derive_charge_unit(charge_type, charge_period),
-                "sample_rate": first_amt,
+                **_discovered_rate_fields(r),
                 "is_credit": any_credit,
                 "is_tiered": len(bands) > 1,
                 "rate_bands": [
                     {
-                        "rate_amount": _signed_rate(b),
+                        "rate_amount": _charged_rate(b),
                         "upper_limit": b.get("consumptionUpperLimit"),
                     }
                     for b in bands
@@ -585,7 +638,6 @@ def _discover_rider_rates(
         bands = r.get("rateBands", [])
         charge_type = r.get("chargeType")
         charge_period = r.get("chargePeriod")
-        first_amt = _signed_rate(bands[0]) if bands else None
         any_credit = any(b.get("isCredit") for b in bands)
         entries[trid] = {
             "rate_name": r.get("rateName"),
@@ -596,8 +648,7 @@ def _discover_rider_rates(
             "rate_group_name": r.get("rateGroupName"),
             "rider_tariff_id": rider_id,
             "master_tariff_rate_id": r.get("masterTariffRateId"),
-            "charge_unit": _derive_charge_unit(charge_type, charge_period),
-            "sample_rate": first_amt,
+            **_discovered_rate_fields(r),
             "is_credit": any_credit,
             "is_tiered": len(bands) > 1,
             "source": "rider_fetched",
