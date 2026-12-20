@@ -1,5 +1,7 @@
 # Applying percentage-of-bill charges in CAIRO (utility_tax_rate)
 
+> **Not in use, and not working as written (checked December 2026).** Nothing in the platform passes `utility_tax_rate`. CAIRO's call to `_apply_utility_tax` passes the rate without the bills the function needs, so any rate above zero fails. The argument also takes one rate for the whole bill, while most states tax delivery and supply differently. Taxes are left out of every platform value; how with-tax values are to be computed is in [with_tax_values.md](../../methods/data_prep/tariffs/with_tax_values.md). This file describes the intended behavior of the argument.
+
 CAIRO has a built-in mechanism for applying a flat percentage surcharge to all customer bills **after bill calculation but before the Bill Alignment Test (BAT)**. This is the `utility_tax_rate` parameter on `MeetRevenueSufficiencySystemWide.simulate()`.
 
 ## When to use this
