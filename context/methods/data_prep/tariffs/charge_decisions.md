@@ -84,11 +84,12 @@ Why:
 
 How the tax appears decides how it is removed:
 
-| How the tax appears                    | Examples                                                                                                                                       | What we do                                                                                                                                                                                              |
-| -------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Its own line, a percentage of the bill | ConEd Gross Receipts Tax; Rhode Island Gross Earnings Tax                                                                                      | `exclude_percentage`                                                                                                                                                                                    |
-| Its own line, $/kWh or $/month         | BGE Franchise Tax and Local Tax; Pepco Gross Receipts Tax, Delivery Tax Surcharge and county surcharges; ConEd GRT $/kWh lines; PSEG-LI PILOTs | `exclude_tax` (New York's files use `exclude_trueup`, labelled tax)                                                                                                                                     |
-| Inside every rate, with no line        | New Jersey Sales and Use Tax: PSE&G's tariff multiplies each charge by 1.06625                                                                 | No decision can exclude it. `fetch_monthly_rates.py` divides every rate by one plus the tax rate (`UTILITY_EMBEDDED_SALES_TAX_RATES`) and writes `embedded_sales_tax_removed` in the monthly-rate file. |
+| How the tax appears                                           | Examples                                                                                                                                                                       | What we do                                                                                                                                                                                              |
+| ------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Its own line, a percentage of the bill                        | ConEd Gross Receipts Tax; Rhode Island Gross Earnings Tax                                                                                                                      | `exclude_percentage`                                                                                                                                                                                    |
+| Its own line, $/kWh or $/month                                | BGE Franchise Tax and Local Tax; Pepco Gross Receipts Tax, Delivery Tax Surcharge and county surcharges; ConEd GRT $/kWh lines; PSEG-LI PILOTs                                 | `exclude_tax` (New York's files use `exclude_trueup`, labelled tax)                                                                                                                                     |
+| Inside every rate, with no line                               | New Jersey Sales and Use Tax: PSE&G's tariff multiplies each charge by 1.06625                                                                                                 | No decision can exclude it. `fetch_monthly_rates.py` divides every rate by one plus the tax rate (`UTILITY_EMBEDDED_SALES_TAX_RATES`) and writes `embedded_sales_tax_removed` in the monthly-rate file. |
+| Inside some rates, with no line, as a share of what is billed | Maryland's 2% gross receipts tax in BGE's customer, delivery and transmission charges; Connecticut's 6.8% gross earnings tax in Eversource's customer and distribution charges | No decision can exclude it. Each rate that carries it is multiplied by one minus the tax rate (see "For a revenue tax inside a rate" below).                                                            |
 
 For a tax inside every rate:
 
@@ -96,14 +97,48 @@ For a tax inside every rate:
 2. Add the utility to `UTILITY_EMBEDDED_SALES_TAX_RATES`. The fetch divides each tariff rate by one plus the tax rate and rounds to the precision the tariff prints (six decimals for $/kWh, cents for $/month), which recovers the tariff's printed pre-tax figure.
 3. Check the fetched rates against the pre-tax column of the tariff.
 
+For a revenue tax inside a rate (a gross receipts or gross earnings tax the utility owes on what it bills, recovered inside the rate instead of on a line):
+
+1. Find a filed source for the tax rate and for each charge that carries it: a rate exhibit that prints the rate with and without the tax, a tariff sheet that says the rate includes it, or a revenue conversion factor in a rate case. A statute that taxes the utility's revenue is not enough on its own to say which rates carry the tax. Record the sources in the project's decision doc.
+2. List only the sourced charges. The tax is a share of the billed amount, so the before-tax rate is the billed rate × (1 − tax rate). Where it is listed depends on how the tariff is built:
+
+   | Build route                                                     | Where the tax is listed                                                                    |
+   | --------------------------------------------------------------- | ------------------------------------------------------------------------------------------ |
+   | Monthly-rate file (`fetch_monthly_rates.py`)                    | `UTILITY_EMBEDDED_REVENUE_TAXES`; the file records it under `embedded_revenue_tax_removed` |
+   | Arcadia to URDB (`fetch_electric_tariffs_genability.py --urdb`) | `EMBEDDED_REVENUE_TAXES`, by tariff key and rate name                                      |
+   | Custom flat tariff (`create_custom_flat_tariff.py`)             | `embedded_revenue_tax` block in the `custom_rates/*.yaml` config                           |
+   | Gas, RateAcuity (`fetch_gas_tariffs_rateacuity.py`)             | `embedded_revenue_taxes.yaml` next to `rateacuity_tariffs.yaml`                            |
+   | Hand-written tariff JSON or monthly-rate file                   | Restate the values by hand and say so in the file's header or description                  |
+
+   Each route stops with an error if a listed charge is missing from the fetched tariff.
+3. Take the tax out of the rate-case revenue requirement too. Billing determinants times with-tax rates give with-tax revenue, so a revenue requirement built that way is multiplied by one minus the tax rate, or replaced with the before-tax figure the filing prints.
+4. Record in the decision doc how to add the tax back.
+
+The rates are not rounded to the tariff's printed precision, because no tariff prints the before-tax figure. They keep eight decimals.
+
 The `{utility}_discovered.json` and `{utility}_charge_decisions.json` files keep Arcadia's `sample_rate` as returned, tax included. Only the monthly-rate file, and everything built from it, is before tax.
 
 Gas tariffs follow the same rule. How the RateAcuity fetch removes each kind of tax is in [gas_tariff_fetch.md, Rates are before tax](gas_tariff_fetch.md#rates-are-before-tax).
 
-**Known departure.** The Maryland gas tariffs still include $/therm tax rows: BGE's county energy taxes, and the franchise tax riders of Chesapeake Utilities and Columbia Gas of Maryland. RDP-319 removes them.
+**Known departures.** A revenue tax is removed only where a filed source shows which rates carry it and at what share. Where the tax is known or likely to be inside a rate but no source settles it, the rate is left as fetched, and its with-tax value is the same as its before-tax value. These rates:
+
+- **Maryland.** BGE's riders other than the sourced charges; Washington Gas and Chesapeake base rates; Columbia's IRIS surcharge; Potomac Edison's transmission charge; Delmarva's distribution rates and riders other than transmission and Rider DRS; UGI. What was checked for each is in [md_taxes_left_out.md](../../../decisions/2026_md_hp_rates/rates/md_taxes_left_out.md).
+- **Connecticut.** The gas utilities' rates and Eversource's transmission charge. United Illuminating has no tariff in the library ([ct_taxes_left_out.md](../../../decisions/2026_ct_hp_rates/rates/ct_taxes_left_out.md)).
+
+Checked and clean (December 2026):
+
+- **New York.** The utilities add the Tax Law §186-a gross revenue tax and the municipal taxes as a surcharge on top of the tariff rates, and Arcadia's rates are the tariff rates. Only ConEd's surcharge appears in Arcadia, and it is excluded. PSEG Long Island bills its PILOTs as lines. Evidence, by utility:
+  - National Grid: "Rates shown above are exclusive of gross receipts taxes" (PSC 220 statements, e.g. Statement of Other Delivery Surcharges, October 2025); Rule 32 adds the tax as a factor.
+  - O&R: Statement of Increase in Rates and Charges (PSC 4 Gas, Statement 72) increases the rates by dividing them by surcharge factors.
+  - NYSEG and RG&E: General Information §6 (RG&E §4.5) increases the rates by the percentages on the Tax Surcharge Percentages statement. The Arcadia rates match the published tariff figures ($19.00 customer charge and $0.09507/kWh for NYSEG SC1, as in Case 25-E testimony).
+  - ConEd: General Rule 30 and the annual Statement of Percentage Increase.
+  - Central Hudson: PSC No. 15 Electricity, General Information Section 30 ("Increase in Rates Applicable in Municipality Where Service is Supplied"): rates "shall be increased to reflect the aggregate percentage rate of taxes imposed on the Company's revenues" under Tax Law §186-a, General City Law §20-b and Village Law §5-530, by factors set out in statements filed with the Commission. Service Classification No. 1 applies it ("Increase in Rates and Charges"). The library's $22.50 and $0.13860/kWh are the tariff's printed rates (leaf 165). Tariff from the IEDR public bucket (`rate-tariffs/central-hudson/electric/15/`), since cenhud.com does not load from this machine.
+  - Gas, all nine utilities in the library: KEDLI's tariff (PSC 1 Gas, "Increase in Rates and Charges Applicable in Municipality Where Service is Supplied") increases the rates by the revenue taxes; ConEd's gas GRT statement (PSC 9, Statement 68) applies percentage increases to the rates; the Rate Acuity reports for Central Hudson, KEDNY, National Fuel, National Grid, NYSEG, O&R and RG&E list the revenue tax surcharge as its own percentage row, which the fetch does not apply (no `--apply-percentages` for New York).
+- **Rhode Island.** The Gross Earnings Tax is a line, excluded.
+- **New Jersey.** The gross receipts tax was replaced by the Sales and Use Tax and the Corporation Business Tax in 1998; the sales tax is divided out.
 
 Not covered by this rule:
 
-- **Taxes that are the utility's own cost.** Income, property and corporation business taxes recovered through base rates are part of the cost of service and stay in the rates. PSE&G's tariff, for example, includes New Jersey Corporation Business Tax in its service and distribution charges (Standard Terms 16.2).
+- **Taxes that are the utility's own cost and do not depend on what a customer is billed.** Income, property and corporation business taxes recovered through base rates are part of the cost of service and stay in the rates. A gross receipts or gross earnings tax is different: it is a fixed share of every bill, a utility in the same state may show it as a line (Pepco) or put it inside the rate (BGE), and it is removed either way. PSE&G's tariff, for example, includes New Jersey Corporation Business Tax in its service and distribution charges (Standard Terms 16.2).
 - **Credits that return tax savings.** PSE&G's Tax Adjustment Credit and Pepco's Rider ERR are revenue offsets, not taxes. The state taxonomy classifies them.
 - **Taxes inside a single supply price that cannot be separated.** Maryland's Standard Offer Service generation rate includes applicable taxes, and Arcadia gives one rate for it (`md_residential_charges_in_bat.md`). That rate is used as it is.

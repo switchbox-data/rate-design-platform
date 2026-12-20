@@ -9,7 +9,7 @@ tariffs.
 
 This script reads the two Chesapeake CSVs (one per rate class), filters rows by
 county group, sums per-therm charges (non-fuel energy + gas sales service +
-franchise tax + SIR for Worcester), and writes six county-specific URDB v7 JSONs:
+SIR for Worcester), and writes six county-specific URDB v7 JSONs:
 
     chesapeake_main_res1.json      chesapeake_main_res2.json
     chesapeake_cecil_res1.json     chesapeake_cecil_res2.json
@@ -20,7 +20,9 @@ Tariff structure reference (PSC Md. No. 1, Sheet 7.101-7.104, 7.300, 7.400, 7.40
   - Customer Charge: fixed monthly, uniform across counties ($8 RES-1, $10 RES-2)
   - Non-Fuel Energy Charge: per-therm delivery, varies by county group
   - Gas Sales Service Rate (GSR): per-therm supply, varies by county and quarter
-  - Maryland Franchise Tax Rider: $0.00402/therm, uniform
+  - Maryland Franchise Tax Rider: $0.00402/therm, uniform. A tax, so it is
+    left out: every tariff holds before-tax rates
+    (context/methods/data_prep/tariffs/charge_decisions.md, "Taxes")
   - System Improvement Rate (SIR): Worcester County only, $0.052/therm (Dec 2025)
   - Energy Efficiency Rider (EER): $0.000/therm currently (excluded)
 
@@ -103,12 +105,16 @@ RATE_CLASS_LABELS = {
 # monthly charge.
 PER_THERM_RATE_NAMES = frozenset(
     {
-        "maryland franchise tax rider",
         "non-fuel energy charge",
         "gas sales service rate",
         "system improvement rate",
     }
 )
+
+# Per-therm rows that are a tax and so are left out of every tariff. The same
+# row is listed in the state's tax_rows.yaml for the two blended Rate Acuity
+# tariffs this script replaces.
+TAX_RATE_NAMES = frozenset({"maryland franchise tax rider"})
 
 CUSTOMER_CHARGE_RATE_NAME = "customer charge"
 
@@ -288,6 +294,10 @@ def _extract_rates_for_group(
                 fixed_charge = filled[0]
             continue
 
+        if row.rate_name in TAX_RATE_NAMES:
+            log.debug("  %s | %s left out: a tax", group_key, row.rate_name)
+            continue
+
         if row.rate_name not in PER_THERM_RATE_NAMES:
             continue
 
@@ -359,6 +369,7 @@ def _build_urdb(
         "fixedchargeunits": "$/month",
         "utility": UTILITY_NAME,
         "name": f"{schedule_name} ({county_label})",
+        "description": "Rates are before tax: the Maryland Franchise Tax Rider is left out.",
     }
 
 

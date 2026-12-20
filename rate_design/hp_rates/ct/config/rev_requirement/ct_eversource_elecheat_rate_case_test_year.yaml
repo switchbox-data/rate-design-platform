@@ -22,7 +22,9 @@ utility: ct_eversource_elecheat
 #   Customer Charge: 1,620,878.4 bills × $23.75 = $38,495.86 ($000)
 #   Distribution:    1,593,008.20 MWh × $0.03847/kWh = $61,283.03 ($000)
 #   Total: $99,778.89 ($000)
-delivery_revenue_requirement_from_rate_case: 99778890 # Exh 2.4 R5 Dist. functional ($000 × 1000)
+# Before the gross earnings tax: exhibit total $99,778.89k x (1 - 0.068).
+# See context/decisions/2026_ct_hp_rates/rates/ct_taxes_left_out.md.
+delivery_revenue_requirement_from_rate_case: 92993925.48 # Exh 2.4 R5 Dist. functional x 0.932
 test_year_residential_kwh: 1593009920 # Exh 2.10 p.1 Rate 5 Total Sales 1,593,009.92 MWh × 1000
 test_year_customer_count: 135073.2 # Exh 2.10 p.1 Rate 5 Avg # Customer Bills Rendered
-test_year_fixed_charge_from_rate_case: 23.75 # $/month — Exh 2.4 R5 Customer Charge current rate
+test_year_fixed_charge_from_rate_case: 22.135 # $/month — Exh 2.4 R5 Customer Charge current rate $23.75 x 0.932

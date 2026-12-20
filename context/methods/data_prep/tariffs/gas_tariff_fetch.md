@@ -4,7 +4,7 @@ Residential gas tariffs come from RateAcuity's gas history reports. One script, 
 
 This document says what the fetch does, which config files steer it, and how to check its output. It applies to every state. A project's own choices (which schedules, which keys, what was checked) go in its decision doc under `context/decisions/`.
 
-Most of a tariff needs no config beyond the schedule name. One kind of charge does: a charge billed on each customer's use above a baseline computed from that customer's own use. It has its own config file, described in [Customer baseline excess charges](#customer-baseline-excess-charges). So does a rate RateAcuity has wrong: see [Rate corrections](#rate-corrections).
+Most of a tariff needs no config beyond the schedule name. Three things do, and each has its own config file: a tax listed as a row of its own ([Tax rows](#tax-rows)), a rate RateAcuity has wrong ([Rate corrections](#rate-corrections)), and a charge billed on each customer's use above a baseline computed from that customer's own use ([Customer baseline excess charges](#customer-baseline-excess-charges)).
 
 ## What the fetch does
 
@@ -12,11 +12,13 @@ For each tariff key in the state's `rateacuity_tariffs.yaml`:
 
 1. **Downloads the report.** One row per charge, one column per month, for 12 months. `--year` picks a calendar year. `--start-month YYYY-MM` picks any 12 months, and each month's rates go in that calendar month's period of the JSON. A window that ends after the current month stops with an error, as does every tariff fetch asked for a date after today (`utils/data_prep/tariffs/fetch_dates.py`): future rates are not known yet.
 2. **Writes the report as fetched** to `<tariff_key>.csv`. Nothing below changes this file, so it shows what RateAcuity returned.
-3. **Divides out a sales tax** for utilities whose RateAcuity rates include one (`UTILITY_EMBEDDED_SALES_TAX_RATES`). See [Rates are before tax](#rates-are-before-tax).
-4. **Applies rate corrections**, if `rate_corrections.yaml` lists the tariff key. See [Rate corrections](#rate-corrections).
-5. **Takes out a customer baseline excess charge**, if the tariff key is listed in `customer_baseline_excess_charges.yaml`.
-6. **Converts the rest to URDB** with `tariff_fetch`. All rows billed per therm or per ccf are summed into one volumetric rate for each month, in $/kWh (29.3 kWh per therm, 29.31 per ccf, six decimals). Rows billed per month are summed into the fixed charge.
-7. **Writes `<tariff_key>.json`**, with the customer baseline excess charge, if any, as its own entry.
+3. **Leaves out tax rows**, if `tax_rows.yaml` lists the tariff key, and stops on a row that looks like a tax and is not listed. See [Tax rows](#tax-rows).
+4. **Divides out a sales tax** for utilities whose RateAcuity rates include one (`UTILITY_EMBEDDED_SALES_TAX_RATES`). See [Rates are before tax](#rates-are-before-tax).
+5. **Takes a revenue tax out of the rows that carry it**, if `embedded_revenue_taxes.yaml` lists the tariff key: each listed row is multiplied by one minus the tax rate. See [Rates are before tax](#rates-are-before-tax).
+6. **Applies rate corrections**, if `rate_corrections.yaml` lists the tariff key. A correction is the filed rate, entered before tax. See [Rate corrections](#rate-corrections).
+7. **Takes out a customer baseline excess charge**, if the tariff key is listed in `customer_baseline_excess_charges.yaml`.
+8. **Converts the rest to URDB** with `tariff_fetch`. All rows billed per therm or per ccf are summed into one volumetric rate for each month, in $/kWh (29.3 kWh per therm, 29.31 per ccf, six decimals). Rows billed per month are summed into the fixed charge.
+9. **Writes `<tariff_key>.json`**, with the customer baseline excess charge, if any, as its own entry. Its `description` notes each adjustment made.
 
 ## Rates are before tax
 
@@ -24,13 +26,14 @@ Every gas tariff JSON holds **before-tax** rates, as every electric tariff does.
 
 RateAcuity is not consistent about tax, so for each new utility read the raw CSV against the filed tariff and work out, row by row, whether the value includes a tax:
 
-| What RateAcuity gives                                      | What to do                                                                                                                                                  |
-| ---------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Every rate with a sales tax inside, no tax row             | Add the utility to `UTILITY_EMBEDDED_SALES_TAX_RATES` with the tax rate. The fetch divides each rate by one plus the rate. NJ: NJNG, SJG and Elizabethtown. |
-| Most rates with tax inside, but one row already before tax | Also list that row in `UTILITY_PRE_TAX_RATE_NAMES`, so it is not divided twice. NJ: SJG's `basic gas supply`.                                               |
-| Every rate before tax                                      | Nothing. NJ: PSE&G, whose tariff prints each charge before and with tax.                                                                                    |
-| A tax as its own row, billed as a percentage               | Nothing: percentage rows are applied only with `--apply-percentages`. Do not pass it for a tariff with a tax row.                                           |
-| A tax as its own row, billed per therm or ccf              | Not handled yet: the fetch sums it into the volumetric rate. RDP-319 adds the exclusion; until then the Maryland gas tariffs include their tax rows.        |
+| What RateAcuity gives                                      | What to do                                                                                                                                                                                                                                                                                               |
+| ---------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Every rate with a sales tax inside, no tax row             | Add the utility to `UTILITY_EMBEDDED_SALES_TAX_RATES` with the tax rate. The fetch divides each rate by one plus the rate. NJ: NJNG, SJG and Elizabethtown.                                                                                                                                              |
+| Most rates with tax inside, but one row already before tax | Also list that row in `UTILITY_PRE_TAX_RATE_NAMES`, so it is not divided twice. NJ: SJG's `basic gas supply`.                                                                                                                                                                                            |
+| Every rate before tax                                      | Nothing. NJ: PSE&G, whose tariff prints each charge before and with tax.                                                                                                                                                                                                                                 |
+| A tax as its own row, billed as a percentage               | Nothing: percentage rows are applied only with `--apply-percentages`. Do not pass it for a tariff with a tax row.                                                                                                                                                                                        |
+| A tax as its own row, billed per therm, ccf or month       | List the row in the state's `tax_rows.yaml`, with the tariff sheet or law that states the tax. The fetch leaves it out. MD: BGE, Washington Gas, Columbia, Chesapeake.                                                                                                                                   |
+| Some rows with a revenue tax inside, no tax row            | List those rows in the state's `embedded_revenue_taxes.yaml`, with the tax rate and the filed source that shows each row carries the tax. The fetch multiplies each by one minus the rate and stops if a listed row is missing. MD: BGE's customer charge, delivery and Rider 7 (2% gross receipts tax). |
 
 Record what you found for each utility in the project's decision doc, with the tariff's own statement about tax. Then check the JSON's rates against the before-tax figures the tariff prints, or against its with-tax figures divided by one plus the tax rate.
 
@@ -38,13 +41,15 @@ Record what you found for each utility in the project's decision doc, with the t
 
 All are in `rate_design/hp_rates/<state>/config/tariffs/gas/`.
 
-| File                                    | Required                            | What it says                                                                                |
-| --------------------------------------- | ----------------------------------- | ------------------------------------------------------------------------------------------- |
-| `rateacuity_tariffs.yaml`               | Yes                                 | The state, and for each gas utility, each tariff key and the RateAcuity schedule it fetches |
-| `customer_baseline_excess_charges.yaml` | Only if a tariff has such a charge  | For each such tariff key, which RateAcuity row is the charge and what its baseline is       |
-| `rate_corrections.yaml`                 | Only if RateAcuity has a rate wrong | For each correction, the tariff keys, RateAcuity row and months, and the filed rate         |
+| File                                    | Required                                   | What it says                                                                                  |
+| --------------------------------------- | ------------------------------------------ | --------------------------------------------------------------------------------------------- |
+| `rateacuity_tariffs.yaml`               | Yes                                        | The state, and for each gas utility, each tariff key and the RateAcuity schedule it fetches   |
+| `customer_baseline_excess_charges.yaml` | Only if a tariff has such a charge         | For each such tariff key, which RateAcuity row is the charge and what its baseline is         |
+| `rate_corrections.yaml`                 | Only if RateAcuity has a rate wrong        | For each correction, the tariff keys, RateAcuity row and months, and the filed rate           |
+| `tax_rows.yaml`                         | Only if a report has a tax row             | For each tax, the tariff keys, the RateAcuity row, the tax and where it is stated             |
+| `embedded_revenue_taxes.yaml`           | Only if a rate has a revenue tax inside it | For each tax, the tariff keys, the tax rate, the RateAcuity rows that carry it and the source |
 
-The tax rates are not in a config file. They are `UTILITY_EMBEDDED_SALES_TAX_RATES` and `UTILITY_PRE_TAX_RATE_NAMES` in the fetch script.
+The rates of a sales tax inside every rate are not in a config file. They are `UTILITY_EMBEDDED_SALES_TAX_RATES` and `UTILITY_PRE_TAX_RATE_NAMES` in the fetch script.
 
 ## Check every row of the raw CSV
 
@@ -59,6 +64,37 @@ So after the first fetch of a schedule, read the raw CSV and account for every r
 A `percent` row is applied only with `--apply-percentages`. Demand charges (for example a maximum daily quantity charge on a multi-family schedule) are left out, and the gas bill calculations cannot bill them.
 
 Then check the values against the utility's filed tariff, month by month, as [rate_corrections.md](rate_corrections.md#how-to-find-a-wrong-rate) describes for electric rates. RateAcuity's `effective_date` column is the date of a row's latest change, not the date of each monthly value.
+
+## Tax rows
+
+RateAcuity sometimes lists a tax as a row of its own, billed per therm, per ccf or per month. Unless the fetch is told, the row is summed into the tariff like any other. `tax_rows.yaml` names those rows, and the fetch drops them before it sums.
+
+Each entry has five fields, all required:
+
+```yaml
+- tariff_keys: [<tariff_key>, ...]
+  rateacuity_rate: <the row's "rate" on RateAcuity>
+  rateacuity_rate_determinant: <the row's "rate_determinant" on RateAcuity>
+  tax: <the tax and who levies it>
+  source: >-
+    Where the filed tariff or the law states the tax and its rate.
+```
+
+- **`tariff_keys`** must be keys of a `rateacuity_tariffs*.yaml` in the same directory. One file serves every fetch config in the directory: Maryland has a second config for Chesapeake's phase 2 rates.
+- **Every row with that `rate` and `rate_determinant` is dropped.** RateAcuity repeats a tax once per location (BGE's county taxes) or season.
+- **`percent` rows are not listed.** They are never summed into a rate.
+- **`source`** is the tariff sheet or the law, never RateAcuity. A row is a tax when the money goes to a government and the tariff or law says so. A credit that returns tax savings to customers (PSE&G's Tax Adjustment Credit) is not.
+
+The fetch stops instead of writing a tariff:
+
+- **If a listed row is missing.** RateAcuity may have renamed it, and the tax would be summed in under its new name.
+- **If a row looks like a tax and is not listed.** Any row billed per unit or per month whose name contains "tax", "taxes" or "franchise" must be either listed for the tariff or named in `RATE_NAMES_THAT_ARE_NOT_TAXES` in the fetch script. This runs for every tariff in every state, so a new tax row cannot reach a tariff because nobody looked at it. Read the filed tariff, then do one or the other.
+
+The name check is a net, not the rule. A tax under a name it does not catch (Washington Gas's is "franchise fee" on RateAcuity, caught only by "franchise") still has to be found by reading the raw CSV against the tariff, as [Check every row of the raw CSV](#check-every-row-of-the-raw-csv) says.
+
+The raw CSV keeps the row. The JSON's `description` says which rows were left out. `tests/test_fetch_gas_tariffs_rateacuity.py` runs the check on every committed raw CSV in every state.
+
+In use: Maryland, `rate_design/hp_rates/md/config/tariffs/gas/tax_rows.yaml`. See [md_taxes_left_out.md](../../../decisions/2026_md_hp_rates/rates/md_taxes_left_out.md).
 
 ## Rate corrections
 

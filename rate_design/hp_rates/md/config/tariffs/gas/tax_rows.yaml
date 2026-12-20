@@ -1,0 +1,52 @@
+# Rate Acuity rows that are a tax billed per therm. fetch_gas_tariffs_rateacuity.py
+# leaves them out of the tariff JSONs; the raw CSVs keep them.
+#
+# Every tariff in the platform holds before-tax rates
+# (context/methods/data_prep/tariffs/charge_decisions.md, "Taxes"). What each
+# of these taxes is and what it adds to a bill is in
+# context/decisions/2026_md_hp_rates/rates/md_taxes_left_out.md.
+#
+# Fields, all required:
+#   tariff_keys                  keys in rateacuity_tariffs.yaml or
+#                                rateacuity_tariffs_chesapeake_phase2.yaml
+#   rateacuity_rate              the row's "rate" on Rate Acuity
+#   rateacuity_rate_determinant  the row's "rate_determinant" on Rate Acuity
+#   tax                          the tax and who levies it
+#   source                       where the filed tariff or the law states it
+#
+# The fetch stops if a listed row is missing, and if a row whose name contains
+# "tax" or "franchise" is not listed here.
+- tariff_keys: [bge_residential]
+  rateacuity_rate: county energy tax
+  rateacuity_rate_determinant: per therm
+  tax: Prince George's County energy tax
+  source: >-
+    Prince George's County Code, Subtitle 10, Subdivision 1B (energy tax). It is billed only to customers in the county. BGE's gas tariff (P.S.C. Md. G-9) has no rider for it; Rate Acuity adds the row, $0.086519 per therm to June 2025 and $0.082737 from July 2025.
+- tariff_keys: [bge_residential]
+  rateacuity_rate: county fuel-energy tax surcharge
+  rateacuity_rate_determinant: per therm
+  tax: Montgomery County fuel-energy tax
+  source: >-
+    Montgomery County Code, Section 52-14 (fuel-energy tax). It is billed only to customers in the county. BGE's gas tariff (P.S.C. Md. G-9) has no rider for it; Rate Acuity adds the row, $0.0973227 per therm to June 2025 and $0.0974104 from July 2025.
+- tariff_keys: [washington_gas_heating, washington_gas_nonheating]
+  rateacuity_rate: franchise fee
+  rateacuity_rate_determinant: per therm
+  tax: Maryland public service company franchise tax, the per-therm part
+  source: >-
+    Washington Gas P.S.C. Md. No. 6, General Service Provision No. 27, "Maryland Franchise Tax Surcharge", Second Revised Page No. 95: the surcharge is "applied to total throughput, expressed on a therm basis" and "adjusted for any taxes levied upon the Company which are based upon revenues by dividing the tax rate by the complement of the tax rate". The state's $0.00402 per therm divided by 0.98 is the $0.0041 Rate Acuity gives. Rate Schedule No. 1, Fifteenth Revised Page No. 3, makes the distribution charge subject to it.
+- tariff_keys: [columbia_gas_md_residential]
+  rateacuity_rate: volumetric franchise tax rider
+  rateacuity_rate_determinant: per therm
+  tax: Maryland public service company franchise tax, the per-therm part
+  source: >-
+    Columbia Gas of Maryland P.S.C. Md. No. 12, Fifth Revised Sheet No. 135, Volumetric Franchise Tax Rider: therms are "multiplied by a rate of $0.00402 per therm. The product shall be added to the otherwise applicable charges".
+- tariff_keys:
+    - chesapeake_utilities_res1
+    - chesapeake_utilities_res2
+    - chesapeake_utilities_res1_phase2
+    - chesapeake_utilities_res2_phase2
+  rateacuity_rate: maryland franchise tax rider
+  rateacuity_rate_determinant: per therm
+  tax: Maryland public service company franchise tax, the per-therm part
+  source: >-
+    Chesapeake Utilities P.S.C. Md. No. 1, Original Sheet No. 7.400, effective April 19, 2025, Maryland Franchise Tax Rider: "$0.00402 per Therm". split_chesapeake_gas_tariffs.py leaves the same row out of the six county tariffs.

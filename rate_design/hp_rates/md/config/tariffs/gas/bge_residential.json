@@ -4,73 +4,73 @@
       "energyratestructure": [
         [
           {
-            "rate": 0.059956,
+            "rate": 0.056207,
             "unit": "kWh"
           }
         ],
         [
           {
-            "rate": 0.059407,
+            "rate": 0.055654,
             "unit": "kWh"
           }
         ],
         [
           {
-            "rate": 0.059595,
+            "rate": 0.055842,
             "unit": "kWh"
           }
         ],
         [
           {
-            "rate": 0.061523,
+            "rate": 0.05777,
             "unit": "kWh"
           }
         ],
         [
           {
-            "rate": 0.059035,
+            "rate": 0.055282,
             "unit": "kWh"
           }
         ],
         [
           {
-            "rate": 0.059048,
+            "rate": 0.055296,
             "unit": "kWh"
           }
         ],
         [
           {
-            "rate": 0.058767,
+            "rate": 0.055077,
             "unit": "kWh"
           }
         ],
         [
           {
-            "rate": 0.059409,
+            "rate": 0.055719,
             "unit": "kWh"
           }
         ],
         [
           {
-            "rate": 0.057699,
+            "rate": 0.054009,
             "unit": "kWh"
           }
         ],
         [
           {
-            "rate": 0.056747,
+            "rate": 0.053057,
             "unit": "kWh"
           }
         ],
         [
           {
-            "rate": 0.058368,
+            "rate": 0.054678,
             "unit": "kWh"
           }
         ],
         [
           {
-            "rate": 0.062146,
+            "rate": 0.058456,
             "unit": "kWh"
           }
         ]
@@ -703,10 +703,11 @@
           11
         ]
       ],
-      "fixedchargefirstmeter": 15.85,
+      "fixedchargefirstmeter": 15.533,
       "fixedchargeunits": "$/month",
       "utility": "Baltimore Gas and Electric",
-      "name": "D-RESIDENTIAL SERVICE-BGE Commodity Service--"
+      "name": "D-RESIDENTIAL SERVICE-BGE Commodity Service--",
+      "description": "Monthly rates for 2025-01 to 2025-12, each month in its calendar-month period. Rates are before tax: Rate Acuity's county energy tax row (Prince George's County energy tax) is left out. Rates are before tax: Rate Acuity's county fuel-energy tax surcharge row (Montgomery County fuel-energy tax) is left out. Rates are before the Maryland franchise tax of 2% of gross receipts: 2.000% of these rows is left out: customer charge, delivery, gas choice and reliability."
     }
   ]
 }

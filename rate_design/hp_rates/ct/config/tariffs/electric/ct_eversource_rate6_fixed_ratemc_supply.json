@@ -635,46 +635,46 @@
       "energyratestructure": [
         [
           {
-            "rate": 0.20866,
+            "rate": 0.20489484,
             "adj": 0.0,
             "unit": "kWh",
             "max": 700
           },
           {
-            "rate": 0.15587,
+            "rate": 0.15569456,
             "adj": 0.0,
             "unit": "kWh"
           }
         ],
         [
           {
-            "rate": 0.20866,
+            "rate": 0.20489484,
             "adj": 0.0,
             "unit": "kWh"
           }
         ],
         [
           {
-            "rate": 0.19424,
+            "rate": 0.19047484,
             "adj": 0.0,
             "unit": "kWh"
           }
         ],
         [
           {
-            "rate": 0.19424,
+            "rate": 0.19047484,
             "adj": 0.0,
             "unit": "kWh",
             "max": 700
           },
           {
-            "rate": 0.14145,
+            "rate": 0.14127456,
             "adj": 0.0,
             "unit": "kWh"
           }
         ]
       ],
-      "fixedchargefirstmeter": 57.13,
+      "fixedchargefirstmeter": 53.24516,
       "fixedchargeunits": "$/month",
       "mincharge": 0.0,
       "minchargeunits": "$/month",

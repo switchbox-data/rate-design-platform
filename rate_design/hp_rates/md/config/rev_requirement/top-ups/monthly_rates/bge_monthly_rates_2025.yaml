@@ -2,9 +2,30 @@ utility: bge
 master_tariff_id: 674
 start_month: 2025-04
 end_month: 2026-03
+embedded_revenue_tax_removed:
+  rate: 0.02
+  charges:
+    - core_delivery_rate
+    - customer_charge
+    - transmission_rate_adjustment
 add_to_drr:
   rate_structure: flat
   charges:
+    rggi_rate_credit:
+      charge_unit: $/month
+      monthly_rates:
+        2025-04: 0.0
+        2025-05: 0.0
+        2025-06: 0.0
+        2025-07: 0.0
+        2025-08: 0.0
+        2025-09: 0.0
+        2025-10: 0.0
+        2025-11: 0.0
+        2025-12: 0.0
+        2026-01: 0.0
+        2026-02: 0.0
+        2026-03: 0.0
     empower_maryland_charge:
       charge_unit: $/kWh
       monthly_rates:
@@ -20,21 +41,36 @@ add_to_drr:
         2026-01: 0.0131
         2026-02: 0.0131
         2026-03: 0.0131
+    rsp_charge_misc:
+      charge_unit: $/kWh
+      monthly_rates:
+        2025-04: 0.0
+        2025-05: 0.0
+        2025-06: 0.0
+        2025-07: 0.0
+        2025-08: 0.0
+        2025-09: 0.0
+        2025-10: 0.0
+        2025-11: 0.0
+        2025-12: 0.0
+        2026-01: 0.0
+        2026-02: 0.0
+        2026-03: 0.0
     transmission_rate_adjustment:
       charge_unit: $/kWh
       monthly_rates:
-        2025-04: 0.01682
-        2025-05: 0.01682
-        2025-06: 0.02322
-        2025-07: 0.02322
-        2025-08: 0.02322
-        2025-09: 0.02322
-        2025-10: 0.02322
-        2025-11: 0.02322
-        2025-12: 0.02322
-        2026-01: 0.02322
-        2026-02: 0.02322
-        2026-03: 0.02322
+        2025-04: 0.0164836
+        2025-05: 0.0164836
+        2025-06: 0.0227556
+        2025-07: 0.0227556
+        2025-08: 0.0227556
+        2025-09: 0.0227556
+        2025-10: 0.0227556
+        2025-11: 0.0227556
+        2025-12: 0.0227556
+        2026-01: 0.0227556
+        2026-02: 0.0227556
+        2026-03: 0.0227556
     universal_service_charge:
       charge_unit: $/month
       monthly_rates:
@@ -65,36 +101,6 @@ add_to_drr:
         2026-01: 0.00015
         2026-02: 0.00015
         2026-03: 0.00015
-    rggi_rate_credit_residential:
-      charge_unit: $/month
-      monthly_rates:
-        2025-04: 0.0
-        2025-05: 0.0
-        2025-06: 0.0
-        2025-07: 0.0
-        2025-08: 0.0
-        2025-09: 0.0
-        2025-10: 0.0
-        2025-11: 0.0
-        2025-12: 0.0
-        2026-01: 0.0
-        2026-02: 0.0
-        2026-03: 0.0
-    rsp_charge_misc:
-      charge_unit: $/kWh
-      monthly_rates:
-        2025-04: 0.0
-        2025-05: 0.0
-        2025-06: 0.0
-        2025-07: 0.0
-        2025-08: 0.0
-        2025-09: 0.0
-        2025-10: 0.0
-        2025-11: 0.0
-        2025-12: 0.0
-        2026-01: 0.0
-        2026-02: 0.0
-        2026-03: 0.0
 add_to_srr:
   rate_structure: flat
   charges:
@@ -119,33 +125,33 @@ already_in_drr:
     customer_charge:
       charge_unit: $/month
       monthly_rates:
-        2025-04: 9.65
-        2025-05: 9.65
-        2025-06: 9.65
-        2025-07: 9.65
-        2025-08: 9.65
-        2025-09: 9.65
-        2025-10: 9.65
-        2025-11: 9.65
-        2025-12: 9.65
-        2026-01: 10.0
-        2026-02: 10.0
-        2026-03: 10.0
+        2025-04: 9.457
+        2025-05: 9.457
+        2025-06: 9.457
+        2025-07: 9.457
+        2025-08: 9.457
+        2025-09: 9.457
+        2025-10: 9.457
+        2025-11: 9.457
+        2025-12: 9.457
+        2026-01: 9.8
+        2026-02: 9.8
+        2026-03: 9.8
     core_delivery_rate:
       charge_unit: $/kWh
       monthly_rates:
-        2025-04: 0.04751
-        2025-05: 0.04751
-        2025-06: 0.04751
-        2025-07: 0.04751
-        2025-08: 0.04751
-        2025-09: 0.04751
-        2025-10: 0.04751
-        2025-11: 0.04751
-        2025-12: 0.04751
-        2026-01: 0.04859
-        2026-02: 0.04859
-        2026-03: 0.04859
+        2025-04: 0.0465598
+        2025-05: 0.0465598
+        2025-06: 0.0465598
+        2025-07: 0.0465598
+        2025-08: 0.0465598
+        2025-09: 0.0465598
+        2025-10: 0.0465598
+        2025-11: 0.0465598
+        2025-12: 0.0465598
+        2026-01: 0.0476182
+        2026-02: 0.0476182
+        2026-03: 0.0476182
 excluded:
   energy_cost_adjustment:
     decision: exclude_trueup
@@ -163,9 +169,9 @@ excluded:
     decision: exclude_tax
   competitive_billing:
     decision: exclude_eligibility
-  demand_response:
+  dmd_res_chg_cr:
     decision: exclude_eligibility
-  electric_reliability_initiative:
+  electric_reliability_initiative_surcharge:
     decision: exclude_eligibility
   smart_meter_opt_out_charge:
     decision: exclude_eligibility

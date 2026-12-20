@@ -4,25 +4,25 @@
       "energyratestructure": [
         [
           {
-            "rate": 0.1423,
+            "rate": 0.141474,
             "unit": "kWh"
           }
         ],
         [
           {
-            "rate": 0.14879,
+            "rate": 0.147964,
             "unit": "kWh"
           }
         ],
         [
           {
-            "rate": 0.148799,
+            "rate": 0.147973,
             "unit": "kWh"
           }
         ],
         [
           {
-            "rate": 0.151349,
+            "rate": 0.150523,
             "unit": "kWh"
           }
         ]
@@ -655,7 +655,7 @@
           3
         ]
       ],
-      "fixedchargefirstmeter": 6.32,
+      "fixedchargefirstmeter": 6.2,
       "fixedchargeunits": "$/month",
       "label": "PotEd",
       "utility": "The Potomac Edison Co",

@@ -4,73 +4,73 @@
       "energyratestructure": [
         [
           {
-            "rate": 0.096009,
+            "rate": 0.095871,
             "unit": "kWh"
           }
         ],
         [
           {
-            "rate": 0.096009,
+            "rate": 0.095871,
             "unit": "kWh"
           }
         ],
         [
           {
-            "rate": 0.096009,
+            "rate": 0.095871,
             "unit": "kWh"
           }
         ],
         [
           {
-            "rate": 0.096009,
+            "rate": 0.095871,
             "unit": "kWh"
           }
         ],
         [
           {
-            "rate": 0.096009,
+            "rate": 0.095871,
             "unit": "kWh"
           }
         ],
         [
           {
-            "rate": 0.093654,
+            "rate": 0.093516,
             "unit": "kWh"
           }
         ],
         [
           {
-            "rate": 0.09222,
+            "rate": 0.092083,
             "unit": "kWh"
           }
         ],
         [
           {
-            "rate": 0.09222,
+            "rate": 0.092083,
             "unit": "kWh"
           }
         ],
         [
           {
-            "rate": 0.09222,
+            "rate": 0.092083,
             "unit": "kWh"
           }
         ],
         [
           {
-            "rate": 0.104575,
+            "rate": 0.104438,
             "unit": "kWh"
           }
         ],
         [
           {
-            "rate": 0.104575,
+            "rate": 0.104438,
             "unit": "kWh"
           }
         ],
         [
           {
-            "rate": 0.102869,
+            "rate": 0.102731,
             "unit": "kWh"
           }
         ]
@@ -706,7 +706,8 @@
       "fixedchargefirstmeter": 10.0,
       "fixedchargeunits": "$/month",
       "utility": "Chesapeake Utilities",
-      "name": "RES-2-RESIDENTIAL SERVICE-2--151- (Worcester County)"
+      "name": "RES-2-RESIDENTIAL SERVICE-2--151- (Worcester County)",
+      "description": "Rates are before tax: the Maryland Franchise Tax Rider is left out."
     }
   ]
 }

@@ -18,10 +18,20 @@
 # The _ry1 suffix denotes proposed rate year 1: these hand-built tariffs are not consumed by the
 # year-driven fetch pipeline. Delivery is filed-2026 vintage; supply is Genability 2025.
 # master_tariff_id is null because this is a proposed rate with no RateAcuity ID.
+#
+# Rates are BEFORE the Connecticut gross earnings tax (GET, 6.8% of residential distribution revenue).
+# The exhibit prints both: customer charge $11.52 Proposed / $12.36 Proposed + GET, distribution
+# $0.11367 / $0.12196 (Exh CLP-RATES-2.4 R1 Rate Year). Only those two charges carry GET. The tariff
+# book prints the with-GET figures. See context/decisions/2026_ct_hp_rates/rates/ct_taxes_left_out.md.
 utility: ct_eversource_rate1_proposed
 master_tariff_id: null
 start_month: 2025-01
 end_month: 2025-12
+embedded_revenue_tax_removed:
+  rate: 0.068
+  charges:
+    - core_delivery_rate
+    - customer_charge
 add_to_drr:
   rate_structure: flat
   charges:
@@ -172,34 +182,35 @@ already_in_drr:
     customer_charge:
       charge_unit: $/month
       monthly_rates:
-        2025-01: 12.36
-        2025-02: 12.36
-        2025-03: 12.36
-        2025-04: 12.36
-        2025-05: 12.36
-        2025-06: 12.36
-        2025-07: 12.36
-        2025-08: 12.36
-        2025-09: 12.36
-        2025-10: 12.36
-        2025-11: 12.36
-        2025-12: 12.36
+        2025-01: 11.52
+        2025-02: 11.52
+        2025-03: 11.52
+        2025-04: 11.52
+        2025-05: 11.52
+        2025-06: 11.52
+        2025-07: 11.52
+        2025-08: 11.52
+        2025-09: 11.52
+        2025-10: 11.52
+        2025-11: 11.52
+        2025-12: 11.52
     core_delivery_rate:
       charge_unit: $/kWh
-      # 0.12196 = flat Rate Year Proposed distribution rate (incl. GET, ESI/RDM folded in).
+      # 0.11367 = flat Rate Year Proposed distribution rate before GET (ESI/RDM folded in);
+      # 0.12196 with GET (Exh CLP-RATES-2.4 R1, Proposed and Proposed + GET columns).
       monthly_rates:
-        2025-01: 0.12196
-        2025-02: 0.12196
-        2025-03: 0.12196
-        2025-04: 0.12196
-        2025-05: 0.12196
-        2025-06: 0.12196
-        2025-07: 0.12196
-        2025-08: 0.12196
-        2025-09: 0.12196
-        2025-10: 0.12196
-        2025-11: 0.12196
-        2025-12: 0.12196
+        2025-01: 0.11367
+        2025-02: 0.11367
+        2025-03: 0.11367
+        2025-04: 0.11367
+        2025-05: 0.11367
+        2025-06: 0.11367
+        2025-07: 0.11367
+        2025-08: 0.11367
+        2025-09: 0.11367
+        2025-10: 0.11367
+        2025-11: 0.11367
+        2025-12: 0.11367
 excluded:
   # RDM/RAM revenue is rolled into base distribution in the proposed rates (see add_to_drr note).
   revenue_adjustment_mechanism:

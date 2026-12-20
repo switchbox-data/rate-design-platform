@@ -4,55 +4,55 @@
       "energyratestructure": [
         [
           {
-            "rate": 0.052063,
+            "rate": 0.051926,
             "unit": "kWh"
           }
         ],
         [
           {
-            "rate": 0.054594,
+            "rate": 0.054456,
             "unit": "kWh"
           }
         ],
         [
           {
-            "rate": 0.064086,
+            "rate": 0.063948,
             "unit": "kWh"
           }
         ],
         [
           {
-            "rate": 0.06874,
+            "rate": 0.068603,
             "unit": "kWh"
           }
         ],
         [
           {
-            "rate": 0.068042,
+            "rate": 0.067905,
             "unit": "kWh"
           }
         ],
         [
           {
-            "rate": 0.061779,
+            "rate": 0.061642,
             "unit": "kWh"
           }
         ],
         [
           {
-            "rate": 0.059395,
+            "rate": 0.059257,
             "unit": "kWh"
           }
         ],
         [
           {
-            "rate": 0.061892,
+            "rate": 0.061755,
             "unit": "kWh"
           }
         ],
         [
           {
-            "rate": 0.065353,
+            "rate": 0.065216,
             "unit": "kWh"
           }
         ]
@@ -688,7 +688,8 @@
       "fixedchargefirstmeter": 16.416666666666668,
       "fixedchargeunits": "$/month",
       "utility": "Columbia Gas of Maryland",
-      "name": "RATE RS-RESIDENTIAL SERVICE---"
+      "name": "RATE RS-RESIDENTIAL SERVICE---",
+      "description": "Monthly rates for 2025-01 to 2025-12, each month in its calendar-month period. Rates are before tax: Rate Acuity's volumetric franchise tax rider row (Maryland public service company franchise tax, the per-therm part) is left out."
     }
   ]
 }

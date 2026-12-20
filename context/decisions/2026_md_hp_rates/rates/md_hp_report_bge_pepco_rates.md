@@ -41,8 +41,8 @@ The testimony's `bge_default*.json` files are unchanged.
 
 | Tariff                            | Fixed ($/mo) | Periods                                       | Rates ($/kWh)                                             |
 | --------------------------------- | ------------ | --------------------------------------------- | --------------------------------------------------------- |
-| `bge_default_cy2025` (delivery)   | 10.00        | Jan–May / Jun–Dec                             | 0.07476 / 0.08116                                         |
-| `bge_default_cy2025_supply`       | 10.00        | Jan / Feb–May / Jun–Aug / Sep / Oct–Nov / Dec | 0.17881 / 0.17873 / 0.18363 / 0.21612 / 0.22437 / 0.19187 |
+| `bge_default_cy2025` (delivery)   | 9.80         | Jan–May / Jun–Dec                             | 0.0734734 / 0.0797454                                     |
+| `bge_default_cy2025_supply`       | 9.80         | Jan / Feb–May / Jun–Aug / Sep / Oct–Nov / Dec | 0.17881 / 0.17873 / 0.18363 / 0.21612 / 0.22437 / 0.19187 |
 | `pepco_default_cy2025` (delivery) | 8.76         | Jan–May / Jun–Aug / Sep–Oct / Nov–Dec         | 0.07673 / 0.12105 / 0.12255 / 0.07823                     |
 | `pepco_default_cy2025_supply`     | 8.76         | Jan / Feb–May / Jun–Aug / Sep / Oct / Nov–Dec | 0.18179 / 0.18377 / 0.22502 / 0.22652 / 0.23400 / 0.18968 |
 
@@ -51,7 +51,8 @@ How they were built:
 - **Included:** `already_in_drr` and `add_to_drr` charges. The fixed charge is the customer charge plus the Universal Service Charge ($0.32). Delivery is core delivery plus transmission, EmPOWER and the environmental surcharge. The other included charges (RGGI credit, BGE RSP Misc) are $0 in 2025. Taxes, true-ups and eligibility-based charges (including Pepco DRS and GRC) are excluded, per the charge decisions.
 - **Transmission is never averaged.** Each transmission step gets its own period (BGE Jun 1, Pepco Sep 1). Pepco's other breaks are its summer distribution season (Jun–Oct).
 - **Supply is the posted monthly SOS generation rate,** the same approach as the testimony's `bge_default_supply.json`. It is not averaged: SOS prices change by procurement period, and the high months (BGE Sep–Nov at 13.5–14.3¢/kWh) fall in the heating and shoulder seasons, so an annual average would understate heat pump supply bills. The BGE values match BGE's published Schedule R generation rates (e.g. 10.397¢ Feb–May, 10.247¢ Jun–Aug). BGE's published "price to compare" also includes transmission, which these tariffs carry in delivery. Each supply tariff has one period per distinct monthly delivery + supply total.
-- **BGE fixed charge is set to a flat $10.00,** matching `bge_default.json` and the R-HP config, rather than $9.65 + $0.32 = $9.97.
+- **BGE fixed charge is set to a flat $9.80,** matching `bge_default.json` and the R-HP config: the $10.00 customer charge less the 2% gross receipts tax inside it. It was a flat $10.00, rather than $9.65 + $0.32 = $9.97, until December 2026.
+- **BGE's rates are before the 2% gross receipts tax.** The customer charge, the core delivery rate and the transmission rate in `bge_monthly_rates_cy2025.yaml` are the tariff's figures × 0.98, so the delivery rates above are lower than the earlier 0.07476 / 0.08116. Sources and how to add the tax back: [md_taxes_left_out.md](md_taxes_left_out.md).
 - **Pepco's environmental surcharge is held at $0.00015.** The 0.000151 in the file from July is rounding and does not get its own period.
 
 ## Pepco Schedule R charges

@@ -276,6 +276,7 @@
         "tariffBookRateName": "Maryland Environmental Surcharge",
         "transactionType": "NET"
       }
-    ]
+    ],
+    "hasRateWhenBilledRates": false
   }
 ]

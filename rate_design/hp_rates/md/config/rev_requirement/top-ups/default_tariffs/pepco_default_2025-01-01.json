@@ -1,6 +1,6 @@
 [
   {
-    "isActive": true,
+    "isActive": false,
     "tariffId": 3481396,
     "masterTariffId": 832,
     "tariffCode": "R",
@@ -15,7 +15,7 @@
     "customerLikelihood": 100.0,
     "territoryId": 970,
     "effectiveDate": "2024-07-29",
-    "endDate": null,
+    "endDate": "2026-08-11",
     "timeZone": "US/Eastern",
     "effectiveOnRule": "TARIFF_EFFECTIVE_DATE",
     "billingPeriod": "MONTHLY",
@@ -188,7 +188,7 @@
         "rateGroupName": "Distribution Service Charge",
         "rateName": "Customer Charge",
         "fromDateTime": "2024-07-29T00:00:00-04:00",
-        "toDateTime": null,
+        "toDateTime": "2026-08-11T00:00:00-04:00",
         "chargeType": "FIXED_PRICE",
         "chargeClass": [
           "DISTRIBUTION"
@@ -222,7 +222,7 @@
         "rateGroupName": "Distribution Service Charge",
         "rateName": "Energy Charge - Summer",
         "fromDateTime": "2024-07-29T00:00:00-04:00",
-        "toDateTime": null,
+        "toDateTime": "2026-08-11T00:00:00-04:00",
         "chargeType": "CONSUMPTION_BASED",
         "chargeClass": [
           "DISTRIBUTION"
@@ -266,7 +266,7 @@
         "rateGroupName": "Distribution Service Charge",
         "rateName": "Energy Charge - Winter",
         "fromDateTime": "2024-07-29T00:00:00-04:00",
-        "toDateTime": null,
+        "toDateTime": "2026-08-11T00:00:00-04:00",
         "chargeType": "CONSUMPTION_BASED",
         "chargeClass": [
           "DISTRIBUTION"
@@ -310,7 +310,7 @@
         "rateGroupName": "Distribution Service Charge",
         "rateName": "Customer Charge Component - Gross Receipts Tax",
         "fromDateTime": "2024-07-29T00:00:00-04:00",
-        "toDateTime": null,
+        "toDateTime": "2026-08-11T00:00:00-04:00",
         "chargeType": "FIXED_PRICE",
         "chargeClass": [
           "DISTRIBUTION"
@@ -345,7 +345,7 @@
         "rateGroupName": "Distribution Service Charge",
         "rateName": "Energy Charge Component - Gross Receipts Tax - Summer",
         "fromDateTime": "2024-07-29T00:00:00-04:00",
-        "toDateTime": null,
+        "toDateTime": "2026-08-11T00:00:00-04:00",
         "chargeType": "CONSUMPTION_BASED",
         "chargeClass": [
           "DISTRIBUTION"
@@ -390,7 +390,7 @@
         "rateGroupName": "Distribution Service Charge",
         "rateName": "Energy Charge Component - Gross Receipts Tax - Winter",
         "fromDateTime": "2024-07-29T00:00:00-04:00",
-        "toDateTime": null,
+        "toDateTime": "2026-08-11T00:00:00-04:00",
         "chargeType": "CONSUMPTION_BASED",
         "chargeClass": [
           "DISTRIBUTION"
@@ -435,7 +435,7 @@
         "rateGroupName": "Transmission Charge",
         "rateName": "Transmission Charge",
         "fromDateTime": "2024-07-29T00:00:00-04:00",
-        "toDateTime": null,
+        "toDateTime": "2026-08-11T00:00:00-04:00",
         "chargeType": "CONSUMPTION_BASED",
         "chargeClass": [
           "TRANSMISSION",
@@ -471,7 +471,7 @@
         "rateGroupName": "Transmission Charge",
         "rateName": "Transmission Charge Component - Gross Receipts Tax",
         "fromDateTime": "2024-07-29T00:00:00-04:00",
-        "toDateTime": null,
+        "toDateTime": "2026-08-11T00:00:00-04:00",
         "chargeType": "CONSUMPTION_BASED",
         "chargeClass": [
           "TRANSMISSION"
@@ -507,7 +507,7 @@
         "rateGroupName": "Generation Service Charge",
         "rateName": "Generation Service Charge",
         "fromDateTime": "2024-07-29T00:00:00-04:00",
-        "toDateTime": null,
+        "toDateTime": "2026-08-11T00:00:00-04:00",
         "chargeType": "CONSUMPTION_BASED",
         "chargeClass": [
           "SUPPLY",
@@ -543,7 +543,7 @@
         "rateGroupName": "Demand Resource Surcharge",
         "rateName": "Demand Resource Surcharge",
         "fromDateTime": "2024-07-29T00:00:00-04:00",
-        "toDateTime": null,
+        "toDateTime": "2026-08-11T00:00:00-04:00",
         "chargeType": "CONSUMPTION_BASED",
         "chargeClass": [
           "DISTRIBUTION"
@@ -578,7 +578,7 @@
         "rateGroupName": "Regional Greenhouse Gas Initiative Rate Credit",
         "rateName": "Regional Greenhouse Gas Initiative Rate Credit",
         "fromDateTime": "2024-07-29T00:00:00-04:00",
-        "toDateTime": null,
+        "toDateTime": "2026-08-11T00:00:00-04:00",
         "chargeType": "FIXED_PRICE",
         "chargeClass": [
           "DISTRIBUTION"
@@ -613,7 +613,7 @@
         "rateGroupName": "Procurement Cost Adjustment",
         "rateName": "Procurement Cost Adjustment",
         "fromDateTime": "2024-07-29T00:00:00-04:00",
-        "toDateTime": null,
+        "toDateTime": "2026-08-11T00:00:00-04:00",
         "chargeType": "CONSUMPTION_BASED",
         "chargeClass": [
           "SUPPLY",
@@ -649,7 +649,7 @@
         "rateGroupName": "Administrative Credit",
         "rateName": "Administrative Credit",
         "fromDateTime": "2024-07-29T00:00:00-04:00",
-        "toDateTime": null,
+        "toDateTime": "2026-08-11T00:00:00-04:00",
         "chargeType": "CONSUMPTION_BASED",
         "chargeClass": [
           "DISTRIBUTION"
@@ -684,7 +684,7 @@
         "rateGroupName": "Delivery Tax Surcharge",
         "rateName": "Delivery Tax Surcharge",
         "fromDateTime": "2024-07-29T00:00:00-04:00",
-        "toDateTime": null,
+        "toDateTime": "2026-08-11T00:00:00-04:00",
         "chargeType": "CONSUMPTION_BASED",
         "chargeClass": [
           "DISTRIBUTION"
@@ -719,7 +719,7 @@
         "rateGroupName": "Bill Stabilization Adjustment",
         "rateName": "Bill Stabilization Adjustment",
         "fromDateTime": "2024-07-29T00:00:00-04:00",
-        "toDateTime": null,
+        "toDateTime": "2026-08-11T00:00:00-04:00",
         "chargeType": "CONSUMPTION_BASED",
         "chargeClass": [
           "DISTRIBUTION"
@@ -754,7 +754,7 @@
         "rateGroupName": "Prince George County Tax",
         "rateName": "Prince George County Tax",
         "fromDateTime": "2024-07-29T00:00:00-04:00",
-        "toDateTime": null,
+        "toDateTime": "2026-08-11T00:00:00-04:00",
         "chargeType": "CONSUMPTION_BASED",
         "chargeClass": [
           "TAX"
@@ -805,7 +805,7 @@
         "rateGroupName": "Maryland Environmental Surcharge",
         "rateName": "Maryland Environmental Surcharge",
         "fromDateTime": "2024-07-29T00:00:00-04:00",
-        "toDateTime": null,
+        "toDateTime": "2026-08-11T00:00:00-04:00",
         "chargeType": "CONSUMPTION_BASED",
         "chargeClass": [
           "DISTRIBUTION"
@@ -840,7 +840,7 @@
         "rateGroupName": "Montgomery County Surcharge",
         "rateName": "Montgomery County Surcharge",
         "fromDateTime": "2024-07-29T00:00:00-04:00",
-        "toDateTime": null,
+        "toDateTime": "2026-08-11T00:00:00-04:00",
         "chargeType": "CONSUMPTION_BASED",
         "chargeClass": [
           "TAX"
@@ -891,7 +891,7 @@
         "rateGroupName": "Universal Service Charge Recovery",
         "rateName": "Universal Service Charge Recovery",
         "fromDateTime": "2024-07-29T00:00:00-04:00",
-        "toDateTime": null,
+        "toDateTime": "2026-08-11T00:00:00-04:00",
         "chargeType": "FIXED_PRICE",
         "chargeClass": [
           "DISTRIBUTION"
@@ -926,7 +926,7 @@
         "rateGroupName": "Empower MD Charge",
         "rateName": "Empower MD Charge",
         "fromDateTime": "2024-07-29T00:00:00-04:00",
-        "toDateTime": null,
+        "toDateTime": "2026-08-11T00:00:00-04:00",
         "chargeType": "CONSUMPTION_BASED",
         "chargeClass": [
           "DISTRIBUTION"
@@ -961,7 +961,7 @@
         "rateGroupName": "Grid Resiliency Charge",
         "rateName": "Grid Resiliency Charge",
         "fromDateTime": "2024-07-29T00:00:00-04:00",
-        "toDateTime": null,
+        "toDateTime": "2026-08-11T00:00:00-04:00",
         "chargeType": "CONSUMPTION_BASED",
         "chargeClass": [
           "DISTRIBUTION"
@@ -997,7 +997,7 @@
         "rateGroupName": "Economic Relief and Recovery Rider - R & R-PIV",
         "rateName": "Economic Relief and Recovery Rider - R & R-PIV",
         "fromDateTime": "2024-07-29T00:00:00-04:00",
-        "toDateTime": null,
+        "toDateTime": "2026-08-11T00:00:00-04:00",
         "chargeType": null,
         "chargePeriod": "MONTHLY",
         "rateBands": [],
@@ -1016,7 +1016,7 @@
         "rateGroupName": "Multi-Year Plan Adjustment - R",
         "rateName": "Multi-Year Plan Adjustment - R",
         "fromDateTime": "2024-07-29T00:00:00-04:00",
-        "toDateTime": null,
+        "toDateTime": "2026-08-11T00:00:00-04:00",
         "chargeType": null,
         "chargePeriod": "MONTHLY",
         "rateBands": [],
@@ -1035,7 +1035,7 @@
         "rateGroupName": "Revenue Deferral Mechanism R and R-PIV",
         "rateName": "Revenue Deferral Mechanism R and R-PIV",
         "fromDateTime": "2024-07-29T00:00:00-04:00",
-        "toDateTime": null,
+        "toDateTime": "2026-08-11T00:00:00-04:00",
         "chargeType": null,
         "chargePeriod": "MONTHLY",
         "rateBands": [],
@@ -1053,7 +1053,7 @@
         "rateGroupName": "Economic Relief and Recovery Rider",
         "rateName": "Customer Charge",
         "fromDateTime": "2024-07-29T00:00:00-04:00",
-        "toDateTime": null,
+        "toDateTime": "2026-08-11T00:00:00-04:00",
         "chargeType": "FIXED_PRICE",
         "chargeClass": [
           "DISTRIBUTION"
@@ -1088,7 +1088,7 @@
         "rateGroupName": "Economic Relief and Recovery Rider",
         "rateName": "Energy Charge - Summer",
         "fromDateTime": "2024-07-29T00:00:00-04:00",
-        "toDateTime": null,
+        "toDateTime": "2026-08-11T00:00:00-04:00",
         "chargeType": "CONSUMPTION_BASED",
         "chargeClass": [
           "DISTRIBUTION"
@@ -1133,7 +1133,7 @@
         "rateGroupName": "Economic Relief and Recovery Rider",
         "rateName": "Energy Charge - Winter",
         "fromDateTime": "2024-07-29T00:00:00-04:00",
-        "toDateTime": null,
+        "toDateTime": "2026-08-11T00:00:00-04:00",
         "chargeType": "CONSUMPTION_BASED",
         "chargeClass": [
           "DISTRIBUTION"
@@ -1178,7 +1178,7 @@
         "rateGroupName": "Multi-Year Plan Adjustment",
         "rateName": "Multi-Year Plan Adjustment",
         "fromDateTime": "2024-07-29T00:00:00-04:00",
-        "toDateTime": null,
+        "toDateTime": "2026-08-11T00:00:00-04:00",
         "chargeType": "CONSUMPTION_BASED",
         "chargeClass": [
           "DISTRIBUTION"
@@ -1213,7 +1213,7 @@
         "rateGroupName": "Revenue Deferral Mechanism",
         "rateName": "Customer Charge",
         "fromDateTime": "2024-07-29T00:00:00-04:00",
-        "toDateTime": null,
+        "toDateTime": "2026-08-11T00:00:00-04:00",
         "chargeType": "FIXED_PRICE",
         "chargePeriod": "MONTHLY",
         "rateBands": [
@@ -1245,7 +1245,7 @@
         "rateGroupName": "Revenue Deferral Mechanism",
         "rateName": "Energy Charge - Summer",
         "fromDateTime": "2024-07-29T00:00:00-04:00",
-        "toDateTime": null,
+        "toDateTime": "2026-08-11T00:00:00-04:00",
         "chargeType": "CONSUMPTION_BASED",
         "chargePeriod": "MONTHLY",
         "rateBands": [
@@ -1287,7 +1287,7 @@
         "rateGroupName": "Revenue Deferral Mechanism",
         "rateName": "Energy Charge - Winter",
         "fromDateTime": "2024-07-29T00:00:00-04:00",
-        "toDateTime": null,
+        "toDateTime": "2026-08-11T00:00:00-04:00",
         "chargeType": "CONSUMPTION_BASED",
         "chargePeriod": "MONTHLY",
         "rateBands": [
@@ -1320,6 +1320,7 @@
           "seasonToDay": 31
         }
       }
-    ]
+    ],
+    "hasRateWhenBilledRates": false
   }
 ]

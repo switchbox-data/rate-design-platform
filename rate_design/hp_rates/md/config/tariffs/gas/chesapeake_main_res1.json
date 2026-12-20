@@ -4,73 +4,73 @@
       "energyratestructure": [
         [
           {
-            "rate": 0.070851,
+            "rate": 0.070714,
             "unit": "kWh"
           }
         ],
         [
           {
-            "rate": 0.070851,
+            "rate": 0.070714,
             "unit": "kWh"
           }
         ],
         [
           {
-            "rate": 0.070851,
+            "rate": 0.070714,
             "unit": "kWh"
           }
         ],
         [
           {
-            "rate": 0.070851,
+            "rate": 0.070714,
             "unit": "kWh"
           }
         ],
         [
           {
-            "rate": 0.070851,
+            "rate": 0.070714,
             "unit": "kWh"
           }
         ],
         [
           {
-            "rate": 0.070851,
+            "rate": 0.070714,
             "unit": "kWh"
           }
         ],
         [
           {
-            "rate": 0.084161,
+            "rate": 0.084024,
             "unit": "kWh"
           }
         ],
         [
           {
-            "rate": 0.084161,
+            "rate": 0.084024,
             "unit": "kWh"
           }
         ],
         [
           {
-            "rate": 0.084161,
+            "rate": 0.084024,
             "unit": "kWh"
           }
         ],
         [
           {
-            "rate": 0.092318,
+            "rate": 0.092181,
             "unit": "kWh"
           }
         ],
         [
           {
-            "rate": 0.092318,
+            "rate": 0.092181,
             "unit": "kWh"
           }
         ],
         [
           {
-            "rate": 0.092318,
+            "rate": 0.092181,
             "unit": "kWh"
           }
         ]
@@ -706,7 +706,8 @@
       "fixedchargefirstmeter": 8.0,
       "fixedchargeunits": "$/month",
       "utility": "Chesapeake Utilities",
-      "name": "RES-1-RESIDENTIAL SERVICE-1---150 (Caroline, Dorchester, Somerset, and Wicomico Counties)"
+      "name": "RES-1-RESIDENTIAL SERVICE-1---150 (Caroline, Dorchester, Somerset, and Wicomico Counties)",
+      "description": "Rates are before tax: the Maryland Franchise Tax Rider is left out."
     }
   ]
 }

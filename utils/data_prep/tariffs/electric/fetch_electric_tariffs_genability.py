@@ -15,7 +15,11 @@ Writes one <key>_<identifier>_<date>.json per entry (e.g. rie_default_2025-01-01
 to the output directory (Genability/Arcadia JSON).
 
 With --urdb, also converts each tariff to URDB v7 JSON (delivery-only and delivery+supply
-variants) using the tariff-fetch Arcadia-to-URDB converter.
+variants) using the tariff-fetch Arcadia-to-URDB converter. Taxes are left out of the URDB
+JSON: every tariff holds before-tax rates (context/methods/data_prep/tariffs/charge_decisions.md,
+"Taxes"). A rate is a tax if Arcadia classes it TAX or its name says so (see rate_is_a_tax).
+A tax on the utility's revenue that is inside a rate, with no line of its own, is taken out of
+the rates listed in EMBEDDED_REVENUE_TAXES.
 
 Requires ARCADIA_APP_ID and ARCADIA_APP_KEY in the environment.
 """
@@ -38,6 +42,8 @@ if "xdrlib" not in sys.modules:
 import argparse
 import json
 import logging
+import re
+from dataclasses import dataclass
 from datetime import UTC, date, datetime
 from pathlib import Path
 
@@ -165,12 +171,108 @@ def _fetch_tariff_direct(self: _TariffLibrary, tariff_id: int) -> _tariff_schema
 
 _TariffLibrary._fetch_tariff = _fetch_tariff_direct  # type: ignore[assignment]
 
+# ---------------------------------------------------------------------------
+# Taxes are left out of the URDB JSON
+# ---------------------------------------------------------------------------
+# The converter keeps a rate when one of its charge classes is wanted, and also
+# when it has no charge class at all. Arcadia does not class every tax as TAX:
+# Easton's and Hagerstown's franchise tax have no class, and Pepco's gross
+# receipts tax components and Delivery Tax Surcharge are classed DISTRIBUTION
+# or TRANSMISSION. So a tax is recognised by its name as well as its class.
+_TAX_RATE_NAME = re.compile(r"\btax(es)?\b", re.IGNORECASE)
+# A credit that returns tax savings (Delmarva's Excess Deferred Income Tax
+# Credit, ConEd's Tax Sur-Credit) is a revenue offset, not a tax, and stays.
+_TAX_CREDIT_RATE_NAME = re.compile(r"\bcredit\b", re.IGNORECASE)
+
+
+def rate_is_a_tax(rate: Mapping[str, Any]) -> bool:
+    """Whether an Arcadia rate is a tax passed through on the bill.
+
+    True if Arcadia classes it TAX, or if its rate name contains the word
+    "tax" and not the word "credit". Only the rate's own name is read, not its
+    group's: BGE's Universal Service Charge sits in a group called
+    "Miscellaneous Taxes and Surcharges" and is not a tax.
+    """
+    charge_class = rate.get("charge_class") or []
+    if isinstance(charge_class, str):
+        charge_class = charge_class.split(",")
+    if "TAX" in charge_class:
+        return True
+    name = rate.get("rate_name") or ""
+    return bool(_TAX_RATE_NAME.search(name)) and not _TAX_CREDIT_RATE_NAME.search(name)
+
+
+# ---------------------------------------------------------------------------
+# A revenue tax inside a rate is taken out
+# ---------------------------------------------------------------------------
+@dataclass(frozen=True)
+class EmbeddedRevenueTax:
+    """A tax on the utility's revenue that is inside some of a tariff's rates, with no line."""
+
+    rate: float
+    # Matches (fullmatch) the Arcadia rate names that carry the tax.
+    rate_name: re.Pattern[str]
+
+
+# By tariff key. The utility pays the tax on what it bills, so the before-tax
+# rate is rate * (1 - tax rate). Same tax, rates and sources as
+# UTILITY_EMBEDDED_REVENUE_TAXES in fetch_monthly_rates.py: BGE's base
+# distribution and transmission rates include Maryland's franchise tax of 2% of
+# gross receipts. See context/decisions/2026_md_hp_rates/rates/md_taxes_left_out.md.
+_BGE_RATES_WITH_GROSS_RECEIPTS_TAX = re.compile(
+    r"Delivery Service Customer Charge|Delivery Service Charge( - .+)?|Transmission Rate Adjustments?( - .+)?"
+)
+# Potomac Edison: base distribution rates (its rate case conversion factor lists
+# "Maryland Gross Receipt Tax 2.0000%", Case 2026 application Exhibit CLS-4, and
+# the bill has no gross receipts tax line); the EmPOWER MD surcharge and the
+# Cogeneration PURPA Project Termination Agreement (AES Warrior Run) surcharge,
+# whose tariff pages and annual filings gross them up for the tax and the PSC
+# assessment. See context/decisions/2026_md_hp_rates/rates/md_taxes_left_out.md.
+_POTED_RATES_WITH_GROSS_RECEIPTS_TAX = re.compile(
+    r"Fixed Distribution Charge|Energy Charge|EmPower MD Charge|Cogeneration PURPA Surcharge"
+)
+# Delmarva (Maryland): the transmission rate (Case 8890 filing, revenue
+# conversion factor 1 / (1 - 0.02 - PSC assessment)) and Rider DRS, whose
+# formula multiplies costs by a "Gross Receipts and PSC Assessment Gross-up
+# Factor". Its distribution rates are not listed: no source shows the tax in them.
+_DPL_RATES_WITH_GROSS_RECEIPTS_TAX = re.compile(r"Transmission Rate|Demand Resource Surcharge")
+EMBEDDED_REVENUE_TAXES: dict[str, EmbeddedRevenueTax] = {
+    "bge": EmbeddedRevenueTax(rate=0.02, rate_name=_BGE_RATES_WITH_GROSS_RECEIPTS_TAX),
+    "bge_rd": EmbeddedRevenueTax(rate=0.02, rate_name=_BGE_RATES_WITH_GROSS_RECEIPTS_TAX),
+    "poted": EmbeddedRevenueTax(rate=0.02, rate_name=_POTED_RATES_WITH_GROSS_RECEIPTS_TAX),
+    "dpl": EmbeddedRevenueTax(rate=0.02, rate_name=_DPL_RATES_WITH_GROSS_RECEIPTS_TAX),
+}
+
+# The tax of the tariff being converted (empty when it has none), and the rate
+# names it was taken out of.
+_active_revenue_tax: list[EmbeddedRevenueTax] = []
+_revenue_tax_rate_names: set[str] = set()
+_original_rate_band_get_amount_at_datetime = _ru_mod.rate_band_get_amount_at_datetime
+
+
+def _rate_band_amount_before_revenue_tax(band, library, dt):
+    amount = _original_rate_band_get_amount_at_datetime(band, library, dt)
+    if not _active_revenue_tax:
+        return amount
+    tax = _active_revenue_tax[0]
+    name = library.tariffs.get_rate(band["tariff_rate_id"]).get("rate_name") or ""
+    if not tax.rate_name.fullmatch(name):
+        return amount
+    _revenue_tax_rate_names.add(name)
+    return amount * (1.0 - tax.rate)
+
+
+_ru_mod.rate_band_get_amount_at_datetime = _rate_band_amount_before_revenue_tax  # ty: ignore[invalid-assignment]
+
 # Patch rate iteration to:
 # 1. Skip individual riders that return 403.
 # 2. Deduplicate by tariff_rate_id — Arcadia inlines rider rates into the parent
 #    tariff AND keeps the rider pointer, so without dedup the same rate is yielded
 #    twice (e.g. BGE's Universal Service Charge: once inline, once via rider 669).
+# 3. Leave out taxes (rate_is_a_tax). Only rates with bands are checked: a rate
+#    without bands points to a rider, whose own rates are checked one by one.
 _original_iter_rates = _ru_mod.tariff_iter_rates_for_dt
+_logged_tax_rate_ids: set[int] = set()
 
 
 def _iter_rates_dedup(tariff, scenario, library, dt, _seen: set[int] | None = None):
@@ -187,6 +289,14 @@ def _iter_rates_dedup(tariff, scenario, library, dt, _seen: set[int] | None = No
             if rate_id in _seen:
                 continue
             _seen.add(rate_id)
+            if rate_is_a_tax(rate):
+                # The converter asks for the rates of every hour of the year: log each tax once.
+                if rate_id not in _logged_tax_rate_ids:
+                    _logged_tax_rate_ids.add(rate_id)
+                    logging.getLogger(__name__).info(
+                        "Leaving out a tax: %r (charge class %s)", rate.get("rate_name"), rate.get("charge_class")
+                    )
+                continue
             yield rate
         elif rider_id := rate.get("rider_id"):
             try:
@@ -688,6 +798,10 @@ def fetch_genability_tariffs(
                 if props:
                     log.info("Pre-filled URDB properties: %s", list(props.keys()))
 
+                _active_revenue_tax.clear()
+                _revenue_tax_rate_names.clear()
+                if tariff_key in EMBEDDED_REVENUE_TAXES:
+                    _active_revenue_tax.append(EMBEDDED_REVENUE_TAXES[tariff_key])
                 for label_suffix, cc in (
                     ("default", _DELIVERY_CHARGE_CLASSES),
                     ("default_supply", _DELIVERY_SUPPLY_CHARGE_CLASSES),
@@ -706,6 +820,9 @@ def fetch_genability_tariffs(
                             cc,
                             properties=props,
                         )
+                        if _active_revenue_tax and "fixedchargefirstmeter" in urdb_data:
+                            # A sum of before-tax amounts: drop the float noise (9.8 + 0.32).
+                            urdb_data["fixedchargefirstmeter"] = round(urdb_data["fixedchargefirstmeter"], 8)
                         _write_urdb_json(urdb_data, urdb_dir / urdb_filename)
                     except Exception:
                         log.exception(
@@ -715,6 +832,19 @@ def fetch_genability_tariffs(
                         )
                         urdb_failures.append(f"{tariff_key} ({label_suffix})")
                         break  # skip the supply variant too if delivery failed
+                if _active_revenue_tax:
+                    if not _revenue_tax_rate_names:
+                        raise ValueError(
+                            f"{tariff_key}: no rate name matches its EMBEDDED_REVENUE_TAXES pattern, "
+                            "so the tax was taken out of nothing"
+                        )
+                    log.info(
+                        "%s: took a %.3f%% revenue tax out of %s",
+                        tariff_key,
+                        _active_revenue_tax[0].rate * 100,
+                        sorted(_revenue_tax_rate_names),
+                    )
+                    _active_revenue_tax.clear()
 
     if urdb_failures:
         log.warning(

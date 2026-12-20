@@ -4,73 +4,73 @@
       "energyratestructure": [
         [
           {
-            "rate": 0.052928,
+            "rate": 0.052791,
             "unit": "kWh"
           }
         ],
         [
           {
-            "rate": 0.052928,
+            "rate": 0.052791,
             "unit": "kWh"
           }
         ],
         [
           {
-            "rate": 0.052928,
+            "rate": 0.052791,
             "unit": "kWh"
           }
         ],
         [
           {
-            "rate": 0.052928,
+            "rate": 0.052791,
             "unit": "kWh"
           }
         ],
         [
           {
-            "rate": 0.052928,
+            "rate": 0.052791,
             "unit": "kWh"
           }
         ],
         [
           {
-            "rate": 0.050942,
+            "rate": 0.050805,
             "unit": "kWh"
           }
         ],
         [
           {
-            "rate": 0.050942,
+            "rate": 0.050805,
             "unit": "kWh"
           }
         ],
         [
           {
-            "rate": 0.050942,
+            "rate": 0.050805,
             "unit": "kWh"
           }
         ],
         [
           {
-            "rate": 0.050942,
+            "rate": 0.050805,
             "unit": "kWh"
           }
         ],
         [
           {
-            "rate": 0.055048,
+            "rate": 0.054911,
             "unit": "kWh"
           }
         ],
         [
           {
-            "rate": 0.055048,
+            "rate": 0.054911,
             "unit": "kWh"
           }
         ],
         [
           {
-            "rate": 0.055048,
+            "rate": 0.054911,
             "unit": "kWh"
           }
         ]
@@ -706,7 +706,8 @@
       "fixedchargefirstmeter": 10.0,
       "fixedchargeunits": "$/month",
       "utility": "Chesapeake Utilities",
-      "name": "RES-2-RESIDENTIAL SERVICE-2--151- (Cecil County)"
+      "name": "RES-2-RESIDENTIAL SERVICE-2--151- (Cecil County)",
+      "description": "Rates are before tax: the Maryland Franchise Tax Rider is left out."
     }
   ]
 }

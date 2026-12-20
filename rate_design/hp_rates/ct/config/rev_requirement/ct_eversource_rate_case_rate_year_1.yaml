@@ -1,8 +1,8 @@
 # CT Eversource (CL&P) — WHOLE residential rate class, rate-case RATE-YEAR 1 YAML (Track 2).
 #
-# Models every CL&P residential ResStock upgrade-0 dwelling on PROPOSED Rate 1 (incl. GET), sized to
+# Models every CL&P residential ResStock upgrade-0 dwelling on PROPOSED Rate 1 (before GET), sized to
 # the WHOLE residential class Rate-Year revenue requirement, kWh, and customer count — the sum of
-# Rate 1 + Rate 5 + Rate 7 at Proposed+GET rates, NOT Rate 1 alone. This is the rate-year companion
+# Rate 1 + Rate 5 + Rate 7 at Proposed rates before GET, NOT Rate 1 alone. This is the rate-year companion
 # to ct_eversource_rate_case_test_year.yaml (test year, current rates).
 #
 # NOT wired into the year-driven `build-rate-case-test-year` recipe (which hardcodes the current
@@ -23,22 +23,25 @@
 #   Rate-Year Proposed+GET distribution functionals are the Exh 2.4 functional-category rollups
 #   (R1: exhibit line 92; R5: build at lines 116-117; R7: line 165).
 utility: ct_eversource
-# --- Whole-class base delivery RR at PROPOSED+GET rates (Customer Charge + Distribution), Rate Year ---
-# Exh 2.4 Distribution functional (Proposed + GET), summed across residential rates.
-delivery_revenue_requirement_from_rate_case: 1427326050.0 # 1,222,814,890.00 (R1) + 203,307,450.00 (R5) + 1,203,710.00 (R7) RY Proposed+GET Dist. functional
+# --- Whole-class base delivery RR at PROPOSED rates before GET (Customer Charge + Distribution), Rate Year ---
+# Exh 2.4 Distribution functional, Proposed column (before the gross earnings tax), summed across
+# residential rates. With GET (Proposed + GET column) the sum is 1,427,326,050 = 1,222,814,890 (R1) +
+# 203,307,450 (R5) + 1,203,710 (R7). The platform's rates are before tax.
+# See context/decisions/2026_ct_hp_rates/rates/ct_taxes_left_out.md.
+delivery_revenue_requirement_from_rate_case: 1330300970.0 # 1,139,699,000 (R1) + 189,480,130 (R5: CC 48,626.35k + Dist 140,853.78k) + 1,121,840 (R7) RY Proposed Dist. functional
 delivery_revenue_requirement_topups: 427107865.64 # sum(delivery_top_ups.total_budget)
-total_delivery_revenue_requirement: 1854433915.64 # delivery_revenue_requirement_from_rate_case + delivery_revenue_requirement_topups
+total_delivery_revenue_requirement: 1757408835.64 # delivery_revenue_requirement_from_rate_case + delivery_revenue_requirement_topups
 supply_revenue_requirement_topups: 1081668308.07 # sum(supply_top_ups.total_budget)
-total_delivery_and_supply_revenue_requirement: 2936102223.71 # total_delivery_revenue_requirement + supply_revenue_requirement_topups
+total_delivery_and_supply_revenue_requirement: 2839077143.71 # total_delivery_revenue_requirement + supply_revenue_requirement_topups
 delivery_revenue_requirement:
   customer_charge:
     charge_unit: $/month
     budget_method: rate_case
-    total_budget: 179841107.3
+    total_budget: 167618896.13
   core_delivery_rate:
     charge_unit: $/kWh
     budget_method: rate_case
-    total_budget: 1258518368.99
+    total_budget: 1172972966.58
 delivery_top_ups:
   electric_system_improvements_esi:
     charge_unit: $/kWh
@@ -81,8 +84,8 @@ supply_top_ups:
 test_year_residential_kwh: 10319107650.0 # 8,716,970,840.00 (R1) + 1,593,009,920.00 (R5, unchanged TY→RY) + 9,126,890.00 (R7)
 # --- Whole-class Rate-Year average monthly customer bills (Exh 2.4 RY / Exh 2.10 p.2), summed ---
 test_year_customer_count: 1212520.95 # 1,076,695.40 (R1) + 135,073.20 (R5, unchanged) + 752.35 (R7)
-# Fixed charge is Rate 1's proposed+GET customer charge (all buildings are modeled on Rate 1).
-test_year_fixed_charge_from_rate_case: 12.36 # $/month — Exh 2.4 R1 RY Proposed+GET Customer Charge
+# Fixed charge is Rate 1's proposed customer charge before GET (all buildings are modeled on Rate 1).
+test_year_fixed_charge_from_rate_case: 11.52 # $/month — Exh 2.4 R1 RY Proposed Customer Charge ($12.36 with GET)
 resstock_total_residential_kwh: 7634855865.62 # sum(grid_cons * weight) where utility = ct_eversource
 resstock_customer_count: 892895.5 # sum(weight) where utility = ct_eversource
 resstock_customer_scale_factor: 1.35796512662978 # test_year_customer_count / resstock_customer_count

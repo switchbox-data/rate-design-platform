@@ -470,8 +470,9 @@ class TestLoadGasTariffsDir:
         cy2025 = load_gas_tariffs("md", "tariffs/gas/cy2025")
         assert {"bge_residential", "washington_gas_heating", "null_gas_tariff"} <= set(cy2025)
         # Jan 2025 BGE Schedule D: delivery + commodity + EmPOWER + Rider 7, at 29.3 kWh/therm.
+        # Delivery and Rider 7 are before Maryland's 2% gross receipts tax (filed value x 0.98).
         jan = cy2025["bge_residential"]["energyratestructure"][0][0]["rate"]
-        assert jan == pytest.approx((0.8963 + 0.6230 + 0.1087 - 0.0001) / 29.3, abs=1e-6)
+        assert jan == pytest.approx((0.8963 * 0.98 + 0.6230 + 0.1087 - 0.0001 * 0.98) / 29.3, abs=1e-6)
 
     def test_missing_dir_raises(self) -> None:
         from utils.post.gas_bills import load_gas_tariffs

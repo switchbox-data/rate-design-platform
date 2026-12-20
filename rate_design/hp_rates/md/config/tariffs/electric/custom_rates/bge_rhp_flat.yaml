@@ -13,3 +13,12 @@ delivery:
   energy_efficiency: 0.007 # Rider 8 / EmPOWER Maryland: empower_maryland_charge
 # Supply rate ($/kWh) — unchanged from Schedule R (supply_commodity_bundled)
 supply_rate: 0.117
+# The values above are as proposed, in the terms of BGE's tariff book. BGE's
+# customer charge, distribution rate and transmission rate include Maryland's
+# franchise tax of 2% of gross receipts, with no line of its own. The platform's
+# tariffs are before tax, so those three are written at value x (1 - 0.02).
+# EmPOWER is left as proposed: no filing says whether it carries the tax. See
+# context/decisions/2026_md_hp_rates/rates/md_taxes_left_out.md.
+embedded_revenue_tax:
+  rate: 0.02
+  in: [fixed_charge, delivery_service, transmission]

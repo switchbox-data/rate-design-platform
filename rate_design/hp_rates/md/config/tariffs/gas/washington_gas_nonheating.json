@@ -4,193 +4,193 @@
       "energyratestructure": [
         [
           {
-            "rate": 0.03458,
+            "rate": 0.03444,
             "unit": "kWh",
             "max": 1318
           },
           {
-            "rate": 0.03458,
+            "rate": 0.03444,
             "unit": "kWh",
             "max": 5274
           },
           {
-            "rate": 0.03458,
+            "rate": 0.03444,
             "unit": "kWh"
           }
         ],
         [
           {
-            "rate": 0.03702,
+            "rate": 0.036881,
             "unit": "kWh",
             "max": 1318
           },
           {
-            "rate": 0.03702,
+            "rate": 0.036881,
             "unit": "kWh",
             "max": 5274
           },
           {
-            "rate": 0.03702,
+            "rate": 0.036881,
             "unit": "kWh"
           }
         ],
         [
           {
-            "rate": 0.041754,
+            "rate": 0.041614,
             "unit": "kWh",
             "max": 1318
           },
           {
-            "rate": 0.041754,
+            "rate": 0.041614,
             "unit": "kWh",
             "max": 5274
           },
           {
-            "rate": 0.041754,
+            "rate": 0.041614,
             "unit": "kWh"
           }
         ],
         [
           {
-            "rate": 0.04528,
+            "rate": 0.04514,
             "unit": "kWh",
             "max": 1318
           },
           {
-            "rate": 0.04528,
+            "rate": 0.04514,
             "unit": "kWh",
             "max": 5274
           },
           {
-            "rate": 0.04528,
+            "rate": 0.04514,
             "unit": "kWh"
           }
         ],
         [
           {
-            "rate": 0.043218,
+            "rate": 0.043078,
             "unit": "kWh",
             "max": 1318
           },
           {
-            "rate": 0.043218,
+            "rate": 0.043078,
             "unit": "kWh",
             "max": 5274
           },
           {
-            "rate": 0.043218,
+            "rate": 0.043078,
             "unit": "kWh"
           }
         ],
         [
           {
-            "rate": 0.037713,
+            "rate": 0.037573,
             "unit": "kWh",
             "max": 1318
           },
           {
-            "rate": 0.037713,
+            "rate": 0.037573,
             "unit": "kWh",
             "max": 5274
           },
           {
-            "rate": 0.037713,
+            "rate": 0.037573,
             "unit": "kWh"
           }
         ],
         [
           {
-            "rate": 0.036044,
+            "rate": 0.035904,
             "unit": "kWh",
             "max": 1318
           },
           {
-            "rate": 0.036044,
+            "rate": 0.035904,
             "unit": "kWh",
             "max": 5274
           },
           {
-            "rate": 0.036044,
+            "rate": 0.035904,
             "unit": "kWh"
           }
         ],
         [
           {
-            "rate": 0.034747,
+            "rate": 0.034608,
             "unit": "kWh",
             "max": 1318
           },
           {
-            "rate": 0.034747,
+            "rate": 0.034608,
             "unit": "kWh",
             "max": 5274
           },
           {
-            "rate": 0.034747,
+            "rate": 0.034608,
             "unit": "kWh"
           }
         ],
         [
           {
-            "rate": 0.033642,
+            "rate": 0.033502,
             "unit": "kWh",
             "max": 1318
           },
           {
-            "rate": 0.033642,
+            "rate": 0.033502,
             "unit": "kWh",
             "max": 5274
           },
           {
-            "rate": 0.033642,
+            "rate": 0.033502,
             "unit": "kWh"
           }
         ],
         [
           {
-            "rate": 0.033328,
+            "rate": 0.033188,
             "unit": "kWh",
             "max": 1318
           },
           {
-            "rate": 0.033328,
+            "rate": 0.033188,
             "unit": "kWh",
             "max": 5274
           },
           {
-            "rate": 0.033328,
+            "rate": 0.033188,
             "unit": "kWh"
           }
         ],
         [
           {
-            "rate": 0.034734,
+            "rate": 0.034594,
             "unit": "kWh",
             "max": 1318
           },
           {
-            "rate": 0.034734,
+            "rate": 0.034594,
             "unit": "kWh",
             "max": 5274
           },
           {
-            "rate": 0.034734,
+            "rate": 0.034594,
             "unit": "kWh"
           }
         ],
         [
           {
-            "rate": 0.037355,
+            "rate": 0.037215,
             "unit": "kWh",
             "max": 1318
           },
           {
-            "rate": 0.037355,
+            "rate": 0.037215,
             "unit": "kWh",
             "max": 5274
           },
           {
-            "rate": 0.037355,
+            "rate": 0.037215,
             "unit": "kWh"
           }
         ]
@@ -826,7 +826,8 @@
       "fixedchargefirstmeter": 13.116666666666667,
       "fixedchargeunits": "$/month",
       "utility": "Washington Gas",
-      "name": "1-FIRM RESIDENTIAL SALES-Non-Heating/Non-Cooling--"
+      "name": "1-FIRM RESIDENTIAL SALES-Non-Heating/Non-Cooling--",
+      "description": "Monthly rates for 2025-01 to 2025-12, each month in its calendar-month period. Rates are before tax: Rate Acuity's franchise fee row (Maryland public service company franchise tax, the per-therm part) is left out."
     }
   ]
 }

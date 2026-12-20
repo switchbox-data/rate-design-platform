@@ -25,25 +25,27 @@ utility: ct_eversource
 # riders). Do NOT use company-wide REVREQ deficiency (~$451M / ~$727M).
 # Alternative if calibrating to proposed rates: Proposed Distribution functional
 # pre-GET = $1,104,105.62 thousand (same Exh 2.4 tab).
-delivery_revenue_requirement_from_rate_case: 614065520.87 # Exh 2.4 R1 TY Dist. functional, current normalized ($000 × 1000)
-delivery_revenue_requirement_topups: 819622499.96 # sum(delivery_top_ups.total_budget)
-total_delivery_revenue_requirement: 1433688020.83 # delivery_revenue_requirement_from_rate_case + delivery_revenue_requirement_topups
+# Before the gross earnings tax: exhibit figure 614,065,520.87 x (1 - 0.068).
+# See context/decisions/2026_ct_hp_rates/rates/ct_taxes_left_out.md.
+delivery_revenue_requirement_from_rate_case: 572309065.45 # Exh 2.4 R1 TY Dist. functional, current normalized, x 0.932
+delivery_revenue_requirement_topups: 808548181.14 # sum(delivery_top_ups.total_budget)
+total_delivery_revenue_requirement: 1380857246.59 # delivery_revenue_requirement_from_rate_case + delivery_revenue_requirement_topups
 supply_revenue_requirement_topups: 884780069.22 # sum(supply_top_ups.total_budget)
-total_delivery_and_supply_revenue_requirement: 2318468090.05 # total_delivery_revenue_requirement + supply_revenue_requirement_topups
+total_delivery_and_supply_revenue_requirement: 2265637315.81 # total_delivery_revenue_requirement + supply_revenue_requirement_topups
 delivery_revenue_requirement:
   customer_charge:
     charge_unit: $/month
     budget_method: rate_case
-    total_budget: 120786557.42
+    total_budget: 112573071.52
   core_delivery_rate:
     charge_unit: $/kWh
     budget_method: rate_case
-    total_budget: 493280077.87
+    total_budget: 459737032.58
 delivery_top_ups:
   electric_system_improvements_esi:
     charge_unit: $/kWh
     budget_method: rate_case
-    total_budget: 162857629.71
+    total_budget: 151783310.89
   transmission_charge:
     charge_unit: $/kWh
     budget_method: rate_case
@@ -80,7 +82,7 @@ test_year_residential_kwh: 8440795309.21 # Exh 2.10 p.1 Rate 1 Total Sales MWh �
 test_year_customer_count: 1046314.6 # Exh 2.10 p.1 Rate 1 Avg # Customer Bills Rendered
 # --- Optional durable testimony references (preserved across re-runs) ---
 # Genability / tariff current customer charge matches the rate-case current rate.
-test_year_fixed_charge_from_rate_case: 9.62 # $/month — Exh 2.4 R1 TY Customer Charge current rate
+test_year_fixed_charge_from_rate_case: 8.96584 # $/month — Exh 2.4 R1 TY Customer Charge current rate $9.62 x 0.932
 resstock_total_residential_kwh: 7634855865.62 # sum(grid_cons * weight) where utility = ct_eversource
 resstock_customer_count: 892895.5 # sum(weight) where utility = ct_eversource
 resstock_customer_scale_factor: 1.171822011226765 # test_year_customer_count / resstock_customer_count

@@ -4,7 +4,7 @@
       "energyratestructure": [
         [
           {
-            "rate": 0.046767,
+            "rate": 0.04663,
             "unit": "kWh"
           }
         ]
@@ -640,7 +640,8 @@
       "fixedchargefirstmeter": 10.0,
       "fixedchargeunits": "$/month",
       "utility": "Chesapeake Utilities",
-      "name": "RES-2-RESIDENTIAL SERVICE-2--151-"
+      "name": "RES-2-RESIDENTIAL SERVICE-2--151-",
+      "description": "Monthly rates for 2027-01 to 2027-12, each month in its calendar-month period. Rates are before tax: Rate Acuity's maryland franchise tax rider row (Maryland public service company franchise tax, the per-therm part) is left out."
     }
   ]
 }

@@ -1,0 +1,724 @@
+[
+  {
+    "isActive": false,
+    "tariffId": 3491096,
+    "masterTariffId": 3153958,
+    "tariffCode": "R",
+    "tariffName": "Residential",
+    "lseId": 2376,
+    "lseName": "Delmarva Power",
+    "serviceType": "ELECTRICITY",
+    "priorTariffId": 3480485,
+    "tariffType": "DEFAULT",
+    "customerClass": "RESIDENTIAL",
+    "customerCount": 151919,
+    "customerLikelihood": 100.0,
+    "territoryId": 2670,
+    "effectiveDate": "2025-01-01",
+    "endDate": "2025-07-02",
+    "timeZone": "US/Eastern",
+    "effectiveOnRule": "TARIFF_EFFECTIVE_DATE",
+    "billingPeriod": "MONTHLY",
+    "currency": "USD",
+    "chargeTypes": [
+      "FIXED_PRICE",
+      "CONSUMPTION_BASED",
+      "MINIMUM"
+    ],
+    "chargePeriod": "MONTHLY",
+    "hasTimeOfUseRates": false,
+    "hasTieredRates": false,
+    "hasContractedRates": true,
+    "hasRateApplicability": false,
+    "tariffBookName": "Residential",
+    "lseCode": "DP",
+    "customerCountSource": "Genability Estimate",
+    "closedDate": null,
+    "minMonthlyConsumption": null,
+    "maxMonthlyConsumption": null,
+    "minMonthlyDemand": null,
+    "maxMonthlyDemand": null,
+    "hasTariffApplicability": false,
+    "hasNetMetering": true,
+    "privacy": "PUBLIC",
+    "properties": [
+      {
+        "quantityKey": null,
+        "keyName": "consumption",
+        "displayName": "Consumption (kWh)",
+        "keyspace": "electricity",
+        "family": "load",
+        "description": "Quantity in kWh of load that is used for a period of time",
+        "dataType": "DECIMAL",
+        "propertyTypes": "RATE_CRITERIA",
+        "operator": null,
+        "isDefault": false
+      },
+      {
+        "quantityKey": null,
+        "keyName": "chargeClass",
+        "displayName": "Charge Class Type",
+        "keyspace": "electricity",
+        "family": "service",
+        "description": "The tariff has rates with the following charge class.",
+        "dataType": "CHOICE",
+        "propertyTypes": "SERVICE_TERMS",
+        "operator": "=",
+        "propertyValue": "TRANSMISSION,DISTRIBUTION,TAX,CONTRACTED,NON_BYPASSABLE",
+        "choices": [
+          {
+            "value": "1",
+            "displayValue": "Transmission",
+            "dataValue": "1",
+            "likelihood": null
+          },
+          {
+            "value": "2",
+            "displayValue": "Distribution",
+            "dataValue": "2",
+            "likelihood": null
+          },
+          {
+            "value": "4",
+            "displayValue": "Supply",
+            "dataValue": "4",
+            "likelihood": null
+          },
+          {
+            "value": "8",
+            "displayValue": "Tax",
+            "dataValue": "8",
+            "likelihood": null
+          },
+          {
+            "value": "16",
+            "displayValue": "Other",
+            "dataValue": "16",
+            "likelihood": null
+          },
+          {
+            "value": "32",
+            "displayValue": "Contracted",
+            "dataValue": "32",
+            "likelihood": null
+          }
+        ],
+        "isDefault": false
+      }
+    ],
+    "rates": [
+      {
+        "masterTariffRateId": 17000729,
+        "hasApplicabilityFormula": false,
+        "tariffRateId": 20387500,
+        "tariffId": 3491096,
+        "tariffSequenceNumber": 2,
+        "rateGroupName": "Delivery Service Charges",
+        "rateName": "Customer Charge",
+        "fromDateTime": "2025-01-01T00:00:00-05:00",
+        "toDateTime": "2025-07-02T00:00:00-04:00",
+        "chargeType": "FIXED_PRICE",
+        "chargeClass": [
+          "DISTRIBUTION",
+          "NON_BYPASSABLE"
+        ],
+        "chargePeriod": "MONTHLY",
+        "rateBands": [
+          {
+            "tariffRateBandId": 15211871,
+            "tariffRateId": 20387500,
+            "rateSequenceNumber": 1,
+            "hasConsumptionLimit": false,
+            "hasDemandLimit": false,
+            "hasPropertyLimit": false,
+            "prevUpperLimit": null,
+            "rateAmount": 9.43,
+            "rateUnit": "COST_PER_UNIT",
+            "isCredit": false
+          }
+        ],
+        "tariffBookSequenceNumber": 2,
+        "tariffBookRateGroupName": "Delivery Service Charges",
+        "tariffBookRateName": "Customer Charge",
+        "transactionType": "BUY"
+      },
+      {
+        "masterTariffRateId": 17000730,
+        "hasApplicabilityFormula": false,
+        "tariffRateId": 20387501,
+        "tariffId": 3491096,
+        "tariffSequenceNumber": 2,
+        "rateGroupName": "Delivery Service Charges",
+        "rateName": "Distribution Charge - Summer",
+        "fromDateTime": "2025-01-01T00:00:00-05:00",
+        "toDateTime": "2025-07-02T00:00:00-04:00",
+        "chargeType": "CONSUMPTION_BASED",
+        "chargeClass": [
+          "DISTRIBUTION"
+        ],
+        "chargePeriod": "MONTHLY",
+        "rateBands": [
+          {
+            "tariffRateBandId": 15211872,
+            "tariffRateId": 20387501,
+            "rateSequenceNumber": 1,
+            "hasConsumptionLimit": false,
+            "hasDemandLimit": false,
+            "hasPropertyLimit": false,
+            "prevUpperLimit": null,
+            "rateAmount": 0.071482,
+            "rateUnit": "COST_PER_UNIT",
+            "isCredit": false
+          }
+        ],
+        "tariffBookSequenceNumber": 3,
+        "tariffBookRateGroupName": "Delivery Service Charges",
+        "tariffBookRateName": "Distribution Charge - Summer",
+        "transactionType": "NET",
+        "season": {
+          "seasonId": 320,
+          "lseId": 2376,
+          "seasonGroupId": 1,
+          "seasonName": "Summer",
+          "seasonFromMonth": 6,
+          "seasonFromDay": 1,
+          "seasonToMonth": 9,
+          "seasonToDay": 30
+        }
+      },
+      {
+        "masterTariffRateId": 17000731,
+        "hasApplicabilityFormula": false,
+        "tariffRateId": 20387502,
+        "tariffId": 3491096,
+        "tariffSequenceNumber": 2,
+        "rateGroupName": "Delivery Service Charges",
+        "rateName": "Distribution Charge - Winter",
+        "fromDateTime": "2025-01-01T00:00:00-05:00",
+        "toDateTime": "2025-07-02T00:00:00-04:00",
+        "chargeType": "CONSUMPTION_BASED",
+        "chargeClass": [
+          "DISTRIBUTION"
+        ],
+        "chargePeriod": "MONTHLY",
+        "rateBands": [
+          {
+            "tariffRateBandId": 15211873,
+            "tariffRateId": 20387502,
+            "rateSequenceNumber": 1,
+            "hasConsumptionLimit": false,
+            "hasDemandLimit": false,
+            "hasPropertyLimit": false,
+            "prevUpperLimit": null,
+            "rateAmount": 0.071482,
+            "rateUnit": "COST_PER_UNIT",
+            "isCredit": false
+          }
+        ],
+        "tariffBookSequenceNumber": 4,
+        "tariffBookRateGroupName": "Delivery Service Charges",
+        "tariffBookRateName": "Distribution Charge - Winter",
+        "transactionType": "NET",
+        "season": {
+          "seasonId": 321,
+          "lseId": 2376,
+          "seasonGroupId": 1,
+          "seasonName": "Winter",
+          "seasonFromMonth": 10,
+          "seasonFromDay": 1,
+          "seasonToMonth": 5,
+          "seasonToDay": 31
+        }
+      },
+      {
+        "masterTariffRateId": 17000732,
+        "hasApplicabilityFormula": false,
+        "tariffRateId": 20387503,
+        "tariffId": 3491096,
+        "tariffSequenceNumber": 2,
+        "rateGroupName": "Delivery Service Charges",
+        "rateName": "Administrative Credit",
+        "fromDateTime": "2025-01-01T00:00:00-05:00",
+        "toDateTime": "2025-07-02T00:00:00-04:00",
+        "chargeType": "CONSUMPTION_BASED",
+        "chargeClass": [
+          "DISTRIBUTION"
+        ],
+        "chargePeriod": "MONTHLY",
+        "variableRateKey": "mDAdministrativeCreditRRTOUND",
+        "rateBands": [
+          {
+            "tariffRateBandId": 15211874,
+            "tariffRateId": 20387503,
+            "rateSequenceNumber": 1,
+            "hasConsumptionLimit": false,
+            "hasDemandLimit": false,
+            "hasPropertyLimit": false,
+            "prevUpperLimit": null,
+            "rateAmount": 0.0,
+            "rateUnit": "COST_PER_UNIT",
+            "isCredit": false
+          }
+        ],
+        "tariffBookSequenceNumber": 5,
+        "tariffBookRateGroupName": "Delivery Service Charges",
+        "tariffBookRateName": "Administrative Credit",
+        "transactionType": "NET"
+      },
+      {
+        "masterTariffRateId": 17000733,
+        "hasApplicabilityFormula": false,
+        "tariffRateId": 20387504,
+        "tariffId": 3491096,
+        "tariffSequenceNumber": 2,
+        "rateGroupName": "Delivery Service Charges",
+        "rateName": "Universal Service Program Charge",
+        "fromDateTime": "2025-01-01T00:00:00-05:00",
+        "toDateTime": "2025-07-02T00:00:00-04:00",
+        "chargeType": "FIXED_PRICE",
+        "chargeClass": [
+          "DISTRIBUTION",
+          "NON_BYPASSABLE"
+        ],
+        "chargePeriod": "MONTHLY",
+        "variableRateKey": "universalServiceProgramRRtouND",
+        "rateBands": [
+          {
+            "tariffRateBandId": 15211875,
+            "tariffRateId": 20387504,
+            "rateSequenceNumber": 1,
+            "hasConsumptionLimit": false,
+            "hasDemandLimit": false,
+            "hasPropertyLimit": false,
+            "prevUpperLimit": null,
+            "rateAmount": 0.0,
+            "rateUnit": "COST_PER_UNIT",
+            "isCredit": false
+          }
+        ],
+        "tariffBookSequenceNumber": 6,
+        "tariffBookRateGroupName": "Delivery Service Charges",
+        "tariffBookRateName": "Universal Service Program Charge",
+        "transactionType": "BUY"
+      },
+      {
+        "masterTariffRateId": 17000734,
+        "hasApplicabilityFormula": false,
+        "tariffRateId": 20387505,
+        "tariffId": 3491096,
+        "tariffSequenceNumber": 2,
+        "rateGroupName": "Delivery Service Charges",
+        "rateName": "Franchise Tax",
+        "fromDateTime": "2025-01-01T00:00:00-05:00",
+        "toDateTime": "2025-07-02T00:00:00-04:00",
+        "chargeType": "CONSUMPTION_BASED",
+        "chargeClass": [
+          "TAX"
+        ],
+        "chargePeriod": "MONTHLY",
+        "rateBands": [
+          {
+            "tariffRateBandId": 15211876,
+            "tariffRateId": 20387505,
+            "rateSequenceNumber": 1,
+            "hasConsumptionLimit": false,
+            "hasDemandLimit": false,
+            "hasPropertyLimit": false,
+            "prevUpperLimit": null,
+            "rateAmount": 0.00062,
+            "rateUnit": "COST_PER_UNIT",
+            "isCredit": false
+          }
+        ],
+        "tariffBookSequenceNumber": 7,
+        "tariffBookRateGroupName": "Delivery Service Charges",
+        "tariffBookRateName": "Franchise Tax",
+        "transactionType": "NET"
+      },
+      {
+        "masterTariffRateId": 17000735,
+        "hasApplicabilityFormula": false,
+        "tariffRateId": 20387506,
+        "tariffId": 3491096,
+        "tariffSequenceNumber": 2,
+        "rateGroupName": "Delivery Service Charges",
+        "rateName": "Environmental Surcharge",
+        "fromDateTime": "2025-01-01T00:00:00-05:00",
+        "toDateTime": "2025-07-02T00:00:00-04:00",
+        "chargeType": "CONSUMPTION_BASED",
+        "chargeClass": [
+          "DISTRIBUTION"
+        ],
+        "chargePeriod": "MONTHLY",
+        "rateBands": [
+          {
+            "tariffRateBandId": 15211877,
+            "tariffRateId": 20387506,
+            "rateSequenceNumber": 1,
+            "hasConsumptionLimit": false,
+            "hasDemandLimit": false,
+            "hasPropertyLimit": false,
+            "prevUpperLimit": null,
+            "rateAmount": 0.00015,
+            "rateUnit": "COST_PER_UNIT",
+            "isCredit": false
+          }
+        ],
+        "tariffBookSequenceNumber": 8,
+        "tariffBookRateGroupName": "Delivery Service Charges",
+        "tariffBookRateName": "Environmental Surcharge",
+        "transactionType": "NET"
+      },
+      {
+        "masterTariffRateId": 17000736,
+        "hasApplicabilityFormula": false,
+        "tariffRateId": 20387507,
+        "tariffId": 3491096,
+        "tariffSequenceNumber": 2,
+        "rateGroupName": "Delivery Service Charges",
+        "rateName": "Bill Stabilization Adjustment",
+        "fromDateTime": "2025-01-01T00:00:00-05:00",
+        "toDateTime": "2025-07-02T00:00:00-04:00",
+        "chargeType": "CONSUMPTION_BASED",
+        "chargeClass": [
+          "DISTRIBUTION"
+        ],
+        "chargePeriod": "MONTHLY",
+        "variableRateKey": "mDBillStabilizationAdjustmentR",
+        "rateBands": [
+          {
+            "tariffRateBandId": 15211878,
+            "tariffRateId": 20387507,
+            "rateSequenceNumber": 1,
+            "hasConsumptionLimit": false,
+            "hasDemandLimit": false,
+            "hasPropertyLimit": false,
+            "prevUpperLimit": null,
+            "rateAmount": 0.0,
+            "rateUnit": "COST_PER_UNIT",
+            "isCredit": false
+          }
+        ],
+        "tariffBookSequenceNumber": 9,
+        "tariffBookRateGroupName": "Delivery Service Charges",
+        "tariffBookRateName": "Bill Stabilization Adjustment",
+        "transactionType": "NET"
+      },
+      {
+        "masterTariffRateId": 17000737,
+        "hasApplicabilityFormula": false,
+        "tariffRateId": 20387508,
+        "tariffId": 3491096,
+        "tariffSequenceNumber": 2,
+        "rateGroupName": "Delivery Service Charges",
+        "rateName": "EmPower MD Charge",
+        "fromDateTime": "2025-01-01T00:00:00-05:00",
+        "toDateTime": "2025-07-02T00:00:00-04:00",
+        "chargeType": "CONSUMPTION_BASED",
+        "chargeClass": [
+          "DISTRIBUTION"
+        ],
+        "chargePeriod": "MONTHLY",
+        "variableRateKey": "mDEmpowerChargeRRTOU",
+        "rateBands": [
+          {
+            "tariffRateBandId": 15211879,
+            "tariffRateId": 20387508,
+            "rateSequenceNumber": 1,
+            "hasConsumptionLimit": false,
+            "hasDemandLimit": false,
+            "hasPropertyLimit": false,
+            "prevUpperLimit": null,
+            "rateAmount": 0.0,
+            "rateUnit": "COST_PER_UNIT",
+            "isCredit": false
+          }
+        ],
+        "tariffBookSequenceNumber": 10,
+        "tariffBookRateGroupName": "Delivery Service Charges",
+        "tariffBookRateName": "EmPower MD Charge",
+        "transactionType": "NET"
+      },
+      {
+        "masterTariffRateId": 17000738,
+        "hasApplicabilityFormula": false,
+        "tariffRateId": 20387509,
+        "tariffId": 3491096,
+        "tariffSequenceNumber": 2,
+        "rateGroupName": "Delivery Service Charges",
+        "rateName": "RGGI Rate Credit",
+        "fromDateTime": "2025-01-01T00:00:00-05:00",
+        "toDateTime": "2025-07-02T00:00:00-04:00",
+        "chargeType": "FIXED_PRICE",
+        "chargeClass": [
+          "DISTRIBUTION",
+          "NON_BYPASSABLE"
+        ],
+        "chargePeriod": "MONTHLY",
+        "variableRateKey": "mDRGGIRateCreditResidential",
+        "rateBands": [
+          {
+            "tariffRateBandId": 15211880,
+            "tariffRateId": 20387509,
+            "rateSequenceNumber": 1,
+            "hasConsumptionLimit": false,
+            "hasDemandLimit": false,
+            "hasPropertyLimit": false,
+            "prevUpperLimit": null,
+            "rateAmount": 0.0,
+            "rateUnit": "COST_PER_UNIT",
+            "isCredit": false
+          }
+        ],
+        "tariffBookSequenceNumber": 11,
+        "tariffBookRateGroupName": "Delivery Service Charges",
+        "tariffBookRateName": "RGGI Rate Credit",
+        "transactionType": "BUY"
+      },
+      {
+        "masterTariffRateId": 17000739,
+        "hasApplicabilityFormula": false,
+        "tariffRateId": 20387510,
+        "tariffId": 3491096,
+        "tariffSequenceNumber": 2,
+        "rateGroupName": "Delivery Service Charges",
+        "rateName": "Demand Resource Surcharge",
+        "fromDateTime": "2025-01-01T00:00:00-05:00",
+        "toDateTime": "2025-07-02T00:00:00-04:00",
+        "chargeType": "CONSUMPTION_BASED",
+        "chargeClass": [
+          "DISTRIBUTION"
+        ],
+        "chargePeriod": "MONTHLY",
+        "variableRateKey": "demandResourceSurchargeRRtou",
+        "rateBands": [
+          {
+            "tariffRateBandId": 15211881,
+            "tariffRateId": 20387510,
+            "rateSequenceNumber": 1,
+            "hasConsumptionLimit": false,
+            "hasDemandLimit": false,
+            "hasPropertyLimit": false,
+            "prevUpperLimit": null,
+            "rateAmount": 0.0,
+            "rateUnit": "COST_PER_UNIT",
+            "isCredit": false
+          }
+        ],
+        "tariffBookSequenceNumber": 12,
+        "tariffBookRateGroupName": "Delivery Service Charges",
+        "tariffBookRateName": "Demand Resource Surcharge",
+        "transactionType": "NET"
+      },
+      {
+        "masterTariffRateId": 17302565,
+        "hasApplicabilityFormula": false,
+        "tariffRateId": 20387511,
+        "tariffId": 3491096,
+        "tariffSequenceNumber": 2,
+        "rateGroupName": "Delivery Service Charges",
+        "rateName": "Grid Resiliency Charge",
+        "fromDateTime": "2025-01-01T00:00:00-05:00",
+        "toDateTime": "2025-07-02T00:00:00-04:00",
+        "chargeType": "CONSUMPTION_BASED",
+        "chargeClass": [
+          "DISTRIBUTION"
+        ],
+        "chargePeriod": "MONTHLY",
+        "variableRateKey": "gridResiliencyChargeR",
+        "rateBands": [
+          {
+            "tariffRateBandId": 15211882,
+            "tariffRateId": 20387511,
+            "rateSequenceNumber": 1,
+            "hasConsumptionLimit": false,
+            "hasDemandLimit": false,
+            "hasPropertyLimit": false,
+            "prevUpperLimit": null,
+            "rateAmount": 0.0,
+            "rateUnit": "COST_PER_UNIT",
+            "isCredit": false
+          }
+        ],
+        "tariffBookSequenceNumber": 13,
+        "tariffBookRateGroupName": "Delivery Service Charges",
+        "tariffBookRateName": "Grid Resiliency Charge",
+        "transactionType": "NET"
+      },
+      {
+        "masterTariffRateId": 19653256,
+        "hasApplicabilityFormula": false,
+        "tariffRateId": 20387512,
+        "tariffId": 3491096,
+        "tariffSequenceNumber": 2,
+        "rateGroupName": "Delivery Service Charges",
+        "rateName": "Multi-Year Plan Adjustment",
+        "fromDateTime": "2025-01-01T00:00:00-05:00",
+        "toDateTime": "2025-07-02T00:00:00-04:00",
+        "chargeType": "CONSUMPTION_BASED",
+        "chargeClass": [
+          "DISTRIBUTION"
+        ],
+        "chargePeriod": "MONTHLY",
+        "rateBands": [
+          {
+            "tariffRateBandId": 15211883,
+            "tariffRateId": 20387512,
+            "rateSequenceNumber": 1,
+            "hasConsumptionLimit": false,
+            "hasDemandLimit": false,
+            "hasPropertyLimit": false,
+            "prevUpperLimit": null,
+            "rateAmount": 0.002647,
+            "rateUnit": "COST_PER_UNIT",
+            "isCredit": true
+          }
+        ],
+        "tariffBookSequenceNumber": 14,
+        "tariffBookRateGroupName": "Delivery Service Charges",
+        "tariffBookRateName": "Multi-Year Plan Adjustment",
+        "transactionType": "NET"
+      },
+      {
+        "masterTariffRateId": 17000740,
+        "hasApplicabilityFormula": false,
+        "tariffRateId": 20387513,
+        "tariffId": 3491096,
+        "tariffSequenceNumber": 3,
+        "rateGroupName": "Standard Offer Service",
+        "rateName": "Transmission Rate",
+        "fromDateTime": "2025-01-01T00:00:00-05:00",
+        "toDateTime": "2025-07-02T00:00:00-04:00",
+        "chargeType": "CONSUMPTION_BASED",
+        "chargeClass": [
+          "TRANSMISSION",
+          "CONTRACTED"
+        ],
+        "chargePeriod": "MONTHLY",
+        "variableRateKey": "mDTransmissionRateR",
+        "rateBands": [
+          {
+            "tariffRateBandId": 15211884,
+            "tariffRateId": 20387513,
+            "rateSequenceNumber": 1,
+            "hasConsumptionLimit": false,
+            "hasDemandLimit": false,
+            "hasPropertyLimit": false,
+            "prevUpperLimit": null,
+            "rateAmount": 0.0,
+            "rateUnit": "COST_PER_UNIT",
+            "isCredit": false
+          }
+        ],
+        "tariffBookSequenceNumber": 1,
+        "tariffBookRateGroupName": "Standard Offer Service",
+        "tariffBookRateName": "Transmission Rate",
+        "transactionType": "NET"
+      },
+      {
+        "masterTariffRateId": 17000741,
+        "hasApplicabilityFormula": false,
+        "tariffRateId": 20387514,
+        "tariffId": 3491096,
+        "tariffSequenceNumber": 3,
+        "rateGroupName": "Standard Offer Service",
+        "rateName": "Supply Capacity, Energy and Ancillary Rate",
+        "fromDateTime": "2025-01-01T00:00:00-05:00",
+        "toDateTime": "2025-07-02T00:00:00-04:00",
+        "chargeType": "CONSUMPTION_BASED",
+        "chargeClass": [
+          "SUPPLY",
+          "CONTRACTED"
+        ],
+        "chargePeriod": "MONTHLY",
+        "variableRateKey": "supplyCapacityEnergyAndAncillaryRateResidential",
+        "rateBands": [
+          {
+            "tariffRateBandId": 15211885,
+            "tariffRateId": 20387514,
+            "rateSequenceNumber": 1,
+            "hasConsumptionLimit": false,
+            "hasDemandLimit": false,
+            "hasPropertyLimit": false,
+            "prevUpperLimit": null,
+            "rateAmount": 0.0,
+            "rateUnit": "COST_PER_UNIT",
+            "isCredit": false
+          }
+        ],
+        "tariffBookSequenceNumber": 2,
+        "tariffBookRateGroupName": "Standard Offer Service",
+        "tariffBookRateName": "Supply Capacity, Energy and Ancillary Rate",
+        "transactionType": "NET"
+      },
+      {
+        "masterTariffRateId": 17000742,
+        "hasApplicabilityFormula": false,
+        "tariffRateId": 20387515,
+        "tariffId": 3491096,
+        "tariffSequenceNumber": 3,
+        "rateGroupName": "Standard Offer Service",
+        "rateName": "Procurement Cost Adjustment",
+        "fromDateTime": "2025-01-01T00:00:00-05:00",
+        "toDateTime": "2025-07-02T00:00:00-04:00",
+        "chargeType": "CONSUMPTION_BASED",
+        "chargeClass": [
+          "SUPPLY",
+          "CONTRACTED"
+        ],
+        "chargePeriod": "MONTHLY",
+        "variableRateKey": "mDProcurementCostAdjustmentRRTOUND",
+        "rateBands": [
+          {
+            "tariffRateBandId": 15211886,
+            "tariffRateId": 20387515,
+            "rateSequenceNumber": 1,
+            "hasConsumptionLimit": false,
+            "hasDemandLimit": false,
+            "hasPropertyLimit": false,
+            "prevUpperLimit": null,
+            "rateAmount": 0.0,
+            "rateUnit": "COST_PER_UNIT",
+            "isCredit": false
+          }
+        ],
+        "tariffBookSequenceNumber": 3,
+        "tariffBookRateGroupName": "Standard Offer Service",
+        "tariffBookRateName": "Procurement Cost Adjustment",
+        "transactionType": "NET"
+      },
+      {
+        "masterTariffRateId": 17072241,
+        "hasApplicabilityFormula": false,
+        "tariffRateId": 20387516,
+        "tariffId": 3491096,
+        "tariffSequenceNumber": 4,
+        "rateGroupName": "Minimum",
+        "rateName": "Minimum",
+        "fromDateTime": "2025-01-01T00:00:00-05:00",
+        "toDateTime": "2025-07-02T00:00:00-04:00",
+        "chargeType": "MINIMUM",
+        "chargePeriod": "MONTHLY",
+        "rateBands": [
+          {
+            "tariffRateBandId": 15211887,
+            "tariffRateId": 20387516,
+            "rateSequenceNumber": 1,
+            "hasConsumptionLimit": false,
+            "hasDemandLimit": false,
+            "hasPropertyLimit": false,
+            "prevUpperLimit": null,
+            "rateAmount": 9.43,
+            "rateUnit": "COST_PER_UNIT",
+            "isCredit": false
+          }
+        ],
+        "tariffBookSequenceNumber": 1,
+        "tariffBookRateGroupName": "Minimum",
+        "tariffBookRateName": "Minimum",
+        "transactionType": "BUY"
+      }
+    ],
+    "hasRateWhenBilledRates": false
+  }
+]

@@ -5,6 +5,17 @@
 # (filed tariff schedules) and Exhibit CLP-RATES-6 (Rate 6 worksheet).
 #
 # Provenance doc: context/code/data/ct_eversource_custom_rates.md
+#
+# GROSS EARNINGS TAX. Every value in this file is AS FILED, which for the
+# customer charge and the distribution rate means WITH Connecticut's gross
+# earnings tax (GET, 6.8% of residential distribution revenue). The tariff JSONs
+# are BEFORE that tax, like every tariff the platform builds:
+#   fixed charge  = fixed_charge_per_month x (1 - 0.068)
+#   each rate     = delivery_total - 0.068 x distribution
+# Riders and supply carry no GET and are unchanged. Proposed Rate 1 uses the
+# before-GET figures the exhibit prints instead ($11.52 and $0.11367).
+# tests/test_ct_eversource_custom_tariffs.py checks every JSON against this file.
+# Decision and sources: context/decisions/2026_ct_hp_rates/rates/ct_taxes_left_out.md
 # ─────────────────────────────────────────────────────────────────────────────
 # Shared delivery riders — flat per-kWh, identical for Rate 1 and all Rate 6
 # variants. These are pass-through adjustment clauses set outside the rate case.
