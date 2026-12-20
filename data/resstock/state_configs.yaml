@@ -15,6 +15,8 @@
 #   - data/resstock/main.py (per-state defaults: add_vulnerability_columns, utility assignment)
 #   - data/resstock/utility_assignment/assign_utility.py (SUPPORTED_UTILITY_STATES derived from
 #     presence of the "utility_assignment" key; dynamic module import via "module")
+#   - utils/data_prep/tariffs/mappers/gas_tariff_mapper.py (excluded_gas_utilities)
+#   - utils/data_prep/tariffs/mappers/write_tariff_maps_from_scenario.py (excluded_electric_utilities)
 NY:
   state_fips: "36"
   # Baseline and the heat-pump package. Previously pinned on the NY Justfile.
@@ -108,6 +110,26 @@ NJ:
     - "1"
     - "2"
   add_vulnerability_columns: false
+  # Electric utilities the rate design runs do not model.  They have no
+  # electric tariff JSON, so write_tariff_maps_from_scenario.py refuses to
+  # write a tariff map for them and their buildings are left out of the runs.
+  # Unlike excluded_gas_utilities this list does not change the utility
+  # assignment: the buildings keep their sb.electric_utility value.  Remove a
+  # utility from the list when its tariffs are added.
+  excluded_electric_utilities:
+    - jcpl
+    - ace
+    - reco
+    - sussex_rec
+    - butler_muni
+    - lavallette_muni
+    - madison_muni
+    - milltown_muni
+    - park_ridge_muni
+    - pemberton_muni
+    - seaside_heights_muni
+    - south_river_muni
+    - vineland_muni
   utility_assignment:
     module: data.resstock.utility_assignment.assign_utility_nj
     kwargs:

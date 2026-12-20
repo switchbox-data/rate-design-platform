@@ -77,6 +77,36 @@ def get_excluded_gas_utilities(
     return frozenset(excluded)
 
 
+def get_excluded_electric_utilities(
+    state: str | None = None,
+    *,
+    path: Path | None = None,
+) -> frozenset[str]:
+    """Return excluded electric utility ``std_name``s from ``state_configs.yaml``.
+
+    Canonical source: each state's ``excluded_electric_utilities`` list
+    (utilities the rate design runs do not model, so they get no electric
+    tariff map). The list does not change the utility assignment.
+
+    Args:
+        state: 2-letter state code (e.g. ``"NJ"``). If ``None``, return the
+            union across all states.
+        path: Optional override for the config file path (tests).
+    """
+    configs = load_state_configs(path)
+    if state is not None:
+        if state not in configs:
+            raise KeyError(f"State {state!r} not found in state_configs.yaml (known: {sorted(configs)})")
+        state_codes = [state]
+    else:
+        state_codes = list(configs)
+
+    excluded: set[str] = set()
+    for code in state_codes:
+        excluded.update(configs[code].get("excluded_electric_utilities") or [])
+    return frozenset(excluded)
+
+
 def resolve_upgrade_ids(
     states: list[str],
     state_configs: dict[str, dict],
