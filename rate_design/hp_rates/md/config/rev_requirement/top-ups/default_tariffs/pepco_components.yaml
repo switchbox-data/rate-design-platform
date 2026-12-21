@@ -1,0 +1,2458 @@
+# The Arcadia rates behind each value of this tariff's URDB files.
+# Written by fetch_electric_tariffs_genability.py; do not edit by hand.
+# See utils/data_prep/tariffs/electric/tariff_components.py for the fields.
+tariff_key: pepco
+master_tariff_id: 832
+effective_date: '2025-01-01'
+year: 2025
+tariffs:
+  pepco_default.json:
+    fixedchargefirstmeter:
+      value: 8.772499999999999
+      components:
+        customer_charge:
+          rate_name: Customer Charge
+          rate_group: Distribution Service Charge
+          charge_class:
+            - DISTRIBUTION
+          as_fetched: 8.44
+          before_tax: 8.44
+          in_tariff: 8.44
+        regional_greenhouse_gas_initiative_rate_credit:
+          rate_name: Regional Greenhouse Gas Initiative Rate Credit
+          charge_class:
+            - DISTRIBUTION
+          as_fetched: 0.0
+          before_tax: 0.0
+          in_tariff: 0.0
+        universal_service_charge_recovery:
+          rate_name: Universal Service Charge Recovery
+          charge_class:
+            - DISTRIBUTION
+          as_fetched: 0.32
+          before_tax: 0.32
+          in_tariff: 0.32
+        customer_charge_2:
+          rate_name: Customer Charge
+          rate_group: Economic Relief and Recovery Rider
+          charge_class:
+            - DISTRIBUTION
+          as_fetched: 0.0
+          before_tax: 0.0
+          in_tariff: 0.0
+        customer_charge_3:
+          rate_name: Customer Charge
+          rate_group: Revenue Deferral Mechanism
+          charge_class: []
+          as_fetched: 0.05
+          before_tax: 0.05
+          in_tariff: 0.0125
+          months:
+            - 1
+            - 2
+            - 3
+        customer_charge_4:
+          rate_name: Customer Charge
+          rate_group: Revenue Deferral Mechanism
+          charge_class: []
+          arcadia_rate: 0.05
+          as_fetched: 0.0
+          before_tax: 0.0
+          in_tariff: 0.0
+          months:
+            - 4
+            - 5
+            - 6
+            - 7
+            - 8
+            - 9
+            - 10
+            - 11
+            - 12
+    energyratestructure:
+      - period: 0
+        months:
+          - 1
+        tiers:
+          - rate: 0.081608
+            components:
+              energy_charge_winter:
+                rate_name: Energy Charge - Winter
+                rate_group: Distribution Service Charge
+                charge_class:
+                  - DISTRIBUTION
+                as_fetched: 0.04328
+                before_tax: 0.04328
+                in_tariff: 0.04328
+              transmission_charge:
+                rate_name: Transmission Charge
+                charge_class:
+                  - TRANSMISSION
+                  - CONTRACTED
+                as_fetched: 0.01951
+                before_tax: 0.01951
+                in_tariff: 0.01951
+              demand_resource_surcharge:
+                rate_name: Demand Resource Surcharge
+                charge_class:
+                  - DISTRIBUTION
+                as_fetched: 0.0
+                before_tax: 0.0
+                in_tariff: 0.0
+              administrative_credit:
+                rate_name: Administrative Credit
+                charge_class:
+                  - DISTRIBUTION
+                arcadia_rate: 0.00163
+                as_fetched: -0.00163
+                before_tax: -0.00163
+                in_tariff: -0.00163
+              bill_stabilization_adjustment:
+                rate_name: Bill Stabilization Adjustment
+                charge_class:
+                  - DISTRIBUTION
+                as_fetched: 0.003928
+                before_tax: 0.003928
+                in_tariff: 0.003928
+              maryland_environmental_surcharge:
+                rate_name: Maryland Environmental Surcharge
+                charge_class:
+                  - DISTRIBUTION
+                as_fetched: 0.00015
+                before_tax: 0.00015
+                in_tariff: 0.00015
+              empower_md_charge:
+                rate_name: Empower MD Charge
+                charge_class:
+                  - DISTRIBUTION
+                as_fetched: 0.01379
+                before_tax: 0.01379
+                in_tariff: 0.01379
+              grid_resiliency_charge:
+                rate_name: Grid Resiliency Charge
+                charge_class:
+                  - DISTRIBUTION
+                as_fetched: 0.0
+                before_tax: 0.0
+                in_tariff: 0.0
+              energy_charge_winter_2:
+                rate_name: Energy Charge - Winter
+                rate_group: Economic Relief and Recovery Rider
+                charge_class:
+                  - DISTRIBUTION
+                as_fetched: 0.0
+                before_tax: 0.0
+                in_tariff: 0.0
+              multi_year_plan_adjustment:
+                rate_name: Multi-Year Plan Adjustment
+                charge_class:
+                  - DISTRIBUTION
+                as_fetched: 0.0002
+                before_tax: 0.0002
+                in_tariff: 0.0002
+              energy_charge_winter_3:
+                rate_name: Energy Charge - Winter
+                rate_group: Revenue Deferral Mechanism
+                charge_class: []
+                as_fetched: 0.00238
+                before_tax: 0.00238
+                in_tariff: 0.00238
+      - period: 1
+        months:
+          - 2
+        tiers:
+          - rate: 0.076892
+            components:
+              energy_charge_winter:
+                rate_name: Energy Charge - Winter
+                rate_group: Distribution Service Charge
+                charge_class:
+                  - DISTRIBUTION
+                as_fetched: 0.04328
+                before_tax: 0.04328
+                in_tariff: 0.04328
+              transmission_charge:
+                rate_name: Transmission Charge
+                charge_class:
+                  - TRANSMISSION
+                  - CONTRACTED
+                as_fetched: 0.01951
+                before_tax: 0.01951
+                in_tariff: 0.01951
+              demand_resource_surcharge:
+                rate_name: Demand Resource Surcharge
+                charge_class:
+                  - DISTRIBUTION
+                as_fetched: 0.0
+                before_tax: 0.0
+                in_tariff: 0.0
+              administrative_credit:
+                rate_name: Administrative Credit
+                charge_class:
+                  - DISTRIBUTION
+                arcadia_rate: 0.00109
+                as_fetched: -0.00109
+                before_tax: -0.00109
+                in_tariff: -0.00109
+              bill_stabilization_adjustment:
+                rate_name: Bill Stabilization Adjustment
+                charge_class:
+                  - DISTRIBUTION
+                as_fetched: -0.001328
+                before_tax: -0.001328
+                in_tariff: -0.001328
+              maryland_environmental_surcharge:
+                rate_name: Maryland Environmental Surcharge
+                charge_class:
+                  - DISTRIBUTION
+                as_fetched: 0.00015
+                before_tax: 0.00015
+                in_tariff: 0.00015
+              empower_md_charge:
+                rate_name: Empower MD Charge
+                charge_class:
+                  - DISTRIBUTION
+                as_fetched: 0.01379
+                before_tax: 0.01379
+                in_tariff: 0.01379
+              grid_resiliency_charge:
+                rate_name: Grid Resiliency Charge
+                charge_class:
+                  - DISTRIBUTION
+                as_fetched: 0.0
+                before_tax: 0.0
+                in_tariff: 0.0
+              energy_charge_winter_2:
+                rate_name: Energy Charge - Winter
+                rate_group: Economic Relief and Recovery Rider
+                charge_class:
+                  - DISTRIBUTION
+                as_fetched: 0.0
+                before_tax: 0.0
+                in_tariff: 0.0
+              multi_year_plan_adjustment:
+                rate_name: Multi-Year Plan Adjustment
+                charge_class:
+                  - DISTRIBUTION
+                as_fetched: 0.0002
+                before_tax: 0.0002
+                in_tariff: 0.0002
+              energy_charge_winter_3:
+                rate_name: Energy Charge - Winter
+                rate_group: Revenue Deferral Mechanism
+                charge_class: []
+                as_fetched: 0.00238
+                before_tax: 0.00238
+                in_tariff: 0.00238
+      - period: 2
+        months:
+          - 3
+        tiers:
+          - rate: 0.075124
+            components:
+              energy_charge_winter:
+                rate_name: Energy Charge - Winter
+                rate_group: Distribution Service Charge
+                charge_class:
+                  - DISTRIBUTION
+                as_fetched: 0.04328
+                before_tax: 0.04328
+                in_tariff: 0.04328
+              transmission_charge:
+                rate_name: Transmission Charge
+                charge_class:
+                  - TRANSMISSION
+                  - CONTRACTED
+                as_fetched: 0.01951
+                before_tax: 0.01951
+                in_tariff: 0.01951
+              demand_resource_surcharge:
+                rate_name: Demand Resource Surcharge
+                charge_class:
+                  - DISTRIBUTION
+                as_fetched: 0.0
+                before_tax: 0.0
+                in_tariff: 0.0
+              administrative_credit:
+                rate_name: Administrative Credit
+                charge_class:
+                  - DISTRIBUTION
+                arcadia_rate: 0.00109
+                as_fetched: -0.00109
+                before_tax: -0.00109
+                in_tariff: -0.00109
+              bill_stabilization_adjustment:
+                rate_name: Bill Stabilization Adjustment
+                charge_class:
+                  - DISTRIBUTION
+                as_fetched: -0.003096
+                before_tax: -0.003096
+                in_tariff: -0.003096
+              maryland_environmental_surcharge:
+                rate_name: Maryland Environmental Surcharge
+                charge_class:
+                  - DISTRIBUTION
+                as_fetched: 0.00015
+                before_tax: 0.00015
+                in_tariff: 0.00015
+              empower_md_charge:
+                rate_name: Empower MD Charge
+                charge_class:
+                  - DISTRIBUTION
+                as_fetched: 0.01379
+                before_tax: 0.01379
+                in_tariff: 0.01379
+              grid_resiliency_charge:
+                rate_name: Grid Resiliency Charge
+                charge_class:
+                  - DISTRIBUTION
+                as_fetched: 0.0
+                before_tax: 0.0
+                in_tariff: 0.0
+              energy_charge_winter_2:
+                rate_name: Energy Charge - Winter
+                rate_group: Economic Relief and Recovery Rider
+                charge_class:
+                  - DISTRIBUTION
+                as_fetched: 0.0
+                before_tax: 0.0
+                in_tariff: 0.0
+              multi_year_plan_adjustment:
+                rate_name: Multi-Year Plan Adjustment
+                charge_class:
+                  - DISTRIBUTION
+                as_fetched: 0.0002
+                before_tax: 0.0002
+                in_tariff: 0.0002
+              energy_charge_winter_3:
+                rate_name: Energy Charge - Winter
+                rate_group: Revenue Deferral Mechanism
+                charge_class: []
+                as_fetched: 0.00238
+                before_tax: 0.00238
+                in_tariff: 0.00238
+      - period: 3
+        months:
+          - 4
+        tiers:
+          - rate: 0.07102
+            components:
+              energy_charge_winter:
+                rate_name: Energy Charge - Winter
+                rate_group: Distribution Service Charge
+                charge_class:
+                  - DISTRIBUTION
+                as_fetched: 0.04328
+                before_tax: 0.04328
+                in_tariff: 0.04328
+              transmission_charge:
+                rate_name: Transmission Charge
+                charge_class:
+                  - TRANSMISSION
+                  - CONTRACTED
+                as_fetched: 0.01951
+                before_tax: 0.01951
+                in_tariff: 0.01951
+              demand_resource_surcharge:
+                rate_name: Demand Resource Surcharge
+                charge_class:
+                  - DISTRIBUTION
+                as_fetched: 0.0
+                before_tax: 0.0
+                in_tariff: 0.0
+              administrative_credit:
+                rate_name: Administrative Credit
+                charge_class:
+                  - DISTRIBUTION
+                arcadia_rate: 0.00109
+                as_fetched: -0.00109
+                before_tax: -0.00109
+                in_tariff: -0.00109
+              bill_stabilization_adjustment:
+                rate_name: Bill Stabilization Adjustment
+                charge_class:
+                  - DISTRIBUTION
+                as_fetched: -0.00553
+                before_tax: -0.00553
+                in_tariff: -0.00553
+              maryland_environmental_surcharge:
+                rate_name: Maryland Environmental Surcharge
+                charge_class:
+                  - DISTRIBUTION
+                as_fetched: 0.00015
+                before_tax: 0.00015
+                in_tariff: 0.00015
+              empower_md_charge:
+                rate_name: Empower MD Charge
+                charge_class:
+                  - DISTRIBUTION
+                as_fetched: 0.01379
+                before_tax: 0.01379
+                in_tariff: 0.01379
+              grid_resiliency_charge:
+                rate_name: Grid Resiliency Charge
+                charge_class:
+                  - DISTRIBUTION
+                as_fetched: 0.0
+                before_tax: 0.0
+                in_tariff: 0.0
+              energy_charge_winter_2:
+                rate_name: Energy Charge - Winter
+                rate_group: Economic Relief and Recovery Rider
+                charge_class:
+                  - DISTRIBUTION
+                as_fetched: 0.0
+                before_tax: 0.0
+                in_tariff: 0.0
+              multi_year_plan_adjustment:
+                rate_name: Multi-Year Plan Adjustment
+                charge_class:
+                  - DISTRIBUTION
+                arcadia_rate: 0.0002
+                as_fetched: 0.00091
+                before_tax: 0.00091
+                in_tariff: 0.00091
+              energy_charge_winter_3:
+                rate_name: Energy Charge - Winter
+                rate_group: Revenue Deferral Mechanism
+                charge_class: []
+                arcadia_rate: 0.00238
+                as_fetched: 0.0
+                before_tax: 0.0
+                in_tariff: 0.0
+      - period: 4
+        months:
+          - 5
+        tiers:
+          - rate: 0.080427
+            components:
+              energy_charge_winter:
+                rate_name: Energy Charge - Winter
+                rate_group: Distribution Service Charge
+                charge_class:
+                  - DISTRIBUTION
+                as_fetched: 0.04328
+                before_tax: 0.04328
+                in_tariff: 0.04328
+              transmission_charge:
+                rate_name: Transmission Charge
+                charge_class:
+                  - TRANSMISSION
+                  - CONTRACTED
+                as_fetched: 0.01951
+                before_tax: 0.01951
+                in_tariff: 0.01951
+              demand_resource_surcharge:
+                rate_name: Demand Resource Surcharge
+                charge_class:
+                  - DISTRIBUTION
+                as_fetched: 0.0
+                before_tax: 0.0
+                in_tariff: 0.0
+              administrative_credit:
+                rate_name: Administrative Credit
+                charge_class:
+                  - DISTRIBUTION
+                arcadia_rate: 0.00109
+                as_fetched: -0.00109
+                before_tax: -0.00109
+                in_tariff: -0.00109
+              bill_stabilization_adjustment:
+                rate_name: Bill Stabilization Adjustment
+                charge_class:
+                  - DISTRIBUTION
+                as_fetched: 0.003877
+                before_tax: 0.003877
+                in_tariff: 0.003877
+              maryland_environmental_surcharge:
+                rate_name: Maryland Environmental Surcharge
+                charge_class:
+                  - DISTRIBUTION
+                as_fetched: 0.00015
+                before_tax: 0.00015
+                in_tariff: 0.00015
+              empower_md_charge:
+                rate_name: Empower MD Charge
+                charge_class:
+                  - DISTRIBUTION
+                as_fetched: 0.01379
+                before_tax: 0.01379
+                in_tariff: 0.01379
+              grid_resiliency_charge:
+                rate_name: Grid Resiliency Charge
+                charge_class:
+                  - DISTRIBUTION
+                as_fetched: 0.0
+                before_tax: 0.0
+                in_tariff: 0.0
+              energy_charge_winter_2:
+                rate_name: Energy Charge - Winter
+                rate_group: Economic Relief and Recovery Rider
+                charge_class:
+                  - DISTRIBUTION
+                as_fetched: 0.0
+                before_tax: 0.0
+                in_tariff: 0.0
+              multi_year_plan_adjustment:
+                rate_name: Multi-Year Plan Adjustment
+                charge_class:
+                  - DISTRIBUTION
+                arcadia_rate: 0.0002
+                as_fetched: 0.00091
+                before_tax: 0.00091
+                in_tariff: 0.00091
+              energy_charge_winter_3:
+                rate_name: Energy Charge - Winter
+                rate_group: Revenue Deferral Mechanism
+                charge_class: []
+                arcadia_rate: 0.00238
+                as_fetched: 0.0
+                before_tax: 0.0
+                in_tariff: 0.0
+      - period: 5
+        months:
+          - 6
+        tiers:
+          - rate: 0.123068
+            components:
+              energy_charge_summer:
+                rate_name: Energy Charge - Summer
+                rate_group: Distribution Service Charge
+                charge_class:
+                  - DISTRIBUTION
+                as_fetched: 0.0876
+                before_tax: 0.0876
+                in_tariff: 0.0876
+              transmission_charge:
+                rate_name: Transmission Charge
+                charge_class:
+                  - TRANSMISSION
+                  - CONTRACTED
+                as_fetched: 0.01951
+                before_tax: 0.01951
+                in_tariff: 0.01951
+              demand_resource_surcharge:
+                rate_name: Demand Resource Surcharge
+                charge_class:
+                  - DISTRIBUTION
+                as_fetched: 0.0
+                before_tax: 0.0
+                in_tariff: 0.0
+              administrative_credit:
+                rate_name: Administrative Credit
+                charge_class:
+                  - DISTRIBUTION
+                arcadia_rate: 0.00106
+                as_fetched: -0.00106
+                before_tax: -0.00106
+                in_tariff: -0.00106
+              bill_stabilization_adjustment:
+                rate_name: Bill Stabilization Adjustment
+                charge_class:
+                  - DISTRIBUTION
+                as_fetched: 0.002168
+                before_tax: 0.002168
+                in_tariff: 0.002168
+              maryland_environmental_surcharge:
+                rate_name: Maryland Environmental Surcharge
+                charge_class:
+                  - DISTRIBUTION
+                as_fetched: 0.00015
+                before_tax: 0.00015
+                in_tariff: 0.00015
+              empower_md_charge:
+                rate_name: Empower MD Charge
+                charge_class:
+                  - DISTRIBUTION
+                as_fetched: 0.01379
+                before_tax: 0.01379
+                in_tariff: 0.01379
+              grid_resiliency_charge:
+                rate_name: Grid Resiliency Charge
+                charge_class:
+                  - DISTRIBUTION
+                as_fetched: 0.0
+                before_tax: 0.0
+                in_tariff: 0.0
+              energy_charge_summer_2:
+                rate_name: Energy Charge - Summer
+                rate_group: Economic Relief and Recovery Rider
+                charge_class:
+                  - DISTRIBUTION
+                as_fetched: 0.0
+                before_tax: 0.0
+                in_tariff: 0.0
+              multi_year_plan_adjustment:
+                rate_name: Multi-Year Plan Adjustment
+                charge_class:
+                  - DISTRIBUTION
+                arcadia_rate: 0.0002
+                as_fetched: 0.00091
+                before_tax: 0.00091
+                in_tariff: 0.00091
+              energy_charge_summer_3:
+                rate_name: Energy Charge - Summer
+                rate_group: Revenue Deferral Mechanism
+                charge_class: []
+                arcadia_rate: 0.004
+                as_fetched: 0.0
+                before_tax: 0.0
+                in_tariff: 0.0
+      - period: 6
+        months:
+          - 7
+        tiers:
+          - rate: 0.118042
+            components:
+              energy_charge_summer:
+                rate_name: Energy Charge - Summer
+                rate_group: Distribution Service Charge
+                charge_class:
+                  - DISTRIBUTION
+                as_fetched: 0.0876
+                before_tax: 0.0876
+                in_tariff: 0.0876
+              transmission_charge:
+                rate_name: Transmission Charge
+                charge_class:
+                  - TRANSMISSION
+                  - CONTRACTED
+                as_fetched: 0.01951
+                before_tax: 0.01951
+                in_tariff: 0.01951
+              demand_resource_surcharge:
+                rate_name: Demand Resource Surcharge
+                charge_class:
+                  - DISTRIBUTION
+                as_fetched: 0.0
+                before_tax: 0.0
+                in_tariff: 0.0
+              administrative_credit:
+                rate_name: Administrative Credit
+                charge_class:
+                  - DISTRIBUTION
+                arcadia_rate: 0.00106
+                as_fetched: -0.00106
+                before_tax: -0.00106
+                in_tariff: -0.00106
+              bill_stabilization_adjustment:
+                rate_name: Bill Stabilization Adjustment
+                charge_class:
+                  - DISTRIBUTION
+                as_fetched: -0.002859
+                before_tax: -0.002859
+                in_tariff: -0.002859
+              maryland_environmental_surcharge:
+                rate_name: Maryland Environmental Surcharge
+                charge_class:
+                  - DISTRIBUTION
+                as_fetched: 0.000151
+                before_tax: 0.000151
+                in_tariff: 0.000151
+              empower_md_charge:
+                rate_name: Empower MD Charge
+                charge_class:
+                  - DISTRIBUTION
+                as_fetched: 0.01379
+                before_tax: 0.01379
+                in_tariff: 0.01379
+              grid_resiliency_charge:
+                rate_name: Grid Resiliency Charge
+                charge_class:
+                  - DISTRIBUTION
+                as_fetched: 0.0
+                before_tax: 0.0
+                in_tariff: 0.0
+              energy_charge_summer_2:
+                rate_name: Energy Charge - Summer
+                rate_group: Economic Relief and Recovery Rider
+                charge_class:
+                  - DISTRIBUTION
+                as_fetched: 0.0
+                before_tax: 0.0
+                in_tariff: 0.0
+              multi_year_plan_adjustment:
+                rate_name: Multi-Year Plan Adjustment
+                charge_class:
+                  - DISTRIBUTION
+                arcadia_rate: 0.0002
+                as_fetched: 0.00091
+                before_tax: 0.00091
+                in_tariff: 0.00091
+              energy_charge_summer_3:
+                rate_name: Energy Charge - Summer
+                rate_group: Revenue Deferral Mechanism
+                charge_class: []
+                arcadia_rate: 0.004
+                as_fetched: 0.0
+                before_tax: 0.0
+                in_tariff: 0.0
+      - period: 7
+        months:
+          - 8
+        tiers:
+          - rate: 0.127932
+            components:
+              energy_charge_summer:
+                rate_name: Energy Charge - Summer
+                rate_group: Distribution Service Charge
+                charge_class:
+                  - DISTRIBUTION
+                as_fetched: 0.0876
+                before_tax: 0.0876
+                in_tariff: 0.0876
+              transmission_charge:
+                rate_name: Transmission Charge
+                charge_class:
+                  - TRANSMISSION
+                  - CONTRACTED
+                as_fetched: 0.01951
+                before_tax: 0.01951
+                in_tariff: 0.01951
+              demand_resource_surcharge:
+                rate_name: Demand Resource Surcharge
+                charge_class:
+                  - DISTRIBUTION
+                as_fetched: 0.0
+                before_tax: 0.0
+                in_tariff: 0.0
+              administrative_credit:
+                rate_name: Administrative Credit
+                charge_class:
+                  - DISTRIBUTION
+                arcadia_rate: 0.00106
+                as_fetched: -0.00106
+                before_tax: -0.00106
+                in_tariff: -0.00106
+              bill_stabilization_adjustment:
+                rate_name: Bill Stabilization Adjustment
+                charge_class:
+                  - DISTRIBUTION
+                as_fetched: 0.007031
+                before_tax: 0.007031
+                in_tariff: 0.007031
+              maryland_environmental_surcharge:
+                rate_name: Maryland Environmental Surcharge
+                charge_class:
+                  - DISTRIBUTION
+                as_fetched: 0.000151
+                before_tax: 0.000151
+                in_tariff: 0.000151
+              empower_md_charge:
+                rate_name: Empower MD Charge
+                charge_class:
+                  - DISTRIBUTION
+                as_fetched: 0.01379
+                before_tax: 0.01379
+                in_tariff: 0.01379
+              grid_resiliency_charge:
+                rate_name: Grid Resiliency Charge
+                charge_class:
+                  - DISTRIBUTION
+                as_fetched: 0.0
+                before_tax: 0.0
+                in_tariff: 0.0
+              energy_charge_summer_2:
+                rate_name: Energy Charge - Summer
+                rate_group: Economic Relief and Recovery Rider
+                charge_class:
+                  - DISTRIBUTION
+                as_fetched: 0.0
+                before_tax: 0.0
+                in_tariff: 0.0
+              multi_year_plan_adjustment:
+                rate_name: Multi-Year Plan Adjustment
+                charge_class:
+                  - DISTRIBUTION
+                arcadia_rate: 0.0002
+                as_fetched: 0.00091
+                before_tax: 0.00091
+                in_tariff: 0.00091
+              energy_charge_summer_3:
+                rate_name: Energy Charge - Summer
+                rate_group: Revenue Deferral Mechanism
+                charge_class: []
+                arcadia_rate: 0.004
+                as_fetched: 0.0
+                before_tax: 0.0
+                in_tariff: 0.0
+      - period: 8
+        months:
+          - 9
+        tiers:
+          - rate: 0.112646
+            components:
+              energy_charge_summer:
+                rate_name: Energy Charge - Summer
+                rate_group: Distribution Service Charge
+                charge_class:
+                  - DISTRIBUTION
+                as_fetched: 0.0876
+                before_tax: 0.0876
+                in_tariff: 0.0876
+              transmission_charge:
+                rate_name: Transmission Charge
+                charge_class:
+                  - TRANSMISSION
+                  - CONTRACTED
+                as_fetched: 0.02101
+                before_tax: 0.02101
+                in_tariff: 0.02101
+              demand_resource_surcharge:
+                rate_name: Demand Resource Surcharge
+                charge_class:
+                  - DISTRIBUTION
+                as_fetched: 0.0
+                before_tax: 0.0
+                in_tariff: 0.0
+              administrative_credit:
+                rate_name: Administrative Credit
+                charge_class:
+                  - DISTRIBUTION
+                arcadia_rate: 0.00106
+                as_fetched: -0.00106
+                before_tax: -0.00106
+                in_tariff: -0.00106
+              bill_stabilization_adjustment:
+                rate_name: Bill Stabilization Adjustment
+                charge_class:
+                  - DISTRIBUTION
+                as_fetched: -0.009755
+                before_tax: -0.009755
+                in_tariff: -0.009755
+              maryland_environmental_surcharge:
+                rate_name: Maryland Environmental Surcharge
+                charge_class:
+                  - DISTRIBUTION
+                as_fetched: 0.000151
+                before_tax: 0.000151
+                in_tariff: 0.000151
+              empower_md_charge:
+                rate_name: Empower MD Charge
+                charge_class:
+                  - DISTRIBUTION
+                as_fetched: 0.01379
+                before_tax: 0.01379
+                in_tariff: 0.01379
+              grid_resiliency_charge:
+                rate_name: Grid Resiliency Charge
+                charge_class:
+                  - DISTRIBUTION
+                as_fetched: 0.0
+                before_tax: 0.0
+                in_tariff: 0.0
+              energy_charge_summer_2:
+                rate_name: Energy Charge - Summer
+                rate_group: Economic Relief and Recovery Rider
+                charge_class:
+                  - DISTRIBUTION
+                as_fetched: 0.0
+                before_tax: 0.0
+                in_tariff: 0.0
+              multi_year_plan_adjustment:
+                rate_name: Multi-Year Plan Adjustment
+                charge_class:
+                  - DISTRIBUTION
+                arcadia_rate: 0.0002
+                as_fetched: 0.00091
+                before_tax: 0.00091
+                in_tariff: 0.00091
+              energy_charge_summer_3:
+                rate_name: Energy Charge - Summer
+                rate_group: Revenue Deferral Mechanism
+                charge_class: []
+                arcadia_rate: 0.004
+                as_fetched: 0.0
+                before_tax: 0.0
+                in_tariff: 0.0
+      - period: 9
+        months:
+          - 10
+        tiers:
+          - rate: 0.119274
+            components:
+              energy_charge_summer:
+                rate_name: Energy Charge - Summer
+                rate_group: Distribution Service Charge
+                charge_class:
+                  - DISTRIBUTION
+                as_fetched: 0.0876
+                before_tax: 0.0876
+                in_tariff: 0.0876
+              transmission_charge:
+                rate_name: Transmission Charge
+                charge_class:
+                  - TRANSMISSION
+                  - CONTRACTED
+                as_fetched: 0.02101
+                before_tax: 0.02101
+                in_tariff: 0.02101
+              demand_resource_surcharge:
+                rate_name: Demand Resource Surcharge
+                charge_class:
+                  - DISTRIBUTION
+                as_fetched: 0.0
+                before_tax: 0.0
+                in_tariff: 0.0
+              administrative_credit:
+                rate_name: Administrative Credit
+                charge_class:
+                  - DISTRIBUTION
+                arcadia_rate: 0.00111
+                as_fetched: -0.00111
+                before_tax: -0.00111
+                in_tariff: -0.00111
+              bill_stabilization_adjustment:
+                rate_name: Bill Stabilization Adjustment
+                charge_class:
+                  - DISTRIBUTION
+                arcadia_rate: -0.009755
+                as_fetched: -0.003077
+                before_tax: -0.003077
+                in_tariff: -0.003077
+              maryland_environmental_surcharge:
+                rate_name: Maryland Environmental Surcharge
+                charge_class:
+                  - DISTRIBUTION
+                as_fetched: 0.000151
+                before_tax: 0.000151
+                in_tariff: 0.000151
+              empower_md_charge:
+                rate_name: Empower MD Charge
+                charge_class:
+                  - DISTRIBUTION
+                as_fetched: 0.01379
+                before_tax: 0.01379
+                in_tariff: 0.01379
+              grid_resiliency_charge:
+                rate_name: Grid Resiliency Charge
+                charge_class:
+                  - DISTRIBUTION
+                as_fetched: 0.0
+                before_tax: 0.0
+                in_tariff: 0.0
+              energy_charge_summer_2:
+                rate_name: Energy Charge - Summer
+                rate_group: Economic Relief and Recovery Rider
+                charge_class:
+                  - DISTRIBUTION
+                as_fetched: 0.0
+                before_tax: 0.0
+                in_tariff: 0.0
+              multi_year_plan_adjustment:
+                rate_name: Multi-Year Plan Adjustment
+                charge_class:
+                  - DISTRIBUTION
+                arcadia_rate: 0.0002
+                as_fetched: 0.00091
+                before_tax: 0.00091
+                in_tariff: 0.00091
+              energy_charge_summer_3:
+                rate_name: Energy Charge - Summer
+                rate_group: Revenue Deferral Mechanism
+                charge_class: []
+                arcadia_rate: 0.004
+                as_fetched: 0.0
+                before_tax: 0.0
+                in_tariff: 0.0
+      - period: 10
+        months:
+          - 11
+        tiers:
+          - rate: 0.083738
+            components:
+              energy_charge_winter:
+                rate_name: Energy Charge - Winter
+                rate_group: Distribution Service Charge
+                charge_class:
+                  - DISTRIBUTION
+                as_fetched: 0.04328
+                before_tax: 0.04328
+                in_tariff: 0.04328
+              transmission_charge:
+                rate_name: Transmission Charge
+                charge_class:
+                  - TRANSMISSION
+                  - CONTRACTED
+                as_fetched: 0.02101
+                before_tax: 0.02101
+                in_tariff: 0.02101
+              demand_resource_surcharge:
+                rate_name: Demand Resource Surcharge
+                charge_class:
+                  - DISTRIBUTION
+                as_fetched: 0.0
+                before_tax: 0.0
+                in_tariff: 0.0
+              administrative_credit:
+                rate_name: Administrative Credit
+                charge_class:
+                  - DISTRIBUTION
+                arcadia_rate: 0.00111
+                as_fetched: -0.00111
+                before_tax: -0.00111
+                in_tariff: -0.00111
+              bill_stabilization_adjustment:
+                rate_name: Bill Stabilization Adjustment
+                charge_class:
+                  - DISTRIBUTION
+                arcadia_rate: -0.009755
+                as_fetched: 0.005707
+                before_tax: 0.005707
+                in_tariff: 0.005707
+              maryland_environmental_surcharge:
+                rate_name: Maryland Environmental Surcharge
+                charge_class:
+                  - DISTRIBUTION
+                as_fetched: 0.000151
+                before_tax: 0.000151
+                in_tariff: 0.000151
+              empower_md_charge:
+                rate_name: Empower MD Charge
+                charge_class:
+                  - DISTRIBUTION
+                as_fetched: 0.01379
+                before_tax: 0.01379
+                in_tariff: 0.01379
+              grid_resiliency_charge:
+                rate_name: Grid Resiliency Charge
+                charge_class:
+                  - DISTRIBUTION
+                as_fetched: 0.0
+                before_tax: 0.0
+                in_tariff: 0.0
+              energy_charge_winter_2:
+                rate_name: Energy Charge - Winter
+                rate_group: Economic Relief and Recovery Rider
+                charge_class:
+                  - DISTRIBUTION
+                as_fetched: 0.0
+                before_tax: 0.0
+                in_tariff: 0.0
+              multi_year_plan_adjustment:
+                rate_name: Multi-Year Plan Adjustment
+                charge_class:
+                  - DISTRIBUTION
+                arcadia_rate: 0.0002
+                as_fetched: 0.00091
+                before_tax: 0.00091
+                in_tariff: 0.00091
+              energy_charge_winter_3:
+                rate_name: Energy Charge - Winter
+                rate_group: Revenue Deferral Mechanism
+                charge_class: []
+                arcadia_rate: 0.00238
+                as_fetched: 0.0
+                before_tax: 0.0
+                in_tariff: 0.0
+      - period: 11
+        months:
+          - 12
+        tiers:
+          - rate: 0.081662
+            components:
+              energy_charge_winter:
+                rate_name: Energy Charge - Winter
+                rate_group: Distribution Service Charge
+                charge_class:
+                  - DISTRIBUTION
+                as_fetched: 0.04328
+                before_tax: 0.04328
+                in_tariff: 0.04328
+              transmission_charge:
+                rate_name: Transmission Charge
+                charge_class:
+                  - TRANSMISSION
+                  - CONTRACTED
+                as_fetched: 0.02101
+                before_tax: 0.02101
+                in_tariff: 0.02101
+              demand_resource_surcharge:
+                rate_name: Demand Resource Surcharge
+                charge_class:
+                  - DISTRIBUTION
+                as_fetched: 0.0
+                before_tax: 0.0
+                in_tariff: 0.0
+              administrative_credit:
+                rate_name: Administrative Credit
+                charge_class:
+                  - DISTRIBUTION
+                arcadia_rate: 0.00111
+                as_fetched: -0.00111
+                before_tax: -0.00111
+                in_tariff: -0.00111
+              bill_stabilization_adjustment:
+                rate_name: Bill Stabilization Adjustment
+                charge_class:
+                  - DISTRIBUTION
+                arcadia_rate: -0.003077
+                as_fetched: 0.003631
+                before_tax: 0.003631
+                in_tariff: 0.003631
+              maryland_environmental_surcharge:
+                rate_name: Maryland Environmental Surcharge
+                charge_class:
+                  - DISTRIBUTION
+                as_fetched: 0.000151
+                before_tax: 0.000151
+                in_tariff: 0.000151
+              empower_md_charge:
+                rate_name: Empower MD Charge
+                charge_class:
+                  - DISTRIBUTION
+                as_fetched: 0.01379
+                before_tax: 0.01379
+                in_tariff: 0.01379
+              grid_resiliency_charge:
+                rate_name: Grid Resiliency Charge
+                charge_class:
+                  - DISTRIBUTION
+                as_fetched: 0.0
+                before_tax: 0.0
+                in_tariff: 0.0
+              energy_charge_winter_2:
+                rate_name: Energy Charge - Winter
+                rate_group: Economic Relief and Recovery Rider
+                charge_class:
+                  - DISTRIBUTION
+                as_fetched: 0.0
+                before_tax: 0.0
+                in_tariff: 0.0
+              multi_year_plan_adjustment:
+                rate_name: Multi-Year Plan Adjustment
+                charge_class:
+                  - DISTRIBUTION
+                arcadia_rate: 0.0002
+                as_fetched: 0.00091
+                before_tax: 0.00091
+                in_tariff: 0.00091
+              energy_charge_winter_3:
+                rate_name: Energy Charge - Winter
+                rate_group: Revenue Deferral Mechanism
+                charge_class: []
+                arcadia_rate: 0.00238
+                as_fetched: 0.0
+                before_tax: 0.0
+                in_tariff: 0.0
+  pepco_default_supply.json:
+    fixedchargefirstmeter:
+      value: 8.772499999999999
+      components:
+        customer_charge:
+          rate_name: Customer Charge
+          rate_group: Distribution Service Charge
+          charge_class:
+            - DISTRIBUTION
+          as_fetched: 8.44
+          before_tax: 8.44
+          in_tariff: 8.44
+        regional_greenhouse_gas_initiative_rate_credit:
+          rate_name: Regional Greenhouse Gas Initiative Rate Credit
+          charge_class:
+            - DISTRIBUTION
+          as_fetched: 0.0
+          before_tax: 0.0
+          in_tariff: 0.0
+        universal_service_charge_recovery:
+          rate_name: Universal Service Charge Recovery
+          charge_class:
+            - DISTRIBUTION
+          as_fetched: 0.32
+          before_tax: 0.32
+          in_tariff: 0.32
+        customer_charge_2:
+          rate_name: Customer Charge
+          rate_group: Economic Relief and Recovery Rider
+          charge_class:
+            - DISTRIBUTION
+          as_fetched: 0.0
+          before_tax: 0.0
+          in_tariff: 0.0
+        customer_charge_3:
+          rate_name: Customer Charge
+          rate_group: Revenue Deferral Mechanism
+          charge_class: []
+          as_fetched: 0.05
+          before_tax: 0.05
+          in_tariff: 0.0125
+          months:
+            - 1
+            - 2
+            - 3
+        customer_charge_4:
+          rate_name: Customer Charge
+          rate_group: Revenue Deferral Mechanism
+          charge_class: []
+          arcadia_rate: 0.05
+          as_fetched: 0.0
+          before_tax: 0.0
+          in_tariff: 0.0
+          months:
+            - 4
+            - 5
+            - 6
+            - 7
+            - 8
+            - 9
+            - 10
+            - 11
+            - 12
+    energyratestructure:
+      - period: 0
+        months:
+          - 1
+        tiers:
+          - rate: 0.184887
+            components:
+              energy_charge_winter:
+                rate_name: Energy Charge - Winter
+                rate_group: Distribution Service Charge
+                charge_class:
+                  - DISTRIBUTION
+                as_fetched: 0.04328
+                before_tax: 0.04328
+                in_tariff: 0.04328
+              transmission_charge:
+                rate_name: Transmission Charge
+                charge_class:
+                  - TRANSMISSION
+                  - CONTRACTED
+                as_fetched: 0.01951
+                before_tax: 0.01951
+                in_tariff: 0.01951
+              generation_service_charge:
+                rate_name: Generation Service Charge
+                charge_class:
+                  - SUPPLY
+                  - CONTRACTED
+                as_fetched: 0.10506
+                before_tax: 0.10506
+                in_tariff: 0.10506
+              demand_resource_surcharge:
+                rate_name: Demand Resource Surcharge
+                charge_class:
+                  - DISTRIBUTION
+                as_fetched: 0.0
+                before_tax: 0.0
+                in_tariff: 0.0
+              procurement_cost_adjustment:
+                rate_name: Procurement Cost Adjustment
+                charge_class:
+                  - SUPPLY
+                  - CONTRACTED
+                as_fetched: -0.0017815
+                before_tax: -0.0017815
+                in_tariff: -0.0017815
+              administrative_credit:
+                rate_name: Administrative Credit
+                charge_class:
+                  - DISTRIBUTION
+                arcadia_rate: 0.00163
+                as_fetched: -0.00163
+                before_tax: -0.00163
+                in_tariff: -0.00163
+              bill_stabilization_adjustment:
+                rate_name: Bill Stabilization Adjustment
+                charge_class:
+                  - DISTRIBUTION
+                as_fetched: 0.003928
+                before_tax: 0.003928
+                in_tariff: 0.003928
+              maryland_environmental_surcharge:
+                rate_name: Maryland Environmental Surcharge
+                charge_class:
+                  - DISTRIBUTION
+                as_fetched: 0.00015
+                before_tax: 0.00015
+                in_tariff: 0.00015
+              empower_md_charge:
+                rate_name: Empower MD Charge
+                charge_class:
+                  - DISTRIBUTION
+                as_fetched: 0.01379
+                before_tax: 0.01379
+                in_tariff: 0.01379
+              grid_resiliency_charge:
+                rate_name: Grid Resiliency Charge
+                charge_class:
+                  - DISTRIBUTION
+                as_fetched: 0.0
+                before_tax: 0.0
+                in_tariff: 0.0
+              energy_charge_winter_2:
+                rate_name: Energy Charge - Winter
+                rate_group: Economic Relief and Recovery Rider
+                charge_class:
+                  - DISTRIBUTION
+                as_fetched: 0.0
+                before_tax: 0.0
+                in_tariff: 0.0
+              multi_year_plan_adjustment:
+                rate_name: Multi-Year Plan Adjustment
+                charge_class:
+                  - DISTRIBUTION
+                as_fetched: 0.0002
+                before_tax: 0.0002
+                in_tariff: 0.0002
+              energy_charge_winter_3:
+                rate_name: Energy Charge - Winter
+                rate_group: Revenue Deferral Mechanism
+                charge_class: []
+                as_fetched: 0.00238
+                before_tax: 0.00238
+                in_tariff: 0.00238
+      - period: 1
+        months:
+          - 2
+        tiers:
+          - rate: 0.180839
+            components:
+              energy_charge_winter:
+                rate_name: Energy Charge - Winter
+                rate_group: Distribution Service Charge
+                charge_class:
+                  - DISTRIBUTION
+                as_fetched: 0.04328
+                before_tax: 0.04328
+                in_tariff: 0.04328
+              transmission_charge:
+                rate_name: Transmission Charge
+                charge_class:
+                  - TRANSMISSION
+                  - CONTRACTED
+                as_fetched: 0.01951
+                before_tax: 0.01951
+                in_tariff: 0.01951
+              generation_service_charge:
+                rate_name: Generation Service Charge
+                charge_class:
+                  - SUPPLY
+                  - CONTRACTED
+                as_fetched: 0.10704
+                before_tax: 0.10704
+                in_tariff: 0.10704
+              demand_resource_surcharge:
+                rate_name: Demand Resource Surcharge
+                charge_class:
+                  - DISTRIBUTION
+                as_fetched: 0.0
+                before_tax: 0.0
+                in_tariff: 0.0
+              procurement_cost_adjustment:
+                rate_name: Procurement Cost Adjustment
+                charge_class:
+                  - SUPPLY
+                  - CONTRACTED
+                as_fetched: -0.0030934
+                before_tax: -0.0030934
+                in_tariff: -0.0030934
+              administrative_credit:
+                rate_name: Administrative Credit
+                charge_class:
+                  - DISTRIBUTION
+                arcadia_rate: 0.00109
+                as_fetched: -0.00109
+                before_tax: -0.00109
+                in_tariff: -0.00109
+              bill_stabilization_adjustment:
+                rate_name: Bill Stabilization Adjustment
+                charge_class:
+                  - DISTRIBUTION
+                as_fetched: -0.001328
+                before_tax: -0.001328
+                in_tariff: -0.001328
+              maryland_environmental_surcharge:
+                rate_name: Maryland Environmental Surcharge
+                charge_class:
+                  - DISTRIBUTION
+                as_fetched: 0.00015
+                before_tax: 0.00015
+                in_tariff: 0.00015
+              empower_md_charge:
+                rate_name: Empower MD Charge
+                charge_class:
+                  - DISTRIBUTION
+                as_fetched: 0.01379
+                before_tax: 0.01379
+                in_tariff: 0.01379
+              grid_resiliency_charge:
+                rate_name: Grid Resiliency Charge
+                charge_class:
+                  - DISTRIBUTION
+                as_fetched: 0.0
+                before_tax: 0.0
+                in_tariff: 0.0
+              energy_charge_winter_2:
+                rate_name: Energy Charge - Winter
+                rate_group: Economic Relief and Recovery Rider
+                charge_class:
+                  - DISTRIBUTION
+                as_fetched: 0.0
+                before_tax: 0.0
+                in_tariff: 0.0
+              multi_year_plan_adjustment:
+                rate_name: Multi-Year Plan Adjustment
+                charge_class:
+                  - DISTRIBUTION
+                as_fetched: 0.0002
+                before_tax: 0.0002
+                in_tariff: 0.0002
+              energy_charge_winter_3:
+                rate_name: Energy Charge - Winter
+                rate_group: Revenue Deferral Mechanism
+                charge_class: []
+                as_fetched: 0.00238
+                before_tax: 0.00238
+                in_tariff: 0.00238
+      - period: 2
+        months:
+          - 3
+        tiers:
+          - rate: 0.179139
+            components:
+              energy_charge_winter:
+                rate_name: Energy Charge - Winter
+                rate_group: Distribution Service Charge
+                charge_class:
+                  - DISTRIBUTION
+                as_fetched: 0.04328
+                before_tax: 0.04328
+                in_tariff: 0.04328
+              transmission_charge:
+                rate_name: Transmission Charge
+                charge_class:
+                  - TRANSMISSION
+                  - CONTRACTED
+                as_fetched: 0.01951
+                before_tax: 0.01951
+                in_tariff: 0.01951
+              generation_service_charge:
+                rate_name: Generation Service Charge
+                charge_class:
+                  - SUPPLY
+                  - CONTRACTED
+                as_fetched: 0.10704
+                before_tax: 0.10704
+                in_tariff: 0.10704
+              demand_resource_surcharge:
+                rate_name: Demand Resource Surcharge
+                charge_class:
+                  - DISTRIBUTION
+                as_fetched: 0.0
+                before_tax: 0.0
+                in_tariff: 0.0
+              procurement_cost_adjustment:
+                rate_name: Procurement Cost Adjustment
+                charge_class:
+                  - SUPPLY
+                  - CONTRACTED
+                as_fetched: -0.0030249
+                before_tax: -0.0030249
+                in_tariff: -0.0030249
+              administrative_credit:
+                rate_name: Administrative Credit
+                charge_class:
+                  - DISTRIBUTION
+                arcadia_rate: 0.00109
+                as_fetched: -0.00109
+                before_tax: -0.00109
+                in_tariff: -0.00109
+              bill_stabilization_adjustment:
+                rate_name: Bill Stabilization Adjustment
+                charge_class:
+                  - DISTRIBUTION
+                as_fetched: -0.003096
+                before_tax: -0.003096
+                in_tariff: -0.003096
+              maryland_environmental_surcharge:
+                rate_name: Maryland Environmental Surcharge
+                charge_class:
+                  - DISTRIBUTION
+                as_fetched: 0.00015
+                before_tax: 0.00015
+                in_tariff: 0.00015
+              empower_md_charge:
+                rate_name: Empower MD Charge
+                charge_class:
+                  - DISTRIBUTION
+                as_fetched: 0.01379
+                before_tax: 0.01379
+                in_tariff: 0.01379
+              grid_resiliency_charge:
+                rate_name: Grid Resiliency Charge
+                charge_class:
+                  - DISTRIBUTION
+                as_fetched: 0.0
+                before_tax: 0.0
+                in_tariff: 0.0
+              energy_charge_winter_2:
+                rate_name: Energy Charge - Winter
+                rate_group: Economic Relief and Recovery Rider
+                charge_class:
+                  - DISTRIBUTION
+                as_fetched: 0.0
+                before_tax: 0.0
+                in_tariff: 0.0
+              multi_year_plan_adjustment:
+                rate_name: Multi-Year Plan Adjustment
+                charge_class:
+                  - DISTRIBUTION
+                as_fetched: 0.0002
+                before_tax: 0.0002
+                in_tariff: 0.0002
+              energy_charge_winter_3:
+                rate_name: Energy Charge - Winter
+                rate_group: Revenue Deferral Mechanism
+                charge_class: []
+                as_fetched: 0.00238
+                before_tax: 0.00238
+                in_tariff: 0.00238
+      - period: 3
+        months:
+          - 4
+        tiers:
+          - rate: 0.174742
+            components:
+              energy_charge_winter:
+                rate_name: Energy Charge - Winter
+                rate_group: Distribution Service Charge
+                charge_class:
+                  - DISTRIBUTION
+                as_fetched: 0.04328
+                before_tax: 0.04328
+                in_tariff: 0.04328
+              transmission_charge:
+                rate_name: Transmission Charge
+                charge_class:
+                  - TRANSMISSION
+                  - CONTRACTED
+                as_fetched: 0.01951
+                before_tax: 0.01951
+                in_tariff: 0.01951
+              generation_service_charge:
+                rate_name: Generation Service Charge
+                charge_class:
+                  - SUPPLY
+                  - CONTRACTED
+                as_fetched: 0.10704
+                before_tax: 0.10704
+                in_tariff: 0.10704
+              demand_resource_surcharge:
+                rate_name: Demand Resource Surcharge
+                charge_class:
+                  - DISTRIBUTION
+                as_fetched: 0.0
+                before_tax: 0.0
+                in_tariff: 0.0
+              procurement_cost_adjustment:
+                rate_name: Procurement Cost Adjustment
+                charge_class:
+                  - SUPPLY
+                  - CONTRACTED
+                as_fetched: -0.003318
+                before_tax: -0.003318
+                in_tariff: -0.003318
+              administrative_credit:
+                rate_name: Administrative Credit
+                charge_class:
+                  - DISTRIBUTION
+                arcadia_rate: 0.00109
+                as_fetched: -0.00109
+                before_tax: -0.00109
+                in_tariff: -0.00109
+              bill_stabilization_adjustment:
+                rate_name: Bill Stabilization Adjustment
+                charge_class:
+                  - DISTRIBUTION
+                as_fetched: -0.00553
+                before_tax: -0.00553
+                in_tariff: -0.00553
+              maryland_environmental_surcharge:
+                rate_name: Maryland Environmental Surcharge
+                charge_class:
+                  - DISTRIBUTION
+                as_fetched: 0.00015
+                before_tax: 0.00015
+                in_tariff: 0.00015
+              empower_md_charge:
+                rate_name: Empower MD Charge
+                charge_class:
+                  - DISTRIBUTION
+                as_fetched: 0.01379
+                before_tax: 0.01379
+                in_tariff: 0.01379
+              grid_resiliency_charge:
+                rate_name: Grid Resiliency Charge
+                charge_class:
+                  - DISTRIBUTION
+                as_fetched: 0.0
+                before_tax: 0.0
+                in_tariff: 0.0
+              energy_charge_winter_2:
+                rate_name: Energy Charge - Winter
+                rate_group: Economic Relief and Recovery Rider
+                charge_class:
+                  - DISTRIBUTION
+                as_fetched: 0.0
+                before_tax: 0.0
+                in_tariff: 0.0
+              multi_year_plan_adjustment:
+                rate_name: Multi-Year Plan Adjustment
+                charge_class:
+                  - DISTRIBUTION
+                arcadia_rate: 0.0002
+                as_fetched: 0.00091
+                before_tax: 0.00091
+                in_tariff: 0.00091
+              energy_charge_winter_3:
+                rate_name: Energy Charge - Winter
+                rate_group: Revenue Deferral Mechanism
+                charge_class: []
+                arcadia_rate: 0.00238
+                as_fetched: 0.0
+                before_tax: 0.0
+                in_tariff: 0.0
+      - period: 4
+        months:
+          - 5
+        tiers:
+          - rate: 0.183802
+            components:
+              energy_charge_winter:
+                rate_name: Energy Charge - Winter
+                rate_group: Distribution Service Charge
+                charge_class:
+                  - DISTRIBUTION
+                as_fetched: 0.04328
+                before_tax: 0.04328
+                in_tariff: 0.04328
+              transmission_charge:
+                rate_name: Transmission Charge
+                charge_class:
+                  - TRANSMISSION
+                  - CONTRACTED
+                as_fetched: 0.01951
+                before_tax: 0.01951
+                in_tariff: 0.01951
+              generation_service_charge:
+                rate_name: Generation Service Charge
+                charge_class:
+                  - SUPPLY
+                  - CONTRACTED
+                as_fetched: 0.10704
+                before_tax: 0.10704
+                in_tariff: 0.10704
+              demand_resource_surcharge:
+                rate_name: Demand Resource Surcharge
+                charge_class:
+                  - DISTRIBUTION
+                as_fetched: 0.0
+                before_tax: 0.0
+                in_tariff: 0.0
+              procurement_cost_adjustment:
+                rate_name: Procurement Cost Adjustment
+                charge_class:
+                  - SUPPLY
+                  - CONTRACTED
+                as_fetched: -0.0036653
+                before_tax: -0.0036653
+                in_tariff: -0.0036653
+              administrative_credit:
+                rate_name: Administrative Credit
+                charge_class:
+                  - DISTRIBUTION
+                arcadia_rate: 0.00109
+                as_fetched: -0.00109
+                before_tax: -0.00109
+                in_tariff: -0.00109
+              bill_stabilization_adjustment:
+                rate_name: Bill Stabilization Adjustment
+                charge_class:
+                  - DISTRIBUTION
+                as_fetched: 0.003877
+                before_tax: 0.003877
+                in_tariff: 0.003877
+              maryland_environmental_surcharge:
+                rate_name: Maryland Environmental Surcharge
+                charge_class:
+                  - DISTRIBUTION
+                as_fetched: 0.00015
+                before_tax: 0.00015
+                in_tariff: 0.00015
+              empower_md_charge:
+                rate_name: Empower MD Charge
+                charge_class:
+                  - DISTRIBUTION
+                as_fetched: 0.01379
+                before_tax: 0.01379
+                in_tariff: 0.01379
+              grid_resiliency_charge:
+                rate_name: Grid Resiliency Charge
+                charge_class:
+                  - DISTRIBUTION
+                as_fetched: 0.0
+                before_tax: 0.0
+                in_tariff: 0.0
+              energy_charge_winter_2:
+                rate_name: Energy Charge - Winter
+                rate_group: Economic Relief and Recovery Rider
+                charge_class:
+                  - DISTRIBUTION
+                as_fetched: 0.0
+                before_tax: 0.0
+                in_tariff: 0.0
+              multi_year_plan_adjustment:
+                rate_name: Multi-Year Plan Adjustment
+                charge_class:
+                  - DISTRIBUTION
+                arcadia_rate: 0.0002
+                as_fetched: 0.00091
+                before_tax: 0.00091
+                in_tariff: 0.00091
+              energy_charge_winter_3:
+                rate_name: Energy Charge - Winter
+                rate_group: Revenue Deferral Mechanism
+                charge_class: []
+                arcadia_rate: 0.00238
+                as_fetched: 0.0
+                before_tax: 0.0
+                in_tariff: 0.0
+      - period: 5
+        months:
+          - 6
+        tiers:
+          - rate: 0.223719
+            components:
+              energy_charge_summer:
+                rate_name: Energy Charge - Summer
+                rate_group: Distribution Service Charge
+                charge_class:
+                  - DISTRIBUTION
+                as_fetched: 0.0876
+                before_tax: 0.0876
+                in_tariff: 0.0876
+              transmission_charge:
+                rate_name: Transmission Charge
+                charge_class:
+                  - TRANSMISSION
+                  - CONTRACTED
+                as_fetched: 0.01951
+                before_tax: 0.01951
+                in_tariff: 0.01951
+              generation_service_charge:
+                rate_name: Generation Service Charge
+                charge_class:
+                  - SUPPLY
+                  - CONTRACTED
+                as_fetched: 0.10397
+                before_tax: 0.10397
+                in_tariff: 0.10397
+              demand_resource_surcharge:
+                rate_name: Demand Resource Surcharge
+                charge_class:
+                  - DISTRIBUTION
+                as_fetched: 0.0
+                before_tax: 0.0
+                in_tariff: 0.0
+              procurement_cost_adjustment:
+                rate_name: Procurement Cost Adjustment
+                charge_class:
+                  - SUPPLY
+                  - CONTRACTED
+                as_fetched: -0.0033194
+                before_tax: -0.0033194
+                in_tariff: -0.0033194
+              administrative_credit:
+                rate_name: Administrative Credit
+                charge_class:
+                  - DISTRIBUTION
+                arcadia_rate: 0.00106
+                as_fetched: -0.00106
+                before_tax: -0.00106
+                in_tariff: -0.00106
+              bill_stabilization_adjustment:
+                rate_name: Bill Stabilization Adjustment
+                charge_class:
+                  - DISTRIBUTION
+                as_fetched: 0.002168
+                before_tax: 0.002168
+                in_tariff: 0.002168
+              maryland_environmental_surcharge:
+                rate_name: Maryland Environmental Surcharge
+                charge_class:
+                  - DISTRIBUTION
+                as_fetched: 0.00015
+                before_tax: 0.00015
+                in_tariff: 0.00015
+              empower_md_charge:
+                rate_name: Empower MD Charge
+                charge_class:
+                  - DISTRIBUTION
+                as_fetched: 0.01379
+                before_tax: 0.01379
+                in_tariff: 0.01379
+              grid_resiliency_charge:
+                rate_name: Grid Resiliency Charge
+                charge_class:
+                  - DISTRIBUTION
+                as_fetched: 0.0
+                before_tax: 0.0
+                in_tariff: 0.0
+              energy_charge_summer_2:
+                rate_name: Energy Charge - Summer
+                rate_group: Economic Relief and Recovery Rider
+                charge_class:
+                  - DISTRIBUTION
+                as_fetched: 0.0
+                before_tax: 0.0
+                in_tariff: 0.0
+              multi_year_plan_adjustment:
+                rate_name: Multi-Year Plan Adjustment
+                charge_class:
+                  - DISTRIBUTION
+                arcadia_rate: 0.0002
+                as_fetched: 0.00091
+                before_tax: 0.00091
+                in_tariff: 0.00091
+              energy_charge_summer_3:
+                rate_name: Energy Charge - Summer
+                rate_group: Revenue Deferral Mechanism
+                charge_class: []
+                arcadia_rate: 0.004
+                as_fetched: 0.0
+                before_tax: 0.0
+                in_tariff: 0.0
+      - period: 6
+        months:
+          - 7
+        tiers:
+          - rate: 0.218587
+            components:
+              energy_charge_summer:
+                rate_name: Energy Charge - Summer
+                rate_group: Distribution Service Charge
+                charge_class:
+                  - DISTRIBUTION
+                as_fetched: 0.0876
+                before_tax: 0.0876
+                in_tariff: 0.0876
+              transmission_charge:
+                rate_name: Transmission Charge
+                charge_class:
+                  - TRANSMISSION
+                  - CONTRACTED
+                as_fetched: 0.01951
+                before_tax: 0.01951
+                in_tariff: 0.01951
+              generation_service_charge:
+                rate_name: Generation Service Charge
+                charge_class:
+                  - SUPPLY
+                  - CONTRACTED
+                as_fetched: 0.10397
+                before_tax: 0.10397
+                in_tariff: 0.10397
+              demand_resource_surcharge:
+                rate_name: Demand Resource Surcharge
+                charge_class:
+                  - DISTRIBUTION
+                as_fetched: 0.0
+                before_tax: 0.0
+                in_tariff: 0.0
+              procurement_cost_adjustment:
+                rate_name: Procurement Cost Adjustment
+                charge_class:
+                  - SUPPLY
+                  - CONTRACTED
+                as_fetched: -0.0034245
+                before_tax: -0.0034245
+                in_tariff: -0.0034245
+              administrative_credit:
+                rate_name: Administrative Credit
+                charge_class:
+                  - DISTRIBUTION
+                arcadia_rate: 0.00106
+                as_fetched: -0.00106
+                before_tax: -0.00106
+                in_tariff: -0.00106
+              bill_stabilization_adjustment:
+                rate_name: Bill Stabilization Adjustment
+                charge_class:
+                  - DISTRIBUTION
+                as_fetched: -0.002859
+                before_tax: -0.002859
+                in_tariff: -0.002859
+              maryland_environmental_surcharge:
+                rate_name: Maryland Environmental Surcharge
+                charge_class:
+                  - DISTRIBUTION
+                as_fetched: 0.000151
+                before_tax: 0.000151
+                in_tariff: 0.000151
+              empower_md_charge:
+                rate_name: Empower MD Charge
+                charge_class:
+                  - DISTRIBUTION
+                as_fetched: 0.01379
+                before_tax: 0.01379
+                in_tariff: 0.01379
+              grid_resiliency_charge:
+                rate_name: Grid Resiliency Charge
+                charge_class:
+                  - DISTRIBUTION
+                as_fetched: 0.0
+                before_tax: 0.0
+                in_tariff: 0.0
+              energy_charge_summer_2:
+                rate_name: Energy Charge - Summer
+                rate_group: Economic Relief and Recovery Rider
+                charge_class:
+                  - DISTRIBUTION
+                as_fetched: 0.0
+                before_tax: 0.0
+                in_tariff: 0.0
+              multi_year_plan_adjustment:
+                rate_name: Multi-Year Plan Adjustment
+                charge_class:
+                  - DISTRIBUTION
+                arcadia_rate: 0.0002
+                as_fetched: 0.00091
+                before_tax: 0.00091
+                in_tariff: 0.00091
+              energy_charge_summer_3:
+                rate_name: Energy Charge - Summer
+                rate_group: Revenue Deferral Mechanism
+                charge_class: []
+                arcadia_rate: 0.004
+                as_fetched: 0.0
+                before_tax: 0.0
+                in_tariff: 0.0
+      - period: 7
+        months:
+          - 8
+        tiers:
+          - rate: 0.232162
+            components:
+              energy_charge_summer:
+                rate_name: Energy Charge - Summer
+                rate_group: Distribution Service Charge
+                charge_class:
+                  - DISTRIBUTION
+                as_fetched: 0.0876
+                before_tax: 0.0876
+                in_tariff: 0.0876
+              transmission_charge:
+                rate_name: Transmission Charge
+                charge_class:
+                  - TRANSMISSION
+                  - CONTRACTED
+                as_fetched: 0.01951
+                before_tax: 0.01951
+                in_tariff: 0.01951
+              generation_service_charge:
+                rate_name: Generation Service Charge
+                charge_class:
+                  - SUPPLY
+                  - CONTRACTED
+                as_fetched: 0.10397
+                before_tax: 0.10397
+                in_tariff: 0.10397
+              demand_resource_surcharge:
+                rate_name: Demand Resource Surcharge
+                charge_class:
+                  - DISTRIBUTION
+                as_fetched: 0.0
+                before_tax: 0.0
+                in_tariff: 0.0
+              procurement_cost_adjustment:
+                rate_name: Procurement Cost Adjustment
+                charge_class:
+                  - SUPPLY
+                  - CONTRACTED
+                as_fetched: 0.0002602
+                before_tax: 0.0002602
+                in_tariff: 0.0002602
+              administrative_credit:
+                rate_name: Administrative Credit
+                charge_class:
+                  - DISTRIBUTION
+                arcadia_rate: 0.00106
+                as_fetched: -0.00106
+                before_tax: -0.00106
+                in_tariff: -0.00106
+              bill_stabilization_adjustment:
+                rate_name: Bill Stabilization Adjustment
+                charge_class:
+                  - DISTRIBUTION
+                as_fetched: 0.007031
+                before_tax: 0.007031
+                in_tariff: 0.007031
+              maryland_environmental_surcharge:
+                rate_name: Maryland Environmental Surcharge
+                charge_class:
+                  - DISTRIBUTION
+                as_fetched: 0.000151
+                before_tax: 0.000151
+                in_tariff: 0.000151
+              empower_md_charge:
+                rate_name: Empower MD Charge
+                charge_class:
+                  - DISTRIBUTION
+                as_fetched: 0.01379
+                before_tax: 0.01379
+                in_tariff: 0.01379
+              grid_resiliency_charge:
+                rate_name: Grid Resiliency Charge
+                charge_class:
+                  - DISTRIBUTION
+                as_fetched: 0.0
+                before_tax: 0.0
+                in_tariff: 0.0
+              energy_charge_summer_2:
+                rate_name: Energy Charge - Summer
+                rate_group: Economic Relief and Recovery Rider
+                charge_class:
+                  - DISTRIBUTION
+                as_fetched: 0.0
+                before_tax: 0.0
+                in_tariff: 0.0
+              multi_year_plan_adjustment:
+                rate_name: Multi-Year Plan Adjustment
+                charge_class:
+                  - DISTRIBUTION
+                arcadia_rate: 0.0002
+                as_fetched: 0.00091
+                before_tax: 0.00091
+                in_tariff: 0.00091
+              energy_charge_summer_3:
+                rate_name: Energy Charge - Summer
+                rate_group: Revenue Deferral Mechanism
+                charge_class: []
+                arcadia_rate: 0.004
+                as_fetched: 0.0
+                before_tax: 0.0
+                in_tariff: 0.0
+      - period: 8
+        months:
+          - 9
+        tiers:
+          - rate: 0.218075
+            components:
+              energy_charge_summer:
+                rate_name: Energy Charge - Summer
+                rate_group: Distribution Service Charge
+                charge_class:
+                  - DISTRIBUTION
+                as_fetched: 0.0876
+                before_tax: 0.0876
+                in_tariff: 0.0876
+              transmission_charge:
+                rate_name: Transmission Charge
+                charge_class:
+                  - TRANSMISSION
+                  - CONTRACTED
+                as_fetched: 0.02101
+                before_tax: 0.02101
+                in_tariff: 0.02101
+              generation_service_charge:
+                rate_name: Generation Service Charge
+                charge_class:
+                  - SUPPLY
+                  - CONTRACTED
+                as_fetched: 0.10397
+                before_tax: 0.10397
+                in_tariff: 0.10397
+              demand_resource_surcharge:
+                rate_name: Demand Resource Surcharge
+                charge_class:
+                  - DISTRIBUTION
+                as_fetched: 0.0
+                before_tax: 0.0
+                in_tariff: 0.0
+              procurement_cost_adjustment:
+                rate_name: Procurement Cost Adjustment
+                charge_class:
+                  - SUPPLY
+                  - CONTRACTED
+                as_fetched: 0.0014592
+                before_tax: 0.0014592
+                in_tariff: 0.0014592
+              administrative_credit:
+                rate_name: Administrative Credit
+                charge_class:
+                  - DISTRIBUTION
+                arcadia_rate: 0.00106
+                as_fetched: -0.00106
+                before_tax: -0.00106
+                in_tariff: -0.00106
+              bill_stabilization_adjustment:
+                rate_name: Bill Stabilization Adjustment
+                charge_class:
+                  - DISTRIBUTION
+                as_fetched: -0.009755
+                before_tax: -0.009755
+                in_tariff: -0.009755
+              maryland_environmental_surcharge:
+                rate_name: Maryland Environmental Surcharge
+                charge_class:
+                  - DISTRIBUTION
+                as_fetched: 0.000151
+                before_tax: 0.000151
+                in_tariff: 0.000151
+              empower_md_charge:
+                rate_name: Empower MD Charge
+                charge_class:
+                  - DISTRIBUTION
+                as_fetched: 0.01379
+                before_tax: 0.01379
+                in_tariff: 0.01379
+              grid_resiliency_charge:
+                rate_name: Grid Resiliency Charge
+                charge_class:
+                  - DISTRIBUTION
+                as_fetched: 0.0
+                before_tax: 0.0
+                in_tariff: 0.0
+              energy_charge_summer_2:
+                rate_name: Energy Charge - Summer
+                rate_group: Economic Relief and Recovery Rider
+                charge_class:
+                  - DISTRIBUTION
+                as_fetched: 0.0
+                before_tax: 0.0
+                in_tariff: 0.0
+              multi_year_plan_adjustment:
+                rate_name: Multi-Year Plan Adjustment
+                charge_class:
+                  - DISTRIBUTION
+                arcadia_rate: 0.0002
+                as_fetched: 0.00091
+                before_tax: 0.00091
+                in_tariff: 0.00091
+              energy_charge_summer_3:
+                rate_name: Energy Charge - Summer
+                rate_group: Revenue Deferral Mechanism
+                charge_class: []
+                arcadia_rate: 0.004
+                as_fetched: 0.0
+                before_tax: 0.0
+                in_tariff: 0.0
+      - period: 9
+        months:
+          - 10
+        tiers:
+          - rate: 0.232334
+            components:
+              energy_charge_summer:
+                rate_name: Energy Charge - Summer
+                rate_group: Distribution Service Charge
+                charge_class:
+                  - DISTRIBUTION
+                as_fetched: 0.0876
+                before_tax: 0.0876
+                in_tariff: 0.0876
+              transmission_charge:
+                rate_name: Transmission Charge
+                charge_class:
+                  - TRANSMISSION
+                  - CONTRACTED
+                as_fetched: 0.02101
+                before_tax: 0.02101
+                in_tariff: 0.02101
+              generation_service_charge:
+                rate_name: Generation Service Charge
+                charge_class:
+                  - SUPPLY
+                  - CONTRACTED
+                as_fetched: 0.11145
+                before_tax: 0.11145
+                in_tariff: 0.11145
+              demand_resource_surcharge:
+                rate_name: Demand Resource Surcharge
+                charge_class:
+                  - DISTRIBUTION
+                as_fetched: 0.0
+                before_tax: 0.0
+                in_tariff: 0.0
+              procurement_cost_adjustment:
+                rate_name: Procurement Cost Adjustment
+                charge_class:
+                  - SUPPLY
+                  - CONTRACTED
+                as_fetched: 0.0016101
+                before_tax: 0.0016101
+                in_tariff: 0.0016101
+              administrative_credit:
+                rate_name: Administrative Credit
+                charge_class:
+                  - DISTRIBUTION
+                arcadia_rate: 0.00111
+                as_fetched: -0.00111
+                before_tax: -0.00111
+                in_tariff: -0.00111
+              bill_stabilization_adjustment:
+                rate_name: Bill Stabilization Adjustment
+                charge_class:
+                  - DISTRIBUTION
+                arcadia_rate: -0.009755
+                as_fetched: -0.003077
+                before_tax: -0.003077
+                in_tariff: -0.003077
+              maryland_environmental_surcharge:
+                rate_name: Maryland Environmental Surcharge
+                charge_class:
+                  - DISTRIBUTION
+                as_fetched: 0.000151
+                before_tax: 0.000151
+                in_tariff: 0.000151
+              empower_md_charge:
+                rate_name: Empower MD Charge
+                charge_class:
+                  - DISTRIBUTION
+                as_fetched: 0.01379
+                before_tax: 0.01379
+                in_tariff: 0.01379
+              grid_resiliency_charge:
+                rate_name: Grid Resiliency Charge
+                charge_class:
+                  - DISTRIBUTION
+                as_fetched: 0.0
+                before_tax: 0.0
+                in_tariff: 0.0
+              energy_charge_summer_2:
+                rate_name: Energy Charge - Summer
+                rate_group: Economic Relief and Recovery Rider
+                charge_class:
+                  - DISTRIBUTION
+                as_fetched: 0.0
+                before_tax: 0.0
+                in_tariff: 0.0
+              multi_year_plan_adjustment:
+                rate_name: Multi-Year Plan Adjustment
+                charge_class:
+                  - DISTRIBUTION
+                arcadia_rate: 0.0002
+                as_fetched: 0.00091
+                before_tax: 0.00091
+                in_tariff: 0.00091
+              energy_charge_summer_3:
+                rate_name: Energy Charge - Summer
+                rate_group: Revenue Deferral Mechanism
+                charge_class: []
+                arcadia_rate: 0.004
+                as_fetched: 0.0
+                before_tax: 0.0
+                in_tariff: 0.0
+      - period: 10
+        months:
+          - 11
+        tiers:
+          - rate: 0.197351
+            components:
+              energy_charge_winter:
+                rate_name: Energy Charge - Winter
+                rate_group: Distribution Service Charge
+                charge_class:
+                  - DISTRIBUTION
+                as_fetched: 0.04328
+                before_tax: 0.04328
+                in_tariff: 0.04328
+              transmission_charge:
+                rate_name: Transmission Charge
+                charge_class:
+                  - TRANSMISSION
+                  - CONTRACTED
+                as_fetched: 0.02101
+                before_tax: 0.02101
+                in_tariff: 0.02101
+              generation_service_charge:
+                rate_name: Generation Service Charge
+                charge_class:
+                  - SUPPLY
+                  - CONTRACTED
+                as_fetched: 0.11145
+                before_tax: 0.11145
+                in_tariff: 0.11145
+              demand_resource_surcharge:
+                rate_name: Demand Resource Surcharge
+                charge_class:
+                  - DISTRIBUTION
+                as_fetched: 0.0
+                before_tax: 0.0
+                in_tariff: 0.0
+              procurement_cost_adjustment:
+                rate_name: Procurement Cost Adjustment
+                charge_class:
+                  - SUPPLY
+                  - CONTRACTED
+                as_fetched: 0.0021629
+                before_tax: 0.0021629
+                in_tariff: 0.0021629
+              administrative_credit:
+                rate_name: Administrative Credit
+                charge_class:
+                  - DISTRIBUTION
+                arcadia_rate: 0.00111
+                as_fetched: -0.00111
+                before_tax: -0.00111
+                in_tariff: -0.00111
+              bill_stabilization_adjustment:
+                rate_name: Bill Stabilization Adjustment
+                charge_class:
+                  - DISTRIBUTION
+                arcadia_rate: -0.009755
+                as_fetched: 0.005707
+                before_tax: 0.005707
+                in_tariff: 0.005707
+              maryland_environmental_surcharge:
+                rate_name: Maryland Environmental Surcharge
+                charge_class:
+                  - DISTRIBUTION
+                as_fetched: 0.000151
+                before_tax: 0.000151
+                in_tariff: 0.000151
+              empower_md_charge:
+                rate_name: Empower MD Charge
+                charge_class:
+                  - DISTRIBUTION
+                as_fetched: 0.01379
+                before_tax: 0.01379
+                in_tariff: 0.01379
+              grid_resiliency_charge:
+                rate_name: Grid Resiliency Charge
+                charge_class:
+                  - DISTRIBUTION
+                as_fetched: 0.0
+                before_tax: 0.0
+                in_tariff: 0.0
+              energy_charge_winter_2:
+                rate_name: Energy Charge - Winter
+                rate_group: Economic Relief and Recovery Rider
+                charge_class:
+                  - DISTRIBUTION
+                as_fetched: 0.0
+                before_tax: 0.0
+                in_tariff: 0.0
+              multi_year_plan_adjustment:
+                rate_name: Multi-Year Plan Adjustment
+                charge_class:
+                  - DISTRIBUTION
+                arcadia_rate: 0.0002
+                as_fetched: 0.00091
+                before_tax: 0.00091
+                in_tariff: 0.00091
+              energy_charge_winter_3:
+                rate_name: Energy Charge - Winter
+                rate_group: Revenue Deferral Mechanism
+                charge_class: []
+                arcadia_rate: 0.00238
+                as_fetched: 0.0
+                before_tax: 0.0
+                in_tariff: 0.0
+      - period: 11
+        months:
+          - 12
+        tiers:
+          - rate: 0.196995
+            components:
+              energy_charge_winter:
+                rate_name: Energy Charge - Winter
+                rate_group: Distribution Service Charge
+                charge_class:
+                  - DISTRIBUTION
+                as_fetched: 0.04328
+                before_tax: 0.04328
+                in_tariff: 0.04328
+              transmission_charge:
+                rate_name: Transmission Charge
+                charge_class:
+                  - TRANSMISSION
+                  - CONTRACTED
+                as_fetched: 0.02101
+                before_tax: 0.02101
+                in_tariff: 0.02101
+              generation_service_charge:
+                rate_name: Generation Service Charge
+                charge_class:
+                  - SUPPLY
+                  - CONTRACTED
+                as_fetched: 0.11145
+                before_tax: 0.11145
+                in_tariff: 0.11145
+              demand_resource_surcharge:
+                rate_name: Demand Resource Surcharge
+                charge_class:
+                  - DISTRIBUTION
+                as_fetched: 0.0
+                before_tax: 0.0
+                in_tariff: 0.0
+              procurement_cost_adjustment:
+                rate_name: Procurement Cost Adjustment
+                charge_class:
+                  - SUPPLY
+                  - CONTRACTED
+                as_fetched: 0.0038831
+                before_tax: 0.0038831
+                in_tariff: 0.0038831
+              administrative_credit:
+                rate_name: Administrative Credit
+                charge_class:
+                  - DISTRIBUTION
+                arcadia_rate: 0.00111
+                as_fetched: -0.00111
+                before_tax: -0.00111
+                in_tariff: -0.00111
+              bill_stabilization_adjustment:
+                rate_name: Bill Stabilization Adjustment
+                charge_class:
+                  - DISTRIBUTION
+                arcadia_rate: -0.003077
+                as_fetched: 0.003631
+                before_tax: 0.003631
+                in_tariff: 0.003631
+              maryland_environmental_surcharge:
+                rate_name: Maryland Environmental Surcharge
+                charge_class:
+                  - DISTRIBUTION
+                as_fetched: 0.000151
+                before_tax: 0.000151
+                in_tariff: 0.000151
+              empower_md_charge:
+                rate_name: Empower MD Charge
+                charge_class:
+                  - DISTRIBUTION
+                as_fetched: 0.01379
+                before_tax: 0.01379
+                in_tariff: 0.01379
+              grid_resiliency_charge:
+                rate_name: Grid Resiliency Charge
+                charge_class:
+                  - DISTRIBUTION
+                as_fetched: 0.0
+                before_tax: 0.0
+                in_tariff: 0.0
+              energy_charge_winter_2:
+                rate_name: Energy Charge - Winter
+                rate_group: Economic Relief and Recovery Rider
+                charge_class:
+                  - DISTRIBUTION
+                as_fetched: 0.0
+                before_tax: 0.0
+                in_tariff: 0.0
+              multi_year_plan_adjustment:
+                rate_name: Multi-Year Plan Adjustment
+                charge_class:
+                  - DISTRIBUTION
+                arcadia_rate: 0.0002
+                as_fetched: 0.00091
+                before_tax: 0.00091
+                in_tariff: 0.00091
+              energy_charge_winter_3:
+                rate_name: Energy Charge - Winter
+                rate_group: Revenue Deferral Mechanism
+                charge_class: []
+                arcadia_rate: 0.00238
+                as_fetched: 0.0
+                before_tax: 0.0
+                in_tariff: 0.0

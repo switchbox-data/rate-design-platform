@@ -1,0 +1,75 @@
+# Corrections to Arcadia's monthly rates for Eversource Connecticut, Rate 7
+# (Residential Time-of-Day Electric Service).
+#
+# Arcadia gives the Competitive Transition Assessment as a credit of
+# 0.00038 $/kWh for January to April 2025. The Rate 7 sheet effective
+# January 1, 2025 prints it as a charge, $0.00038 per kWh, the same figure the
+# Rate 1 and Rate 5 sheets print and the figure Arcadia gives for those two
+# schedules. From May 1, 2025 the rate is a credit (-$0.00029) on all three.
+#
+# The Competitive Transition Assessment carries no tax in the tariff, so the
+# rate here is the sheet's figure ($/kWh). arcadia_rate is the rate Arcadia
+# gave when the correction was written: the fetch stops if Arcadia now returns
+# something else, so a fix on Arcadia's side is noticed.
+#
+# The same figure is checked on every run by just validate-tax-removal
+# (config/taxes/source_values.yaml, "Eversource Rate 7 Competitive Transition
+# Assessment, January to April 2025").
+utility: ct_eversource_tou
+corrections:
+  - charge: competitive_transition_assessment_cta
+    month: "2025-01"
+    arcadia_rate: -0.00038
+    rate_segments:
+      - from: "2025-01-01"
+        rate: 0.00038
+    reason: >-
+      The Rate 7 sheet effective January 1, 2025 prints the Competitive Transition Assessment as a charge of $0.00038 per kWh. Arcadia gives a credit of the same size on this schedule only.
+    sources:
+      - document: The Connecticut Light and Power Company dba Eversource Energy, Residential Time-of-Day Electric Service Rate 7, effective January 1, 2025 by Motion Ruling No. 2 dated November 20, 2024, Docket No. 25-01-01
+        sheet: Page 2 of 3, Monthly Rate
+        shows: >-
+          COMPETITIVE TRANSITION ASSESSMENT: CHARGE PER kWh $0.00038.
+        source_url: https://web.archive.org/web/20250414121438id_/https://www.eversource.com/content/docs/default-source/rates-tariffs/ct-electric/rate-7-ct.pdf?sfvrsn=8b3bb93f_14
+  - charge: competitive_transition_assessment_cta
+    month: "2025-02"
+    arcadia_rate: -0.00038
+    rate_segments:
+      - from: "2025-02-01"
+        rate: 0.00038
+    reason: >-
+      The Rate 7 sheet effective January 1, 2025 prints the Competitive Transition Assessment as a charge of $0.00038 per kWh. Arcadia gives a credit of the same size on this schedule only.
+    sources:
+      - document: The Connecticut Light and Power Company dba Eversource Energy, Residential Time-of-Day Electric Service Rate 7, effective January 1, 2025 by Motion Ruling No. 2 dated November 20, 2024, Docket No. 25-01-01
+        sheet: Page 2 of 3, Monthly Rate
+        shows: >-
+          COMPETITIVE TRANSITION ASSESSMENT: CHARGE PER kWh $0.00038.
+        source_url: https://web.archive.org/web/20250414121438id_/https://www.eversource.com/content/docs/default-source/rates-tariffs/ct-electric/rate-7-ct.pdf?sfvrsn=8b3bb93f_14
+  - charge: competitive_transition_assessment_cta
+    month: "2025-03"
+    arcadia_rate: -0.00038
+    rate_segments:
+      - from: "2025-03-01"
+        rate: 0.00038
+    reason: >-
+      The Rate 7 sheet effective January 1, 2025 prints the Competitive Transition Assessment as a charge of $0.00038 per kWh. Arcadia gives a credit of the same size on this schedule only.
+    sources:
+      - document: The Connecticut Light and Power Company dba Eversource Energy, Residential Time-of-Day Electric Service Rate 7, effective January 1, 2025 by Motion Ruling No. 2 dated November 20, 2024, Docket No. 25-01-01
+        sheet: Page 2 of 3, Monthly Rate
+        shows: >-
+          COMPETITIVE TRANSITION ASSESSMENT: CHARGE PER kWh $0.00038.
+        source_url: https://web.archive.org/web/20250414121438id_/https://www.eversource.com/content/docs/default-source/rates-tariffs/ct-electric/rate-7-ct.pdf?sfvrsn=8b3bb93f_14
+  - charge: competitive_transition_assessment_cta
+    month: "2025-04"
+    arcadia_rate: -0.00038
+    rate_segments:
+      - from: "2025-04-01"
+        rate: 0.00038
+    reason: >-
+      The Rate 7 sheet effective January 1, 2025 prints the Competitive Transition Assessment as a charge of $0.00038 per kWh. Arcadia gives a credit of the same size on this schedule only.
+    sources:
+      - document: The Connecticut Light and Power Company dba Eversource Energy, Residential Time-of-Day Electric Service Rate 7, effective January 1, 2025 by Motion Ruling No. 2 dated November 20, 2024, Docket No. 25-01-01
+        sheet: Page 2 of 3, Monthly Rate
+        shows: >-
+          COMPETITIVE TRANSITION ASSESSMENT: CHARGE PER kWh $0.00038.
+        source_url: https://web.archive.org/web/20250414121438id_/https://www.eversource.com/content/docs/default-source/rates-tariffs/ct-electric/rate-7-ct.pdf?sfvrsn=8b3bb93f_14

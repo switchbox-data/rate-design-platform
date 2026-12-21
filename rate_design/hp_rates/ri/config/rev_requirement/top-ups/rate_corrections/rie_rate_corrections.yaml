@@ -1,0 +1,135 @@
+# Corrections to Arcadia's monthly rates for Rhode Island Energy, Rate A-16.
+#
+# Arcadia dates two rate changes July 1, 2025 that took effect April 1, 2025:
+#   - the transmission charge (base charge, adjustment factor and uncollectible
+#     factor), which went from 0.04161 to 0.04773 $/kWh
+#   - the transition charge, which went from 0.00000 to 0.00001 $/kWh
+# The company's compliance filing for rates effective April 1, 2025 prints the
+# new rates, and the Summary of Retail Delivery Rates effective July 1, 2025
+# dates those columns 4/1/25. Arcadia has every other April 1 change (net
+# metering, long-term contracting, RE Growth, O&M, CapEx, supply) in April.
+#
+# Rhode Island's tariff rates are before tax as filed (the gross earnings tax
+# is its own line on the bill), so the rate here is the filing's figure
+# ($/kWh). arcadia_rate is the rate Arcadia gave when the correction was
+# written: the fetch stops if Arcadia now returns something else, so a fix on
+# Arcadia's side is noticed.
+#
+# The same figures are checked on every run by just validate-tax-removal
+# (config/taxes/source_values.yaml, "Rhode Island Energy A-16 ... April to June 2025").
+utility: rie
+corrections:
+  - charge: transmission_charge
+    month: "2025-04"
+    arcadia_rate: 0.04161
+    rate_segments:
+      - from: "2025-04-01"
+        rate: 0.04773
+    reason: >-
+      The transmission charge rose to 0.04773 $/kWh on April 1, 2025 (base 0.04411, adjustment factor 0.00300, uncollectible factor 0.00062). Arcadia keeps the January rate, 0.04161, until July.
+    sources:
+      - document: The Narragansett Electric Company d/b/a Rhode Island Energy, Compliance Filing - Electric Rates Effective April 1, 2025, RIPUC Dockets 25-03-EL, 25-04-EL and 25-05-EL, filed March 31, 2025
+        sheet: Summary of Bill Impacts April 1, 2025 Rates, page 2 of 7 (p. 4 of the file), Rates Applicable to A-16 Rate Customers
+        shows: >-
+          Rates Effective January 1, 2025 and Proposed Rates Effective April 1, 2025: (18) Base Transmission Charge $0.03686 and $0.04411; (19) Transmission Adjustment Factor $0.00421 and $0.00300; (20) Transmission Uncollectible Factor $0.00054 and $0.00062; (31) Transmission Charge kWh x $0.04161 and $0.04773.
+        source_url: https://ripuc.ri.gov/sites/g/files/xkgbur841/files/2025-04/25-03-EL,%2025-04-EL,%2025-05-EL%20-%20Compliance%20-%20Effective%20April%201,%202025%20Rates%20-%20PUC%203-31-2025.pdf
+      - document: The Narragansett Electric Company, Summary of Retail Delivery Rates, R.I.P.U.C. Tariff No. 2095, effective 7/1/2025 (issued 6/26/2025)
+        sheet: Sheet 1 of 3 (p. 2 of the file), Effective Date row
+        shows: >-
+          The Base Transmission Charge, Transmission Adjustment, Transmission Uncollectible Factor, Total Transmission Charge and Transition Charge Adjustment columns are dated 4/1/25. A-16 kWh Charge: $0.04411, $0.00300, $0.00062, $0.04773; transition $0.00000, $0.00001, $0.00001.
+        source_url: https://ripuc.ri.gov/sites/g/files/xkgbur841/files/2025-06/RIPUC%20No.%202095%20%26%202096%20-%20Effective%20Rates%20for%20July%201%2C%202025.pdf
+  - charge: transmission_charge
+    month: "2025-05"
+    arcadia_rate: 0.04161
+    rate_segments:
+      - from: "2025-05-01"
+        rate: 0.04773
+    reason: >-
+      The transmission charge rose to 0.04773 $/kWh on April 1, 2025 (base 0.04411, adjustment factor 0.00300, uncollectible factor 0.00062). Arcadia keeps the January rate, 0.04161, until July.
+    sources:
+      - document: The Narragansett Electric Company d/b/a Rhode Island Energy, Compliance Filing - Electric Rates Effective April 1, 2025, RIPUC Dockets 25-03-EL, 25-04-EL and 25-05-EL, filed March 31, 2025
+        sheet: Summary of Bill Impacts April 1, 2025 Rates, page 2 of 7 (p. 4 of the file), Rates Applicable to A-16 Rate Customers
+        shows: >-
+          Rates Effective January 1, 2025 and Proposed Rates Effective April 1, 2025: (18) Base Transmission Charge $0.03686 and $0.04411; (19) Transmission Adjustment Factor $0.00421 and $0.00300; (20) Transmission Uncollectible Factor $0.00054 and $0.00062; (31) Transmission Charge kWh x $0.04161 and $0.04773.
+        source_url: https://ripuc.ri.gov/sites/g/files/xkgbur841/files/2025-04/25-03-EL,%2025-04-EL,%2025-05-EL%20-%20Compliance%20-%20Effective%20April%201,%202025%20Rates%20-%20PUC%203-31-2025.pdf
+      - document: The Narragansett Electric Company, Summary of Retail Delivery Rates, R.I.P.U.C. Tariff No. 2095, effective 7/1/2025 (issued 6/26/2025)
+        sheet: Sheet 1 of 3 (p. 2 of the file), Effective Date row
+        shows: >-
+          The Base Transmission Charge, Transmission Adjustment, Transmission Uncollectible Factor, Total Transmission Charge and Transition Charge Adjustment columns are dated 4/1/25. A-16 kWh Charge: $0.04411, $0.00300, $0.00062, $0.04773; transition $0.00000, $0.00001, $0.00001.
+        source_url: https://ripuc.ri.gov/sites/g/files/xkgbur841/files/2025-06/RIPUC%20No.%202095%20%26%202096%20-%20Effective%20Rates%20for%20July%201%2C%202025.pdf
+  - charge: transmission_charge
+    month: "2025-06"
+    arcadia_rate: 0.04161
+    rate_segments:
+      - from: "2025-06-01"
+        rate: 0.04773
+    reason: >-
+      The transmission charge rose to 0.04773 $/kWh on April 1, 2025 (base 0.04411, adjustment factor 0.00300, uncollectible factor 0.00062). Arcadia keeps the January rate, 0.04161, until July.
+    sources:
+      - document: The Narragansett Electric Company d/b/a Rhode Island Energy, Compliance Filing - Electric Rates Effective April 1, 2025, RIPUC Dockets 25-03-EL, 25-04-EL and 25-05-EL, filed March 31, 2025
+        sheet: Summary of Bill Impacts April 1, 2025 Rates, page 2 of 7 (p. 4 of the file), Rates Applicable to A-16 Rate Customers
+        shows: >-
+          Rates Effective January 1, 2025 and Proposed Rates Effective April 1, 2025: (18) Base Transmission Charge $0.03686 and $0.04411; (19) Transmission Adjustment Factor $0.00421 and $0.00300; (20) Transmission Uncollectible Factor $0.00054 and $0.00062; (31) Transmission Charge kWh x $0.04161 and $0.04773.
+        source_url: https://ripuc.ri.gov/sites/g/files/xkgbur841/files/2025-04/25-03-EL,%2025-04-EL,%2025-05-EL%20-%20Compliance%20-%20Effective%20April%201,%202025%20Rates%20-%20PUC%203-31-2025.pdf
+      - document: The Narragansett Electric Company, Summary of Retail Delivery Rates, R.I.P.U.C. Tariff No. 2095, effective 7/1/2025 (issued 6/26/2025)
+        sheet: Sheet 1 of 3 (p. 2 of the file), Effective Date row
+        shows: >-
+          The Base Transmission Charge, Transmission Adjustment, Transmission Uncollectible Factor, Total Transmission Charge and Transition Charge Adjustment columns are dated 4/1/25. A-16 kWh Charge: $0.04411, $0.00300, $0.00062, $0.04773; transition $0.00000, $0.00001, $0.00001.
+        source_url: https://ripuc.ri.gov/sites/g/files/xkgbur841/files/2025-06/RIPUC%20No.%202095%20%26%202096%20-%20Effective%20Rates%20for%20July%201%2C%202025.pdf
+  - charge: transition_restructuring
+    month: "2025-04"
+    arcadia_rate: 0.0
+    rate_segments:
+      - from: "2025-04-01"
+        rate: 0.00001
+    reason: >-
+      The transition charge became 0.00001 $/kWh on April 1, 2025 (base charge 0.00000, transition adjustment 0.00001). Arcadia keeps 0.00000 until July.
+    sources:
+      - document: The Narragansett Electric Company d/b/a Rhode Island Energy, Compliance Filing - Electric Rates Effective April 1, 2025, RIPUC Dockets 25-03-EL, 25-04-EL and 25-05-EL, filed March 31, 2025
+        sheet: Summary of Bill Impacts April 1, 2025 Rates, page 2 of 7 (p. 4 of the file), Rates Applicable to A-16 Rate Customers
+        shows: >-
+          Rates Effective January 1, 2025 and Proposed Rates Effective April 1, 2025: (21) Base Transition Charge $0.00000 and $0.00000; (22) Transition Adjustment $0.00000 and $0.00001; (33) Transition Charge kWh x $0.00000 and $0.00001.
+        source_url: https://ripuc.ri.gov/sites/g/files/xkgbur841/files/2025-04/25-03-EL,%2025-04-EL,%2025-05-EL%20-%20Compliance%20-%20Effective%20April%201,%202025%20Rates%20-%20PUC%203-31-2025.pdf
+      - document: The Narragansett Electric Company, Summary of Retail Delivery Rates, R.I.P.U.C. Tariff No. 2095, effective 7/1/2025 (issued 6/26/2025)
+        sheet: Sheet 1 of 3 (p. 2 of the file), Effective Date row
+        shows: >-
+          The Base Transmission Charge, Transmission Adjustment, Transmission Uncollectible Factor, Total Transmission Charge and Transition Charge Adjustment columns are dated 4/1/25. A-16 kWh Charge: $0.04411, $0.00300, $0.00062, $0.04773; transition $0.00000, $0.00001, $0.00001.
+        source_url: https://ripuc.ri.gov/sites/g/files/xkgbur841/files/2025-06/RIPUC%20No.%202095%20%26%202096%20-%20Effective%20Rates%20for%20July%201%2C%202025.pdf
+  - charge: transition_restructuring
+    month: "2025-05"
+    arcadia_rate: 0.0
+    rate_segments:
+      - from: "2025-05-01"
+        rate: 0.00001
+    reason: >-
+      The transition charge became 0.00001 $/kWh on April 1, 2025 (base charge 0.00000, transition adjustment 0.00001). Arcadia keeps 0.00000 until July.
+    sources:
+      - document: The Narragansett Electric Company d/b/a Rhode Island Energy, Compliance Filing - Electric Rates Effective April 1, 2025, RIPUC Dockets 25-03-EL, 25-04-EL and 25-05-EL, filed March 31, 2025
+        sheet: Summary of Bill Impacts April 1, 2025 Rates, page 2 of 7 (p. 4 of the file), Rates Applicable to A-16 Rate Customers
+        shows: >-
+          Rates Effective January 1, 2025 and Proposed Rates Effective April 1, 2025: (21) Base Transition Charge $0.00000 and $0.00000; (22) Transition Adjustment $0.00000 and $0.00001; (33) Transition Charge kWh x $0.00000 and $0.00001.
+        source_url: https://ripuc.ri.gov/sites/g/files/xkgbur841/files/2025-04/25-03-EL,%2025-04-EL,%2025-05-EL%20-%20Compliance%20-%20Effective%20April%201,%202025%20Rates%20-%20PUC%203-31-2025.pdf
+      - document: The Narragansett Electric Company, Summary of Retail Delivery Rates, R.I.P.U.C. Tariff No. 2095, effective 7/1/2025 (issued 6/26/2025)
+        sheet: Sheet 1 of 3 (p. 2 of the file), Effective Date row
+        shows: >-
+          The Base Transmission Charge, Transmission Adjustment, Transmission Uncollectible Factor, Total Transmission Charge and Transition Charge Adjustment columns are dated 4/1/25. A-16 kWh Charge: $0.04411, $0.00300, $0.00062, $0.04773; transition $0.00000, $0.00001, $0.00001.
+        source_url: https://ripuc.ri.gov/sites/g/files/xkgbur841/files/2025-06/RIPUC%20No.%202095%20%26%202096%20-%20Effective%20Rates%20for%20July%201%2C%202025.pdf
+  - charge: transition_restructuring
+    month: "2025-06"
+    arcadia_rate: 0.0
+    rate_segments:
+      - from: "2025-06-01"
+        rate: 0.00001
+    reason: >-
+      The transition charge became 0.00001 $/kWh on April 1, 2025 (base charge 0.00000, transition adjustment 0.00001). Arcadia keeps 0.00000 until July.
+    sources:
+      - document: The Narragansett Electric Company d/b/a Rhode Island Energy, Compliance Filing - Electric Rates Effective April 1, 2025, RIPUC Dockets 25-03-EL, 25-04-EL and 25-05-EL, filed March 31, 2025
+        sheet: Summary of Bill Impacts April 1, 2025 Rates, page 2 of 7 (p. 4 of the file), Rates Applicable to A-16 Rate Customers
+        shows: >-
+          Rates Effective January 1, 2025 and Proposed Rates Effective April 1, 2025: (21) Base Transition Charge $0.00000 and $0.00000; (22) Transition Adjustment $0.00000 and $0.00001; (33) Transition Charge kWh x $0.00000 and $0.00001.
+        source_url: https://ripuc.ri.gov/sites/g/files/xkgbur841/files/2025-04/25-03-EL,%2025-04-EL,%2025-05-EL%20-%20Compliance%20-%20Effective%20April%201,%202025%20Rates%20-%20PUC%203-31-2025.pdf
+      - document: The Narragansett Electric Company, Summary of Retail Delivery Rates, R.I.P.U.C. Tariff No. 2095, effective 7/1/2025 (issued 6/26/2025)
+        sheet: Sheet 1 of 3 (p. 2 of the file), Effective Date row
+        shows: >-
+          The Base Transmission Charge, Transmission Adjustment, Transmission Uncollectible Factor, Total Transmission Charge and Transition Charge Adjustment columns are dated 4/1/25. A-16 kWh Charge: $0.04411, $0.00300, $0.00062, $0.04773; transition $0.00000, $0.00001, $0.00001.
+        source_url: https://ripuc.ri.gov/sites/g/files/xkgbur841/files/2025-06/RIPUC%20No.%202095%20%26%202096%20-%20Effective%20Rates%20for%20July%201%2C%202025.pdf

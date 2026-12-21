@@ -49,11 +49,12 @@ This classification was done through extensive manual research documented in
 - `add_to_drr` — volumetric surcharge that should be "topped up" into the delivery revenue requirement (e.g. SBC, CES Delivery, DLM Surcharge)
 - `add_to_srr` — supply-side surcharge for the supply revenue requirement (e.g. CES Supply, MFC, bundled commodity)
 - `already_in_drr` — base delivery rate already covered by the rate-case revenue requirement (e.g. core delivery $/kWh, customer charge)
-- `exclude_trueup` — cost reconciliation or revenue true-up (uniform $/kWh noise): MAC, RAM, DSA, RDM, transition charges, GRT, PILOTs, etc.
+- `exclude_trueup` — cost reconciliation or revenue true-up (uniform $/kWh noise): MAC, RAM, DSA, RDM, transition charges, etc.
+- `exclude_tax` — tax passed through on the bill, in any unit (ConEd GRT, PSEG-LI's PILOT recovery in cities and incorporated villages); these are the lines to add back for a with-tax figure
 - `exclude_negligible` — structurally a cross-subsidy but negligible in magnitude (e.g. Earnings Adjustment Mechanism)
 - `exclude_expired` — stale or expired charge (e.g. Tax Sur-Credit)
 - `exclude_zonal` — zonal duplicate or VRK overlap duplicate excluded solely to prevent double-counting (e.g. ConEd MSC Zone I when Zone H is the representative, NiMo MFC entries whose VRK duplicates supply commodity rates)
-- `exclude_percentage` — QUANTITY/% charge the pipeline cannot process; `fetch_monthly_rates.py` only handles $/kWh, $/month, and $/day (e.g. GRT when QUANTITY type, CBC, PSEG-LI Shoreham SPT, NY State Assessment)
+- `exclude_percentage` — percentage-of-bill charge that would otherwise be kept; the pipeline cannot apply it, since `fetch_monthly_rates.py` only handles $/kWh, $/month, and $/day (PSEG-LI Shoreham SPT, NY State Assessment). Not a tax: a percentage charge that is a tax, a true-up or eligibility-gated gets that decision instead
 - `exclude_redundant` — structurally redundant charge (e.g. minimum charge / bill floor that rarely binds and is redundant with the customer charge)
 - `exclude_eligibility` — eligibility-gated or optional charge; $0 for the default residential customer (e.g. low-income discounts, solar CBC, agricultural discounts, GreenUp)
 

@@ -1,0 +1,574 @@
+# The Arcadia rates behind each value of this tariff's URDB files.
+# Written by fetch_electric_tariffs_genability.py; do not edit by hand.
+# See utils/data_prep/tariffs/electric/tariff_components.py for the fields.
+tariff_key: poted
+master_tariff_id: 80819
+effective_date: '2025-01-01'
+year: 2025
+tariffs:
+  poted_default.json:
+    fixedchargefirstmeter:
+      value: 6.2
+      components:
+        fixed_distribution_charge:
+          rate_name: Fixed Distribution Charge
+          rate_group: Distribution Charges
+          charge_class:
+            - DISTRIBUTION
+            - NON_BYPASSABLE
+          as_fetched: 6.0
+          revenue_tax: 0.02
+          before_tax: 5.88
+          in_tariff: 5.88
+        rggi_rate_credit:
+          rate_name: RGGI Rate Credit
+          charge_class:
+            - DISTRIBUTION
+            - NON_BYPASSABLE
+          as_fetched: 0.0
+          before_tax: 0.0
+          in_tariff: 0.0
+        universal_service_program_surcharge:
+          rate_name: Universal Service Program Surcharge
+          charge_class:
+            - DISTRIBUTION
+            - NON_BYPASSABLE
+          as_fetched: 0.32
+          before_tax: 0.32
+          in_tariff: 0.32
+    energyratestructure:
+      - period: 0
+        months:
+          - 1
+          - 2
+          - 3
+          - 4
+          - 5
+        tiers:
+          - rate: 0.042654
+            components:
+              transmission_charge:
+                rate_name: Transmission Charge
+                charge_class:
+                  - TRANSMISSION
+                  - CONTRACTED
+                as_fetched: 0.00396
+                before_tax: 0.00396
+                in_tariff: 0.00396
+              energy_charge:
+                rate_name: Energy Charge
+                rate_group: Distribution Charges
+                charge_class:
+                  - DISTRIBUTION
+                as_fetched: 0.02287
+                revenue_tax: 0.02
+                before_tax: 0.0224126
+                in_tariff: 0.0224126
+              administrative_credit:
+                rate_name: Administrative Credit
+                charge_class:
+                  - DISTRIBUTION
+                as_fetched: -0.00192
+                before_tax: -0.00192
+                in_tariff: -0.00192
+              cogeneration_purpa_surcharge:
+                rate_name: Cogeneration PURPA Surcharge
+                charge_class:
+                  - DISTRIBUTION
+                as_fetched: 0.00833
+                revenue_tax: 0.02
+                before_tax: 0.0081634
+                in_tariff: 0.0081634
+              empower_md_charge:
+                rate_name: EmPower MD Charge
+                charge_class:
+                  - DISTRIBUTION
+                as_fetched: 0.01009
+                revenue_tax: 0.02
+                before_tax: 0.0098882
+                in_tariff: 0.0098882
+              maryland_environmental_surcharge:
+                rate_name: Maryland Environmental Surcharge
+                charge_class:
+                  - DISTRIBUTION
+                as_fetched: 0.00015
+                before_tax: 0.00015
+                in_tariff: 0.00015
+      - period: 1
+        months:
+          - 6
+        tiers:
+          - rate: 0.042504
+            components:
+              transmission_charge:
+                rate_name: Transmission Charge
+                charge_class:
+                  - TRANSMISSION
+                  - CONTRACTED
+                as_fetched: 0.00396
+                before_tax: 0.00396
+                in_tariff: 0.00396
+              energy_charge:
+                rate_name: Energy Charge
+                rate_group: Distribution Charges
+                charge_class:
+                  - DISTRIBUTION
+                as_fetched: 0.02287
+                revenue_tax: 0.02
+                before_tax: 0.0224126
+                in_tariff: 0.0224126
+              administrative_credit:
+                rate_name: Administrative Credit
+                charge_class:
+                  - DISTRIBUTION
+                as_fetched: -0.00207
+                before_tax: -0.00207
+                in_tariff: -0.00207
+              cogeneration_purpa_surcharge:
+                rate_name: Cogeneration PURPA Surcharge
+                charge_class:
+                  - DISTRIBUTION
+                as_fetched: 0.00833
+                revenue_tax: 0.02
+                before_tax: 0.0081634
+                in_tariff: 0.0081634
+              empower_md_charge:
+                rate_name: EmPower MD Charge
+                charge_class:
+                  - DISTRIBUTION
+                as_fetched: 0.01009
+                revenue_tax: 0.02
+                before_tax: 0.0098882
+                in_tariff: 0.0098882
+              maryland_environmental_surcharge:
+                rate_name: Maryland Environmental Surcharge
+                charge_class:
+                  - DISTRIBUTION
+                as_fetched: 0.00015
+                before_tax: 0.00015
+                in_tariff: 0.00015
+      - period: 2
+        months:
+          - 7
+          - 8
+          - 9
+        tiers:
+          - rate: 0.042513
+            components:
+              transmission_charge:
+                rate_name: Transmission Charge
+                charge_class:
+                  - TRANSMISSION
+                  - CONTRACTED
+                as_fetched: 0.00396
+                before_tax: 0.00396
+                in_tariff: 0.00396
+              energy_charge:
+                rate_name: Energy Charge
+                rate_group: Distribution Charges
+                charge_class:
+                  - DISTRIBUTION
+                as_fetched: 0.02287
+                revenue_tax: 0.02
+                before_tax: 0.0224126
+                in_tariff: 0.0224126
+              administrative_credit:
+                rate_name: Administrative Credit
+                charge_class:
+                  - DISTRIBUTION
+                as_fetched: -0.00207
+                before_tax: -0.00207
+                in_tariff: -0.00207
+              cogeneration_purpa_surcharge:
+                rate_name: Cogeneration PURPA Surcharge
+                charge_class:
+                  - DISTRIBUTION
+                as_fetched: 0.00833
+                revenue_tax: 0.02
+                before_tax: 0.0081634
+                in_tariff: 0.0081634
+              empower_md_charge:
+                rate_name: EmPower MD Charge
+                charge_class:
+                  - DISTRIBUTION
+                as_fetched: 0.01009
+                revenue_tax: 0.02
+                before_tax: 0.0098882
+                in_tariff: 0.0098882
+              maryland_environmental_surcharge:
+                rate_name: Maryland Environmental Surcharge
+                charge_class:
+                  - DISTRIBUTION
+                as_fetched: 0.000159
+                before_tax: 0.000159
+                in_tariff: 0.000159
+      - period: 3
+        months:
+          - 10
+          - 11
+          - 12
+        tiers:
+          - rate: 0.042553
+            components:
+              transmission_charge:
+                rate_name: Transmission Charge
+                charge_class:
+                  - TRANSMISSION
+                  - CONTRACTED
+                as_fetched: 0.00396
+                before_tax: 0.00396
+                in_tariff: 0.00396
+              energy_charge:
+                rate_name: Energy Charge
+                rate_group: Distribution Charges
+                charge_class:
+                  - DISTRIBUTION
+                as_fetched: 0.02287
+                revenue_tax: 0.02
+                before_tax: 0.0224126
+                in_tariff: 0.0224126
+              administrative_credit:
+                rate_name: Administrative Credit
+                charge_class:
+                  - DISTRIBUTION
+                as_fetched: -0.00203
+                before_tax: -0.00203
+                in_tariff: -0.00203
+              cogeneration_purpa_surcharge:
+                rate_name: Cogeneration PURPA Surcharge
+                charge_class:
+                  - DISTRIBUTION
+                as_fetched: 0.00833
+                revenue_tax: 0.02
+                before_tax: 0.0081634
+                in_tariff: 0.0081634
+              empower_md_charge:
+                rate_name: EmPower MD Charge
+                charge_class:
+                  - DISTRIBUTION
+                as_fetched: 0.01009
+                revenue_tax: 0.02
+                before_tax: 0.0098882
+                in_tariff: 0.0098882
+              maryland_environmental_surcharge:
+                rate_name: Maryland Environmental Surcharge
+                charge_class:
+                  - DISTRIBUTION
+                as_fetched: 0.000159
+                before_tax: 0.000159
+                in_tariff: 0.000159
+  poted_default_supply.json:
+    fixedchargefirstmeter:
+      value: 6.2
+      components:
+        fixed_distribution_charge:
+          rate_name: Fixed Distribution Charge
+          rate_group: Distribution Charges
+          charge_class:
+            - DISTRIBUTION
+            - NON_BYPASSABLE
+          as_fetched: 6.0
+          revenue_tax: 0.02
+          before_tax: 5.88
+          in_tariff: 5.88
+        rggi_rate_credit:
+          rate_name: RGGI Rate Credit
+          charge_class:
+            - DISTRIBUTION
+            - NON_BYPASSABLE
+          as_fetched: 0.0
+          before_tax: 0.0
+          in_tariff: 0.0
+        universal_service_program_surcharge:
+          rate_name: Universal Service Program Surcharge
+          charge_class:
+            - DISTRIBUTION
+            - NON_BYPASSABLE
+          as_fetched: 0.32
+          before_tax: 0.32
+          in_tariff: 0.32
+    energyratestructure:
+      - period: 0
+        months:
+          - 1
+          - 2
+          - 3
+          - 4
+          - 5
+        tiers:
+          - rate: 0.141474
+            components:
+              transmission_charge:
+                rate_name: Transmission Charge
+                charge_class:
+                  - TRANSMISSION
+                  - CONTRACTED
+                as_fetched: 0.00396
+                before_tax: 0.00396
+                in_tariff: 0.00396
+              energy_charge:
+                rate_name: Energy Charge
+                rate_group: Distribution Charges
+                charge_class:
+                  - DISTRIBUTION
+                as_fetched: 0.02287
+                revenue_tax: 0.02
+                before_tax: 0.0224126
+                in_tariff: 0.0224126
+              electric_supply_charge:
+                rate_name: Electric Supply Charge
+                charge_class:
+                  - SUPPLY
+                  - CONTRACTED
+                as_fetched: 0.09302
+                before_tax: 0.09302
+                in_tariff: 0.09302
+              administrative_credit:
+                rate_name: Administrative Credit
+                charge_class:
+                  - DISTRIBUTION
+                as_fetched: -0.00192
+                before_tax: -0.00192
+                in_tariff: -0.00192
+              cogeneration_purpa_surcharge:
+                rate_name: Cogeneration PURPA Surcharge
+                charge_class:
+                  - DISTRIBUTION
+                as_fetched: 0.00833
+                revenue_tax: 0.02
+                before_tax: 0.0081634
+                in_tariff: 0.0081634
+              empower_md_charge:
+                rate_name: EmPower MD Charge
+                charge_class:
+                  - DISTRIBUTION
+                as_fetched: 0.01009
+                revenue_tax: 0.02
+                before_tax: 0.0098882
+                in_tariff: 0.0098882
+              energy_cost_adjustment_surcharge:
+                rate_name: Energy Cost Adjustment Surcharge
+                charge_class:
+                  - SUPPLY
+                  - CONTRACTED
+                as_fetched: 0.0058
+                before_tax: 0.0058
+                in_tariff: 0.0058
+              maryland_environmental_surcharge:
+                rate_name: Maryland Environmental Surcharge
+                charge_class:
+                  - DISTRIBUTION
+                as_fetched: 0.00015
+                before_tax: 0.00015
+                in_tariff: 0.00015
+      - period: 1
+        months:
+          - 6
+        tiers:
+          - rate: 0.147964
+            components:
+              transmission_charge:
+                rate_name: Transmission Charge
+                charge_class:
+                  - TRANSMISSION
+                  - CONTRACTED
+                as_fetched: 0.00396
+                before_tax: 0.00396
+                in_tariff: 0.00396
+              energy_charge:
+                rate_name: Energy Charge
+                rate_group: Distribution Charges
+                charge_class:
+                  - DISTRIBUTION
+                as_fetched: 0.02287
+                revenue_tax: 0.02
+                before_tax: 0.0224126
+                in_tariff: 0.0224126
+              electric_supply_charge:
+                rate_name: Electric Supply Charge
+                charge_class:
+                  - SUPPLY
+                  - CONTRACTED
+                as_fetched: 0.09803
+                before_tax: 0.09803
+                in_tariff: 0.09803
+              administrative_credit:
+                rate_name: Administrative Credit
+                charge_class:
+                  - DISTRIBUTION
+                as_fetched: -0.00207
+                before_tax: -0.00207
+                in_tariff: -0.00207
+              cogeneration_purpa_surcharge:
+                rate_name: Cogeneration PURPA Surcharge
+                charge_class:
+                  - DISTRIBUTION
+                as_fetched: 0.00833
+                revenue_tax: 0.02
+                before_tax: 0.0081634
+                in_tariff: 0.0081634
+              empower_md_charge:
+                rate_name: EmPower MD Charge
+                charge_class:
+                  - DISTRIBUTION
+                as_fetched: 0.01009
+                revenue_tax: 0.02
+                before_tax: 0.0098882
+                in_tariff: 0.0098882
+              energy_cost_adjustment_surcharge:
+                rate_name: Energy Cost Adjustment Surcharge
+                charge_class:
+                  - SUPPLY
+                  - CONTRACTED
+                as_fetched: 0.00743
+                before_tax: 0.00743
+                in_tariff: 0.00743
+              maryland_environmental_surcharge:
+                rate_name: Maryland Environmental Surcharge
+                charge_class:
+                  - DISTRIBUTION
+                as_fetched: 0.00015
+                before_tax: 0.00015
+                in_tariff: 0.00015
+      - period: 2
+        months:
+          - 7
+          - 8
+          - 9
+        tiers:
+          - rate: 0.147973
+            components:
+              transmission_charge:
+                rate_name: Transmission Charge
+                charge_class:
+                  - TRANSMISSION
+                  - CONTRACTED
+                as_fetched: 0.00396
+                before_tax: 0.00396
+                in_tariff: 0.00396
+              energy_charge:
+                rate_name: Energy Charge
+                rate_group: Distribution Charges
+                charge_class:
+                  - DISTRIBUTION
+                as_fetched: 0.02287
+                revenue_tax: 0.02
+                before_tax: 0.0224126
+                in_tariff: 0.0224126
+              electric_supply_charge:
+                rate_name: Electric Supply Charge
+                charge_class:
+                  - SUPPLY
+                  - CONTRACTED
+                as_fetched: 0.09803
+                before_tax: 0.09803
+                in_tariff: 0.09803
+              administrative_credit:
+                rate_name: Administrative Credit
+                charge_class:
+                  - DISTRIBUTION
+                as_fetched: -0.00207
+                before_tax: -0.00207
+                in_tariff: -0.00207
+              cogeneration_purpa_surcharge:
+                rate_name: Cogeneration PURPA Surcharge
+                charge_class:
+                  - DISTRIBUTION
+                as_fetched: 0.00833
+                revenue_tax: 0.02
+                before_tax: 0.0081634
+                in_tariff: 0.0081634
+              empower_md_charge:
+                rate_name: EmPower MD Charge
+                charge_class:
+                  - DISTRIBUTION
+                as_fetched: 0.01009
+                revenue_tax: 0.02
+                before_tax: 0.0098882
+                in_tariff: 0.0098882
+              energy_cost_adjustment_surcharge:
+                rate_name: Energy Cost Adjustment Surcharge
+                charge_class:
+                  - SUPPLY
+                  - CONTRACTED
+                as_fetched: 0.00743
+                before_tax: 0.00743
+                in_tariff: 0.00743
+              maryland_environmental_surcharge:
+                rate_name: Maryland Environmental Surcharge
+                charge_class:
+                  - DISTRIBUTION
+                as_fetched: 0.000159
+                before_tax: 0.000159
+                in_tariff: 0.000159
+      - period: 3
+        months:
+          - 10
+          - 11
+          - 12
+        tiers:
+          - rate: 0.150523
+            components:
+              transmission_charge:
+                rate_name: Transmission Charge
+                charge_class:
+                  - TRANSMISSION
+                  - CONTRACTED
+                as_fetched: 0.00396
+                before_tax: 0.00396
+                in_tariff: 0.00396
+              energy_charge:
+                rate_name: Energy Charge
+                rate_group: Distribution Charges
+                charge_class:
+                  - DISTRIBUTION
+                as_fetched: 0.02287
+                revenue_tax: 0.02
+                before_tax: 0.0224126
+                in_tariff: 0.0224126
+              electric_supply_charge:
+                rate_name: Electric Supply Charge
+                charge_class:
+                  - SUPPLY
+                  - CONTRACTED
+                as_fetched: 0.09806
+                before_tax: 0.09806
+                in_tariff: 0.09806
+              administrative_credit:
+                rate_name: Administrative Credit
+                charge_class:
+                  - DISTRIBUTION
+                as_fetched: -0.00203
+                before_tax: -0.00203
+                in_tariff: -0.00203
+              cogeneration_purpa_surcharge:
+                rate_name: Cogeneration PURPA Surcharge
+                charge_class:
+                  - DISTRIBUTION
+                as_fetched: 0.00833
+                revenue_tax: 0.02
+                before_tax: 0.0081634
+                in_tariff: 0.0081634
+              empower_md_charge:
+                rate_name: EmPower MD Charge
+                charge_class:
+                  - DISTRIBUTION
+                as_fetched: 0.01009
+                revenue_tax: 0.02
+                before_tax: 0.0098882
+                in_tariff: 0.0098882
+              energy_cost_adjustment_surcharge:
+                rate_name: Energy Cost Adjustment Surcharge
+                charge_class:
+                  - SUPPLY
+                  - CONTRACTED
+                as_fetched: 0.00991
+                before_tax: 0.00991
+                in_tariff: 0.00991
+              maryland_environmental_surcharge:
+                rate_name: Maryland Environmental Surcharge
+                charge_class:
+                  - DISTRIBUTION
+                as_fetched: 0.000159
+                before_tax: 0.000159
+                in_tariff: 0.000159

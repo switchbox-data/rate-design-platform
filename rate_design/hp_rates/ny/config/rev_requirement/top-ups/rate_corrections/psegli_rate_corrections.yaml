@@ -1,0 +1,36 @@
+# Corrections to Arcadia's monthly rates for PSEG Long Island, Rate Code 194
+# (Residential Time-of-Day).
+#
+# For January 2025 Arcadia gives the October-to-May (winter) peak Power Supply
+# Charge the same rate as the June-to-September (summer) peak, 0.241457 $/kWh.
+# PSEG Long Island published two rates for the month: 194 (S) peak $0.241457
+# (194.65% of the Power Supply Charge of $0.124047) and 194 (W) peak $0.260945
+# (210.36%). January is in the winter period, so the winter peak rate is
+# $0.260945. From February 2025 on Arcadia has both rates as published.
+#
+# The Power Supply Charge carries no tax in the published rate (the revenue
+# taxes are billed as a separate line), so the rate here is the published
+# figure ($/kWh). arcadia_rate is the rate Arcadia gave when the correction
+# was written: the fetch stops if Arcadia now returns something else, so a fix
+# on Arcadia's side is noticed.
+#
+# The same figure is checked on every run by just validate-tax-removal
+# (config/taxes/source_values.yaml, "PSEG Long Island Power Supply Charge,
+# Rate Code 194, winter peak, 2025-01").
+utility: psegli
+corrections:
+  - charge: supply_commodity_bundled
+    period: winter_on_peak
+    month: "2025-01"
+    arcadia_rate: 0.241457
+    rate_segments:
+      - from: "2025-01-01"
+        rate: 0.260945
+    reason: >-
+      PSEG Long Island published $0.260945 per kWh as the January 2025 peak Power Supply Charge for Rate Code 194 in the winter period (210.36% of $0.124047). Arcadia gives the summer-period peak rate, $0.241457, for both periods in January only.
+    sources:
+      - document: PSEG Long Island, Rate Information, Power Supply Charge, Historical Power Supply Charges, table for January 1, 2025
+        sheet: Residential rows 194 (S) and 194 (W)
+        shows: >-
+          The January PSC rate is $0.124047/kWh. 194 (S): Off-Peak $0.102959 (83.00%), Peak $0.241457 (194.65%). 194 (W): Off-Peak $0.102959 (83.00%), Peak $0.260945 (210.36%).
+        source_url: https://web.archive.org/web/20250119114106/https://www.psegliny.com/aboutpseglongisland/ratesandtariffs/rateinformation

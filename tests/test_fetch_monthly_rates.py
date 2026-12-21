@@ -8,9 +8,12 @@ from utils.data_prep.tariffs.electric.fetch_monthly_rates import (
     UTILITY_EMBEDDED_REVENUE_TAXES,
     EmbeddedRevenueTax,
     _build_grouped_output,
+    _charged_rate,
     _collapse_redundant_bands,
     _day_weighted_month_rate,
+    _derive_charge_unit,
     _determine_rate_structure,
+    _discovered_rate_fields,
     _extract_bands,
     _match_charge_slug,
     _remove_embedded_revenue_tax,
@@ -107,6 +110,45 @@ class TestSignedRate:
 
     def test_missing_amount(self):
         assert _signed_rate({}) is None
+
+
+class TestDiscoveredRateFields:
+    """Discovery records the unit a charge is priced in and what it charges per unit."""
+
+    def test_quantity_charge_is_a_percentage_only_when_the_band_says_so(self):
+        assert _derive_charge_unit("QUANTITY", "MONTHLY", "PERCENTAGE", None) == "%"
+
+    def test_quantity_charge_per_kw_of_solar_is_not_a_percentage(self):
+        # New York's Customer Benefit Contribution: $/kW of installed solar capacity.
+        assert _derive_charge_unit("QUANTITY", "MONTHLY", "COST_PER_UNIT", "systemSize") == "$/kW"
+
+    def test_quantity_charge_with_an_unknown_key_is_unknown(self):
+        assert _derive_charge_unit("QUANTITY", "MONTHLY", "COST_PER_UNIT", "somethingElse") == "unknown"
+        assert _derive_charge_unit("QUANTITY", "MONTHLY") == "unknown"
+
+    def test_other_charge_types_do_not_depend_on_the_rate_unit(self):
+        assert _derive_charge_unit("CONSUMPTION_BASED", "MONTHLY", "COST_PER_UNIT", None) == "$/kWh"
+        assert _derive_charge_unit("FIXED_PRICE", "DAILY") == "$/day"
+        assert _derive_charge_unit("FIXED_PRICE", "MONTHLY") == "$/month"
+
+    def test_calculation_factor_scales_the_rate(self):
+        # Pepco's "Customer Charge Component - Gross Receipts Tax": 2.0408% of the $8.44 charge.
+        band = {"rateAmount": 8.44, "rateUnit": "COST_PER_UNIT", "calculationFactor": 0.020408}
+        assert _charged_rate(band) == pytest.approx(0.17224352)
+        fields = _discovered_rate_fields({"chargeType": "FIXED_PRICE", "chargePeriod": "MONTHLY", "rateBands": [band]})
+        assert fields == {"charge_unit": "$/month", "sample_rate": 0.17224352, "calculation_factor": 0.020408}
+
+    def test_no_factor_leaves_the_rate_and_adds_no_field(self):
+        band = {"rateAmount": 1.84, "rateUnit": "COST_PER_UNIT", "calculationFactor": 1.0}
+        fields = _discovered_rate_fields({"chargeType": "QUANTITY", "quantityKey": "systemSize", "rateBands": [band]})
+        assert fields == {"charge_unit": "$/kW", "sample_rate": 1.84}
+
+    def test_factor_keeps_the_credit_sign(self):
+        assert _charged_rate({"rateAmount": 2.0, "isCredit": True, "calculationFactor": 0.5}) == -1.0
+
+    def test_rate_without_bands(self):
+        fields = _discovered_rate_fields({"chargeType": "CONSUMPTION_BASED", "rateBands": []})
+        assert fields == {"charge_unit": "$/kWh", "sample_rate": None}
 
 
 class TestExtractBands:
@@ -919,6 +961,47 @@ class TestRateCorrections:
         out = self._out({"2025-05": 0.056688})
         c = {**self._correction("2025-05", 0.056688, [("2025-05-01", 0.061784)]), "charge": "nope"}
         with pytest.raises(ValueError, match="found in 0 sections"):
+            apply_rate_corrections(out, [c])
+
+    def test_one_period_of_a_charge_held_by_period(self):
+        # PSEG Long Island January 2025: Arcadia gives the summer peak rate for the winter peak.
+        out = self._out({})
+        out["add_to_drr"]["charges"]["transmission"] = {
+            "charge_unit": "$/kWh",
+            "monthly_rates": {
+                "summer_on_peak": {"2025-01": 0.241457, "2025-02": 0.234327},
+                "winter_on_peak": {"2025-01": 0.241457, "2025-02": 0.25324},
+            },
+        }
+        c = {**self._correction("2025-01", 0.241457, [("2025-01-01", 0.260945)]), "period": "winter_on_peak"}
+        applied = apply_rate_corrections(out, [c])
+        rates = out["add_to_drr"]["charges"]["transmission"]["monthly_rates"]
+        assert rates["winter_on_peak"] == {"2025-01": 0.260945, "2025-02": 0.25324}
+        assert rates["summer_on_peak"] == {"2025-01": 0.241457, "2025-02": 0.234327}
+        assert applied == [
+            {
+                "charge": "transmission",
+                "period": "winter_on_peak",
+                "month": "2025-01",
+                "arcadia_rate": 0.241457,
+                "rate": 0.260945,
+            }
+        ]
+
+    def test_period_the_charge_does_not_have_raises(self):
+        out = self._out({"2025-01": 0.241457})
+        c = {**self._correction("2025-01", 0.241457, [("2025-01-01", 0.260945)]), "period": "winter_on_peak"}
+        with pytest.raises(ValueError, match="has no period 'winter_on_peak'"):
+            apply_rate_corrections(out, [c])
+
+    def test_charge_held_by_period_needs_the_period_named(self):
+        out = self._out({})
+        out["add_to_drr"]["charges"]["transmission"] = {
+            "charge_unit": "$/kWh",
+            "monthly_rates": {"winter_on_peak": {"2025-01": 0.241457}},
+        }
+        c = self._correction("2025-01", 0.241457, [("2025-01-01", 0.260945)])
+        with pytest.raises(ValueError, match="names the period"):
             apply_rate_corrections(out, [c])
 
     def test_tiered_charge_raises(self):

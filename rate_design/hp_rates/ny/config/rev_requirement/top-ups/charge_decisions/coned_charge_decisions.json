@@ -847,7 +847,7 @@
     "rate_group_name": "Customer Benefit Contribution",
     "rider_tariff_id": 3495063,
     "master_tariff_rate_id": 19242493,
-    "charge_unit": "%",
+    "charge_unit": "$/kW",
     "sample_rate": 1.84,
     "is_tiered": false,
     "rate_bands": [
@@ -859,9 +859,9 @@
     "season": null,
     "time_of_use": null,
     "source": "rider_resolved",
-    "decision": "exclude_percentage",
-    "master_charge": "Customer Benefit Contribution",
-    "master_type": "Percentage of bill"
+    "decision": "exclude_eligibility",
+    "master_charge": "CBC (solar only)",
+    "master_type": "Eligibility / optional"
   },
   "20669924": {
     "rate_name": "GRT Distribution - Zone J",
@@ -884,9 +884,9 @@
     "season": null,
     "time_of_use": null,
     "source": "rider_resolved",
-    "decision": "exclude_percentage",
-    "master_charge": "GRT Distribution - Zone J",
-    "master_type": "Percentage of bill"
+    "decision": "exclude_tax",
+    "master_charge": "GRT",
+    "master_type": "Tax pass-through"
   },
   "20669925": {
     "rate_name": "GRT Supply - Zone J",
@@ -909,9 +909,9 @@
     "season": null,
     "time_of_use": null,
     "source": "rider_resolved",
-    "decision": "exclude_percentage",
-    "master_charge": "GRT Supply - Zone J",
-    "master_type": "Percentage of bill"
+    "decision": "exclude_tax",
+    "master_charge": "GRT",
+    "master_type": "Tax pass-through"
   },
   "20669926": {
     "rate_name": "GRT Distribution - Zone I",
@@ -934,9 +934,9 @@
     "season": null,
     "time_of_use": null,
     "source": "rider_resolved",
-    "decision": "exclude_percentage",
-    "master_charge": "GRT Distribution - Zone I",
-    "master_type": "Percentage of bill"
+    "decision": "exclude_tax",
+    "master_charge": "GRT",
+    "master_type": "Tax pass-through"
   },
   "20669927": {
     "rate_name": "GRT Supply - Zone I",
@@ -959,9 +959,9 @@
     "season": null,
     "time_of_use": null,
     "source": "rider_resolved",
-    "decision": "exclude_percentage",
-    "master_charge": "GRT Supply - Zone I",
-    "master_type": "Percentage of bill"
+    "decision": "exclude_tax",
+    "master_charge": "GRT",
+    "master_type": "Tax pass-through"
   },
   "20669928": {
     "rate_name": "GRT Distribution - Zone H",
@@ -984,9 +984,9 @@
     "season": null,
     "time_of_use": null,
     "source": "rider_resolved",
-    "decision": "exclude_percentage",
-    "master_charge": "GRT Distribution - Zone H",
-    "master_type": "Percentage of bill"
+    "decision": "exclude_tax",
+    "master_charge": "GRT",
+    "master_type": "Tax pass-through"
   },
   "20669929": {
     "rate_name": "GRT Supply - Zone H",
@@ -1009,9 +1009,9 @@
     "season": null,
     "time_of_use": null,
     "source": "rider_resolved",
-    "decision": "exclude_percentage",
-    "master_charge": "GRT Supply - Zone H",
-    "master_type": "Percentage of bill"
+    "decision": "exclude_tax",
+    "master_charge": "GRT",
+    "master_type": "Tax pass-through"
   },
   "20721406": {
     "rate_name": "Value of Distribution Energy Resources (VDER) Cost Recovery",

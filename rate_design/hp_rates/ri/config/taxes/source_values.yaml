@@ -1,0 +1,938 @@
+# Figures read from filed documents, with the taxes inside each one.
+#
+# The platform holds every rate and revenue requirement before tax
+# (context/methods/data_prep/tariffs/with_tax_values.md). Each entry here is a
+# figure a filed document prints, the taxes that are inside that figure, and
+# where the platform holds the before-tax value. utils/validations/validate_tax_removal.py
+# (just validate-tax-removal) puts the taxes back into the before-tax value and
+# stops if the result is not the filed figure.
+#
+# Each entry. Every field is required except citekey and short_url:
+#   name            what the figure is
+#   as_filed        the figure as the document prints it, in quotes so its decimals
+#                   are kept ("10.00"). A list when the document prints it in parts
+#                   (one per rate schedule); the parts are added up.
+#                   When the parts are taxed differently (a charge with a tax
+#                   inside it plus a surcharge with none, held as one value),
+#                   each part is a mapping with figure and its own taxes_inside,
+#                   and the entry's taxes_inside is []. The tax inside each
+#                   part is then put back as an amount.
+#   document        the filing, exhibit and page it was read from
+#   taxes_inside    the taxes inside the filed figure; [] when it is already before tax.
+#                   Each has: tax (what it is, with its row in tax_inventory.md),
+#                   how ("sales": filed = before tax x (1 + rate); "revenue":
+#                   filed = before tax / (1 - rate)) and rate (0.02 for 2%).
+#   platform_value  where the before-tax value is held: file (under this state's
+#                   config/) and key (the keys down to the number). A list when
+#                   it is held in more than one place.
+#   citekey         optional: the document's key in the Switchbox source library,
+#                   when the document is in it; a list when the value is worked
+#                   out from two documents
+#   short_url       optional: https://pub.switch.box/<citekey>, the library's public
+#                   copy (a list, in the same order, beside a list of keys). A
+#                   document in the library with no public copy yet has a
+#                   citekey and no short_url.
+#
+# An entry with taxes_inside: [] still does work: it stops the platform value
+# from drifting away from the document.
+source_values:
+  - name: Rhode Island Energy residential electric delivery revenue, A-16 and A-60
+    as_filed: "159405721"
+    document: >-
+      RIPUC Docket 25-45-GE, RIE Book 21, Blazunas Schedules and Workpapers (11/26/2025), Exhibit PRB-1-ELEC, p. 2, line 1, column b. The exhibit shows the Gross Earnings Tax as a line of its own, outside this figure.
+    citekey: rie_Docket2545GEApplication_2025b
+    short_url: https://pub.switch.box/rie_Docket2545GEApplication_2025b
+    taxes_inside: []
+    platform_value:
+      file: rev_requirement/rie_rate_case_test_year.yaml
+      key: [delivery_revenue_requirement_from_rate_case]
+  - name: "Rhode Island Energy A-16 customer charge"
+    as_filed: "6.00"
+    document: >-
+      RIPUC Docket 25-45-GE, RIE Book 21, Blazunas Schedules and Workpapers (11/26/2025), revenue at current rates, line 8, A-16 Residential Basic (p. 16 of the file): monthly customer charge $6.00. The Gross Earnings Tax is a line of its own on the bill.
+    citekey: rie_Docket2545GEApplication_2025b
+    short_url: https://pub.switch.box/rie_Docket2545GEApplication_2025b
+    taxes_inside: []
+    platform_value:
+      file: rev_requirement/top-ups/monthly_rates/rie_monthly_rates_2025.yaml
+      key: [already_in_drr, charges, customer_charge, monthly_rates, "2025-01"]
+  - name: "Rhode Island Energy A-16 distribution charge"
+    as_filed: "0.04580"
+    document: >-
+      RIPUC Docket 25-45-GE, RIE Book 21, Blazunas Schedules and Workpapers (11/26/2025), revenue at current rates, line 8, A-16 Residential Basic (p. 16 of the file): kWh charge $0.04580. The Gross Earnings Tax is a line of its own on the bill.
+    citekey: rie_Docket2545GEApplication_2025b
+    short_url: https://pub.switch.box/rie_Docket2545GEApplication_2025b
+    taxes_inside: []
+    platform_value:
+      file: rev_requirement/top-ups/monthly_rates/rie_monthly_rates_2025.yaml
+      key: [already_in_drr, charges, core_delivery_rate, monthly_rates, "2025-01"]
+  - name: "Rhode Island Energy A-16 operating and maintenance expense charge, from October 1, 2025"
+    as_filed: "0.00223"
+    document: >-
+      RIPUC Docket No. 25-45-GE, Rhode Island Energy's application, Book 21, Schedule PR-3-ELEC, page 1 of 24 (p. 74 of the file), Calculation of Monthly Typical Bill, Rates Applicable to A-16 Rate Customers, column (s), Rates Effective 10/1/2025 (per the Summary of Retail Delivery Service Rates, RIPUC No. 2095, and the Last Resort Service tariff, RIPUC No. 2096): line (5), Operating & Maintenance Expense Charge $0.00223.
+    citekey: rie_Docket2545GEApplication_2025b
+    short_url: https://pub.switch.box/rie_Docket2545GEApplication_2025b
+    taxes_inside: []
+    platform_value:
+      - file: rev_requirement/top-ups/monthly_rates/rie_monthly_rates_2025.yaml
+        key: [add_to_drr, charges, o_m_charge, monthly_rates, "2025-12"]
+  - name: "Rhode Island Energy A-16 operating and maintenance expense reconciliation factor, from October 1, 2025"
+    as_filed: "0.00004"
+    document: >-
+      RIPUC Docket No. 25-45-GE, Rhode Island Energy's application, Book 21, Schedule PR-3-ELEC, page 1 of 24 (p. 74 of the file), Calculation of Monthly Typical Bill, Rates Applicable to A-16 Rate Customers, column (s), Rates Effective 10/1/2025 (per the Summary of Retail Delivery Service Rates, RIPUC No. 2095, and the Last Resort Service tariff, RIPUC No. 2096): line (6), Operating & Maintenance Expense Reconciliation Factor $0.00004.
+    citekey: rie_Docket2545GEApplication_2025b
+    short_url: https://pub.switch.box/rie_Docket2545GEApplication_2025b
+    taxes_inside: []
+    platform_value:
+      - file: rev_requirement/top-ups/monthly_rates/rie_monthly_rates_2025.yaml
+        key: [add_to_drr, charges, o_m_reconciliation_factor, monthly_rates, "2025-12"]
+  - name: "Rhode Island Energy A-16 CapEx factor charge, from October 1, 2025"
+    as_filed: "0.00832"
+    document: >-
+      RIPUC Docket No. 25-45-GE, Rhode Island Energy's application, Book 21, Schedule PR-3-ELEC, page 1 of 24 (p. 74 of the file), Calculation of Monthly Typical Bill, Rates Applicable to A-16 Rate Customers, column (s), Rates Effective 10/1/2025 (per the Summary of Retail Delivery Service Rates, RIPUC No. 2095, and the Last Resort Service tariff, RIPUC No. 2096): line (7), CapEx Factor Charge $0.00832.
+    citekey: rie_Docket2545GEApplication_2025b
+    short_url: https://pub.switch.box/rie_Docket2545GEApplication_2025b
+    taxes_inside: []
+    platform_value:
+      - file: rev_requirement/top-ups/monthly_rates/rie_monthly_rates_2025.yaml
+        key: [add_to_drr, charges, capex_factor, monthly_rates, "2025-12"]
+  - name: "Rhode Island Energy A-16 CapEx reconciliation factor, from October 1, 2025"
+    as_filed: "0.00094"
+    document: >-
+      RIPUC Docket No. 25-45-GE, Rhode Island Energy's application, Book 21, Schedule PR-3-ELEC, page 1 of 24 (p. 74 of the file), Calculation of Monthly Typical Bill, Rates Applicable to A-16 Rate Customers, column (s), Rates Effective 10/1/2025 (per the Summary of Retail Delivery Service Rates, RIPUC No. 2095, and the Last Resort Service tariff, RIPUC No. 2096): line (8), CapEx Reconciliation Factor $0.00094.
+    citekey: rie_Docket2545GEApplication_2025b
+    short_url: https://pub.switch.box/rie_Docket2545GEApplication_2025b
+    taxes_inside: []
+    platform_value:
+      - file: rev_requirement/top-ups/monthly_rates/rie_monthly_rates_2025.yaml
+        key: [add_to_drr, charges, capex_reconciliation_factor, monthly_rates, "2025-12"]
+  - name: "Rhode Island Energy A-16 revenue decoupling adjustment factor, from October 1, 2025"
+    as_filed: "-0.00272"
+    document: >-
+      RIPUC Docket No. 25-45-GE, Rhode Island Energy's application, Book 21, Schedule PR-3-ELEC, page 1 of 24 (p. 74 of the file), Calculation of Monthly Typical Bill, Rates Applicable to A-16 Rate Customers, column (s), Rates Effective 10/1/2025 (per the Summary of Retail Delivery Service Rates, RIPUC No. 2095, and the Last Resort Service tariff, RIPUC No. 2096): line (9), Revenue Decoupling Adjustment Factor ($0.00272), a credit.
+    citekey: rie_Docket2545GEApplication_2025b
+    short_url: https://pub.switch.box/rie_Docket2545GEApplication_2025b
+    taxes_inside: []
+    platform_value:
+      - file: rev_requirement/top-ups/monthly_rates/rie_monthly_rates_2025.yaml
+        key: [add_to_drr, charges, revenue_decoupling_rdm, monthly_rates, "2025-12"]
+  - name: "Rhode Island Energy A-16 pension adjustment factor, from October 1, 2025"
+    as_filed: "-0.00339"
+    document: >-
+      RIPUC Docket No. 25-45-GE, Rhode Island Energy's application, Book 21, Schedule PR-3-ELEC, page 1 of 24 (p. 74 of the file), Calculation of Monthly Typical Bill, Rates Applicable to A-16 Rate Customers, column (s), Rates Effective 10/1/2025 (per the Summary of Retail Delivery Service Rates, RIPUC No. 2095, and the Last Resort Service tariff, RIPUC No. 2096): line (10), Pension Adjustment Factor ($0.00339), a credit.
+    citekey: rie_Docket2545GEApplication_2025b
+    short_url: https://pub.switch.box/rie_Docket2545GEApplication_2025b
+    taxes_inside: []
+    platform_value:
+      - file: rev_requirement/top-ups/monthly_rates/rie_monthly_rates_2025.yaml
+        key: [add_to_drr, charges, pension_adjustment_factor, monthly_rates, "2025-12"]
+  - name: "Rhode Island Energy A-16 storm fund replenishment factor, from October 1, 2025"
+    as_filed: "0.00788"
+    document: >-
+      RIPUC Docket No. 25-45-GE, Rhode Island Energy's application, Book 21, Schedule PR-3-ELEC, page 1 of 24 (p. 74 of the file), Calculation of Monthly Typical Bill, Rates Applicable to A-16 Rate Customers, column (s), Rates Effective 10/1/2025 (per the Summary of Retail Delivery Service Rates, RIPUC No. 2095, and the Last Resort Service tariff, RIPUC No. 2096): line (11), Storm Fund Replenishment Factor $0.00788.
+    citekey: rie_Docket2545GEApplication_2025b
+    short_url: https://pub.switch.box/rie_Docket2545GEApplication_2025b
+    taxes_inside: []
+    platform_value:
+      - file: rev_requirement/top-ups/monthly_rates/rie_monthly_rates_2025.yaml
+        key: [add_to_drr, charges, storm_fund_replenishment_factor, monthly_rates, "2025-12"]
+  - name: "Rhode Island Energy A-16 low income discount recovery factor, from October 1, 2025"
+    as_filed: "0.00251"
+    document: >-
+      RIPUC Docket No. 25-45-GE, Rhode Island Energy's application, Book 21, Schedule PR-3-ELEC, page 1 of 24 (p. 74 of the file), Calculation of Monthly Typical Bill, Rates Applicable to A-16 Rate Customers, column (s), Rates Effective 10/1/2025 (per the Summary of Retail Delivery Service Rates, RIPUC No. 2095, and the Last Resort Service tariff, RIPUC No. 2096): line (14), Low Income Discount Recovery Factor $0.00251.
+    citekey: rie_Docket2545GEApplication_2025b
+    short_url: https://pub.switch.box/rie_Docket2545GEApplication_2025b
+    taxes_inside: []
+    platform_value:
+      - file: rev_requirement/top-ups/monthly_rates/rie_monthly_rates_2025.yaml
+        key: [add_to_drr, charges, low_income_discounts, monthly_rates, "2025-12"]
+  - name: "Rhode Island Energy A-16 long-term contracting for renewable energy charge, from October 1, 2025"
+    as_filed: "0.00656"
+    document: >-
+      RIPUC Docket No. 25-45-GE, Rhode Island Energy's application, Book 21, Schedule PR-3-ELEC, page 1 of 24 (p. 74 of the file), Calculation of Monthly Typical Bill, Rates Applicable to A-16 Rate Customers, column (s), Rates Effective 10/1/2025 (per the Summary of Retail Delivery Service Rates, RIPUC No. 2095, and the Last Resort Service tariff, RIPUC No. 2096): line (16), Long-term Contracting for Renewable Energy Charge $0.00656.
+    citekey: rie_Docket2545GEApplication_2025b
+    short_url: https://pub.switch.box/rie_Docket2545GEApplication_2025b
+    taxes_inside: []
+    platform_value:
+      - file: rev_requirement/top-ups/monthly_rates/rie_monthly_rates_2025.yaml
+        key: [add_to_drr, charges, long_term_contracting_charge, monthly_rates, "2025-12"]
+  - name: "Rhode Island Energy A-16 net metering charge, from October 1, 2025"
+    as_filed: "0.01457"
+    document: >-
+      RIPUC Docket No. 25-45-GE, Rhode Island Energy's application, Book 21, Schedule PR-3-ELEC, page 1 of 24 (p. 74 of the file), Calculation of Monthly Typical Bill, Rates Applicable to A-16 Rate Customers, column (s), Rates Effective 10/1/2025 (per the Summary of Retail Delivery Service Rates, RIPUC No. 2095, and the Last Resort Service tariff, RIPUC No. 2096): line (17), Net Metering Charge $0.01457.
+    citekey: rie_Docket2545GEApplication_2025b
+    short_url: https://pub.switch.box/rie_Docket2545GEApplication_2025b
+    taxes_inside: []
+    platform_value:
+      - file: rev_requirement/top-ups/monthly_rates/rie_monthly_rates_2025.yaml
+        key: [add_to_drr, charges, net_metering_charge, monthly_rates, "2025-12"]
+  - name: "Rhode Island Energy A-16 Renewable Energy Growth Program charge per month, from October 1, 2025"
+    as_filed: "3.22"
+    document: >-
+      RIPUC Docket No. 25-45-GE, Rhode Island Energy's application, Book 21, Schedule PR-3-ELEC, page 1 of 24 (p. 74 of the file), Calculation of Monthly Typical Bill, Rates Applicable to A-16 Rate Customers, column (s), Rates Effective 10/1/2025 (per the Summary of Retail Delivery Service Rates, RIPUC No. 2095, and the Last Resort Service tariff, RIPUC No. 2096): line (3), Renewable Energy Growth Program Charge $3.22.
+    citekey: rie_Docket2545GEApplication_2025b
+    short_url: https://pub.switch.box/rie_Docket2545GEApplication_2025b
+    taxes_inside: []
+    platform_value:
+      - file: rev_requirement/top-ups/monthly_rates/rie_monthly_rates_2025.yaml
+        key: [add_to_drr, charges, re_growth_charge, monthly_rates, "2025-12"]
+  - name: "Rhode Island Energy A-16 transmission charge, from October 1, 2025"
+    as_filed: ["0.04411", "0.00300", "0.00062"]
+    document: >-
+      RIPUC Docket No. 25-45-GE, Rhode Island Energy's application, Book 21, Schedule PR-3-ELEC, page 1 of 24 (p. 74 of the file), Calculation of Monthly Typical Bill, Rates Applicable to A-16 Rate Customers, column (s), Rates Effective 10/1/2025 (per the Summary of Retail Delivery Service Rates, RIPUC No. 2095, and the Last Resort Service tariff, RIPUC No. 2096): lines (18) to (20), Base Transmission Charge $0.04411, Transmission Adjustment Factor $0.00300 and Transmission Uncollectible Factor $0.00062; line (31) gives their sum on the bill, $0.04773.
+    citekey: rie_Docket2545GEApplication_2025b
+    short_url: https://pub.switch.box/rie_Docket2545GEApplication_2025b
+    taxes_inside: []
+    platform_value:
+      - file: rev_requirement/top-ups/monthly_rates/rie_monthly_rates_2025.yaml
+        key: [add_to_drr, charges, transmission_charge, monthly_rates, "2025-12"]
+  - name: "Rhode Island Energy A-16 energy efficiency program charge, from October 1, 2025"
+    as_filed: "0.01098"
+    document: >-
+      RIPUC Docket No. 25-45-GE, Rhode Island Energy's application, Book 21, Schedule PR-3-ELEC, page 1 of 24 (p. 74 of the file), Calculation of Monthly Typical Bill, Rates Applicable to A-16 Rate Customers, column (s), Rates Effective 10/1/2025 (per the Summary of Retail Delivery Service Rates, RIPUC No. 2095, and the Last Resort Service tariff, RIPUC No. 2096): line (23), Energy Efficiency Program Charge $0.01098.
+    citekey: rie_Docket2545GEApplication_2025b
+    short_url: https://pub.switch.box/rie_Docket2545GEApplication_2025b
+    taxes_inside: []
+    platform_value:
+      - file: rev_requirement/top-ups/monthly_rates/rie_monthly_rates_2025.yaml
+        key: [add_to_drr, charges, energy_efficiency_programs_charge, monthly_rates, "2025-12"]
+  - name: "Rhode Island Energy A-16 Last Resort Service supply rate, from October 1, 2025"
+    as_filed: ["0.13408", "-0.00355", "0.00256"]
+    document: >-
+      RIPUC Docket No. 25-45-GE, Rhode Island Energy's application, Book 21, Schedule PR-3-ELEC, page 1 of 24 (p. 74 of the file), Calculation of Monthly Typical Bill, Rates Applicable to A-16 Rate Customers, column (s), Rates Effective 10/1/2025 (per the Summary of Retail Delivery Service Rates, RIPUC No. 2095, and the Last Resort Service tariff, RIPUC No. 2096): lines (24) to (26), Last Resort Service Base Charge $0.13408, LRS Adjustment Factor ($0.00355) and LRS Administrative Cost Adjustment Factor $0.00256.
+    citekey: rie_Docket2545GEApplication_2025b
+    short_url: https://pub.switch.box/rie_Docket2545GEApplication_2025b
+    taxes_inside: []
+    platform_value:
+      - file: rev_requirement/top-ups/monthly_rates/rie_monthly_rates_2025.yaml
+        key: [add_to_srr, charges, supply_commodity_bundled, monthly_rates, "2025-12"]
+  - name: "Rhode Island Energy A-16 Renewable Energy Standard charge, from October 1, 2025"
+    as_filed: "0.01461"
+    document: >-
+      RIPUC Docket No. 25-45-GE, Rhode Island Energy's application, Book 21, Schedule PR-3-ELEC, page 1 of 24 (p. 74 of the file), Calculation of Monthly Typical Bill, Rates Applicable to A-16 Rate Customers, column (s), Rates Effective 10/1/2025 (per the Summary of Retail Delivery Service Rates, RIPUC No. 2095, and the Last Resort Service tariff, RIPUC No. 2096): line (27), Renewable Energy Standard Charge $0.01461.
+    citekey: rie_Docket2545GEApplication_2025b
+    short_url: https://pub.switch.box/rie_Docket2545GEApplication_2025b
+    taxes_inside: []
+    platform_value:
+      - file: rev_requirement/top-ups/monthly_rates/rie_monthly_rates_2025.yaml
+        key: [add_to_srr, charges, renewable_standard_energy_charge, monthly_rates, "2025-12"]
+  - name: "Rhode Island Energy A-16 operating and maintenance expense charge, January to March 2025"
+    as_filed: "0.00227"
+    document: >-
+      The Narragansett Electric Company d/b/a Rhode Island Energy, Compliance Filing - Electric Rates Effective April 1, 2025 (RIPUC Dockets 25-03-EL, 25-04-EL and 25-05-EL, filed March 31, 2025), Summary of Bill Impacts April 1, 2025 Rates, page 2 of 7 (p. 4 of the file), Rates Applicable to A-16 Rate Customers, column (s), Rates Effective January 1, 2025 (per R.I.P.U.C. Nos. 2095 and 2096 effective 1/1/2025): (5) Operating & Maintenance Expense Charge $0.00227.
+    citekey: rie_Docket2503ELCompliance_2025
+    short_url: https://pub.switch.box/rie_Docket2503ELCompliance_2025
+    taxes_inside: []
+    platform_value:
+      - file: rev_requirement/top-ups/monthly_rates/rie_monthly_rates_2025.yaml
+        key: [add_to_drr, charges, o_m_charge, monthly_rates, "2025-01"]
+      - file: rev_requirement/top-ups/monthly_rates/rie_monthly_rates_2025.yaml
+        key: [add_to_drr, charges, o_m_charge, monthly_rates, "2025-03"]
+  - name: "Rhode Island Energy A-16 operating and maintenance expense charge, April to June 2025"
+    as_filed: "0.00223"
+    document: >-
+      The Narragansett Electric Company d/b/a Rhode Island Energy, Compliance Filing - Electric Rates Effective April 1, 2025 (RIPUC Dockets 25-03-EL, 25-04-EL and 25-05-EL, filed March 31, 2025), Summary of Bill Impacts April 1, 2025 Rates, page 2 of 7 (p. 4 of the file), Rates Applicable to A-16 Rate Customers, column (t), Proposed Rates Effective April 1, 2025: (5) Operating & Maintenance Expense Charge $0.00223.
+    citekey: rie_Docket2503ELCompliance_2025
+    short_url: https://pub.switch.box/rie_Docket2503ELCompliance_2025
+    taxes_inside: []
+    platform_value:
+      - file: rev_requirement/top-ups/monthly_rates/rie_monthly_rates_2025.yaml
+        key: [add_to_drr, charges, o_m_charge, monthly_rates, "2025-04"]
+      - file: rev_requirement/top-ups/monthly_rates/rie_monthly_rates_2025.yaml
+        key: [add_to_drr, charges, o_m_charge, monthly_rates, "2025-06"]
+  - name: "Rhode Island Energy A-16 operating and maintenance expense charge, July to September 2025"
+    as_filed: "0.00223"
+    document: >-
+      The Narragansett Electric Company, Summary of Retail Delivery Rates, R.I.P.U.C. Tariff No. 2095, and Summary of Rates, Last Resort Service, R.I.P.U.C. Tariff No. 2096, effective 7/1/2025 (issued 6/26/2025; filed in RIPUC Docket 25-12-EL), A-16 (Basic Residential Rate), Sheet 2 of 3, O&M Exp Charge (dated 4/1/25): $0.00223.
+    citekey: rie_202571SummaryRates_2025
+    short_url: https://pub.switch.box/rie_202571SummaryRates_2025
+    taxes_inside: []
+    platform_value:
+      - file: rev_requirement/top-ups/monthly_rates/rie_monthly_rates_2025.yaml
+        key: [add_to_drr, charges, o_m_charge, monthly_rates, "2025-07"]
+      - file: rev_requirement/top-ups/monthly_rates/rie_monthly_rates_2025.yaml
+        key: [add_to_drr, charges, o_m_charge, monthly_rates, "2025-09"]
+  - name: "Rhode Island Energy A-16 O&M reconciliation factor, January to March 2025"
+    as_filed: "0.00010"
+    document: >-
+      The Narragansett Electric Company d/b/a Rhode Island Energy, Compliance Filing - Electric Rates Effective April 1, 2025 (RIPUC Dockets 25-03-EL, 25-04-EL and 25-05-EL, filed March 31, 2025), Summary of Bill Impacts April 1, 2025 Rates, page 2 of 7 (p. 4 of the file), Rates Applicable to A-16 Rate Customers, column (s), Rates Effective January 1, 2025 (per R.I.P.U.C. Nos. 2095 and 2096 effective 1/1/2025): (6) Operating & Maintenance Expense Reconciliation Factor $0.00010.
+    citekey: rie_Docket2503ELCompliance_2025
+    short_url: https://pub.switch.box/rie_Docket2503ELCompliance_2025
+    taxes_inside: []
+    platform_value:
+      - file: rev_requirement/top-ups/monthly_rates/rie_monthly_rates_2025.yaml
+        key: [add_to_drr, charges, o_m_reconciliation_factor, monthly_rates, "2025-01"]
+      - file: rev_requirement/top-ups/monthly_rates/rie_monthly_rates_2025.yaml
+        key: [add_to_drr, charges, o_m_reconciliation_factor, monthly_rates, "2025-03"]
+  - name: "Rhode Island Energy A-16 O&M reconciliation factor, April to June 2025"
+    as_filed: "0.00010"
+    document: >-
+      The Narragansett Electric Company d/b/a Rhode Island Energy, Compliance Filing - Electric Rates Effective April 1, 2025 (RIPUC Dockets 25-03-EL, 25-04-EL and 25-05-EL, filed March 31, 2025), Summary of Bill Impacts April 1, 2025 Rates, page 2 of 7 (p. 4 of the file), Rates Applicable to A-16 Rate Customers, column (t), Proposed Rates Effective April 1, 2025: (6) Operating & Maintenance Expense Reconciliation Factor $0.00010.
+    citekey: rie_Docket2503ELCompliance_2025
+    short_url: https://pub.switch.box/rie_Docket2503ELCompliance_2025
+    taxes_inside: []
+    platform_value:
+      - file: rev_requirement/top-ups/monthly_rates/rie_monthly_rates_2025.yaml
+        key: [add_to_drr, charges, o_m_reconciliation_factor, monthly_rates, "2025-04"]
+      - file: rev_requirement/top-ups/monthly_rates/rie_monthly_rates_2025.yaml
+        key: [add_to_drr, charges, o_m_reconciliation_factor, monthly_rates, "2025-06"]
+  - name: "Rhode Island Energy A-16 O&M reconciliation factor, July to September 2025"
+    as_filed: "0.00010"
+    document: >-
+      The Narragansett Electric Company, Summary of Retail Delivery Rates, R.I.P.U.C. Tariff No. 2095, and Summary of Rates, Last Resort Service, R.I.P.U.C. Tariff No. 2096, effective 7/1/2025 (issued 6/26/2025; filed in RIPUC Docket 25-12-EL), A-16 (Basic Residential Rate), Sheet 2 of 3, O&M Reconciliation Factor (dated 11/1/24): $0.00010.
+    citekey: rie_202571SummaryRates_2025
+    short_url: https://pub.switch.box/rie_202571SummaryRates_2025
+    taxes_inside: []
+    platform_value:
+      - file: rev_requirement/top-ups/monthly_rates/rie_monthly_rates_2025.yaml
+        key: [add_to_drr, charges, o_m_reconciliation_factor, monthly_rates, "2025-07"]
+      - file: rev_requirement/top-ups/monthly_rates/rie_monthly_rates_2025.yaml
+        key: [add_to_drr, charges, o_m_reconciliation_factor, monthly_rates, "2025-09"]
+  - name: "Rhode Island Energy A-16 CapEx factor charge, January to March 2025"
+    as_filed: "0.00709"
+    document: >-
+      The Narragansett Electric Company d/b/a Rhode Island Energy, Compliance Filing - Electric Rates Effective April 1, 2025 (RIPUC Dockets 25-03-EL, 25-04-EL and 25-05-EL, filed March 31, 2025), Summary of Bill Impacts April 1, 2025 Rates, page 2 of 7 (p. 4 of the file), Rates Applicable to A-16 Rate Customers, column (s), Rates Effective January 1, 2025 (per R.I.P.U.C. Nos. 2095 and 2096 effective 1/1/2025): (7) CapEx Factor Charge $0.00709.
+    citekey: rie_Docket2503ELCompliance_2025
+    short_url: https://pub.switch.box/rie_Docket2503ELCompliance_2025
+    taxes_inside: []
+    platform_value:
+      - file: rev_requirement/top-ups/monthly_rates/rie_monthly_rates_2025.yaml
+        key: [add_to_drr, charges, capex_factor, monthly_rates, "2025-01"]
+      - file: rev_requirement/top-ups/monthly_rates/rie_monthly_rates_2025.yaml
+        key: [add_to_drr, charges, capex_factor, monthly_rates, "2025-03"]
+  - name: "Rhode Island Energy A-16 CapEx factor charge, April to June 2025"
+    as_filed: "0.00832"
+    document: >-
+      The Narragansett Electric Company d/b/a Rhode Island Energy, Compliance Filing - Electric Rates Effective April 1, 2025 (RIPUC Dockets 25-03-EL, 25-04-EL and 25-05-EL, filed March 31, 2025), Summary of Bill Impacts April 1, 2025 Rates, page 2 of 7 (p. 4 of the file), Rates Applicable to A-16 Rate Customers, column (t), Proposed Rates Effective April 1, 2025: (7) CapEx Factor Charge $0.00832.
+    citekey: rie_Docket2503ELCompliance_2025
+    short_url: https://pub.switch.box/rie_Docket2503ELCompliance_2025
+    taxes_inside: []
+    platform_value:
+      - file: rev_requirement/top-ups/monthly_rates/rie_monthly_rates_2025.yaml
+        key: [add_to_drr, charges, capex_factor, monthly_rates, "2025-04"]
+      - file: rev_requirement/top-ups/monthly_rates/rie_monthly_rates_2025.yaml
+        key: [add_to_drr, charges, capex_factor, monthly_rates, "2025-06"]
+  - name: "Rhode Island Energy A-16 CapEx factor charge, July to September 2025"
+    as_filed: "0.00832"
+    document: >-
+      The Narragansett Electric Company, Summary of Retail Delivery Rates, R.I.P.U.C. Tariff No. 2095, and Summary of Rates, Last Resort Service, R.I.P.U.C. Tariff No. 2096, effective 7/1/2025 (issued 6/26/2025; filed in RIPUC Docket 25-12-EL), A-16 (Basic Residential Rate), Sheet 2 of 3, CapEx Factor Charge (dated 4/1/25): $0.00832.
+    citekey: rie_202571SummaryRates_2025
+    short_url: https://pub.switch.box/rie_202571SummaryRates_2025
+    taxes_inside: []
+    platform_value:
+      - file: rev_requirement/top-ups/monthly_rates/rie_monthly_rates_2025.yaml
+        key: [add_to_drr, charges, capex_factor, monthly_rates, "2025-07"]
+      - file: rev_requirement/top-ups/monthly_rates/rie_monthly_rates_2025.yaml
+        key: [add_to_drr, charges, capex_factor, monthly_rates, "2025-09"]
+  - name: "Rhode Island Energy A-16 CapEx reconciliation factor, January to March 2025"
+    as_filed: "0.00010"
+    document: >-
+      The Narragansett Electric Company d/b/a Rhode Island Energy, Compliance Filing - Electric Rates Effective April 1, 2025 (RIPUC Dockets 25-03-EL, 25-04-EL and 25-05-EL, filed March 31, 2025), Summary of Bill Impacts April 1, 2025 Rates, page 2 of 7 (p. 4 of the file), Rates Applicable to A-16 Rate Customers, column (s), Rates Effective January 1, 2025 (per R.I.P.U.C. Nos. 2095 and 2096 effective 1/1/2025): (8) CapEx Reconciliation Factor $0.00010.
+    citekey: rie_Docket2503ELCompliance_2025
+    short_url: https://pub.switch.box/rie_Docket2503ELCompliance_2025
+    taxes_inside: []
+    platform_value:
+      - file: rev_requirement/top-ups/monthly_rates/rie_monthly_rates_2025.yaml
+        key: [add_to_drr, charges, capex_reconciliation_factor, monthly_rates, "2025-01"]
+      - file: rev_requirement/top-ups/monthly_rates/rie_monthly_rates_2025.yaml
+        key: [add_to_drr, charges, capex_reconciliation_factor, monthly_rates, "2025-03"]
+  - name: "Rhode Island Energy A-16 CapEx reconciliation factor, April to June 2025"
+    as_filed: "0.00010"
+    document: >-
+      The Narragansett Electric Company d/b/a Rhode Island Energy, Compliance Filing - Electric Rates Effective April 1, 2025 (RIPUC Dockets 25-03-EL, 25-04-EL and 25-05-EL, filed March 31, 2025), Summary of Bill Impacts April 1, 2025 Rates, page 2 of 7 (p. 4 of the file), Rates Applicable to A-16 Rate Customers, column (t), Proposed Rates Effective April 1, 2025: (8) CapEx Reconciliation Factor $0.00010.
+    citekey: rie_Docket2503ELCompliance_2025
+    short_url: https://pub.switch.box/rie_Docket2503ELCompliance_2025
+    taxes_inside: []
+    platform_value:
+      - file: rev_requirement/top-ups/monthly_rates/rie_monthly_rates_2025.yaml
+        key: [add_to_drr, charges, capex_reconciliation_factor, monthly_rates, "2025-04"]
+      - file: rev_requirement/top-ups/monthly_rates/rie_monthly_rates_2025.yaml
+        key: [add_to_drr, charges, capex_reconciliation_factor, monthly_rates, "2025-06"]
+  - name: "Rhode Island Energy A-16 CapEx reconciliation factor, July to September 2025"
+    as_filed: "0.00010"
+    document: >-
+      The Narragansett Electric Company, Summary of Retail Delivery Rates, R.I.P.U.C. Tariff No. 2095, and Summary of Rates, Last Resort Service, R.I.P.U.C. Tariff No. 2096, effective 7/1/2025 (issued 6/26/2025; filed in RIPUC Docket 25-12-EL), A-16 (Basic Residential Rate), Sheet 2 of 3, CapEx Reconciliation Factor (dated 11/1/24): $0.00010.
+    citekey: rie_202571SummaryRates_2025
+    short_url: https://pub.switch.box/rie_202571SummaryRates_2025
+    taxes_inside: []
+    platform_value:
+      - file: rev_requirement/top-ups/monthly_rates/rie_monthly_rates_2025.yaml
+        key: [add_to_drr, charges, capex_reconciliation_factor, monthly_rates, "2025-07"]
+      - file: rev_requirement/top-ups/monthly_rates/rie_monthly_rates_2025.yaml
+        key: [add_to_drr, charges, capex_reconciliation_factor, monthly_rates, "2025-09"]
+  - name: "Rhode Island Energy A-16 revenue decoupling adjustment factor, January to March 2025"
+    as_filed: "0.00123"
+    document: >-
+      The Narragansett Electric Company d/b/a Rhode Island Energy, Compliance Filing - Electric Rates Effective April 1, 2025 (RIPUC Dockets 25-03-EL, 25-04-EL and 25-05-EL, filed March 31, 2025), Summary of Bill Impacts April 1, 2025 Rates, page 2 of 7 (p. 4 of the file), Rates Applicable to A-16 Rate Customers, column (s), Rates Effective January 1, 2025 (per R.I.P.U.C. Nos. 2095 and 2096 effective 1/1/2025): (9) Revenue Decoupling Adjustment Factor $0.00123.
+    citekey: rie_Docket2503ELCompliance_2025
+    short_url: https://pub.switch.box/rie_Docket2503ELCompliance_2025
+    taxes_inside: []
+    platform_value:
+      - file: rev_requirement/top-ups/monthly_rates/rie_monthly_rates_2025.yaml
+        key: [add_to_drr, charges, revenue_decoupling_rdm, monthly_rates, "2025-01"]
+      - file: rev_requirement/top-ups/monthly_rates/rie_monthly_rates_2025.yaml
+        key: [add_to_drr, charges, revenue_decoupling_rdm, monthly_rates, "2025-03"]
+  - name: "Rhode Island Energy A-16 revenue decoupling adjustment factor, April to June 2025"
+    as_filed: "0.00123"
+    document: >-
+      The Narragansett Electric Company d/b/a Rhode Island Energy, Compliance Filing - Electric Rates Effective April 1, 2025 (RIPUC Dockets 25-03-EL, 25-04-EL and 25-05-EL, filed March 31, 2025), Summary of Bill Impacts April 1, 2025 Rates, page 2 of 7 (p. 4 of the file), Rates Applicable to A-16 Rate Customers, column (t), Proposed Rates Effective April 1, 2025: (9) Revenue Decoupling Adjustment Factor $0.00123.
+    citekey: rie_Docket2503ELCompliance_2025
+    short_url: https://pub.switch.box/rie_Docket2503ELCompliance_2025
+    taxes_inside: []
+    platform_value:
+      - file: rev_requirement/top-ups/monthly_rates/rie_monthly_rates_2025.yaml
+        key: [add_to_drr, charges, revenue_decoupling_rdm, monthly_rates, "2025-04"]
+      - file: rev_requirement/top-ups/monthly_rates/rie_monthly_rates_2025.yaml
+        key: [add_to_drr, charges, revenue_decoupling_rdm, monthly_rates, "2025-06"]
+  - name: "Rhode Island Energy A-16 revenue decoupling adjustment factor, July to September 2025"
+    as_filed: "-0.00272"
+    document: >-
+      The Narragansett Electric Company, Summary of Retail Delivery Rates, R.I.P.U.C. Tariff No. 2095, and Summary of Rates, Last Resort Service, R.I.P.U.C. Tariff No. 2096, effective 7/1/2025 (issued 6/26/2025; filed in RIPUC Docket 25-12-EL), A-16 (Basic Residential Rate), Sheet 2 of 3, RDM Adj Factor (dated 7/1/25): ($0.00272).
+    citekey: rie_202571SummaryRates_2025
+    short_url: https://pub.switch.box/rie_202571SummaryRates_2025
+    taxes_inside: []
+    platform_value:
+      - file: rev_requirement/top-ups/monthly_rates/rie_monthly_rates_2025.yaml
+        key: [add_to_drr, charges, revenue_decoupling_rdm, monthly_rates, "2025-07"]
+      - file: rev_requirement/top-ups/monthly_rates/rie_monthly_rates_2025.yaml
+        key: [add_to_drr, charges, revenue_decoupling_rdm, monthly_rates, "2025-09"]
+  - name: "Rhode Island Energy A-16 pension adjustment factor, January to March 2025"
+    as_filed: "-0.00274"
+    document: >-
+      The Narragansett Electric Company d/b/a Rhode Island Energy, Compliance Filing - Electric Rates Effective April 1, 2025 (RIPUC Dockets 25-03-EL, 25-04-EL and 25-05-EL, filed March 31, 2025), Summary of Bill Impacts April 1, 2025 Rates, page 2 of 7 (p. 4 of the file), Rates Applicable to A-16 Rate Customers, column (s), Rates Effective January 1, 2025 (per R.I.P.U.C. Nos. 2095 and 2096 effective 1/1/2025): (10) Pension Adjustment Factor ($0.00274).
+    citekey: rie_Docket2503ELCompliance_2025
+    short_url: https://pub.switch.box/rie_Docket2503ELCompliance_2025
+    taxes_inside: []
+    platform_value:
+      - file: rev_requirement/top-ups/monthly_rates/rie_monthly_rates_2025.yaml
+        key: [add_to_drr, charges, pension_adjustment_factor, monthly_rates, "2025-01"]
+      - file: rev_requirement/top-ups/monthly_rates/rie_monthly_rates_2025.yaml
+        key: [add_to_drr, charges, pension_adjustment_factor, monthly_rates, "2025-03"]
+  - name: "Rhode Island Energy A-16 pension adjustment factor, April to June 2025"
+    as_filed: "-0.00274"
+    document: >-
+      The Narragansett Electric Company d/b/a Rhode Island Energy, Compliance Filing - Electric Rates Effective April 1, 2025 (RIPUC Dockets 25-03-EL, 25-04-EL and 25-05-EL, filed March 31, 2025), Summary of Bill Impacts April 1, 2025 Rates, page 2 of 7 (p. 4 of the file), Rates Applicable to A-16 Rate Customers, column (t), Proposed Rates Effective April 1, 2025: (10) Pension Adjustment Factor ($0.00274).
+    citekey: rie_Docket2503ELCompliance_2025
+    short_url: https://pub.switch.box/rie_Docket2503ELCompliance_2025
+    taxes_inside: []
+    platform_value:
+      - file: rev_requirement/top-ups/monthly_rates/rie_monthly_rates_2025.yaml
+        key: [add_to_drr, charges, pension_adjustment_factor, monthly_rates, "2025-04"]
+      - file: rev_requirement/top-ups/monthly_rates/rie_monthly_rates_2025.yaml
+        key: [add_to_drr, charges, pension_adjustment_factor, monthly_rates, "2025-06"]
+  - name: "Rhode Island Energy A-16 pension adjustment factor, July to September 2025"
+    as_filed: "-0.00339"
+    document: >-
+      The Narragansett Electric Company, Summary of Retail Delivery Rates, R.I.P.U.C. Tariff No. 2095, and Summary of Rates, Last Resort Service, R.I.P.U.C. Tariff No. 2096, effective 7/1/2025 (issued 6/26/2025; filed in RIPUC Docket 25-12-EL), A-16 (Basic Residential Rate), Sheet 2 of 3, Pension Adjustment Factor (dated 7/1/25): ($0.00339).
+    citekey: rie_202571SummaryRates_2025
+    short_url: https://pub.switch.box/rie_202571SummaryRates_2025
+    taxes_inside: []
+    platform_value:
+      - file: rev_requirement/top-ups/monthly_rates/rie_monthly_rates_2025.yaml
+        key: [add_to_drr, charges, pension_adjustment_factor, monthly_rates, "2025-07"]
+      - file: rev_requirement/top-ups/monthly_rates/rie_monthly_rates_2025.yaml
+        key: [add_to_drr, charges, pension_adjustment_factor, monthly_rates, "2025-09"]
+  - name: "Rhode Island Energy A-16 storm fund replenishment factor, January to March 2025"
+    as_filed: "0.00788"
+    document: >-
+      The Narragansett Electric Company d/b/a Rhode Island Energy, Compliance Filing - Electric Rates Effective April 1, 2025 (RIPUC Dockets 25-03-EL, 25-04-EL and 25-05-EL, filed March 31, 2025), Summary of Bill Impacts April 1, 2025 Rates, page 2 of 7 (p. 4 of the file), Rates Applicable to A-16 Rate Customers, column (s), Rates Effective January 1, 2025 (per R.I.P.U.C. Nos. 2095 and 2096 effective 1/1/2025): (11) Storm Fund Replenishment Factor $0.00788.
+    citekey: rie_Docket2503ELCompliance_2025
+    short_url: https://pub.switch.box/rie_Docket2503ELCompliance_2025
+    taxes_inside: []
+    platform_value:
+      - file: rev_requirement/top-ups/monthly_rates/rie_monthly_rates_2025.yaml
+        key: [add_to_drr, charges, storm_fund_replenishment_factor, monthly_rates, "2025-01"]
+      - file: rev_requirement/top-ups/monthly_rates/rie_monthly_rates_2025.yaml
+        key: [add_to_drr, charges, storm_fund_replenishment_factor, monthly_rates, "2025-03"]
+  - name: "Rhode Island Energy A-16 storm fund replenishment factor, April to June 2025"
+    as_filed: "0.00788"
+    document: >-
+      The Narragansett Electric Company d/b/a Rhode Island Energy, Compliance Filing - Electric Rates Effective April 1, 2025 (RIPUC Dockets 25-03-EL, 25-04-EL and 25-05-EL, filed March 31, 2025), Summary of Bill Impacts April 1, 2025 Rates, page 2 of 7 (p. 4 of the file), Rates Applicable to A-16 Rate Customers, column (t), Proposed Rates Effective April 1, 2025: (11) Storm Fund Replenishment Factor $0.00788.
+    citekey: rie_Docket2503ELCompliance_2025
+    short_url: https://pub.switch.box/rie_Docket2503ELCompliance_2025
+    taxes_inside: []
+    platform_value:
+      - file: rev_requirement/top-ups/monthly_rates/rie_monthly_rates_2025.yaml
+        key: [add_to_drr, charges, storm_fund_replenishment_factor, monthly_rates, "2025-04"]
+      - file: rev_requirement/top-ups/monthly_rates/rie_monthly_rates_2025.yaml
+        key: [add_to_drr, charges, storm_fund_replenishment_factor, monthly_rates, "2025-06"]
+  - name: "Rhode Island Energy A-16 storm fund replenishment factor, July to September 2025"
+    as_filed: "0.00788"
+    document: >-
+      The Narragansett Electric Company, Summary of Retail Delivery Rates, R.I.P.U.C. Tariff No. 2095, and Summary of Rates, Last Resort Service, R.I.P.U.C. Tariff No. 2096, effective 7/1/2025 (issued 6/26/2025; filed in RIPUC Docket 25-12-EL), A-16 (Basic Residential Rate), Sheet 2 of 3, Storm Fund Replenishment Factor (dated 4/1/22): $0.00788.
+    citekey: rie_202571SummaryRates_2025
+    short_url: https://pub.switch.box/rie_202571SummaryRates_2025
+    taxes_inside: []
+    platform_value:
+      - file: rev_requirement/top-ups/monthly_rates/rie_monthly_rates_2025.yaml
+        key: [add_to_drr, charges, storm_fund_replenishment_factor, monthly_rates, "2025-07"]
+      - file: rev_requirement/top-ups/monthly_rates/rie_monthly_rates_2025.yaml
+        key: [add_to_drr, charges, storm_fund_replenishment_factor, monthly_rates, "2025-09"]
+  - name: "Rhode Island Energy A-16 arrearage management adjustment factor, January to March 2025"
+    as_filed: "0.00009"
+    document: >-
+      The Narragansett Electric Company d/b/a Rhode Island Energy, Compliance Filing - Electric Rates Effective April 1, 2025 (RIPUC Dockets 25-03-EL, 25-04-EL and 25-05-EL, filed March 31, 2025), Summary of Bill Impacts April 1, 2025 Rates, page 2 of 7 (p. 4 of the file), Rates Applicable to A-16 Rate Customers, column (s), Rates Effective January 1, 2025 (per R.I.P.U.C. Nos. 2095 and 2096 effective 1/1/2025): (12) Arrearage Management Adjustment Factor $0.00009.
+    citekey: rie_Docket2503ELCompliance_2025
+    short_url: https://pub.switch.box/rie_Docket2503ELCompliance_2025
+    taxes_inside: []
+    platform_value:
+      - file: rev_requirement/top-ups/monthly_rates/rie_monthly_rates_2025.yaml
+        key: [add_to_drr, charges, arrears_arrearage_recovery, monthly_rates, "2025-01"]
+      - file: rev_requirement/top-ups/monthly_rates/rie_monthly_rates_2025.yaml
+        key: [add_to_drr, charges, arrears_arrearage_recovery, monthly_rates, "2025-03"]
+  - name: "Rhode Island Energy A-16 arrearage management adjustment factor, April to June 2025"
+    as_filed: "0.00009"
+    document: >-
+      The Narragansett Electric Company d/b/a Rhode Island Energy, Compliance Filing - Electric Rates Effective April 1, 2025 (RIPUC Dockets 25-03-EL, 25-04-EL and 25-05-EL, filed March 31, 2025), Summary of Bill Impacts April 1, 2025 Rates, page 2 of 7 (p. 4 of the file), Rates Applicable to A-16 Rate Customers, column (t), Proposed Rates Effective April 1, 2025: (12) Arrearage Management Adjustment Factor $0.00009.
+    citekey: rie_Docket2503ELCompliance_2025
+    short_url: https://pub.switch.box/rie_Docket2503ELCompliance_2025
+    taxes_inside: []
+    platform_value:
+      - file: rev_requirement/top-ups/monthly_rates/rie_monthly_rates_2025.yaml
+        key: [add_to_drr, charges, arrears_arrearage_recovery, monthly_rates, "2025-04"]
+      - file: rev_requirement/top-ups/monthly_rates/rie_monthly_rates_2025.yaml
+        key: [add_to_drr, charges, arrears_arrearage_recovery, monthly_rates, "2025-06"]
+  - name: "Rhode Island Energy A-16 arrearage management adjustment factor, July to September 2025"
+    as_filed: "0.00006"
+    document: >-
+      The Narragansett Electric Company, Summary of Retail Delivery Rates, R.I.P.U.C. Tariff No. 2095, and Summary of Rates, Last Resort Service, R.I.P.U.C. Tariff No. 2096, effective 7/1/2025 (issued 6/26/2025; filed in RIPUC Docket 25-12-EL), A-16 (Basic Residential Rate), Sheet 2 of 3, Arrearage Management Adjustment Factor (dated 7/1/25): $0.00006.
+    citekey: rie_202571SummaryRates_2025
+    short_url: https://pub.switch.box/rie_202571SummaryRates_2025
+    taxes_inside: []
+    platform_value:
+      - file: rev_requirement/top-ups/monthly_rates/rie_monthly_rates_2025.yaml
+        key: [add_to_drr, charges, arrears_arrearage_recovery, monthly_rates, "2025-07"]
+      - file: rev_requirement/top-ups/monthly_rates/rie_monthly_rates_2025.yaml
+        key: [add_to_drr, charges, arrears_arrearage_recovery, monthly_rates, "2025-09"]
+  - name: "Rhode Island Energy A-16 performance incentive factor, January to March 2025"
+    as_filed: "0.00000"
+    document: >-
+      The Narragansett Electric Company d/b/a Rhode Island Energy, Compliance Filing - Electric Rates Effective April 1, 2025 (RIPUC Dockets 25-03-EL, 25-04-EL and 25-05-EL, filed March 31, 2025), Summary of Bill Impacts April 1, 2025 Rates, page 2 of 7 (p. 4 of the file), Rates Applicable to A-16 Rate Customers, column (s), Rates Effective January 1, 2025 (per R.I.P.U.C. Nos. 2095 and 2096 effective 1/1/2025): (13) Performance Incentive Factor $0.00000.
+    citekey: rie_Docket2503ELCompliance_2025
+    short_url: https://pub.switch.box/rie_Docket2503ELCompliance_2025
+    taxes_inside: []
+    platform_value:
+      - file: rev_requirement/top-ups/monthly_rates/rie_monthly_rates_2025.yaml
+        key: [add_to_drr, charges, performance_incentive_factor, monthly_rates, "2025-01"]
+      - file: rev_requirement/top-ups/monthly_rates/rie_monthly_rates_2025.yaml
+        key: [add_to_drr, charges, performance_incentive_factor, monthly_rates, "2025-03"]
+  - name: "Rhode Island Energy A-16 performance incentive factor, April to June 2025"
+    as_filed: "0.00000"
+    document: >-
+      The Narragansett Electric Company d/b/a Rhode Island Energy, Compliance Filing - Electric Rates Effective April 1, 2025 (RIPUC Dockets 25-03-EL, 25-04-EL and 25-05-EL, filed March 31, 2025), Summary of Bill Impacts April 1, 2025 Rates, page 2 of 7 (p. 4 of the file), Rates Applicable to A-16 Rate Customers, column (t), Proposed Rates Effective April 1, 2025: (13) Performance Incentive Factor $0.00000.
+    citekey: rie_Docket2503ELCompliance_2025
+    short_url: https://pub.switch.box/rie_Docket2503ELCompliance_2025
+    taxes_inside: []
+    platform_value:
+      - file: rev_requirement/top-ups/monthly_rates/rie_monthly_rates_2025.yaml
+        key: [add_to_drr, charges, performance_incentive_factor, monthly_rates, "2025-04"]
+      - file: rev_requirement/top-ups/monthly_rates/rie_monthly_rates_2025.yaml
+        key: [add_to_drr, charges, performance_incentive_factor, monthly_rates, "2025-06"]
+  - name: "Rhode Island Energy A-16 performance incentive factor, July to September 2025"
+    as_filed: "0.00000"
+    document: >-
+      The Narragansett Electric Company, Summary of Retail Delivery Rates, R.I.P.U.C. Tariff No. 2095, and Summary of Rates, Last Resort Service, R.I.P.U.C. Tariff No. 2096, effective 7/1/2025 (issued 6/26/2025; filed in RIPUC Docket 25-12-EL), A-16 (Basic Residential Rate), Sheet 2 of 3, Performance Incentive Factor (dated 7/1/23): $0.00000.
+    citekey: rie_202571SummaryRates_2025
+    short_url: https://pub.switch.box/rie_202571SummaryRates_2025
+    taxes_inside: []
+    platform_value:
+      - file: rev_requirement/top-ups/monthly_rates/rie_monthly_rates_2025.yaml
+        key: [add_to_drr, charges, performance_incentive_factor, monthly_rates, "2025-07"]
+      - file: rev_requirement/top-ups/monthly_rates/rie_monthly_rates_2025.yaml
+        key: [add_to_drr, charges, performance_incentive_factor, monthly_rates, "2025-09"]
+  - name: "Rhode Island Energy A-16 low income discount recovery factor, January to March 2025"
+    as_filed: "0.00277"
+    document: >-
+      The Narragansett Electric Company d/b/a Rhode Island Energy, Compliance Filing - Electric Rates Effective April 1, 2025 (RIPUC Dockets 25-03-EL, 25-04-EL and 25-05-EL, filed March 31, 2025), Summary of Bill Impacts April 1, 2025 Rates, page 2 of 7 (p. 4 of the file), Rates Applicable to A-16 Rate Customers, column (s), Rates Effective January 1, 2025 (per R.I.P.U.C. Nos. 2095 and 2096 effective 1/1/2025): (14) Low Income Discount Recovery Factor $0.00277.
+    citekey: rie_Docket2503ELCompliance_2025
+    short_url: https://pub.switch.box/rie_Docket2503ELCompliance_2025
+    taxes_inside: []
+    platform_value:
+      - file: rev_requirement/top-ups/monthly_rates/rie_monthly_rates_2025.yaml
+        key: [add_to_drr, charges, low_income_discounts, monthly_rates, "2025-01"]
+      - file: rev_requirement/top-ups/monthly_rates/rie_monthly_rates_2025.yaml
+        key: [add_to_drr, charges, low_income_discounts, monthly_rates, "2025-03"]
+  - name: "Rhode Island Energy A-16 low income discount recovery factor, April to June 2025"
+    as_filed: "0.00277"
+    document: >-
+      The Narragansett Electric Company d/b/a Rhode Island Energy, Compliance Filing - Electric Rates Effective April 1, 2025 (RIPUC Dockets 25-03-EL, 25-04-EL and 25-05-EL, filed March 31, 2025), Summary of Bill Impacts April 1, 2025 Rates, page 2 of 7 (p. 4 of the file), Rates Applicable to A-16 Rate Customers, column (t), Proposed Rates Effective April 1, 2025: (14) Low Income Discount Recovery Factor $0.00277.
+    citekey: rie_Docket2503ELCompliance_2025
+    short_url: https://pub.switch.box/rie_Docket2503ELCompliance_2025
+    taxes_inside: []
+    platform_value:
+      - file: rev_requirement/top-ups/monthly_rates/rie_monthly_rates_2025.yaml
+        key: [add_to_drr, charges, low_income_discounts, monthly_rates, "2025-04"]
+      - file: rev_requirement/top-ups/monthly_rates/rie_monthly_rates_2025.yaml
+        key: [add_to_drr, charges, low_income_discounts, monthly_rates, "2025-06"]
+  - name: "Rhode Island Energy A-16 low income discount recovery factor, July to September 2025"
+    as_filed: "0.00251"
+    document: >-
+      The Narragansett Electric Company, Summary of Retail Delivery Rates, R.I.P.U.C. Tariff No. 2095, and Summary of Rates, Last Resort Service, R.I.P.U.C. Tariff No. 2096, effective 7/1/2025 (issued 6/26/2025; filed in RIPUC Docket 25-12-EL), A-16 (Basic Residential Rate), Sheet 2 of 3, Low-Income Discount Recovery Factor (dated 7/1/25): $0.00251.
+    citekey: rie_202571SummaryRates_2025
+    short_url: https://pub.switch.box/rie_202571SummaryRates_2025
+    taxes_inside: []
+    platform_value:
+      - file: rev_requirement/top-ups/monthly_rates/rie_monthly_rates_2025.yaml
+        key: [add_to_drr, charges, low_income_discounts, monthly_rates, "2025-07"]
+      - file: rev_requirement/top-ups/monthly_rates/rie_monthly_rates_2025.yaml
+        key: [add_to_drr, charges, low_income_discounts, monthly_rates, "2025-09"]
+  - name: "Rhode Island Energy A-16 long-term contracting for renewable energy charge, January to March 2025"
+    as_filed: "0.01092"
+    document: >-
+      The Narragansett Electric Company d/b/a Rhode Island Energy, Compliance Filing - Electric Rates Effective April 1, 2025 (RIPUC Dockets 25-03-EL, 25-04-EL and 25-05-EL, filed March 31, 2025), Summary of Bill Impacts April 1, 2025 Rates, page 2 of 7 (p. 4 of the file), Rates Applicable to A-16 Rate Customers, column (s), Rates Effective January 1, 2025 (per R.I.P.U.C. Nos. 2095 and 2096 effective 1/1/2025): (16) Long-term Contracting for Renewable Energy Charge $0.01092.
+    citekey: rie_Docket2503ELCompliance_2025
+    short_url: https://pub.switch.box/rie_Docket2503ELCompliance_2025
+    taxes_inside: []
+    platform_value:
+      - file: rev_requirement/top-ups/monthly_rates/rie_monthly_rates_2025.yaml
+        key: [add_to_drr, charges, long_term_contracting_charge, monthly_rates, "2025-01"]
+      - file: rev_requirement/top-ups/monthly_rates/rie_monthly_rates_2025.yaml
+        key: [add_to_drr, charges, long_term_contracting_charge, monthly_rates, "2025-03"]
+  - name: "Rhode Island Energy A-16 long-term contracting for renewable energy charge, April to June 2025"
+    as_filed: "0.00656"
+    document: >-
+      The Narragansett Electric Company d/b/a Rhode Island Energy, Compliance Filing - Electric Rates Effective April 1, 2025 (RIPUC Dockets 25-03-EL, 25-04-EL and 25-05-EL, filed March 31, 2025), Summary of Bill Impacts April 1, 2025 Rates, page 2 of 7 (p. 4 of the file), Rates Applicable to A-16 Rate Customers, column (t), Proposed Rates Effective April 1, 2025: (16) Long-term Contracting for Renewable Energy Charge $0.00656.
+    citekey: rie_Docket2503ELCompliance_2025
+    short_url: https://pub.switch.box/rie_Docket2503ELCompliance_2025
+    taxes_inside: []
+    platform_value:
+      - file: rev_requirement/top-ups/monthly_rates/rie_monthly_rates_2025.yaml
+        key: [add_to_drr, charges, long_term_contracting_charge, monthly_rates, "2025-04"]
+      - file: rev_requirement/top-ups/monthly_rates/rie_monthly_rates_2025.yaml
+        key: [add_to_drr, charges, long_term_contracting_charge, monthly_rates, "2025-06"]
+  - name: "Rhode Island Energy A-16 long-term contracting for renewable energy charge, July to September 2025"
+    as_filed: "0.00656"
+    document: >-
+      The Narragansett Electric Company, Summary of Retail Delivery Rates, R.I.P.U.C. Tariff No. 2095, and Summary of Rates, Last Resort Service, R.I.P.U.C. Tariff No. 2096, effective 7/1/2025 (issued 6/26/2025; filed in RIPUC Docket 25-12-EL), A-16 (Basic Residential Rate), Sheet 1 of 3, Long-Term Contracting Charge (dated 4/1/25): $0.00656.
+    citekey: rie_202571SummaryRates_2025
+    short_url: https://pub.switch.box/rie_202571SummaryRates_2025
+    taxes_inside: []
+    platform_value:
+      - file: rev_requirement/top-ups/monthly_rates/rie_monthly_rates_2025.yaml
+        key: [add_to_drr, charges, long_term_contracting_charge, monthly_rates, "2025-07"]
+      - file: rev_requirement/top-ups/monthly_rates/rie_monthly_rates_2025.yaml
+        key: [add_to_drr, charges, long_term_contracting_charge, monthly_rates, "2025-09"]
+  - name: "Rhode Island Energy A-16 net metering charge, January to March 2025"
+    as_filed: "0.01253"
+    document: >-
+      The Narragansett Electric Company d/b/a Rhode Island Energy, Compliance Filing - Electric Rates Effective April 1, 2025 (RIPUC Dockets 25-03-EL, 25-04-EL and 25-05-EL, filed March 31, 2025), Summary of Bill Impacts April 1, 2025 Rates, page 2 of 7 (p. 4 of the file), Rates Applicable to A-16 Rate Customers, column (s), Rates Effective January 1, 2025 (per R.I.P.U.C. Nos. 2095 and 2096 effective 1/1/2025): (17) Net Metering Charge $0.01253.
+    citekey: rie_Docket2503ELCompliance_2025
+    short_url: https://pub.switch.box/rie_Docket2503ELCompliance_2025
+    taxes_inside: []
+    platform_value:
+      - file: rev_requirement/top-ups/monthly_rates/rie_monthly_rates_2025.yaml
+        key: [add_to_drr, charges, net_metering_charge, monthly_rates, "2025-01"]
+      - file: rev_requirement/top-ups/monthly_rates/rie_monthly_rates_2025.yaml
+        key: [add_to_drr, charges, net_metering_charge, monthly_rates, "2025-03"]
+  - name: "Rhode Island Energy A-16 net metering charge, April to June 2025"
+    as_filed: "0.01457"
+    document: >-
+      The Narragansett Electric Company d/b/a Rhode Island Energy, Compliance Filing - Electric Rates Effective April 1, 2025 (RIPUC Dockets 25-03-EL, 25-04-EL and 25-05-EL, filed March 31, 2025), Summary of Bill Impacts April 1, 2025 Rates, page 2 of 7 (p. 4 of the file), Rates Applicable to A-16 Rate Customers, column (t), Proposed Rates Effective April 1, 2025: (17) Net Metering Charge $0.01457.
+    citekey: rie_Docket2503ELCompliance_2025
+    short_url: https://pub.switch.box/rie_Docket2503ELCompliance_2025
+    taxes_inside: []
+    platform_value:
+      - file: rev_requirement/top-ups/monthly_rates/rie_monthly_rates_2025.yaml
+        key: [add_to_drr, charges, net_metering_charge, monthly_rates, "2025-04"]
+      - file: rev_requirement/top-ups/monthly_rates/rie_monthly_rates_2025.yaml
+        key: [add_to_drr, charges, net_metering_charge, monthly_rates, "2025-06"]
+  - name: "Rhode Island Energy A-16 net metering charge, July to September 2025"
+    as_filed: "0.01457"
+    document: >-
+      The Narragansett Electric Company, Summary of Retail Delivery Rates, R.I.P.U.C. Tariff No. 2095, and Summary of Rates, Last Resort Service, R.I.P.U.C. Tariff No. 2096, effective 7/1/2025 (issued 6/26/2025; filed in RIPUC Docket 25-12-EL), A-16 (Basic Residential Rate), Sheet 1 of 3, Net Metering Charge (dated 4/1/25): $0.01457.
+    citekey: rie_202571SummaryRates_2025
+    short_url: https://pub.switch.box/rie_202571SummaryRates_2025
+    taxes_inside: []
+    platform_value:
+      - file: rev_requirement/top-ups/monthly_rates/rie_monthly_rates_2025.yaml
+        key: [add_to_drr, charges, net_metering_charge, monthly_rates, "2025-07"]
+      - file: rev_requirement/top-ups/monthly_rates/rie_monthly_rates_2025.yaml
+        key: [add_to_drr, charges, net_metering_charge, monthly_rates, "2025-09"]
+  - name: "Rhode Island Energy A-16 Renewable Energy Growth Program charge per month, January to March 2025"
+    as_filed: "4.02"
+    document: >-
+      The Narragansett Electric Company d/b/a Rhode Island Energy, Compliance Filing - Electric Rates Effective April 1, 2025 (RIPUC Dockets 25-03-EL, 25-04-EL and 25-05-EL, filed March 31, 2025), Summary of Bill Impacts April 1, 2025 Rates, page 2 of 7 (p. 4 of the file), Rates Applicable to A-16 Rate Customers, column (s), Rates Effective January 1, 2025 (per R.I.P.U.C. Nos. 2095 and 2096 effective 1/1/2025): (3) Renewable Energy Growth Program Charge $4.02.
+    citekey: rie_Docket2503ELCompliance_2025
+    short_url: https://pub.switch.box/rie_Docket2503ELCompliance_2025
+    taxes_inside: []
+    platform_value:
+      - file: rev_requirement/top-ups/monthly_rates/rie_monthly_rates_2025.yaml
+        key: [add_to_drr, charges, re_growth_charge, monthly_rates, "2025-01"]
+      - file: rev_requirement/top-ups/monthly_rates/rie_monthly_rates_2025.yaml
+        key: [add_to_drr, charges, re_growth_charge, monthly_rates, "2025-03"]
+  - name: "Rhode Island Energy A-16 Renewable Energy Growth Program charge per month, April to June 2025"
+    as_filed: "5.75"
+    document: >-
+      The Narragansett Electric Company d/b/a Rhode Island Energy, Compliance Filing - Electric Rates Effective April 1, 2025 (RIPUC Dockets 25-03-EL, 25-04-EL and 25-05-EL, filed March 31, 2025), Summary of Bill Impacts April 1, 2025 Rates, page 2 of 7 (p. 4 of the file), Rates Applicable to A-16 Rate Customers, column (t), Proposed Rates Effective April 1, 2025: (3) Renewable Energy Growth Program Charge $5.75.
+    citekey: rie_Docket2503ELCompliance_2025
+    short_url: https://pub.switch.box/rie_Docket2503ELCompliance_2025
+    taxes_inside: []
+    platform_value:
+      - file: rev_requirement/top-ups/monthly_rates/rie_monthly_rates_2025.yaml
+        key: [add_to_drr, charges, re_growth_charge, monthly_rates, "2025-04"]
+      - file: rev_requirement/top-ups/monthly_rates/rie_monthly_rates_2025.yaml
+        key: [add_to_drr, charges, re_growth_charge, monthly_rates, "2025-06"]
+  - name: "Rhode Island Energy A-16 Renewable Energy Growth Program charge per month, July to September 2025"
+    as_filed: "5.75"
+    document: >-
+      The Narragansett Electric Company, Summary of Retail Delivery Rates, R.I.P.U.C. Tariff No. 2095, and Summary of Rates, Last Resort Service, R.I.P.U.C. Tariff No. 2096, effective 7/1/2025 (issued 6/26/2025; filed in RIPUC Docket 25-12-EL), A-16 (Basic Residential Rate), Sheet 1 of 3, Customer Charge row, RE Growth Charge (dated 4/1/25): $5.75.
+    citekey: rie_202571SummaryRates_2025
+    short_url: https://pub.switch.box/rie_202571SummaryRates_2025
+    taxes_inside: []
+    platform_value:
+      - file: rev_requirement/top-ups/monthly_rates/rie_monthly_rates_2025.yaml
+        key: [add_to_drr, charges, re_growth_charge, monthly_rates, "2025-07"]
+      - file: rev_requirement/top-ups/monthly_rates/rie_monthly_rates_2025.yaml
+        key: [add_to_drr, charges, re_growth_charge, monthly_rates, "2025-09"]
+  - name: "Rhode Island Energy A-16 LIHEAP enhancement charge per month, January to March 2025"
+    as_filed: "0.79"
+    document: >-
+      The Narragansett Electric Company d/b/a Rhode Island Energy, Compliance Filing - Electric Rates Effective April 1, 2025 (RIPUC Dockets 25-03-EL, 25-04-EL and 25-05-EL, filed March 31, 2025), Summary of Bill Impacts April 1, 2025 Rates, page 2 of 7 (p. 4 of the file), Rates Applicable to A-16 Rate Customers, column (s), Rates Effective January 1, 2025 (per R.I.P.U.C. Nos. 2095 and 2096 effective 1/1/2025): (2) LIHEAP Enhancement Charge $0.79.
+    citekey: rie_Docket2503ELCompliance_2025
+    short_url: https://pub.switch.box/rie_Docket2503ELCompliance_2025
+    taxes_inside: []
+    platform_value:
+      - file: rev_requirement/top-ups/monthly_rates/rie_monthly_rates_2025.yaml
+        key: [add_to_drr, charges, liheap_enhancement_charge, monthly_rates, "2025-01"]
+      - file: rev_requirement/top-ups/monthly_rates/rie_monthly_rates_2025.yaml
+        key: [add_to_drr, charges, liheap_enhancement_charge, monthly_rates, "2025-03"]
+  - name: "Rhode Island Energy A-16 LIHEAP enhancement charge per month, April to June 2025"
+    as_filed: "0.79"
+    document: >-
+      The Narragansett Electric Company d/b/a Rhode Island Energy, Compliance Filing - Electric Rates Effective April 1, 2025 (RIPUC Dockets 25-03-EL, 25-04-EL and 25-05-EL, filed March 31, 2025), Summary of Bill Impacts April 1, 2025 Rates, page 2 of 7 (p. 4 of the file), Rates Applicable to A-16 Rate Customers, column (t), Proposed Rates Effective April 1, 2025: (2) LIHEAP Enhancement Charge $0.79.
+    citekey: rie_Docket2503ELCompliance_2025
+    short_url: https://pub.switch.box/rie_Docket2503ELCompliance_2025
+    taxes_inside: []
+    platform_value:
+      - file: rev_requirement/top-ups/monthly_rates/rie_monthly_rates_2025.yaml
+        key: [add_to_drr, charges, liheap_enhancement_charge, monthly_rates, "2025-04"]
+      - file: rev_requirement/top-ups/monthly_rates/rie_monthly_rates_2025.yaml
+        key: [add_to_drr, charges, liheap_enhancement_charge, monthly_rates, "2025-06"]
+  - name: "Rhode Island Energy A-16 LIHEAP enhancement charge per month, July to September 2025"
+    as_filed: "0.79"
+    document: >-
+      The Narragansett Electric Company, Summary of Retail Delivery Rates, R.I.P.U.C. Tariff No. 2095, and Summary of Rates, Last Resort Service, R.I.P.U.C. Tariff No. 2096, effective 7/1/2025 (issued 6/26/2025; filed in RIPUC Docket 25-12-EL), A-16 (Basic Residential Rate), Sheet 1 of 3, Customer Charge row, LIHEAP Enhancement Charge (dated 1/1/25): $0.79.
+    citekey: rie_202571SummaryRates_2025
+    short_url: https://pub.switch.box/rie_202571SummaryRates_2025
+    taxes_inside: []
+    platform_value:
+      - file: rev_requirement/top-ups/monthly_rates/rie_monthly_rates_2025.yaml
+        key: [add_to_drr, charges, liheap_enhancement_charge, monthly_rates, "2025-07"]
+      - file: rev_requirement/top-ups/monthly_rates/rie_monthly_rates_2025.yaml
+        key: [add_to_drr, charges, liheap_enhancement_charge, monthly_rates, "2025-09"]
+  - name: "Rhode Island Energy A-16 transmission charge, January to March 2025"
+    as_filed: ["0.03686", "0.00421", "0.00054"]
+    document: >-
+      The Narragansett Electric Company d/b/a Rhode Island Energy, Compliance Filing - Electric Rates Effective April 1, 2025 (RIPUC Dockets 25-03-EL, 25-04-EL and 25-05-EL, filed March 31, 2025), Summary of Bill Impacts April 1, 2025 Rates, page 2 of 7 (p. 4 of the file), Rates Applicable to A-16 Rate Customers, column (s), Rates Effective January 1, 2025 (per R.I.P.U.C. Nos. 2095 and 2096 effective 1/1/2025): (18) Base Transmission Charge, (19) Transmission Adjustment Factor and (20) Transmission Uncollectible Factor $0.03686, $0.00421, $0.00054. The platform holds the sum.
+    citekey: rie_Docket2503ELCompliance_2025
+    short_url: https://pub.switch.box/rie_Docket2503ELCompliance_2025
+    taxes_inside: []
+    platform_value:
+      - file: rev_requirement/top-ups/monthly_rates/rie_monthly_rates_2025.yaml
+        key: [add_to_drr, charges, transmission_charge, monthly_rates, "2025-01"]
+      - file: rev_requirement/top-ups/monthly_rates/rie_monthly_rates_2025.yaml
+        key: [add_to_drr, charges, transmission_charge, monthly_rates, "2025-03"]
+  - name: "Rhode Island Energy A-16 transmission charge, April to June 2025"
+    as_filed: ["0.04411", "0.00300", "0.00062"]
+    document: >-
+      The Narragansett Electric Company d/b/a Rhode Island Energy, Compliance Filing - Electric Rates Effective April 1, 2025 (RIPUC Dockets 25-03-EL, 25-04-EL and 25-05-EL, filed March 31, 2025), Summary of Bill Impacts April 1, 2025 Rates, page 2 of 7 (p. 4 of the file), Rates Applicable to A-16 Rate Customers, column (t), Proposed Rates Effective April 1, 2025: (18) Base Transmission Charge, (19) Transmission Adjustment Factor and (20) Transmission Uncollectible Factor $0.04411, $0.00300, $0.00062. The platform holds the sum. Arcadia dates this change July 1; rate_corrections/rie_rate_corrections.yaml moves it to April 1.
+    citekey: rie_Docket2503ELCompliance_2025
+    short_url: https://pub.switch.box/rie_Docket2503ELCompliance_2025
+    taxes_inside: []
+    platform_value:
+      - file: rev_requirement/top-ups/monthly_rates/rie_monthly_rates_2025.yaml
+        key: [add_to_drr, charges, transmission_charge, monthly_rates, "2025-04"]
+      - file: rev_requirement/top-ups/monthly_rates/rie_monthly_rates_2025.yaml
+        key: [add_to_drr, charges, transmission_charge, monthly_rates, "2025-06"]
+  - name: "Rhode Island Energy A-16 transmission charge, July to September 2025"
+    as_filed: ["0.04411", "0.00300", "0.00062"]
+    document: >-
+      The Narragansett Electric Company, Summary of Retail Delivery Rates, R.I.P.U.C. Tariff No. 2095, and Summary of Rates, Last Resort Service, R.I.P.U.C. Tariff No. 2096, effective 7/1/2025 (issued 6/26/2025; filed in RIPUC Docket 25-12-EL), A-16 (Basic Residential Rate), Sheet 1 of 3, Base Transmission Charge, Transmission Adjustment and Transmission Uncollectible Factor (all dated 4/1/25): $0.04411, $0.00300, $0.00062. The platform holds the sum.
+    citekey: rie_202571SummaryRates_2025
+    short_url: https://pub.switch.box/rie_202571SummaryRates_2025
+    taxes_inside: []
+    platform_value:
+      - file: rev_requirement/top-ups/monthly_rates/rie_monthly_rates_2025.yaml
+        key: [add_to_drr, charges, transmission_charge, monthly_rates, "2025-07"]
+      - file: rev_requirement/top-ups/monthly_rates/rie_monthly_rates_2025.yaml
+        key: [add_to_drr, charges, transmission_charge, monthly_rates, "2025-09"]
+  - name: "Rhode Island Energy A-16 transition charge, January to March 2025"
+    as_filed: ["0.00000", "0.00000"]
+    document: >-
+      The Narragansett Electric Company d/b/a Rhode Island Energy, Compliance Filing - Electric Rates Effective April 1, 2025 (RIPUC Dockets 25-03-EL, 25-04-EL and 25-05-EL, filed March 31, 2025), Summary of Bill Impacts April 1, 2025 Rates, page 2 of 7 (p. 4 of the file), Rates Applicable to A-16 Rate Customers, column (s), Rates Effective January 1, 2025 (per R.I.P.U.C. Nos. 2095 and 2096 effective 1/1/2025): (21) Base Transition Charge and (22) Transition Adjustment $0.00000, $0.00000. The platform holds the sum.
+    citekey: rie_Docket2503ELCompliance_2025
+    short_url: https://pub.switch.box/rie_Docket2503ELCompliance_2025
+    taxes_inside: []
+    platform_value:
+      - file: rev_requirement/top-ups/monthly_rates/rie_monthly_rates_2025.yaml
+        key: [add_to_drr, charges, transition_restructuring, monthly_rates, "2025-01"]
+      - file: rev_requirement/top-ups/monthly_rates/rie_monthly_rates_2025.yaml
+        key: [add_to_drr, charges, transition_restructuring, monthly_rates, "2025-03"]
+  - name: "Rhode Island Energy A-16 transition charge, April to June 2025"
+    as_filed: ["0.00000", "0.00001"]
+    document: >-
+      The Narragansett Electric Company d/b/a Rhode Island Energy, Compliance Filing - Electric Rates Effective April 1, 2025 (RIPUC Dockets 25-03-EL, 25-04-EL and 25-05-EL, filed March 31, 2025), Summary of Bill Impacts April 1, 2025 Rates, page 2 of 7 (p. 4 of the file), Rates Applicable to A-16 Rate Customers, column (t), Proposed Rates Effective April 1, 2025: (21) Base Transition Charge and (22) Transition Adjustment $0.00000, $0.00001. The platform holds the sum. Arcadia dates this change July 1; rate_corrections/rie_rate_corrections.yaml moves it to April 1.
+    citekey: rie_Docket2503ELCompliance_2025
+    short_url: https://pub.switch.box/rie_Docket2503ELCompliance_2025
+    taxes_inside: []
+    platform_value:
+      - file: rev_requirement/top-ups/monthly_rates/rie_monthly_rates_2025.yaml
+        key: [add_to_drr, charges, transition_restructuring, monthly_rates, "2025-04"]
+      - file: rev_requirement/top-ups/monthly_rates/rie_monthly_rates_2025.yaml
+        key: [add_to_drr, charges, transition_restructuring, monthly_rates, "2025-06"]
+  - name: "Rhode Island Energy A-16 transition charge, July to September 2025"
+    as_filed: ["0.00000", "0.00001"]
+    document: >-
+      The Narragansett Electric Company, Summary of Retail Delivery Rates, R.I.P.U.C. Tariff No. 2095, and Summary of Rates, Last Resort Service, R.I.P.U.C. Tariff No. 2096, effective 7/1/2025 (issued 6/26/2025; filed in RIPUC Docket 25-12-EL), A-16 (Basic Residential Rate), Sheet 1 of 3, Base Transition Charge and Transition Charge Adj (dated 4/1/25): $0.00000, $0.00001. The platform holds the sum.
+    citekey: rie_202571SummaryRates_2025
+    short_url: https://pub.switch.box/rie_202571SummaryRates_2025
+    taxes_inside: []
+    platform_value:
+      - file: rev_requirement/top-ups/monthly_rates/rie_monthly_rates_2025.yaml
+        key: [add_to_drr, charges, transition_restructuring, monthly_rates, "2025-07"]
+      - file: rev_requirement/top-ups/monthly_rates/rie_monthly_rates_2025.yaml
+        key: [add_to_drr, charges, transition_restructuring, monthly_rates, "2025-09"]
+  - name: "Rhode Island Energy A-16 energy efficiency program charge, January to March 2025"
+    as_filed: "0.01098"
+    document: >-
+      The Narragansett Electric Company d/b/a Rhode Island Energy, Compliance Filing - Electric Rates Effective April 1, 2025 (RIPUC Dockets 25-03-EL, 25-04-EL and 25-05-EL, filed March 31, 2025), Summary of Bill Impacts April 1, 2025 Rates, page 2 of 7 (p. 4 of the file), Rates Applicable to A-16 Rate Customers, column (s), Rates Effective January 1, 2025 (per R.I.P.U.C. Nos. 2095 and 2096 effective 1/1/2025): (23) Energy Efficiency Program Charge $0.01098.
+    citekey: rie_Docket2503ELCompliance_2025
+    short_url: https://pub.switch.box/rie_Docket2503ELCompliance_2025
+    taxes_inside: []
+    platform_value:
+      - file: rev_requirement/top-ups/monthly_rates/rie_monthly_rates_2025.yaml
+        key: [add_to_drr, charges, energy_efficiency_programs_charge, monthly_rates, "2025-01"]
+      - file: rev_requirement/top-ups/monthly_rates/rie_monthly_rates_2025.yaml
+        key: [add_to_drr, charges, energy_efficiency_programs_charge, monthly_rates, "2025-03"]
+  - name: "Rhode Island Energy A-16 energy efficiency program charge, April to June 2025"
+    as_filed: "0.01098"
+    document: >-
+      The Narragansett Electric Company d/b/a Rhode Island Energy, Compliance Filing - Electric Rates Effective April 1, 2025 (RIPUC Dockets 25-03-EL, 25-04-EL and 25-05-EL, filed March 31, 2025), Summary of Bill Impacts April 1, 2025 Rates, page 2 of 7 (p. 4 of the file), Rates Applicable to A-16 Rate Customers, column (t), Proposed Rates Effective April 1, 2025: (23) Energy Efficiency Program Charge $0.01098.
+    citekey: rie_Docket2503ELCompliance_2025
+    short_url: https://pub.switch.box/rie_Docket2503ELCompliance_2025
+    taxes_inside: []
+    platform_value:
+      - file: rev_requirement/top-ups/monthly_rates/rie_monthly_rates_2025.yaml
+        key: [add_to_drr, charges, energy_efficiency_programs_charge, monthly_rates, "2025-04"]
+      - file: rev_requirement/top-ups/monthly_rates/rie_monthly_rates_2025.yaml
+        key: [add_to_drr, charges, energy_efficiency_programs_charge, monthly_rates, "2025-06"]
+  - name: "Rhode Island Energy A-16 energy efficiency program charge, July to September 2025"
+    as_filed: "0.01098"
+    document: >-
+      The Narragansett Electric Company, Summary of Retail Delivery Rates, R.I.P.U.C. Tariff No. 2095, and Summary of Rates, Last Resort Service, R.I.P.U.C. Tariff No. 2096, effective 7/1/2025 (issued 6/26/2025; filed in RIPUC Docket 25-12-EL), A-16 (Basic Residential Rate), Sheet 1 of 3, Energy Efficiency Charge (dated 1/1/25): $0.01098.
+    citekey: rie_202571SummaryRates_2025
+    short_url: https://pub.switch.box/rie_202571SummaryRates_2025
+    taxes_inside: []
+    platform_value:
+      - file: rev_requirement/top-ups/monthly_rates/rie_monthly_rates_2025.yaml
+        key: [add_to_drr, charges, energy_efficiency_programs_charge, monthly_rates, "2025-07"]
+      - file: rev_requirement/top-ups/monthly_rates/rie_monthly_rates_2025.yaml
+        key: [add_to_drr, charges, energy_efficiency_programs_charge, monthly_rates, "2025-09"]
+  - name: "Rhode Island Energy A-16 Last Resort Service adjustment factor billed with delivery, January to March 2025"
+    as_filed: "0.00000"
+    document: >-
+      The Narragansett Electric Company d/b/a Rhode Island Energy, Compliance Filing - Electric Rates Effective April 1, 2025 (RIPUC Dockets 25-03-EL, 25-04-EL and 25-05-EL, filed March 31, 2025), Summary of Bill Impacts April 1, 2025 Rates, page 2 of 7 (p. 4 of the file), Rates Applicable to A-16 Rate Customers, column (s), Rates Effective January 1, 2025 (per R.I.P.U.C. Nos. 2095 and 2096 effective 1/1/2025): (15) LRS Adjustment Factor $0.00000.
+    citekey: rie_Docket2503ELCompliance_2025
+    short_url: https://pub.switch.box/rie_Docket2503ELCompliance_2025
+    taxes_inside: []
+    platform_value:
+      - file: rev_requirement/top-ups/monthly_rates/rie_monthly_rates_2025.yaml
+        key: [add_to_srr, charges, last_resort_adjustment_factor, monthly_rates, "2025-01"]
+      - file: rev_requirement/top-ups/monthly_rates/rie_monthly_rates_2025.yaml
+        key: [add_to_srr, charges, last_resort_adjustment_factor, monthly_rates, "2025-03"]
+  - name: "Rhode Island Energy A-16 Last Resort Service adjustment factor billed with delivery, April to June 2025"
+    as_filed: "0.00000"
+    document: >-
+      The Narragansett Electric Company d/b/a Rhode Island Energy, Compliance Filing - Electric Rates Effective April 1, 2025 (RIPUC Dockets 25-03-EL, 25-04-EL and 25-05-EL, filed March 31, 2025), Summary of Bill Impacts April 1, 2025 Rates, page 2 of 7 (p. 4 of the file), Rates Applicable to A-16 Rate Customers, column (t), Proposed Rates Effective April 1, 2025: (15) LRS Adjustment Factor $0.00000.
+    citekey: rie_Docket2503ELCompliance_2025
+    short_url: https://pub.switch.box/rie_Docket2503ELCompliance_2025
+    taxes_inside: []
+    platform_value:
+      - file: rev_requirement/top-ups/monthly_rates/rie_monthly_rates_2025.yaml
+        key: [add_to_srr, charges, last_resort_adjustment_factor, monthly_rates, "2025-04"]
+      - file: rev_requirement/top-ups/monthly_rates/rie_monthly_rates_2025.yaml
+        key: [add_to_srr, charges, last_resort_adjustment_factor, monthly_rates, "2025-06"]
+  - name: "Rhode Island Energy A-16 Last Resort Service adjustment factor billed with delivery, July to September 2025"
+    as_filed: "0.00000"
+    document: >-
+      The Narragansett Electric Company, Summary of Retail Delivery Rates, R.I.P.U.C. Tariff No. 2095, and Summary of Rates, Last Resort Service, R.I.P.U.C. Tariff No. 2096, effective 7/1/2025 (issued 6/26/2025; filed in RIPUC Docket 25-12-EL), A-16 (Basic Residential Rate), Sheet 2 of 3, Last Resort Adjustment Factor (dated 4/1/24): $0.00000.
+    citekey: rie_SummaryRatesLast_2025
+    short_url: https://pub.switch.box/rie_SummaryRatesLast_2025
+    taxes_inside: []
+    platform_value:
+      - file: rev_requirement/top-ups/monthly_rates/rie_monthly_rates_2025.yaml
+        key: [add_to_srr, charges, last_resort_adjustment_factor, monthly_rates, "2025-07"]
+      - file: rev_requirement/top-ups/monthly_rates/rie_monthly_rates_2025.yaml
+        key: [add_to_srr, charges, last_resort_adjustment_factor, monthly_rates, "2025-09"]
+  - name: "Rhode Island Energy A-16 Last Resort Service rate, January to March 2025"
+    as_filed: ["0.14918", "0.00000", "0.00269"]
+    document: >-
+      The Narragansett Electric Company d/b/a Rhode Island Energy, Compliance Filing - Electric Rates Effective April 1, 2025 (RIPUC Dockets 25-03-EL, 25-04-EL and 25-05-EL, filed March 31, 2025), Summary of Bill Impacts April 1, 2025 Rates, page 2 of 7 (p. 4 of the file), Rates Applicable to A-16 Rate Customers, column (s), Rates Effective January 1, 2025 (per R.I.P.U.C. Nos. 2095 and 2096 effective 1/1/2025): (24) Last Resort Service Base Charge, (25) LRS Adjustment Factor and (26) LRS Administrative Cost Adjustment Factor $0.14918, $0.00000, $0.00269. The platform holds the sum.
+    citekey: rie_Docket2503ELCompliance_2025
+    short_url: https://pub.switch.box/rie_Docket2503ELCompliance_2025
+    taxes_inside: []
+    platform_value:
+      - file: rev_requirement/top-ups/monthly_rates/rie_monthly_rates_2025.yaml
+        key: [add_to_srr, charges, supply_commodity_bundled, monthly_rates, "2025-01"]
+      - file: rev_requirement/top-ups/monthly_rates/rie_monthly_rates_2025.yaml
+        key: [add_to_srr, charges, supply_commodity_bundled, monthly_rates, "2025-03"]
+  - name: "Rhode Island Energy A-16 Last Resort Service rate, April to June 2025"
+    as_filed: ["0.08706", "-0.00355", "0.00256"]
+    document: >-
+      The Narragansett Electric Company d/b/a Rhode Island Energy, Compliance Filing - Electric Rates Effective April 1, 2025 (RIPUC Dockets 25-03-EL, 25-04-EL and 25-05-EL, filed March 31, 2025), Summary of Bill Impacts April 1, 2025 Rates, page 2 of 7 (p. 4 of the file), Rates Applicable to A-16 Rate Customers, column (t), Proposed Rates Effective April 1, 2025: (24) Last Resort Service Base Charge, (25) LRS Adjustment Factor and (26) LRS Administrative Cost Adjustment Factor $0.08706, ($0.00355), $0.00256. The platform holds the sum.
+    citekey: rie_Docket2503ELCompliance_2025
+    short_url: https://pub.switch.box/rie_Docket2503ELCompliance_2025
+    taxes_inside: []
+    platform_value:
+      - file: rev_requirement/top-ups/monthly_rates/rie_monthly_rates_2025.yaml
+        key: [add_to_srr, charges, supply_commodity_bundled, monthly_rates, "2025-04"]
+      - file: rev_requirement/top-ups/monthly_rates/rie_monthly_rates_2025.yaml
+        key: [add_to_srr, charges, supply_commodity_bundled, monthly_rates, "2025-06"]
+  - name: "Rhode Island Energy A-16 Last Resort Service rate, July to September 2025"
+    as_filed: ["0.08706", "-0.00355", "0.00256"]
+    document: >-
+      The Narragansett Electric Company, Summary of Retail Delivery Rates, R.I.P.U.C. Tariff No. 2095, and Summary of Rates, Last Resort Service, R.I.P.U.C. Tariff No. 2096, effective 7/1/2025 (issued 6/26/2025; filed in RIPUC Docket 25-12-EL), A-16 (Basic Residential Rate), No. 2096, Residential Group A-16, A-60, July 1 to September 1, 2025: Last Resort Service Base Charge, Adjustment and Admin. Cost Factor: $0.08706, ($0.00355), $0.00256. The platform holds the sum.
+    citekey: rie_SummaryRatesLast_2025
+    short_url: https://pub.switch.box/rie_SummaryRatesLast_2025
+    taxes_inside: []
+    platform_value:
+      - file: rev_requirement/top-ups/monthly_rates/rie_monthly_rates_2025.yaml
+        key: [add_to_srr, charges, supply_commodity_bundled, monthly_rates, "2025-07"]
+      - file: rev_requirement/top-ups/monthly_rates/rie_monthly_rates_2025.yaml
+        key: [add_to_srr, charges, supply_commodity_bundled, monthly_rates, "2025-09"]
+  - name: "Rhode Island Energy A-16 Renewable Energy Standard charge, January to March 2025"
+    as_filed: "0.01200"
+    document: >-
+      The Narragansett Electric Company d/b/a Rhode Island Energy, Compliance Filing - Electric Rates Effective April 1, 2025 (RIPUC Dockets 25-03-EL, 25-04-EL and 25-05-EL, filed March 31, 2025), Summary of Bill Impacts April 1, 2025 Rates, page 2 of 7 (p. 4 of the file), Rates Applicable to A-16 Rate Customers, column (s), Rates Effective January 1, 2025 (per R.I.P.U.C. Nos. 2095 and 2096 effective 1/1/2025): (27) Renewable Energy Standard Charge $0.01200.
+    citekey: rie_Docket2503ELCompliance_2025
+    short_url: https://pub.switch.box/rie_Docket2503ELCompliance_2025
+    taxes_inside: []
+    platform_value:
+      - file: rev_requirement/top-ups/monthly_rates/rie_monthly_rates_2025.yaml
+        key: [add_to_srr, charges, renewable_standard_energy_charge, monthly_rates, "2025-01"]
+      - file: rev_requirement/top-ups/monthly_rates/rie_monthly_rates_2025.yaml
+        key: [add_to_srr, charges, renewable_standard_energy_charge, monthly_rates, "2025-03"]
+  - name: "Rhode Island Energy A-16 Renewable Energy Standard charge, April to June 2025"
+    as_filed: "0.01461"
+    document: >-
+      The Narragansett Electric Company d/b/a Rhode Island Energy, Compliance Filing - Electric Rates Effective April 1, 2025 (RIPUC Dockets 25-03-EL, 25-04-EL and 25-05-EL, filed March 31, 2025), Summary of Bill Impacts April 1, 2025 Rates, page 2 of 7 (p. 4 of the file), Rates Applicable to A-16 Rate Customers, column (t), Proposed Rates Effective April 1, 2025: (27) Renewable Energy Standard Charge $0.01461.
+    citekey: rie_Docket2503ELCompliance_2025
+    short_url: https://pub.switch.box/rie_Docket2503ELCompliance_2025
+    taxes_inside: []
+    platform_value:
+      - file: rev_requirement/top-ups/monthly_rates/rie_monthly_rates_2025.yaml
+        key: [add_to_srr, charges, renewable_standard_energy_charge, monthly_rates, "2025-04"]
+      - file: rev_requirement/top-ups/monthly_rates/rie_monthly_rates_2025.yaml
+        key: [add_to_srr, charges, renewable_standard_energy_charge, monthly_rates, "2025-06"]
+  - name: "Rhode Island Energy A-16 Renewable Energy Standard charge, July to September 2025"
+    as_filed: "0.01461"
+    document: >-
+      The Narragansett Electric Company, Summary of Retail Delivery Rates, R.I.P.U.C. Tariff No. 2095, and Summary of Rates, Last Resort Service, R.I.P.U.C. Tariff No. 2096, effective 7/1/2025 (issued 6/26/2025; filed in RIPUC Docket 25-12-EL), A-16 (Basic Residential Rate), No. 2096, Residential Group A-16, A-60, Renewable Energy Standard Charge: $0.01461.
+    citekey: rie_202571SummaryRates_2025
+    short_url: https://pub.switch.box/rie_202571SummaryRates_2025
+    taxes_inside: []
+    platform_value:
+      - file: rev_requirement/top-ups/monthly_rates/rie_monthly_rates_2025.yaml
+        key: [add_to_srr, charges, renewable_standard_energy_charge, monthly_rates, "2025-07"]
+      - file: rev_requirement/top-ups/monthly_rates/rie_monthly_rates_2025.yaml
+        key: [add_to_srr, charges, renewable_standard_energy_charge, monthly_rates, "2025-09"]

@@ -1,0 +1,126 @@
+# The Arcadia rates behind each value of this tariff's URDB files.
+# Written by fetch_electric_tariffs_genability.py; do not edit by hand.
+# See utils/data_prep/tariffs/electric/tariff_components.py for the fields.
+tariff_key: somerset_rec
+master_tariff_id: 3301132
+effective_date: '2025-01-01'
+year: 2025
+tariffs:
+  somerset_rec_default.json:
+    fixedchargefirstmeter:
+      value: 33.15
+      components:
+        customer_charge:
+          rate_name: Customer Charge
+          charge_class: []
+          as_fetched: 33.15
+          before_tax: 33.15
+          in_tariff: 33.15
+    energyratestructure:
+      - period: 0
+        months:
+          - 1
+          - 2
+          - 3
+          - 4
+          - 5
+          - 6
+          - 7
+          - 8
+          - 9
+          - 10
+          - 11
+          - 12
+        tiers:
+          - rate: 0.1213
+            max: 300.0
+            components:
+              distribution_delivery_charge:
+                rate_name: Distribution Delivery Charge
+                charge_class:
+                  - DISTRIBUTION
+                as_fetched: 0.04429
+                before_tax: 0.04429
+                in_tariff: 0.04429
+              generation_and_transmission_charge:
+                rate_name: Generation and Transmission Charge
+                charge_class:
+                  - TRANSMISSION
+                as_fetched: 0.07701
+                before_tax: 0.07701
+                in_tariff: 0.07701
+          - rate: 0.09908
+            components:
+              distribution_delivery_charge:
+                rate_name: Distribution Delivery Charge
+                charge_class:
+                  - DISTRIBUTION
+                as_fetched: 0.02207
+                before_tax: 0.02207
+                in_tariff: 0.02207
+              generation_and_transmission_charge:
+                rate_name: Generation and Transmission Charge
+                charge_class:
+                  - TRANSMISSION
+                as_fetched: 0.07701
+                before_tax: 0.07701
+                in_tariff: 0.07701
+  somerset_rec_default_supply.json:
+    fixedchargefirstmeter:
+      value: 33.15
+      components:
+        customer_charge:
+          rate_name: Customer Charge
+          charge_class: []
+          as_fetched: 33.15
+          before_tax: 33.15
+          in_tariff: 33.15
+    energyratestructure:
+      - period: 0
+        months:
+          - 1
+          - 2
+          - 3
+          - 4
+          - 5
+          - 6
+          - 7
+          - 8
+          - 9
+          - 10
+          - 11
+          - 12
+        tiers:
+          - rate: 0.1213
+            max: 300.0
+            components:
+              distribution_delivery_charge:
+                rate_name: Distribution Delivery Charge
+                charge_class:
+                  - DISTRIBUTION
+                as_fetched: 0.04429
+                before_tax: 0.04429
+                in_tariff: 0.04429
+              generation_and_transmission_charge:
+                rate_name: Generation and Transmission Charge
+                charge_class:
+                  - TRANSMISSION
+                as_fetched: 0.07701
+                before_tax: 0.07701
+                in_tariff: 0.07701
+          - rate: 0.09908
+            components:
+              distribution_delivery_charge:
+                rate_name: Distribution Delivery Charge
+                charge_class:
+                  - DISTRIBUTION
+                as_fetched: 0.02207
+                before_tax: 0.02207
+                in_tariff: 0.02207
+              generation_and_transmission_charge:
+                rate_name: Generation and Transmission Charge
+                charge_class:
+                  - TRANSMISSION
+                as_fetched: 0.07701
+                before_tax: 0.07701
+                in_tariff: 0.07701

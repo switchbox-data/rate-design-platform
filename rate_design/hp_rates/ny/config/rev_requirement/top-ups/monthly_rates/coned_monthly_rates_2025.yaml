@@ -109,7 +109,7 @@ add_to_drr:
         2025-09: 0.0011
         2025-10: 0.0011
         2025-11: 0.0011
-        2025-12: 0.0011
+        2025-12: 0.0015
 add_to_srr:
   rate_structure: flat
   charges:
@@ -299,16 +299,16 @@ excluded:
   minimum_charge:
     decision: exclude_redundant
   customer_benefit_contribution:
-    decision: exclude_percentage
+    decision: exclude_eligibility
   grt_distribution_zone_j:
-    decision: exclude_percentage
+    decision: exclude_tax
   grt_supply_zone_j:
-    decision: exclude_percentage
+    decision: exclude_tax
   grt_distribution_zone_i:
-    decision: exclude_percentage
+    decision: exclude_tax
   grt_supply_zone_i:
-    decision: exclude_percentage
+    decision: exclude_tax
   grt_distribution_zone_h:
-    decision: exclude_percentage
+    decision: exclude_tax
   grt_supply_zone_h:
-    decision: exclude_percentage
+    decision: exclude_tax

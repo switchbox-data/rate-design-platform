@@ -4,6 +4,12 @@
       "energyratestructure": [
         [
           {
+            "rate": 0.13891,
+            "unit": "kWh"
+          }
+        ],
+        [
+          {
             "rate": 0.14613,
             "unit": "kWh"
           }
@@ -34,43 +40,37 @@
         ],
         [
           {
-            "rate": 0.14197,
+            "rate": 0.141982,
             "unit": "kWh"
           }
         ],
         [
           {
-            "rate": 0.14579,
+            "rate": 0.145802,
             "unit": "kWh"
           }
         ],
         [
           {
-            "rate": 0.14664,
+            "rate": 0.146652,
             "unit": "kWh"
           }
         ],
         [
           {
-            "rate": 0.14411,
+            "rate": 0.144122,
             "unit": "kWh"
           }
         ],
         [
           {
-            "rate": 0.14086,
+            "rate": 0.140872,
             "unit": "kWh"
           }
         ],
         [
           {
-            "rate": 0.14372,
-            "unit": "kWh"
-          }
-        ],
-        [
-          {
-            "rate": 0.16032,
+            "rate": 0.143732,
             "unit": "kWh"
           }
         ]

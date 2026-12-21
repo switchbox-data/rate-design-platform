@@ -12,6 +12,10 @@ and RI (RIE).
 
 Classification phases (applied per entry, first match wins):
 
+0. **Percentage of the bill** — a ``QUANTITY`` charge priced in ``%``
+   keeps the name rule's decision when that decision is an exclusion
+   (``exclude_tax``, ``exclude_trueup``, ...).  Otherwise it is
+   ``exclude_percentage``: the pipeline cannot apply a percentage.
 1. **NiMo MFC special handling** — National Grid's MFC rider contains
    sub-entries whose variableRateKeys duplicate supply commodity or ESR
    rates.  These must be excluded to prevent double-counting.
@@ -275,17 +279,18 @@ _NAME_RULES: list[tuple[re.Pattern[str], str, str, str]] = [
         "Performance Incentive Factor",
         "Performance incentive",
     ),
-    # --- exclude_trueup: tax ($/kWh variants; QUANTITY/% ones hit exclude_percentage first) ---
-    (re.compile(r"^GRT\b", re.I), "exclude_trueup", "GRT", "Tax pass-through"),
+    # --- exclude_tax: a tax passed through on the bill, whatever its unit
+    # (context/methods/data_prep/tariffs/charge_decisions.md, "Taxes") ---
+    (re.compile(r"^GRT\b", re.I), "exclude_tax", "GRT", "Tax pass-through"),
     (
         re.compile(r"Gross Earnings Tax", re.I),
-        "exclude_trueup",
+        "exclude_tax",
         "Gross Earnings Tax",
         "Tax pass-through",
     ),
     (
         re.compile(r"Rate for Cities and Incorporated Villages", re.I),
-        "exclude_trueup",
+        "exclude_tax",
         "PILOTs (Cities/Villages)",
         "Tax pass-through",
     ),
@@ -708,15 +713,29 @@ def classify_entry(
     """Classify a single discovered entry and return the hydrated dict."""
     # Phase 0: Percentage-of-bill charges cannot be fetched as monthly rates
     # by the current pipeline (fetch_monthly_rates.py handles $/kWh, $/month,
-    # $/day only).  Override any substantive classification so the decision
-    # honestly reflects the pipeline limitation.
+    # $/day only).  A charge that is left out for a reason of its own (a tax,
+    # a true-up, an eligibility-gated line) keeps that reason: exclude_tax is
+    # how the taxes are found again when they are added back.  Only a charge
+    # that would otherwise be kept is exclude_percentage, and _exclude_reason
+    # records what it would have been.
     if entry.get("charge_type") == "QUANTITY" and entry.get("charge_unit") == "%":
-        return {
+        match = _classify_by_name(entry)
+        if match and match[0].startswith("exclude_"):
+            decision, mc, mt = match
+            return {**entry, "decision": decision, "master_charge": mc, "master_type": mt}
+        result = {
             **entry,
             "decision": "exclude_percentage",
             "master_charge": (entry.get("rate_name") or "").strip(),
             "master_type": "Percentage of bill",
         }
+        if match:
+            decision, mc, mt = match
+            result["_exclude_reason"] = (
+                f"Not a tax. Would be {decision} ({mc}; {mt}), but it is a percentage of the "
+                "bill, which the pipeline cannot apply."
+            )
+        return result
 
     rate_group = (entry.get("rate_group_name") or "").strip()
 

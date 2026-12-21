@@ -4,73 +4,73 @@
       "energyratestructure": [
         [
           {
-            "rate": 0.188146,
+            "rate": 0.184887,
             "unit": "kWh"
           }
         ],
         [
           {
-            "rate": 0.183019,
+            "rate": 0.180839,
             "unit": "kWh"
           }
         ],
         [
           {
-            "rate": 0.181319,
+            "rate": 0.179139,
             "unit": "kWh"
           }
         ],
         [
           {
-            "rate": 0.178592,
+            "rate": 0.174742,
             "unit": "kWh"
           }
         ],
         [
           {
-            "rate": 0.187652,
+            "rate": 0.183802,
             "unit": "kWh"
           }
         ],
         [
           {
-            "rate": 0.229129,
+            "rate": 0.223719,
             "unit": "kWh"
           }
         ],
         [
           {
-            "rate": 0.223998,
+            "rate": 0.218587,
             "unit": "kWh"
           }
         ],
         [
           {
-            "rate": 0.237572,
+            "rate": 0.232162,
             "unit": "kWh"
           }
         ],
         [
           {
-            "rate": 0.223485,
+            "rate": 0.218075,
             "unit": "kWh"
           }
         ],
         [
           {
-            "rate": 0.231166,
+            "rate": 0.232334,
             "unit": "kWh"
           }
         ],
         [
           {
-            "rate": 0.185779,
+            "rate": 0.197351,
             "unit": "kWh"
           }
         ],
         [
           {
-            "rate": 0.194177,
+            "rate": 0.196995,
             "unit": "kWh"
           }
         ]
@@ -703,7 +703,7 @@
           11
         ]
       ],
-      "fixedchargefirstmeter": 8.809999999999999,
+      "fixedchargefirstmeter": 8.772499999999999,
       "fixedchargeunits": "$/month",
       "label": "PEPCO",
       "utility": "Potomac Electric Power Co",

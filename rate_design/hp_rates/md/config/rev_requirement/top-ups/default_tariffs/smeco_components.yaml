@@ -1,0 +1,1358 @@
+# The Arcadia rates behind each value of this tariff's URDB files.
+# Written by fetch_electric_tariffs_genability.py; do not edit by hand.
+# See utils/data_prep/tariffs/electric/tariff_components.py for the fields.
+tariff_key: smeco
+master_tariff_id: 80734
+effective_date: '2025-01-01'
+year: 2025
+tariffs:
+  smeco_default.json:
+    fixedchargefirstmeter:
+      value: 10.07
+      components:
+        facilities_charge:
+          rate_name: Facilities Charge
+          charge_class:
+            - DISTRIBUTION
+            - NON_BYPASSABLE
+          as_fetched: 9.75
+          before_tax: 9.75
+          in_tariff: 9.75
+        universal_service_program_recovery_charge:
+          rate_name: Universal Service Program Recovery Charge
+          charge_class:
+            - DISTRIBUTION
+            - NON_BYPASSABLE
+          as_fetched: 0.32
+          before_tax: 0.32
+          in_tariff: 0.32
+    energyratestructure:
+      - period: 0
+        months:
+          - 1
+        tiers:
+          - rate: 0.070204
+            components:
+              distribution_charge:
+                rate_name: Distribution Charge
+                charge_class:
+                  - DISTRIBUTION
+                as_fetched: 0.05404
+                before_tax: 0.05404
+                in_tariff: 0.05404
+              bill_stabilization_adjustment:
+                rate_name: Bill Stabilization Adjustment
+                charge_class:
+                  - DISTRIBUTION
+                as_fetched: 0.004785
+                before_tax: 0.004785
+                in_tariff: 0.004785
+              empower_maryland_charge:
+                rate_name: Empower Maryland Charge
+                charge_class:
+                  - DISTRIBUTION
+                as_fetched: 0.01044
+                before_tax: 0.01044
+                in_tariff: 0.01044
+              demand_response_cost_recovery_factor:
+                rate_name: Demand-Response Cost Recovery Factor
+                charge_class: []
+                as_fetched: 0.00079
+                before_tax: 0.00079
+                in_tariff: 0.00079
+              maryland_environmental_surcharge:
+                rate_name: Maryland Environmental Surcharge
+                charge_class:
+                  - DISTRIBUTION
+                as_fetched: 0.000149
+                before_tax: 0.000149
+                in_tariff: 0.000149
+              green_energy:
+                rate_name: Green Energy
+                charge_class: []
+                as_fetched: 0.0
+                before_tax: 0.0
+                in_tariff: 0.0
+      - period: 1
+        months:
+          - 2
+        tiers:
+          - rate: 0.070517
+            components:
+              distribution_charge:
+                rate_name: Distribution Charge
+                charge_class:
+                  - DISTRIBUTION
+                as_fetched: 0.05404
+                before_tax: 0.05404
+                in_tariff: 0.05404
+              bill_stabilization_adjustment:
+                rate_name: Bill Stabilization Adjustment
+                charge_class:
+                  - DISTRIBUTION
+                as_fetched: 0.005098
+                before_tax: 0.005098
+                in_tariff: 0.005098
+              empower_maryland_charge:
+                rate_name: Empower Maryland Charge
+                charge_class:
+                  - DISTRIBUTION
+                as_fetched: 0.01044
+                before_tax: 0.01044
+                in_tariff: 0.01044
+              demand_response_cost_recovery_factor:
+                rate_name: Demand-Response Cost Recovery Factor
+                charge_class: []
+                as_fetched: 0.00079
+                before_tax: 0.00079
+                in_tariff: 0.00079
+              maryland_environmental_surcharge:
+                rate_name: Maryland Environmental Surcharge
+                charge_class:
+                  - DISTRIBUTION
+                as_fetched: 0.000149
+                before_tax: 0.000149
+                in_tariff: 0.000149
+              green_energy:
+                rate_name: Green Energy
+                charge_class: []
+                as_fetched: 0.0
+                before_tax: 0.0
+                in_tariff: 0.0
+      - period: 2
+        months:
+          - 3
+        tiers:
+          - rate: 0.06382
+            components:
+              distribution_charge:
+                rate_name: Distribution Charge
+                charge_class:
+                  - DISTRIBUTION
+                as_fetched: 0.05404
+                before_tax: 0.05404
+                in_tariff: 0.05404
+              bill_stabilization_adjustment:
+                rate_name: Bill Stabilization Adjustment
+                charge_class:
+                  - DISTRIBUTION
+                as_fetched: -0.001599
+                before_tax: -0.001599
+                in_tariff: -0.001599
+              empower_maryland_charge:
+                rate_name: Empower Maryland Charge
+                charge_class:
+                  - DISTRIBUTION
+                as_fetched: 0.01044
+                before_tax: 0.01044
+                in_tariff: 0.01044
+              demand_response_cost_recovery_factor:
+                rate_name: Demand-Response Cost Recovery Factor
+                charge_class: []
+                as_fetched: 0.00079
+                before_tax: 0.00079
+                in_tariff: 0.00079
+              maryland_environmental_surcharge:
+                rate_name: Maryland Environmental Surcharge
+                charge_class:
+                  - DISTRIBUTION
+                as_fetched: 0.000149
+                before_tax: 0.000149
+                in_tariff: 0.000149
+              green_energy:
+                rate_name: Green Energy
+                charge_class: []
+                as_fetched: 0.0
+                before_tax: 0.0
+                in_tariff: 0.0
+      - period: 3
+        months:
+          - 4
+        tiers:
+          - rate: 0.059023
+            components:
+              distribution_charge:
+                rate_name: Distribution Charge
+                charge_class:
+                  - DISTRIBUTION
+                as_fetched: 0.05404
+                before_tax: 0.05404
+                in_tariff: 0.05404
+              bill_stabilization_adjustment:
+                rate_name: Bill Stabilization Adjustment
+                charge_class:
+                  - DISTRIBUTION
+                as_fetched: -0.006396
+                before_tax: -0.006396
+                in_tariff: -0.006396
+              empower_maryland_charge:
+                rate_name: Empower Maryland Charge
+                charge_class:
+                  - DISTRIBUTION
+                as_fetched: 0.01044
+                before_tax: 0.01044
+                in_tariff: 0.01044
+              demand_response_cost_recovery_factor:
+                rate_name: Demand-Response Cost Recovery Factor
+                charge_class: []
+                as_fetched: 0.00079
+                before_tax: 0.00079
+                in_tariff: 0.00079
+              maryland_environmental_surcharge:
+                rate_name: Maryland Environmental Surcharge
+                charge_class:
+                  - DISTRIBUTION
+                as_fetched: 0.000149
+                before_tax: 0.000149
+                in_tariff: 0.000149
+              green_energy:
+                rate_name: Green Energy
+                charge_class: []
+                as_fetched: 0.0
+                before_tax: 0.0
+                in_tariff: 0.0
+      - period: 4
+        months:
+          - 5
+        tiers:
+          - rate: 0.059007
+            components:
+              distribution_charge:
+                rate_name: Distribution Charge
+                charge_class:
+                  - DISTRIBUTION
+                as_fetched: 0.05404
+                before_tax: 0.05404
+                in_tariff: 0.05404
+              bill_stabilization_adjustment:
+                rate_name: Bill Stabilization Adjustment
+                charge_class:
+                  - DISTRIBUTION
+                as_fetched: -0.006412
+                before_tax: -0.006412
+                in_tariff: -0.006412
+              empower_maryland_charge:
+                rate_name: Empower Maryland Charge
+                charge_class:
+                  - DISTRIBUTION
+                as_fetched: 0.01044
+                before_tax: 0.01044
+                in_tariff: 0.01044
+              demand_response_cost_recovery_factor:
+                rate_name: Demand-Response Cost Recovery Factor
+                charge_class: []
+                as_fetched: 0.00079
+                before_tax: 0.00079
+                in_tariff: 0.00079
+              maryland_environmental_surcharge:
+                rate_name: Maryland Environmental Surcharge
+                charge_class:
+                  - DISTRIBUTION
+                as_fetched: 0.000149
+                before_tax: 0.000149
+                in_tariff: 0.000149
+              green_energy:
+                rate_name: Green Energy
+                charge_class: []
+                as_fetched: 0.0
+                before_tax: 0.0
+                in_tariff: 0.0
+      - period: 5
+        months:
+          - 6
+        tiers:
+          - rate: 0.059156
+            components:
+              distribution_charge:
+                rate_name: Distribution Charge
+                charge_class:
+                  - DISTRIBUTION
+                as_fetched: 0.05404
+                before_tax: 0.05404
+                in_tariff: 0.05404
+              bill_stabilization_adjustment:
+                rate_name: Bill Stabilization Adjustment
+                charge_class:
+                  - DISTRIBUTION
+                as_fetched: -0.006263
+                before_tax: -0.006263
+                in_tariff: -0.006263
+              empower_maryland_charge:
+                rate_name: Empower Maryland Charge
+                charge_class:
+                  - DISTRIBUTION
+                as_fetched: 0.01044
+                before_tax: 0.01044
+                in_tariff: 0.01044
+              demand_response_cost_recovery_factor:
+                rate_name: Demand-Response Cost Recovery Factor
+                charge_class: []
+                as_fetched: 0.00079
+                before_tax: 0.00079
+                in_tariff: 0.00079
+              maryland_environmental_surcharge:
+                rate_name: Maryland Environmental Surcharge
+                charge_class:
+                  - DISTRIBUTION
+                as_fetched: 0.000149
+                before_tax: 0.000149
+                in_tariff: 0.000149
+              green_energy:
+                rate_name: Green Energy
+                charge_class: []
+                as_fetched: 0.0
+                before_tax: 0.0
+                in_tariff: 0.0
+      - period: 6
+        months:
+          - 7
+        tiers:
+          - rate: 0.065604
+            components:
+              distribution_charge:
+                rate_name: Distribution Charge
+                charge_class:
+                  - DISTRIBUTION
+                as_fetched: 0.05404
+                before_tax: 0.05404
+                in_tariff: 0.05404
+              bill_stabilization_adjustment:
+                rate_name: Bill Stabilization Adjustment
+                charge_class:
+                  - DISTRIBUTION
+                as_fetched: 0.000181
+                before_tax: 0.000181
+                in_tariff: 0.000181
+              empower_maryland_charge:
+                rate_name: Empower Maryland Charge
+                charge_class:
+                  - DISTRIBUTION
+                as_fetched: 0.01044
+                before_tax: 0.01044
+                in_tariff: 0.01044
+              demand_response_cost_recovery_factor:
+                rate_name: Demand-Response Cost Recovery Factor
+                charge_class: []
+                as_fetched: 0.00079
+                before_tax: 0.00079
+                in_tariff: 0.00079
+              maryland_environmental_surcharge:
+                rate_name: Maryland Environmental Surcharge
+                charge_class:
+                  - DISTRIBUTION
+                as_fetched: 0.000153
+                before_tax: 0.000153
+                in_tariff: 0.000153
+              green_energy:
+                rate_name: Green Energy
+                charge_class: []
+                as_fetched: 0.0
+                before_tax: 0.0
+                in_tariff: 0.0
+      - period: 7
+        months:
+          - 8
+        tiers:
+          - rate: 0.071608
+            components:
+              distribution_charge:
+                rate_name: Distribution Charge
+                charge_class:
+                  - DISTRIBUTION
+                as_fetched: 0.05404
+                before_tax: 0.05404
+                in_tariff: 0.05404
+              bill_stabilization_adjustment:
+                rate_name: Bill Stabilization Adjustment
+                charge_class:
+                  - DISTRIBUTION
+                as_fetched: 0.006185
+                before_tax: 0.006185
+                in_tariff: 0.006185
+              empower_maryland_charge:
+                rate_name: Empower Maryland Charge
+                charge_class:
+                  - DISTRIBUTION
+                as_fetched: 0.01044
+                before_tax: 0.01044
+                in_tariff: 0.01044
+              demand_response_cost_recovery_factor:
+                rate_name: Demand-Response Cost Recovery Factor
+                charge_class: []
+                as_fetched: 0.00079
+                before_tax: 0.00079
+                in_tariff: 0.00079
+              maryland_environmental_surcharge:
+                rate_name: Maryland Environmental Surcharge
+                charge_class:
+                  - DISTRIBUTION
+                as_fetched: 0.000153
+                before_tax: 0.000153
+                in_tariff: 0.000153
+              green_energy:
+                rate_name: Green Energy
+                charge_class: []
+                as_fetched: 0.0
+                before_tax: 0.0
+                in_tariff: 0.0
+      - period: 8
+        months:
+          - 9
+        tiers:
+          - rate: 0.067984
+            components:
+              distribution_charge:
+                rate_name: Distribution Charge
+                charge_class:
+                  - DISTRIBUTION
+                as_fetched: 0.05404
+                before_tax: 0.05404
+                in_tariff: 0.05404
+              bill_stabilization_adjustment:
+                rate_name: Bill Stabilization Adjustment
+                charge_class:
+                  - DISTRIBUTION
+                as_fetched: 0.002561
+                before_tax: 0.002561
+                in_tariff: 0.002561
+              empower_maryland_charge:
+                rate_name: Empower Maryland Charge
+                charge_class:
+                  - DISTRIBUTION
+                as_fetched: 0.01044
+                before_tax: 0.01044
+                in_tariff: 0.01044
+              demand_response_cost_recovery_factor:
+                rate_name: Demand-Response Cost Recovery Factor
+                charge_class: []
+                as_fetched: 0.00079
+                before_tax: 0.00079
+                in_tariff: 0.00079
+              maryland_environmental_surcharge:
+                rate_name: Maryland Environmental Surcharge
+                charge_class:
+                  - DISTRIBUTION
+                as_fetched: 0.000153
+                before_tax: 0.000153
+                in_tariff: 0.000153
+              green_energy:
+                rate_name: Green Energy
+                charge_class: []
+                as_fetched: 0.0
+                before_tax: 0.0
+                in_tariff: 0.0
+      - period: 9
+        months:
+          - 10
+        tiers:
+          - rate: 0.061634
+            components:
+              distribution_charge:
+                rate_name: Distribution Charge
+                charge_class:
+                  - DISTRIBUTION
+                as_fetched: 0.05404
+                before_tax: 0.05404
+                in_tariff: 0.05404
+              bill_stabilization_adjustment:
+                rate_name: Bill Stabilization Adjustment
+                charge_class:
+                  - DISTRIBUTION
+                as_fetched: -0.003789
+                before_tax: -0.003789
+                in_tariff: -0.003789
+              empower_maryland_charge:
+                rate_name: Empower Maryland Charge
+                charge_class:
+                  - DISTRIBUTION
+                as_fetched: 0.01044
+                before_tax: 0.01044
+                in_tariff: 0.01044
+              demand_response_cost_recovery_factor:
+                rate_name: Demand-Response Cost Recovery Factor
+                charge_class: []
+                as_fetched: 0.00079
+                before_tax: 0.00079
+                in_tariff: 0.00079
+              maryland_environmental_surcharge:
+                rate_name: Maryland Environmental Surcharge
+                charge_class:
+                  - DISTRIBUTION
+                as_fetched: 0.000153
+                before_tax: 0.000153
+                in_tariff: 0.000153
+              green_energy:
+                rate_name: Green Energy
+                charge_class: []
+                as_fetched: 0.0
+                before_tax: 0.0
+                in_tariff: 0.0
+      - period: 10
+        months:
+          - 11
+        tiers:
+          - rate: 0.065136
+            components:
+              distribution_charge:
+                rate_name: Distribution Charge
+                charge_class:
+                  - DISTRIBUTION
+                as_fetched: 0.05404
+                before_tax: 0.05404
+                in_tariff: 0.05404
+              bill_stabilization_adjustment:
+                rate_name: Bill Stabilization Adjustment
+                charge_class:
+                  - DISTRIBUTION
+                as_fetched: -0.000287
+                before_tax: -0.000287
+                in_tariff: -0.000287
+              empower_maryland_charge:
+                rate_name: Empower Maryland Charge
+                charge_class:
+                  - DISTRIBUTION
+                as_fetched: 0.01044
+                before_tax: 0.01044
+                in_tariff: 0.01044
+              demand_response_cost_recovery_factor:
+                rate_name: Demand-Response Cost Recovery Factor
+                charge_class: []
+                as_fetched: 0.00079
+                before_tax: 0.00079
+                in_tariff: 0.00079
+              maryland_environmental_surcharge:
+                rate_name: Maryland Environmental Surcharge
+                charge_class:
+                  - DISTRIBUTION
+                as_fetched: 0.000153
+                before_tax: 0.000153
+                in_tariff: 0.000153
+              green_energy:
+                rate_name: Green Energy
+                charge_class: []
+                as_fetched: 0.0
+                before_tax: 0.0
+                in_tariff: 0.0
+      - period: 11
+        months:
+          - 12
+        tiers:
+          - rate: 0.068182
+            components:
+              distribution_charge:
+                rate_name: Distribution Charge
+                charge_class:
+                  - DISTRIBUTION
+                as_fetched: 0.05404
+                before_tax: 0.05404
+                in_tariff: 0.05404
+              bill_stabilization_adjustment:
+                rate_name: Bill Stabilization Adjustment
+                charge_class:
+                  - DISTRIBUTION
+                as_fetched: 0.002759
+                before_tax: 0.002759
+                in_tariff: 0.002759
+              empower_maryland_charge:
+                rate_name: Empower Maryland Charge
+                charge_class:
+                  - DISTRIBUTION
+                as_fetched: 0.01044
+                before_tax: 0.01044
+                in_tariff: 0.01044
+              demand_response_cost_recovery_factor:
+                rate_name: Demand-Response Cost Recovery Factor
+                charge_class: []
+                as_fetched: 0.00079
+                before_tax: 0.00079
+                in_tariff: 0.00079
+              maryland_environmental_surcharge:
+                rate_name: Maryland Environmental Surcharge
+                charge_class:
+                  - DISTRIBUTION
+                as_fetched: 0.000153
+                before_tax: 0.000153
+                in_tariff: 0.000153
+              green_energy:
+                rate_name: Green Energy
+                charge_class: []
+                as_fetched: 0.0
+                before_tax: 0.0
+                in_tariff: 0.0
+  smeco_default_supply.json:
+    fixedchargefirstmeter:
+      value: 10.07
+      components:
+        facilities_charge:
+          rate_name: Facilities Charge
+          charge_class:
+            - DISTRIBUTION
+            - NON_BYPASSABLE
+          as_fetched: 9.75
+          before_tax: 9.75
+          in_tariff: 9.75
+        universal_service_program_recovery_charge:
+          rate_name: Universal Service Program Recovery Charge
+          charge_class:
+            - DISTRIBUTION
+            - NON_BYPASSABLE
+          as_fetched: 0.32
+          before_tax: 0.32
+          in_tariff: 0.32
+    energyratestructure:
+      - period: 0
+        months:
+          - 1
+        tiers:
+          - rate: 0.160655
+            components:
+              winter_rate:
+                rate_name: Winter Rate
+                rate_group: Standard Offer Service
+                charge_class:
+                  - SUPPLY
+                  - CONTRACTED
+                as_fetched: 0.0854
+                before_tax: 0.0854
+                in_tariff: 0.0854
+              distribution_charge:
+                rate_name: Distribution Charge
+                charge_class:
+                  - DISTRIBUTION
+                as_fetched: 0.05404
+                before_tax: 0.05404
+                in_tariff: 0.05404
+              bill_stabilization_adjustment:
+                rate_name: Bill Stabilization Adjustment
+                charge_class:
+                  - DISTRIBUTION
+                as_fetched: 0.004785
+                before_tax: 0.004785
+                in_tariff: 0.004785
+              empower_maryland_charge:
+                rate_name: Empower Maryland Charge
+                charge_class:
+                  - DISTRIBUTION
+                as_fetched: 0.01044
+                before_tax: 0.01044
+                in_tariff: 0.01044
+              demand_response_cost_recovery_factor:
+                rate_name: Demand-Response Cost Recovery Factor
+                charge_class: []
+                as_fetched: 0.00079
+                before_tax: 0.00079
+                in_tariff: 0.00079
+              maryland_environmental_surcharge:
+                rate_name: Maryland Environmental Surcharge
+                charge_class:
+                  - DISTRIBUTION
+                as_fetched: 0.000149
+                before_tax: 0.000149
+                in_tariff: 0.000149
+              purchased_power_cost_adjustment:
+                rate_name: Purchased Power Cost  Adjustment
+                charge_class:
+                  - SUPPLY
+                  - CONTRACTED
+                as_fetched: 0.005051
+                before_tax: 0.005051
+                in_tariff: 0.005051
+              green_energy:
+                rate_name: Green Energy
+                charge_class: []
+                as_fetched: 0.0
+                before_tax: 0.0
+                in_tariff: 0.0
+      - period: 1
+        months:
+          - 2
+        tiers:
+          - rate: 0.162601
+            components:
+              winter_rate:
+                rate_name: Winter Rate
+                rate_group: Standard Offer Service
+                charge_class:
+                  - SUPPLY
+                  - CONTRACTED
+                as_fetched: 0.0854
+                before_tax: 0.0854
+                in_tariff: 0.0854
+              distribution_charge:
+                rate_name: Distribution Charge
+                charge_class:
+                  - DISTRIBUTION
+                as_fetched: 0.05404
+                before_tax: 0.05404
+                in_tariff: 0.05404
+              bill_stabilization_adjustment:
+                rate_name: Bill Stabilization Adjustment
+                charge_class:
+                  - DISTRIBUTION
+                as_fetched: 0.005098
+                before_tax: 0.005098
+                in_tariff: 0.005098
+              empower_maryland_charge:
+                rate_name: Empower Maryland Charge
+                charge_class:
+                  - DISTRIBUTION
+                as_fetched: 0.01044
+                before_tax: 0.01044
+                in_tariff: 0.01044
+              demand_response_cost_recovery_factor:
+                rate_name: Demand-Response Cost Recovery Factor
+                charge_class: []
+                as_fetched: 0.00079
+                before_tax: 0.00079
+                in_tariff: 0.00079
+              maryland_environmental_surcharge:
+                rate_name: Maryland Environmental Surcharge
+                charge_class:
+                  - DISTRIBUTION
+                as_fetched: 0.000149
+                before_tax: 0.000149
+                in_tariff: 0.000149
+              purchased_power_cost_adjustment:
+                rate_name: Purchased Power Cost  Adjustment
+                charge_class:
+                  - SUPPLY
+                  - CONTRACTED
+                as_fetched: 0.006684
+                before_tax: 0.006684
+                in_tariff: 0.006684
+              green_energy:
+                rate_name: Green Energy
+                charge_class: []
+                as_fetched: 0.0
+                before_tax: 0.0
+                in_tariff: 0.0
+      - period: 2
+        months:
+          - 3
+        tiers:
+          - rate: 0.164992
+            components:
+              winter_rate:
+                rate_name: Winter Rate
+                rate_group: Standard Offer Service
+                charge_class:
+                  - SUPPLY
+                  - CONTRACTED
+                as_fetched: 0.0854
+                before_tax: 0.0854
+                in_tariff: 0.0854
+              distribution_charge:
+                rate_name: Distribution Charge
+                charge_class:
+                  - DISTRIBUTION
+                as_fetched: 0.05404
+                before_tax: 0.05404
+                in_tariff: 0.05404
+              bill_stabilization_adjustment:
+                rate_name: Bill Stabilization Adjustment
+                charge_class:
+                  - DISTRIBUTION
+                as_fetched: -0.001599
+                before_tax: -0.001599
+                in_tariff: -0.001599
+              empower_maryland_charge:
+                rate_name: Empower Maryland Charge
+                charge_class:
+                  - DISTRIBUTION
+                as_fetched: 0.01044
+                before_tax: 0.01044
+                in_tariff: 0.01044
+              demand_response_cost_recovery_factor:
+                rate_name: Demand-Response Cost Recovery Factor
+                charge_class: []
+                as_fetched: 0.00079
+                before_tax: 0.00079
+                in_tariff: 0.00079
+              maryland_environmental_surcharge:
+                rate_name: Maryland Environmental Surcharge
+                charge_class:
+                  - DISTRIBUTION
+                as_fetched: 0.000149
+                before_tax: 0.000149
+                in_tariff: 0.000149
+              purchased_power_cost_adjustment:
+                rate_name: Purchased Power Cost  Adjustment
+                charge_class:
+                  - SUPPLY
+                  - CONTRACTED
+                as_fetched: 0.015772
+                before_tax: 0.015772
+                in_tariff: 0.015772
+              green_energy:
+                rate_name: Green Energy
+                charge_class: []
+                as_fetched: 0.0
+                before_tax: 0.0
+                in_tariff: 0.0
+      - period: 3
+        months:
+          - 4
+        tiers:
+          - rate: 0.15943
+            components:
+              winter_rate:
+                rate_name: Winter Rate
+                rate_group: Standard Offer Service
+                charge_class:
+                  - SUPPLY
+                  - CONTRACTED
+                as_fetched: 0.0854
+                before_tax: 0.0854
+                in_tariff: 0.0854
+              distribution_charge:
+                rate_name: Distribution Charge
+                charge_class:
+                  - DISTRIBUTION
+                as_fetched: 0.05404
+                before_tax: 0.05404
+                in_tariff: 0.05404
+              bill_stabilization_adjustment:
+                rate_name: Bill Stabilization Adjustment
+                charge_class:
+                  - DISTRIBUTION
+                as_fetched: -0.006396
+                before_tax: -0.006396
+                in_tariff: -0.006396
+              empower_maryland_charge:
+                rate_name: Empower Maryland Charge
+                charge_class:
+                  - DISTRIBUTION
+                as_fetched: 0.01044
+                before_tax: 0.01044
+                in_tariff: 0.01044
+              demand_response_cost_recovery_factor:
+                rate_name: Demand-Response Cost Recovery Factor
+                charge_class: []
+                as_fetched: 0.00079
+                before_tax: 0.00079
+                in_tariff: 0.00079
+              maryland_environmental_surcharge:
+                rate_name: Maryland Environmental Surcharge
+                charge_class:
+                  - DISTRIBUTION
+                as_fetched: 0.000149
+                before_tax: 0.000149
+                in_tariff: 0.000149
+              purchased_power_cost_adjustment:
+                rate_name: Purchased Power Cost  Adjustment
+                charge_class:
+                  - SUPPLY
+                  - CONTRACTED
+                as_fetched: 0.015007
+                before_tax: 0.015007
+                in_tariff: 0.015007
+              green_energy:
+                rate_name: Green Energy
+                charge_class: []
+                as_fetched: 0.0
+                before_tax: 0.0
+                in_tariff: 0.0
+      - period: 4
+        months:
+          - 5
+        tiers:
+          - rate: 0.155531
+            components:
+              summer_rate:
+                rate_name: Summer Rate
+                rate_group: Standard Offer Service
+                charge_class:
+                  - SUPPLY
+                  - CONTRACTED
+                as_fetched: 0.0874
+                before_tax: 0.0874
+                in_tariff: 0.0874
+              distribution_charge:
+                rate_name: Distribution Charge
+                charge_class:
+                  - DISTRIBUTION
+                as_fetched: 0.05404
+                before_tax: 0.05404
+                in_tariff: 0.05404
+              bill_stabilization_adjustment:
+                rate_name: Bill Stabilization Adjustment
+                charge_class:
+                  - DISTRIBUTION
+                as_fetched: -0.006412
+                before_tax: -0.006412
+                in_tariff: -0.006412
+              empower_maryland_charge:
+                rate_name: Empower Maryland Charge
+                charge_class:
+                  - DISTRIBUTION
+                as_fetched: 0.01044
+                before_tax: 0.01044
+                in_tariff: 0.01044
+              demand_response_cost_recovery_factor:
+                rate_name: Demand-Response Cost Recovery Factor
+                charge_class: []
+                as_fetched: 0.00079
+                before_tax: 0.00079
+                in_tariff: 0.00079
+              maryland_environmental_surcharge:
+                rate_name: Maryland Environmental Surcharge
+                charge_class:
+                  - DISTRIBUTION
+                as_fetched: 0.000149
+                before_tax: 0.000149
+                in_tariff: 0.000149
+              purchased_power_cost_adjustment:
+                rate_name: Purchased Power Cost  Adjustment
+                charge_class:
+                  - SUPPLY
+                  - CONTRACTED
+                as_fetched: 0.009124
+                before_tax: 0.009124
+                in_tariff: 0.009124
+              green_energy:
+                rate_name: Green Energy
+                charge_class: []
+                as_fetched: 0.0
+                before_tax: 0.0
+                in_tariff: 0.0
+      - period: 5
+        months:
+          - 6
+        tiers:
+          - rate: 0.168564
+            components:
+              summer_rate:
+                rate_name: Summer Rate
+                rate_group: Standard Offer Service
+                charge_class:
+                  - SUPPLY
+                  - CONTRACTED
+                as_fetched: 0.1057
+                before_tax: 0.1057
+                in_tariff: 0.1057
+              distribution_charge:
+                rate_name: Distribution Charge
+                charge_class:
+                  - DISTRIBUTION
+                as_fetched: 0.05404
+                before_tax: 0.05404
+                in_tariff: 0.05404
+              bill_stabilization_adjustment:
+                rate_name: Bill Stabilization Adjustment
+                charge_class:
+                  - DISTRIBUTION
+                as_fetched: -0.006263
+                before_tax: -0.006263
+                in_tariff: -0.006263
+              empower_maryland_charge:
+                rate_name: Empower Maryland Charge
+                charge_class:
+                  - DISTRIBUTION
+                as_fetched: 0.01044
+                before_tax: 0.01044
+                in_tariff: 0.01044
+              demand_response_cost_recovery_factor:
+                rate_name: Demand-Response Cost Recovery Factor
+                charge_class: []
+                as_fetched: 0.00079
+                before_tax: 0.00079
+                in_tariff: 0.00079
+              maryland_environmental_surcharge:
+                rate_name: Maryland Environmental Surcharge
+                charge_class:
+                  - DISTRIBUTION
+                as_fetched: 0.000149
+                before_tax: 0.000149
+                in_tariff: 0.000149
+              purchased_power_cost_adjustment:
+                rate_name: Purchased Power Cost  Adjustment
+                charge_class:
+                  - SUPPLY
+                  - CONTRACTED
+                as_fetched: 0.003708
+                before_tax: 0.003708
+                in_tariff: 0.003708
+              green_energy:
+                rate_name: Green Energy
+                charge_class: []
+                as_fetched: 0.0
+                before_tax: 0.0
+                in_tariff: 0.0
+      - period: 6
+        months:
+          - 7
+        tiers:
+          - rate: 0.174362
+            components:
+              summer_rate:
+                rate_name: Summer Rate
+                rate_group: Standard Offer Service
+                charge_class:
+                  - SUPPLY
+                  - CONTRACTED
+                as_fetched: 0.1057
+                before_tax: 0.1057
+                in_tariff: 0.1057
+              distribution_charge:
+                rate_name: Distribution Charge
+                charge_class:
+                  - DISTRIBUTION
+                as_fetched: 0.05404
+                before_tax: 0.05404
+                in_tariff: 0.05404
+              bill_stabilization_adjustment:
+                rate_name: Bill Stabilization Adjustment
+                charge_class:
+                  - DISTRIBUTION
+                as_fetched: 0.000181
+                before_tax: 0.000181
+                in_tariff: 0.000181
+              empower_maryland_charge:
+                rate_name: Empower Maryland Charge
+                charge_class:
+                  - DISTRIBUTION
+                as_fetched: 0.01044
+                before_tax: 0.01044
+                in_tariff: 0.01044
+              demand_response_cost_recovery_factor:
+                rate_name: Demand-Response Cost Recovery Factor
+                charge_class: []
+                as_fetched: 0.00079
+                before_tax: 0.00079
+                in_tariff: 0.00079
+              maryland_environmental_surcharge:
+                rate_name: Maryland Environmental Surcharge
+                charge_class:
+                  - DISTRIBUTION
+                as_fetched: 0.000153
+                before_tax: 0.000153
+                in_tariff: 0.000153
+              purchased_power_cost_adjustment:
+                rate_name: Purchased Power Cost  Adjustment
+                charge_class:
+                  - SUPPLY
+                  - CONTRACTED
+                as_fetched: 0.003058
+                before_tax: 0.003058
+                in_tariff: 0.003058
+              green_energy:
+                rate_name: Green Energy
+                charge_class: []
+                as_fetched: 0.0
+                before_tax: 0.0
+                in_tariff: 0.0
+      - period: 7
+        months:
+          - 8
+        tiers:
+          - rate: 0.186258
+            components:
+              summer_rate:
+                rate_name: Summer Rate
+                rate_group: Standard Offer Service
+                charge_class:
+                  - SUPPLY
+                  - CONTRACTED
+                as_fetched: 0.1057
+                before_tax: 0.1057
+                in_tariff: 0.1057
+              distribution_charge:
+                rate_name: Distribution Charge
+                charge_class:
+                  - DISTRIBUTION
+                as_fetched: 0.05404
+                before_tax: 0.05404
+                in_tariff: 0.05404
+              bill_stabilization_adjustment:
+                rate_name: Bill Stabilization Adjustment
+                charge_class:
+                  - DISTRIBUTION
+                as_fetched: 0.006185
+                before_tax: 0.006185
+                in_tariff: 0.006185
+              empower_maryland_charge:
+                rate_name: Empower Maryland Charge
+                charge_class:
+                  - DISTRIBUTION
+                as_fetched: 0.01044
+                before_tax: 0.01044
+                in_tariff: 0.01044
+              demand_response_cost_recovery_factor:
+                rate_name: Demand-Response Cost Recovery Factor
+                charge_class: []
+                as_fetched: 0.00079
+                before_tax: 0.00079
+                in_tariff: 0.00079
+              maryland_environmental_surcharge:
+                rate_name: Maryland Environmental Surcharge
+                charge_class:
+                  - DISTRIBUTION
+                as_fetched: 0.000153
+                before_tax: 0.000153
+                in_tariff: 0.000153
+              purchased_power_cost_adjustment:
+                rate_name: Purchased Power Cost  Adjustment
+                charge_class:
+                  - SUPPLY
+                  - CONTRACTED
+                as_fetched: 0.00895
+                before_tax: 0.00895
+                in_tariff: 0.00895
+              green_energy:
+                rate_name: Green Energy
+                charge_class: []
+                as_fetched: 0.0
+                before_tax: 0.0
+                in_tariff: 0.0
+      - period: 8
+        months:
+          - 9
+        tiers:
+          - rate: 0.178666
+            components:
+              summer_rate:
+                rate_name: Summer Rate
+                rate_group: Standard Offer Service
+                charge_class:
+                  - SUPPLY
+                  - CONTRACTED
+                as_fetched: 0.1057
+                before_tax: 0.1057
+                in_tariff: 0.1057
+              distribution_charge:
+                rate_name: Distribution Charge
+                charge_class:
+                  - DISTRIBUTION
+                as_fetched: 0.05404
+                before_tax: 0.05404
+                in_tariff: 0.05404
+              bill_stabilization_adjustment:
+                rate_name: Bill Stabilization Adjustment
+                charge_class:
+                  - DISTRIBUTION
+                as_fetched: 0.002561
+                before_tax: 0.002561
+                in_tariff: 0.002561
+              empower_maryland_charge:
+                rate_name: Empower Maryland Charge
+                charge_class:
+                  - DISTRIBUTION
+                as_fetched: 0.01044
+                before_tax: 0.01044
+                in_tariff: 0.01044
+              demand_response_cost_recovery_factor:
+                rate_name: Demand-Response Cost Recovery Factor
+                charge_class: []
+                as_fetched: 0.00079
+                before_tax: 0.00079
+                in_tariff: 0.00079
+              maryland_environmental_surcharge:
+                rate_name: Maryland Environmental Surcharge
+                charge_class:
+                  - DISTRIBUTION
+                as_fetched: 0.000153
+                before_tax: 0.000153
+                in_tariff: 0.000153
+              purchased_power_cost_adjustment:
+                rate_name: Purchased Power Cost  Adjustment
+                charge_class:
+                  - SUPPLY
+                  - CONTRACTED
+                as_fetched: 0.004982
+                before_tax: 0.004982
+                in_tariff: 0.004982
+              green_energy:
+                rate_name: Green Energy
+                charge_class: []
+                as_fetched: 0.0
+                before_tax: 0.0
+                in_tariff: 0.0
+      - period: 9
+        months:
+          - 10
+        tiers:
+          - rate: 0.168173
+            components:
+              winter_rate:
+                rate_name: Winter Rate
+                rate_group: Standard Offer Service
+                charge_class:
+                  - SUPPLY
+                  - CONTRACTED
+                as_fetched: 0.106
+                before_tax: 0.106
+                in_tariff: 0.106
+              distribution_charge:
+                rate_name: Distribution Charge
+                charge_class:
+                  - DISTRIBUTION
+                as_fetched: 0.05404
+                before_tax: 0.05404
+                in_tariff: 0.05404
+              bill_stabilization_adjustment:
+                rate_name: Bill Stabilization Adjustment
+                charge_class:
+                  - DISTRIBUTION
+                as_fetched: -0.003789
+                before_tax: -0.003789
+                in_tariff: -0.003789
+              empower_maryland_charge:
+                rate_name: Empower Maryland Charge
+                charge_class:
+                  - DISTRIBUTION
+                as_fetched: 0.01044
+                before_tax: 0.01044
+                in_tariff: 0.01044
+              demand_response_cost_recovery_factor:
+                rate_name: Demand-Response Cost Recovery Factor
+                charge_class: []
+                as_fetched: 0.00079
+                before_tax: 0.00079
+                in_tariff: 0.00079
+              maryland_environmental_surcharge:
+                rate_name: Maryland Environmental Surcharge
+                charge_class:
+                  - DISTRIBUTION
+                as_fetched: 0.000153
+                before_tax: 0.000153
+                in_tariff: 0.000153
+              purchased_power_cost_adjustment:
+                rate_name: Purchased Power Cost  Adjustment
+                charge_class:
+                  - SUPPLY
+                  - CONTRACTED
+                as_fetched: 0.000539
+                before_tax: 0.000539
+                in_tariff: 0.000539
+              green_energy:
+                rate_name: Green Energy
+                charge_class: []
+                as_fetched: 0.0
+                before_tax: 0.0
+                in_tariff: 0.0
+      - period: 10
+        months:
+          - 11
+        tiers:
+          - rate: 0.170409
+            components:
+              winter_rate:
+                rate_name: Winter Rate
+                rate_group: Standard Offer Service
+                charge_class:
+                  - SUPPLY
+                  - CONTRACTED
+                as_fetched: 0.106
+                before_tax: 0.106
+                in_tariff: 0.106
+              distribution_charge:
+                rate_name: Distribution Charge
+                charge_class:
+                  - DISTRIBUTION
+                as_fetched: 0.05404
+                before_tax: 0.05404
+                in_tariff: 0.05404
+              bill_stabilization_adjustment:
+                rate_name: Bill Stabilization Adjustment
+                charge_class:
+                  - DISTRIBUTION
+                as_fetched: -0.000287
+                before_tax: -0.000287
+                in_tariff: -0.000287
+              empower_maryland_charge:
+                rate_name: Empower Maryland Charge
+                charge_class:
+                  - DISTRIBUTION
+                as_fetched: 0.01044
+                before_tax: 0.01044
+                in_tariff: 0.01044
+              demand_response_cost_recovery_factor:
+                rate_name: Demand-Response Cost Recovery Factor
+                charge_class: []
+                as_fetched: 0.00079
+                before_tax: 0.00079
+                in_tariff: 0.00079
+              maryland_environmental_surcharge:
+                rate_name: Maryland Environmental Surcharge
+                charge_class:
+                  - DISTRIBUTION
+                as_fetched: 0.000153
+                before_tax: 0.000153
+                in_tariff: 0.000153
+              purchased_power_cost_adjustment:
+                rate_name: Purchased Power Cost  Adjustment
+                charge_class:
+                  - SUPPLY
+                  - CONTRACTED
+                as_fetched: -0.000727
+                before_tax: -0.000727
+                in_tariff: -0.000727
+              green_energy:
+                rate_name: Green Energy
+                charge_class: []
+                as_fetched: 0.0
+                before_tax: 0.0
+                in_tariff: 0.0
+      - period: 11
+        months:
+          - 12
+        tiers:
+          - rate: 0.171773
+            components:
+              winter_rate:
+                rate_name: Winter Rate
+                rate_group: Standard Offer Service
+                charge_class:
+                  - SUPPLY
+                  - CONTRACTED
+                as_fetched: 0.106
+                before_tax: 0.106
+                in_tariff: 0.106
+              distribution_charge:
+                rate_name: Distribution Charge
+                charge_class:
+                  - DISTRIBUTION
+                as_fetched: 0.05404
+                before_tax: 0.05404
+                in_tariff: 0.05404
+              bill_stabilization_adjustment:
+                rate_name: Bill Stabilization Adjustment
+                charge_class:
+                  - DISTRIBUTION
+                as_fetched: 0.002759
+                before_tax: 0.002759
+                in_tariff: 0.002759
+              empower_maryland_charge:
+                rate_name: Empower Maryland Charge
+                charge_class:
+                  - DISTRIBUTION
+                as_fetched: 0.01044
+                before_tax: 0.01044
+                in_tariff: 0.01044
+              demand_response_cost_recovery_factor:
+                rate_name: Demand-Response Cost Recovery Factor
+                charge_class: []
+                as_fetched: 0.00079
+                before_tax: 0.00079
+                in_tariff: 0.00079
+              maryland_environmental_surcharge:
+                rate_name: Maryland Environmental Surcharge
+                charge_class:
+                  - DISTRIBUTION
+                as_fetched: 0.000153
+                before_tax: 0.000153
+                in_tariff: 0.000153
+              purchased_power_cost_adjustment:
+                rate_name: Purchased Power Cost  Adjustment
+                charge_class:
+                  - SUPPLY
+                  - CONTRACTED
+                as_fetched: -0.002409
+                before_tax: -0.002409
+                in_tariff: -0.002409
+              green_energy:
+                rate_name: Green Energy
+                charge_class: []
+                as_fetched: 0.0
+                before_tax: 0.0
+                in_tariff: 0.0

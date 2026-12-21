@@ -2,6 +2,31 @@ utility: rie
 master_tariff_id: 859
 start_month: 2025-01
 end_month: 2025-12
+rate_corrections:
+  - charge: transmission_charge
+    month: 2025-04
+    arcadia_rate: 0.04161
+    rate: 0.04773
+  - charge: transmission_charge
+    month: 2025-05
+    arcadia_rate: 0.04161
+    rate: 0.04773
+  - charge: transmission_charge
+    month: 2025-06
+    arcadia_rate: 0.04161
+    rate: 0.04773
+  - charge: transition_restructuring
+    month: 2025-04
+    arcadia_rate: 0.0
+    rate: 1.0e-05
+  - charge: transition_restructuring
+    month: 2025-05
+    arcadia_rate: 0.0
+    rate: 1.0e-05
+  - charge: transition_restructuring
+    month: 2025-06
+    arcadia_rate: 0.0
+    rate: 1.0e-05
 add_to_drr:
   rate_structure: flat
   charges:
@@ -221,9 +246,9 @@ add_to_drr:
         2025-01: 0.04161
         2025-02: 0.04161
         2025-03: 0.04161
-        2025-04: 0.04161
-        2025-05: 0.04161
-        2025-06: 0.04161
+        2025-04: 0.04773
+        2025-05: 0.04773
+        2025-06: 0.04773
         2025-07: 0.04773
         2025-08: 0.04773
         2025-09: 0.04773
@@ -236,9 +261,9 @@ add_to_drr:
         2025-01: 0.0
         2025-02: 0.0
         2025-03: 0.0
-        2025-04: 0.0
-        2025-05: 0.0
-        2025-06: 0.0
+        2025-04: 1.0e-05
+        2025-05: 1.0e-05
+        2025-06: 1.0e-05
         2025-07: 1.0e-05
         2025-08: 1.0e-05
         2025-09: 1.0e-05
@@ -343,6 +368,6 @@ already_in_drr:
         2025-12: 0.0458
 excluded:
   gross_earnings_tax:
-    decision: exclude_percentage
+    decision: exclude_tax
   minimum:
     decision: exclude_redundant

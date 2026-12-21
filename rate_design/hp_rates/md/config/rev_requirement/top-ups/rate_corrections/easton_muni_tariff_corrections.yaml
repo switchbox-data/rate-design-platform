@@ -1,0 +1,190 @@
+# Corrections to Arcadia's rates for Easton Utilities, Service Classification
+# "R", read by fetch_electric_tariffs_genability.py when it builds
+# easton_muni_default.json and easton_muni_default_supply.json.
+#
+# Energy Charge (Rider ER). Easton sets the rate each month and sends the PSC a
+# worksheet with the rate "to be billed in" that month; Rider ER calls it "the
+# monthly billing rate". Arcadia files each month's rate one month early: its
+# January is the rate billed in February, and so on to December, which holds
+# January 2026's. The platform dates a monthly billing rate by the billing month,
+# as it does for SMECO's purchased power cost adjustment and Delmarva's bill
+# stabilization adjustment, so each month gets the rate of its own worksheet.
+#
+# Environmental Surcharge. The PSC's General Notice of June 30, 2025 sets
+# Easton's fiscal year 2026 rate at $0.000162 per kWh from July 1, 2025. Arcadia
+# keeps $0.00015.
+#
+# arcadia_rate is the rate Arcadia gave when the correction was written: the
+# fetch stops if Arcadia now returns something else.
+tariff_key: easton_muni
+corrections:
+  - rate_name: Energy Charge
+    from: "2025-01-01"
+    to: "2025-02-01"
+    arcadia_rate: 0.07418
+    rate: 0.06696
+    reason: >-
+      Easton's Rider ER rate billed in January 2025 is $0.06696 per kWh. Arcadia gives January the rate billed in February 2025.
+    sources:
+      - document: Easton Utilities Commission, Fuel Cost Adjustment Rate worksheet for January 2025 billing, sent to the Maryland PSC with a letter of January 15, 2025
+        shows: >-
+          "BILLABLE FCA RATE $0.06696", to be billed in January 2025.
+        citekey: eastonutilities_FuelCostAdjustment_2025
+        short_url: https://pub.switch.box/eastonutilities_FuelCostAdjustment_2025
+  - rate_name: Energy Charge
+    from: "2025-02-01"
+    to: "2025-03-01"
+    arcadia_rate: 0.07512
+    rate: 0.07418
+    reason: >-
+      Easton's Rider ER rate billed in February 2025 is $0.07418 per kWh. Arcadia gives February the rate billed in March 2025.
+    sources:
+      - document: Easton Utilities Commission, Fuel Cost Adjustment Rate worksheet for February 2025 billing, sent to the Maryland PSC with a letter of February 12, 2025
+        shows: >-
+          "BILLABLE FCA RATE $0.07418", to be billed in February 2025.
+        citekey: eastonutilities_FuelCostAdjustment_2025a
+        short_url: https://pub.switch.box/eastonutilities_FuelCostAdjustment_2025a
+  - rate_name: Energy Charge
+    from: "2025-03-01"
+    to: "2025-04-01"
+    arcadia_rate: 0.08224
+    rate: 0.07512
+    reason: >-
+      Easton's Rider ER rate billed in March 2025 is $0.07512 per kWh. Arcadia gives March the rate billed in April 2025.
+    sources:
+      - document: Easton Utilities Commission, Fuel Cost Adjustment Rate worksheet for March 2025 billing, sent to the Maryland PSC with a letter of March 13, 2025
+        shows: >-
+          "BILLABLE FCA RATE $0.07512", to be billed in March 2025.
+        citekey: eastonutilities_FuelCostAdjustment_2025b
+        short_url: https://pub.switch.box/eastonutilities_FuelCostAdjustment_2025b
+  - rate_name: Energy Charge
+    from: "2025-04-01"
+    to: "2025-05-01"
+    arcadia_rate: 0.07846
+    rate: 0.08224
+    reason: >-
+      Easton's Rider ER rate billed in April 2025 is $0.08224 per kWh. Arcadia gives April the rate billed in May 2025.
+    sources:
+      - document: Easton Utilities Commission, Fuel Cost Adjustment Rate worksheet for April 2025 billing, sent to the Maryland PSC with a letter of April 15, 2025
+        shows: >-
+          "BILLABLE FCA RATE $0.08224", to be billed in April 2025.
+        citekey: eastonutilities_FuelCostAdjustment_2025c
+        short_url: https://pub.switch.box/eastonutilities_FuelCostAdjustment_2025c
+  - rate_name: Energy Charge
+    from: "2025-05-01"
+    to: "2025-06-01"
+    arcadia_rate: 0.07615
+    rate: 0.07846
+    reason: >-
+      Easton's Rider ER rate billed in May 2025 is $0.07846 per kWh. Arcadia gives May the rate billed in June 2025.
+    sources:
+      - document: Easton Utilities Commission, Fuel Cost Adjustment Rate worksheet for May 2025 billing, sent to the Maryland PSC with a letter of May 15, 2025
+        shows: >-
+          "BILLABLE FCA RATE $0.07846", to be billed in May 2025.
+        citekey: eastonutilities_FuelCostAdjustment_2025d
+        short_url: https://pub.switch.box/eastonutilities_FuelCostAdjustment_2025d
+  - rate_name: Energy Charge
+    from: "2025-06-01"
+    to: "2025-07-01"
+    arcadia_rate: 0.07002
+    rate: 0.07615
+    reason: >-
+      Easton's Rider ER rate billed in June 2025 is $0.07615 per kWh. Arcadia gives June the rate billed in July 2025.
+    sources:
+      - document: Easton Utilities Commission, Fuel Cost Adjustment Rate worksheet for June 2025 billing, sent to the Maryland PSC with a letter of June 16, 2025
+        shows: >-
+          "BILLABLE FCA RATE $0.07615", to be billed in June 2025.
+        citekey: eastonutilities_FuelCostAdjustment_2025e
+        short_url: https://pub.switch.box/eastonutilities_FuelCostAdjustment_2025e
+  - rate_name: Energy Charge
+    from: "2025-07-01"
+    to: "2025-08-01"
+    arcadia_rate: 0.07384
+    rate: 0.07002
+    reason: >-
+      Easton's Rider ER rate billed in July 2025 is $0.07002 per kWh. Arcadia gives July the rate billed in August 2025.
+    sources:
+      - document: Easton Utilities Commission, Fuel Cost Adjustment Rate worksheet for July 2025 billing, sent to the Maryland PSC with a letter of July 15, 2025
+        shows: >-
+          "BILLABLE FCA RATE $0.07002", to be billed in July 2025.
+        citekey: eastonutilities_FuelCostAdjustment_2025f
+        short_url: https://pub.switch.box/eastonutilities_FuelCostAdjustment_2025f
+  - rate_name: Energy Charge
+    from: "2025-08-01"
+    to: "2025-09-01"
+    arcadia_rate: 0.07469
+    rate: 0.07384
+    reason: >-
+      Easton's Rider ER rate billed in August 2025 is $0.07384 per kWh. Arcadia gives August the rate billed in September 2025.
+    sources:
+      - document: Easton Utilities Commission, Fuel Cost Adjustment Rate worksheet for August 2025 billing, sent to the Maryland PSC with a letter of August 13, 2025
+        shows: >-
+          "BILLABLE FCA RATE $0.07384", to be billed in August 2025.
+        citekey: eastonutilities_FuelCostAdjustment_2025g
+        short_url: https://pub.switch.box/eastonutilities_FuelCostAdjustment_2025g
+  - rate_name: Energy Charge
+    from: "2025-09-01"
+    to: "2025-10-01"
+    arcadia_rate: 0.07216
+    rate: 0.07469
+    reason: >-
+      Easton's Rider ER rate billed in September 2025 is $0.07469 per kWh. Arcadia gives September the rate billed in October 2025.
+    sources:
+      - document: Easton Utilities Commission, Fuel Cost Adjustment Rate worksheet for September 2025 billing, sent to the Maryland PSC with a letter of September 15, 2025
+        shows: >-
+          "BILLABLE FCA RATE $0.07469", to be billed in September 2025.
+        citekey: eastonutilities_FuelCostAdjustment_2025h
+        short_url: https://pub.switch.box/eastonutilities_FuelCostAdjustment_2025h
+  - rate_name: Energy Charge
+    from: "2025-10-01"
+    to: "2025-11-01"
+    arcadia_rate: 0.06891
+    rate: 0.07216
+    reason: >-
+      Easton's Rider ER rate billed in October 2025 is $0.07216 per kWh. Arcadia gives October the rate billed in November 2025.
+    sources:
+      - document: Easton Utilities Commission, Fuel Cost Adjustment Rate worksheet for October 2025 billing, sent to the Maryland PSC with a letter of October 15, 2025
+        shows: >-
+          "BILLABLE FCA RATE $0.07216", to be billed in October 2025.
+        citekey: eastonutilities_FuelCostAdjustment_2025i
+        short_url: https://pub.switch.box/eastonutilities_FuelCostAdjustment_2025i
+  - rate_name: Energy Charge
+    from: "2025-11-01"
+    to: "2025-12-01"
+    arcadia_rate: 0.07177
+    rate: 0.06891
+    reason: >-
+      Easton's Rider ER rate billed in November 2025 is $0.06891 per kWh. Arcadia gives November the rate billed in December 2025.
+    sources:
+      - document: Easton Utilities Commission, Fuel Cost Adjustment Rate worksheet for November 2025 billing, sent to the Maryland PSC with a letter of November 13, 2025
+        shows: >-
+          "BILLABLE FCA RATE $0.06891", to be billed in November 2025.
+        citekey: eastonutilities_FuelCostAdjustment_2025j
+        short_url: https://pub.switch.box/eastonutilities_FuelCostAdjustment_2025j
+  - rate_name: Energy Charge
+    from: "2025-12-01"
+    to: "2026-01-01"
+    arcadia_rate: 0.08837
+    rate: 0.07177
+    reason: >-
+      Easton's Rider ER rate billed in December 2025 is $0.07177 per kWh. Arcadia gives December the rate billed in January 2026.
+    sources:
+      - document: Easton Utilities Commission, Fuel Cost Adjustment Rate worksheet for December 2025 billing, sent to the Maryland PSC with a letter of December 15, 2025
+        shows: >-
+          "BILLABLE FCA RATE $0.07177", to be billed in December 2025.
+        citekey: eastonutilities_FuelCostAdjustment_2025k
+        short_url: https://pub.switch.box/eastonutilities_FuelCostAdjustment_2025k
+  - rate_name: Environmental Surcharge
+    rate_group: Distribution Charges
+    from: "2025-07-01"
+    to: "2026-07-01"
+    arcadia_rate: 0.00015
+    rate: 0.000162
+    reason: >-
+      The PSC set Easton's environmental surcharge for fiscal year 2026 (July 1, 2025 to June 30, 2026) at $0.000162 per kWh. Arcadia keeps the earlier $0.00015.
+    sources:
+      - document: Maryland PSC, General Notice "Utilities FY 2026 Environmental Surcharge Rates", June 30, 2025, enclosed in Potomac Edison's filing "Revision to the Maryland Environmental Surcharge" of the same day
+        shows: >-
+          "Easton Utilities Commission .000162"
+        citekey: pe_RevisionMarylandEnvironmental_2025
+        short_url: https://pub.switch.box/pe_RevisionMarylandEnvironmental_2025
