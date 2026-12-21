@@ -155,7 +155,7 @@ The RS distribution rate on Sheet 93 is the base rate from the 2024 rate case (E
 | May 2025 – Sep 2026 | IAP             | $5.65 million a year (calendar 2025 has it for 8 of 12 months)          |
 | From Oct 2026       | IAP and CEF-EV  | $24.10 million a year ($5.65 million + $10.31 million + $8.147 million) |
 
-These are system totals. The residential share has to come from the adders times RS sales by season, or from the Company's rate design workpapers (Schedules SS-IAP-5E and SS-CEF-EV-5E), which are not in the orders. If the revenue requirement is left at the rate case figure, it is lower than what the tariff's 2025 rates collect by the IAP revenue, about 0.45% of each RS distribution rate from May on (the order's Attachment 2). No NJ revenue requirement file exists yet, so nothing has been adjusted.
+These are system totals. The residential share has to come from the adders times RS sales by season, or from the Company's rate design workpapers (Schedules SS-IAP-5E and SS-CEF-EV-5E), which are not in the orders. If the revenue requirement is left at the rate case figure, it is lower than what the tariff's 2025 rates collect by the IAP revenue, about 0.45% of each RS distribution rate from May on (the order's Attachment 2). The revenue requirement file, `pseg_rate_case_test_year.yaml`, leaves the IAP revenue out and keeps the rate case figure ([pseg.md](../rev_requirement/pseg.md#what-is-not-in-the-number)).
 
 ## Charge list across tariff versions
 
@@ -347,6 +347,7 @@ The monthly-rate file is before New Jersey Sales and Use Tax (SUT). The platform
 - **Result.** All 379 monthly values equal the earlier with-tax fetch divided by 1.06625. The before-tax values for Jan 2025, Feb 2026 and Oct 2026 each appear as the printed before-tax figure in the tariff edition in force (see Checks).
 - **Not changed.** `pseg_discovered.json` and `pseg_charge_decisions.json` keep Arcadia's `sample_rate` with tax. New Jersey Corporation Business Tax, which the tariff includes in the service and distribution charges (Standard Terms 16.2, Sheet 41), is a cost of service and stays.
 - **Bills are before tax.** The bills a run reports leave out the 6.625% tax that PSE&G customers pay.
+- **The revenue requirement is before tax too.** The rate case figure is revenue at the settled rates without SUT, so nothing was divided out of it; it goes back the same way, x 1.06625 ([pseg.md, Taxes](../rev_requirement/pseg.md#taxes)).
 
 ## Open items
 
