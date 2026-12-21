@@ -963,6 +963,47 @@ class TestRateCorrections:
         with pytest.raises(ValueError, match="found in 0 sections"):
             apply_rate_corrections(out, [c])
 
+    def test_one_period_of_a_charge_held_by_period(self):
+        # PSEG Long Island January 2025: Arcadia gives the summer peak rate for the winter peak.
+        out = self._out({})
+        out["add_to_drr"]["charges"]["transmission"] = {
+            "charge_unit": "$/kWh",
+            "monthly_rates": {
+                "summer_on_peak": {"2025-01": 0.241457, "2025-02": 0.234327},
+                "winter_on_peak": {"2025-01": 0.241457, "2025-02": 0.25324},
+            },
+        }
+        c = {**self._correction("2025-01", 0.241457, [("2025-01-01", 0.260945)]), "period": "winter_on_peak"}
+        applied = apply_rate_corrections(out, [c])
+        rates = out["add_to_drr"]["charges"]["transmission"]["monthly_rates"]
+        assert rates["winter_on_peak"] == {"2025-01": 0.260945, "2025-02": 0.25324}
+        assert rates["summer_on_peak"] == {"2025-01": 0.241457, "2025-02": 0.234327}
+        assert applied == [
+            {
+                "charge": "transmission",
+                "period": "winter_on_peak",
+                "month": "2025-01",
+                "arcadia_rate": 0.241457,
+                "rate": 0.260945,
+            }
+        ]
+
+    def test_period_the_charge_does_not_have_raises(self):
+        out = self._out({"2025-01": 0.241457})
+        c = {**self._correction("2025-01", 0.241457, [("2025-01-01", 0.260945)]), "period": "winter_on_peak"}
+        with pytest.raises(ValueError, match="has no period 'winter_on_peak'"):
+            apply_rate_corrections(out, [c])
+
+    def test_charge_held_by_period_needs_the_period_named(self):
+        out = self._out({})
+        out["add_to_drr"]["charges"]["transmission"] = {
+            "charge_unit": "$/kWh",
+            "monthly_rates": {"winter_on_peak": {"2025-01": 0.241457}},
+        }
+        c = self._correction("2025-01", 0.241457, [("2025-01-01", 0.260945)])
+        with pytest.raises(ValueError, match="names the period"):
+            apply_rate_corrections(out, [c])
+
     def test_tiered_charge_raises(self):
         out = self._out({})
         out["add_to_drr"]["charges"]["transmission"] = {"charge_unit": "$/kWh", "tiers": []}

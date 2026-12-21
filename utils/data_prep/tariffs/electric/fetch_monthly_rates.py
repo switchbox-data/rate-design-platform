@@ -42,6 +42,8 @@ import yaml
 from dotenv import load_dotenv
 
 from utils.data_prep.tariffs.fetch_dates import check_month_not_after_current
+from utils.taxes import REVENUE, SALES, TaxInside, to_decimal
+from utils.validations.tax_removal import Removal, TaxRemovalError, comparison_precision, require_all_match
 
 log = logging.getLogger(__name__)
 
@@ -235,6 +237,51 @@ def _remove_embedded_tax(rate: float, tax_rate: float, charge_unit: str) -> floa
     return round(rate / (1.0 + tax_rate), _PRE_TAX_DECIMALS.get(charge_unit, 10))
 
 
+def _rate_series(info: dict) -> list[dict[str, float]]:
+    """Return a charge's monthly-rate mappings: its own and one per band."""
+    return [info["monthly_rates"]] + [b["monthly_rates"] for b in info["band_monthly_rates"] or []]
+
+
+def monthly_rate_removals(
+    as_fetched: dict[str, list[dict[str, float]]],
+    charges_data: dict[str, dict],
+    sales_tax_rate: float,
+    revenue_tax: EmbeddedRevenueTax | None,
+) -> list[Removal]:
+    """Pair every monthly rate as fetched with its before-tax value, for utils.validations.tax_removal.
+
+    ``as_fetched`` holds, for each key of ``charges_data``, the rate series
+    (see :func:`_rate_series`) before any tax was taken out; ``charges_data``
+    holds them after. Months zeroed by ``exclude_from`` are zero in both.
+    """
+    removals: list[Removal] = []
+    for key, info in charges_data.items():
+        unit = info["charge_unit"]
+        taxes: list[TaxInside] = []
+        kept = 12
+        if revenue_tax is not None and _slug(info["master_charge"]) in revenue_tax.charges:
+            taxes.append(TaxInside(tax="revenue tax inside the rate", how=REVENUE, rate=revenue_tax.rate))
+            kept = _REVENUE_TAX_DECIMALS
+        if sales_tax_rate:
+            taxes.append(TaxInside(tax="sales tax inside the rate", how=SALES, rate=sales_tax_rate))
+            kept = _PRE_TAX_DECIMALS.get(unit, 10)
+        for n, (fetched_series, series) in enumerate(zip(as_fetched[key], _rate_series(info), strict=True)):
+            band = f", band {n}" if n else ""
+            for month_key, fetched in fetched_series.items():
+                decimals, units_off = comparison_precision(fetched, at_least=2 if unit == "$/month" else 4, kept=kept)
+                removals.append(
+                    Removal(
+                        label=f"{info['master_charge']}{band}, {month_key}",
+                        as_filed=to_decimal(fetched),
+                        before_tax=to_decimal(series[month_key]),
+                        taxes=tuple(taxes),
+                        decimals=decimals,
+                        units_off=units_off,
+                    )
+                )
+    return removals
+
+
 _CORRECTION_SECTIONS = ("already_in_drr", "add_to_drr", "add_to_srr")
 _CORRECTION_FIELDS = ("charge", "month", "arcadia_rate", "rate_segments", "reason", "sources")
 
@@ -292,12 +339,15 @@ def apply_rate_corrections(out: dict, corrections: list[dict]) -> list[dict]:
     correction names the rate Arcadia gave (``arcadia_rate``); if the fetched
     rate differs, Arcadia's data has changed and the correction stops the run
     for review instead of overwriting it. Months outside the fetched window
-    are skipped. Only flat charges can be corrected. Returns the corrections
+    are skipped. A correction applies to a flat charge, or, when it names a
+    ``period`` (such as ``winter_on_peak``), to that period of a charge held
+    by period. Tiered charges cannot be corrected. Returns the corrections
     applied, as recorded in the output.
     """
     applied: list[dict] = []
     for c in corrections:
         name, month = str(c["charge"]), str(c["month"])
+        period = None if c.get("period") is None else str(c["period"])
         found = [
             out[sec]["charges"][name] for sec in _CORRECTION_SECTIONS if name in (out.get(sec) or {}).get("charges", {})
         ]
@@ -305,8 +355,16 @@ def apply_rate_corrections(out: dict, corrections: list[dict]) -> list[dict]:
             raise ValueError(f"Rate correction for {name!r}: found in {len(found)} sections, expected 1")
         charge = found[0]
         rates = charge.get("monthly_rates")
+        if period is not None:
+            if not isinstance(rates, dict) or not isinstance(rates.get(period), dict):
+                raise ValueError(f"Rate correction for {name!r}: the charge has no period {period!r}")
+            rates = rates[period]
+            name = f"{name} [{period}]"
         if not isinstance(rates, dict) or not all(isinstance(v, (int, float)) for v in rates.values()):
-            raise ValueError(f"Rate correction for {name!r}: only flat charges can be corrected")
+            raise ValueError(
+                f"Rate correction for {name!r}: only flat charges can be corrected, "
+                "or one period of a charge held by period when the correction names the period"
+            )
         if month not in rates:
             log.info("Rate correction for %s %s: month outside the window, skipped", name, month)
             continue
@@ -323,7 +381,10 @@ def apply_rate_corrections(out: dict, corrections: list[dict]) -> list[dict]:
         )
         log.info("Rate correction for %s %s: %s -> %s", name, month, expected, rate)
         rates[month] = rate
-        applied.append({"charge": name, "month": month, "arcadia_rate": expected, "rate": rate})
+        record: dict = {"charge": str(c["charge"])}
+        if period is not None:
+            record["period"] = period
+        applied.append({**record, "month": month, "arcadia_rate": expected, "rate": rate})
     return applied
 
 
@@ -779,10 +840,10 @@ def _tou_label(entry: dict) -> str:
 
 
 def _sum_monthly_rates(existing: dict[str, float], incoming: dict[str, float]) -> dict[str, float]:
-    """Sum two monthly-rate dicts month-by-month."""
+    """Sum two monthly-rate dicts month-by-month, rounded to 10 decimals like other monthly rates."""
     merged = dict(existing)
     for mo, val in incoming.items():
-        merged[mo] = merged.get(mo, 0.0) + val
+        merged[mo] = round(merged.get(mo, 0.0) + val, 10)
     return merged
 
 
@@ -1505,6 +1566,9 @@ def main() -> None:
         for band in info["band_monthly_rates"] or []:
             _zero_months_from(band["monthly_rates"], exclude_from)
 
+    # Keep the rates as fetched, to check the tax removal against below.
+    as_fetched = {key: [dict(series) for series in _rate_series(info)] for key, info in charges_data.items()}
+
     # Divide out a sales tax that is inside every rate, one tariff rate at a
     # time, before rates sharing a master charge are summed.
     tax_rate = UTILITY_EMBEDDED_SALES_TAX_RATES.get(utility, 0.0)
@@ -1535,6 +1599,15 @@ def main() -> None:
             for monthly_rates in series:
                 for month_key, rate in monthly_rates.items():
                     monthly_rates[month_key] = _remove_embedded_revenue_tax(rate, revenue_tax.rate)
+
+    # Put the taxes back into every before-tax rate; each must give the fetched figure.
+    removals = monthly_rate_removals(as_fetched, charges_data, tax_rate, revenue_tax)
+    try:
+        require_all_match(removals, f"{utility}: tax removal")
+    except TaxRemovalError as e:
+        raise SystemExit(str(e)) from None
+    if tax_rate or revenue_tax is not None:
+        log.info("%d before-tax rate(s) give the fetched figure with the taxes put back", len(removals))
 
     # -----------------------------------------------------------------------
     # Build grouped YAML output

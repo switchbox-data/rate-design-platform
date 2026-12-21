@@ -21,6 +21,12 @@ JSON: every tariff holds before-tax rates (context/methods/data_prep/tariffs/cha
 A tax on the utility's revenue that is inside a rate, with no line of its own, is taken out of
 the rates listed in EMBEDDED_REVENUE_TAXES.
 
+A URDB value is a sum of Arcadia rates. With --urdb the rates behind each value are also
+written, as <tariff_key>_components.yaml next to the Arcadia JSON (see tariff_components.py),
+so each one can be compared with the tariff book. Where Arcadia has a rate wrong,
+<tariff_key>_tariff_corrections.yaml in --path-corrections-dir replaces it with the rate the
+tariff prints (see load_tariff_corrections).
+
 Requires ARCADIA_APP_ID and ARCADIA_APP_KEY in the environment.
 """
 
@@ -59,6 +65,12 @@ from tariff_fetch.urdb.arcadia.library import Library as _Library
 from tariff_fetch.urdb.arcadia.library import PropertyValue as _PropertyValue
 from tariff_fetch.urdb.arcadia.scenario import Scenario as _Scenario
 
+from utils.data_prep.tariffs.electric.tariff_components import (
+    COMPONENTS_SUFFIX,
+    ComponentLog,
+    component_problems,
+    tariff_components,
+)
 from utils.data_prep.tariffs.fetch_dates import check_date_not_after_today
 from utils.utility_codes import get_utilities_for_state
 
@@ -125,6 +137,7 @@ for _cls in (
 # tariff-fetch's TariffLibrary._fetch_tariff uses iter_pages (search endpoint).
 # For tariffs with many versions the search paginates past page 1, which our
 # API key can't access (403).  The direct endpoint works and doesn't paginate.
+import tariff_fetch.urdb.arcadia.energyschedule as _es_mod  # noqa: E402
 import tariff_fetch.urdb.arcadia.fixedcharge as _fc_mod  # noqa: E402
 import tariff_fetch.urdb.arcadia.rateutils as _ru_mod  # noqa: E402
 from pydantic import TypeAdapter as _TypeAdapter  # noqa: E402
@@ -243,23 +256,139 @@ EMBEDDED_REVENUE_TAXES: dict[str, EmbeddedRevenueTax] = {
     "dpl": EmbeddedRevenueTax(rate=0.02, rate_name=_DPL_RATES_WITH_GROSS_RECEIPTS_TAX),
 }
 
+# Tariff keys whose URDB files in the repo are not what this fetch writes, so no
+# components file is written for them: the tax removal check would compare it
+# with a file built another way. Maryland only: bge_default.json and its supply
+# file are built by hand from the monthly-rate file
+# (context/code/data/md_tariff_fetch.md, "Taxes are left out").
+TARIFF_KEYS_WITHOUT_COMPONENTS = frozenset({"bge"})
+
 # The tax of the tariff being converted (empty when it has none), and the rate
 # names it was taken out of.
 _active_revenue_tax: list[EmbeddedRevenueTax] = []
 _revenue_tax_rate_names: set[str] = set()
 _original_rate_band_get_amount_at_datetime = _ru_mod.rate_band_get_amount_at_datetime
+# Every amount read since the list was last cleared: (as fetched, before tax, revenue tax rate,
+# Arcadia's rate where a correction replaced it). The wrappers that record a tariff's components
+# clear it before each rate and read it after.
+_amount_lookups: list[tuple[float, float, float, float | None]] = []
+
+
+# ---------------------------------------------------------------------------
+# A rate Arcadia has wrong is replaced by the rate the tariff prints
+# ---------------------------------------------------------------------------
+TARIFF_CORRECTIONS_SUFFIX = "_tariff_corrections.yaml"
+_TARIFF_CORRECTION_FIELDS = ("rate_name", "from", "arcadia_rate", "rate", "reason", "sources")
+# The kinds of charge a correction can turn a rate into.
+_TARIFF_CORRECTION_CHARGE_TYPES = frozenset({"FIXED_PRICE"})
+
+
+@dataclass
+class TariffRateCorrection:
+    """The rate a tariff prints for one Arcadia rate, from ``start`` until ``end`` (the first day it stops)."""
+
+    rate_name: str
+    start: date
+    end: date | None
+    arcadia_rate: float
+    rate: float
+    # Arcadia's group for the rate, where two rates of the tariff share the name.
+    rate_group: str | None = None
+    # The kind of charge the tariff makes it, where Arcadia files it as another kind.
+    charge_type: str | None = None
+    used: bool = False
+
+    def applies(self, name: str, group: str, day: date) -> bool:
+        if name != self.rate_name or (self.rate_group is not None and group != self.rate_group):
+            return False
+        return self.start <= day and (self.end is None or day < self.end)
+
+
+def load_tariff_corrections(path: Path, tariff_key: str) -> list[TariffRateCorrection]:
+    """Read a tariff key's corrections file and check that every entry is complete.
+
+    Each entry replaces Arcadia's amount for the rate named ``rate_name`` (its
+    Arcadia rate name) from the date ``from`` until the date ``to`` (the first
+    day it no longer applies; left out, the correction has no end). Where two
+    rates of the tariff share the name, ``rate_group`` (Arcadia's rate group
+    name) says which one. ``rate`` is
+    the rate the utility's tariff prints, with the sign Arcadia gives the rate
+    (a credit is negative) and with any tax the tariff's rate has inside it:
+    the revenue tax in EMBEDDED_REVENUE_TAXES is still taken out afterwards.
+    ``arcadia_rate`` is what Arcadia gave when the entry was written; the fetch
+    stops if it now gives something else, so a fix on Arcadia's side is
+    noticed. Every entry must give the reason and at least one source.
+
+    ``charge_type: FIXED_PRICE`` (optional) is for a monthly charge every
+    customer pays that Arcadia files as another kind of charge, such as a
+    customer charge filed as a minimum bill, which the converter would drop.
+    The rate then goes into the fixed charge. ``rate`` equals ``arcadia_rate``
+    when only the kind is wrong.
+    """
+    data = yaml.safe_load(path.read_text()) or {}
+    if data.get("tariff_key") != tariff_key:
+        raise ValueError(f"{path.name} is for tariff key {data.get('tariff_key')!r}, not {tariff_key!r}")
+    corrections: list[TariffRateCorrection] = []
+    for i, c in enumerate(data.get("corrections") or []):
+        missing = [k for k in _TARIFF_CORRECTION_FIELDS if not c.get(k) and c.get(k) != 0]
+        if missing:
+            raise ValueError(f"{path.name}: correction {i + 1} is missing {', '.join(missing)}")
+        start = date.fromisoformat(str(c["from"]))
+        end = date.fromisoformat(str(c["to"])) if c.get("to") else None
+        if end is not None and end <= start:
+            raise ValueError(f"{path.name}: correction {i + 1} ends ({end}) on or before it starts ({start})")
+        corrections.append(
+            TariffRateCorrection(
+                rate_name=str(c["rate_name"]),
+                start=start,
+                end=end,
+                arcadia_rate=float(c["arcadia_rate"]),
+                rate=float(c["rate"]),
+                rate_group=str(c["rate_group"]) if c.get("rate_group") else None,
+                charge_type=_correction_charge_type(path, i, c.get("charge_type")),
+            )
+        )
+    return corrections
+
+
+def _correction_charge_type(path: Path, i: int, charge_type: object) -> str | None:
+    if charge_type is None:
+        return None
+    if charge_type not in _TARIFF_CORRECTION_CHARGE_TYPES:
+        raise ValueError(
+            f"{path.name}: correction {i + 1} has charge_type {charge_type!r}; "
+            f"only {', '.join(sorted(_TARIFF_CORRECTION_CHARGE_TYPES))} is supported"
+        )
+    return str(charge_type)
+
+
+# The corrections of the tariff being converted (empty when it has none).
+_active_corrections: list[TariffRateCorrection] = []
 
 
 def _rate_band_amount_before_revenue_tax(band, library, dt):
     amount = _original_rate_band_get_amount_at_datetime(band, library, dt)
-    if not _active_revenue_tax:
-        return amount
-    tax = _active_revenue_tax[0]
-    name = library.tariffs.get_rate(band["tariff_rate_id"]).get("rate_name") or ""
-    if not tax.rate_name.fullmatch(name):
-        return amount
-    _revenue_tax_rate_names.add(name)
-    return amount * (1.0 - tax.rate)
+    before_tax, tax_rate, arcadia_rate = amount, 0.0, None
+    if _active_revenue_tax or _active_corrections:
+        rate = library.tariffs.get_rate(band["tariff_rate_id"])
+        name = rate.get("rate_name") or ""
+        for correction in _active_corrections:
+            if not correction.applies(name, rate.get("rate_group_name") or "", dt.date()):
+                continue
+            if abs(amount - correction.arcadia_rate) > 1e-12:
+                raise ValueError(
+                    f"Tariff correction for {name!r} from {correction.start}: Arcadia gave "
+                    f"{correction.arcadia_rate} when the correction was written and gives {amount} now. "
+                    "Check the tariff again; drop the correction if Arcadia now has the right rate."
+                )
+            correction.used = True
+            arcadia_rate, amount, before_tax = amount, correction.rate, correction.rate
+        if _active_revenue_tax and _active_revenue_tax[0].rate_name.fullmatch(name):
+            tax = _active_revenue_tax[0]
+            _revenue_tax_rate_names.add(name)
+            before_tax, tax_rate = amount * (1.0 - tax.rate), tax.rate
+    _amount_lookups.append((amount, before_tax, tax_rate, arcadia_rate))
+    return before_tax
 
 
 _ru_mod.rate_band_get_amount_at_datetime = _rate_band_amount_before_revenue_tax  # ty: ignore[invalid-assignment]
@@ -271,6 +400,9 @@ _ru_mod.rate_band_get_amount_at_datetime = _rate_band_amount_before_revenue_tax 
 #    twice (e.g. BGE's Universal Service Charge: once inline, once via rider 669).
 # 3. Leave out taxes (rate_is_a_tax). Only rates with bands are checked: a rate
 #    without bands points to a rider, whose own rates are checked one by one.
+# 4. Give a rate the kind of charge a tariff correction names for it
+#    (charge_type), so a customer charge Arcadia files as a minimum bill is
+#    converted as a fixed charge.
 _original_iter_rates = _ru_mod.tariff_iter_rates_for_dt
 _logged_tax_rate_ids: set[int] = set()
 
@@ -297,7 +429,7 @@ def _iter_rates_dedup(tariff, scenario, library, dt, _seen: set[int] | None = No
                         "Leaving out a tax: %r (charge class %s)", rate.get("rate_name"), rate.get("charge_class")
                     )
                 continue
-            yield rate
+            yield _rate_with_corrected_charge_type(rate, dt)
         elif rider_id := rate.get("rider_id"):
             try:
                 rider_tariff = library.tariffs.get_tariff(rider_id)
@@ -306,6 +438,14 @@ def _iter_rates_dedup(tariff, scenario, library, dt, _seen: set[int] | None = No
                     continue
                 raise
             yield from _iter_rates_dedup(rider_tariff, scenario, library, dt, _seen)
+
+
+def _rate_with_corrected_charge_type(rate, dt):
+    name, group = rate.get("rate_name") or "", rate.get("rate_group_name") or ""
+    for correction in _active_corrections:
+        if correction.charge_type is not None and correction.applies(name, group, dt.date()):
+            return {**rate, "charge_type": correction.charge_type}
+    return rate
 
 
 def _iter_rates_skip_forbidden(tariff, scenario, library, dt):
@@ -376,10 +516,65 @@ def _get_rate_fixed_charge_at_dt_empty_bands_safe(scenario, library, rate, dt):
     bands = _ru_mod.rate_filter_bands(rate, scenario, library)
     if not bands:
         return 0.0
-    return _original_get_rate_fixed_charge_at_dt(scenario, library, rate, dt)
+    _amount_lookups.clear()
+    monthly = _original_get_rate_fixed_charge_at_dt(scenario, library, rate, dt)
+    # No amount is read for a rate that is not a fixed charge.
+    if _component_log and _amount_lookups:
+        as_fetched, before_tax, tax_rate, arcadia_rate = _amount_lookups[-1]
+        _component_log[0].add_fixed(
+            dt,
+            rate,
+            as_fetched=as_fetched,
+            before_tax=before_tax,
+            revenue_tax=tax_rate,
+            monthly=monthly,
+            arcadia_rate=arcadia_rate,
+        )
+    return monthly
 
 
 _fc_mod.get_rate_fixed_charge_at_dt = _get_rate_fixed_charge_at_dt_empty_bands_safe  # ty: ignore[invalid-assignment]
+
+# ---------------------------------------------------------------------------
+# Record each rate behind a URDB value
+# ---------------------------------------------------------------------------
+# A URDB energy rate or fixed charge is a sum of Arcadia rates. While a log is
+# active, every rate the converter reads is recorded with the amount Arcadia
+# holds and the amount with the revenue tax out (see tariff_components.py).
+_component_log: list[ComponentLog] = []
+_original_get_raw_bands_at_datetime = _es_mod.get_raw_bands_at_datetime
+_original_get_rate_consumption_bands = _es_mod.get_rate_consumption_bands_at_datetime
+_original_get_fixed_charge_at_dt = _fc_mod.get_fixed_charge_at_dt
+
+
+def _get_raw_bands_at_datetime_logged(scenario, library, dt):
+    if _component_log:
+        _component_log[0].note_energy_sample(dt)
+    return _original_get_raw_bands_at_datetime(scenario, library, dt)
+
+
+def _get_rate_consumption_bands_logged(rate, scenario, library, dt):
+    _amount_lookups.clear()
+    bands = _original_get_rate_consumption_bands(rate, scenario, library, dt)
+    if _component_log and bands:
+        # One amount is read per band, in band order.
+        _component_log[0].add_energy(
+            dt,
+            rate,
+            [(limit, *lookup) for (limit, _amount), lookup in zip(bands, _amount_lookups, strict=True)],
+        )
+    return bands
+
+
+def _get_fixed_charge_at_dt_logged(scenario, library, dt):
+    if _component_log:
+        _component_log[0].note_fixed_sample(dt)
+    return _original_get_fixed_charge_at_dt(scenario, library, dt)
+
+
+_es_mod.get_raw_bands_at_datetime = _get_raw_bands_at_datetime_logged  # ty: ignore[invalid-assignment]
+_es_mod.get_rate_consumption_bands_at_datetime = _get_rate_consumption_bands_logged  # ty: ignore[invalid-assignment]
+_fc_mod.get_fixed_charge_at_dt = _get_fixed_charge_at_dt_logged  # ty: ignore[invalid-assignment]
 
 # ---------------------------------------------------------------------------
 # CHOICE property opt-out heuristic
@@ -692,6 +887,35 @@ def _build_urdb_noninteractive(
     return urdb
 
 
+def _write_components(
+    components: dict[str, tuple[dict, dict]],
+    path: Path,
+    *,
+    tariff_key: str,
+    master_tariff_id: int,
+    effective_date: date,
+) -> None:
+    """Write the rates behind each URDB value of one tariff key, after checking they add up."""
+    for urdb_filename, (urdb, parts) in components.items():
+        _checked, problems = component_problems(parts, urdb, urdb_filename)
+        if problems:
+            raise ValueError("The rates recorded do not add up to the tariff:\n  - " + "\n  - ".join(problems))
+    header = (
+        "# The Arcadia rates behind each value of this tariff's URDB files.\n"
+        "# Written by fetch_electric_tariffs_genability.py; do not edit by hand.\n"
+        "# See utils/data_prep/tariffs/electric/tariff_components.py for the fields.\n"
+    )
+    body = {
+        "tariff_key": tariff_key,
+        "master_tariff_id": master_tariff_id,
+        "effective_date": effective_date.isoformat(),
+        "year": effective_date.year,
+        "tariffs": {name: parts for name, (_urdb, parts) in components.items()},
+    }
+    path.write_text(header + yaml.safe_dump(body, sort_keys=False, width=120))
+    log.info("Wrote components %s", path)
+
+
 def _write_urdb_json(urdb: dict, path: Path) -> None:
     """Write URDB dict wrapped in the standard {"items": [...]} envelope."""
     wrapped = {"items": [urdb]}
@@ -713,6 +937,7 @@ def fetch_genability_tariffs(
     urdb: bool = False,
     path_urdb_dir: Path | None = None,
     tariff_keys: set[str] | None = None,
+    path_corrections_dir: Path | None = None,
 ) -> None:
     """Load YAML config and fetch all listed Genability tariffs.
 
@@ -721,7 +946,10 @@ def fetch_genability_tariffs(
     When urdb=True, also converts each tariff to URDB v7 JSON:
       - <tariff_key>_default.json         (delivery only)
       - <tariff_key>_default_supply.json   (delivery + supply)
-    written to path_urdb_dir (defaults to output_dir).
+    written to path_urdb_dir (defaults to output_dir), with the rates behind
+    each value in <tariff_key>_components.yaml in output_dir. A
+    <tariff_key>_tariff_corrections.yaml in path_corrections_dir replaces the
+    rates it names (see load_tariff_corrections).
     """
     today_utc = datetime.now(UTC).date()
     if effective_date is None:
@@ -802,6 +1030,16 @@ def fetch_genability_tariffs(
                 _revenue_tax_rate_names.clear()
                 if tariff_key in EMBEDDED_REVENUE_TAXES:
                     _active_revenue_tax.append(EMBEDDED_REVENUE_TAXES[tariff_key])
+                _active_corrections.clear()
+                path_corrections = (
+                    path_corrections_dir / f"{tariff_key}{TARIFF_CORRECTIONS_SUFFIX}" if path_corrections_dir else None
+                )
+                if path_corrections is not None and path_corrections.is_file():
+                    _active_corrections.extend(load_tariff_corrections(path_corrections, tariff_key))
+                    log.info(
+                        "%s: %d tariff correction(s) from %s", tariff_key, len(_active_corrections), path_corrections
+                    )
+                components: dict[str, tuple[dict, dict]] = {}
                 for label_suffix, cc in (
                     ("default", _DELIVERY_CHARGE_CLASSES),
                     ("default_supply", _DELIVERY_SUPPLY_CHARGE_CLASSES),
@@ -812,6 +1050,8 @@ def fetch_genability_tariffs(
                         label_suffix,
                         master_tariff_id,
                     )
+                    component_log = ComponentLog()
+                    _component_log[:] = [component_log]
                     try:
                         urdb_data = _build_urdb_noninteractive(
                             api,
@@ -823,6 +1063,9 @@ def fetch_genability_tariffs(
                         if _active_revenue_tax and "fixedchargefirstmeter" in urdb_data:
                             # A sum of before-tax amounts: drop the float noise (9.8 + 0.32).
                             urdb_data["fixedchargefirstmeter"] = round(urdb_data["fixedchargefirstmeter"], 8)
+                        # The same values the file holds: tuples become lists.
+                        urdb_data = json.loads(json.dumps(urdb_data))
+                        components[urdb_filename] = (urdb_data, tariff_components(urdb_data, component_log))
                         _write_urdb_json(urdb_data, urdb_dir / urdb_filename)
                     except Exception:
                         log.exception(
@@ -832,6 +1075,29 @@ def fetch_genability_tariffs(
                         )
                         urdb_failures.append(f"{tariff_key} ({label_suffix})")
                         break  # skip the supply variant too if delivery failed
+                    finally:
+                        _component_log.clear()
+                # A correction for another year is not expected to match.
+                year_start, year_end = date(effective_date.year, 1, 1), date(effective_date.year + 1, 1, 1)
+                unused = [
+                    c
+                    for c in _active_corrections
+                    if not c.used and c.start < year_end and (c.end is None or c.end > year_start)
+                ]
+                _active_corrections.clear()
+                if unused and not any(f.startswith(tariff_key) for f in urdb_failures):
+                    raise ValueError(
+                        f"{tariff_key}: tariff correction(s) matched no rate: "
+                        + ", ".join(f"{c.rate_name!r} from {c.start}" for c in unused)
+                    )
+                if components and tariff_key not in TARIFF_KEYS_WITHOUT_COMPONENTS:
+                    _write_components(
+                        components,
+                        output_dir / f"{tariff_key}{COMPONENTS_SUFFIX}",
+                        tariff_key=tariff_key,
+                        master_tariff_id=master_tariff_id,
+                        effective_date=effective_date,
+                    )
                 if _active_revenue_tax:
                     if not _revenue_tax_rate_names:
                         raise ValueError(
@@ -893,6 +1159,15 @@ def main() -> None:
         help="Output directory for URDB JSON files. Defaults to path_output_dir.",
     )
     parser.add_argument(
+        "--path-corrections-dir",
+        type=Path,
+        default=None,
+        help=(
+            "Directory holding <tariff_key>_tariff_corrections.yaml files: rates that replace "
+            "Arcadia's in the URDB JSON where Arcadia has a rate wrong. A key with no file is not corrected."
+        ),
+    )
+    parser.add_argument(
         "--tariff-key",
         action="append",
         dest="tariff_keys",
@@ -928,6 +1203,7 @@ def main() -> None:
         urdb=args.urdb,
         path_urdb_dir=args.path_urdb_dir,
         tariff_keys=set(args.tariff_keys) if args.tariff_keys else None,
+        path_corrections_dir=args.path_corrections_dir,
     )
 
 

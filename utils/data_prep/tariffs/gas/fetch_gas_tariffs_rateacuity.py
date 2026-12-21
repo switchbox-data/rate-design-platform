@@ -57,7 +57,9 @@ from utils.bills.gas_bills import (
     parse_baseline_excess_charge,
 )
 from utils.data_prep.tariffs.fetch_dates import check_month_not_after_current
+from utils.taxes import REVENUE, SALES, TaxInside
 from utils.utility_codes import get_rate_acuity_utility_names, get_utilities_for_state
+from utils.validations.tax_removal import Removal, gas_report_removals, require_all_match
 
 # Load .env from project root (same as utils/__init__.py)
 _env_path = Path(__file__).resolve().parents[4] / ".env"
@@ -940,6 +942,54 @@ def _window_label(start_month: date) -> str:
     return f"{months[0]:%Y-%m} to {months[-1]:%Y-%m}"
 
 
+def take_taxes_out(
+    df: pl.DataFrame,
+    *,
+    tariff_key: str,
+    utility_shortcode: str,
+    configs: FetchConfigs,
+) -> tuple[pl.DataFrame, list[Removal], list[str], list[str]]:
+    """Take every tax out of a Rate Acuity report as fetched.
+
+    Applies, in order: tax rows, the embedded sales tax and embedded revenue
+    taxes. Returns the before-tax report, each fetched value paired with its
+    before-tax value (for utils.validations.tax_removal), the notes on the tax
+    rows and the notes on the revenue taxes.
+    """
+    as_fetched = df
+    df, tax_notes = drop_tax_rows(df, configs.tax_rows, tariff_key)
+    tax_rate = UTILITY_EMBEDDED_SALES_TAX_RATES.get(utility_shortcode)
+    pre_tax_rate_names = UTILITY_PRE_TAX_RATE_NAMES.get(utility_shortcode, frozenset())
+    if tax_rate is not None:
+        log.info(
+            "Dividing %.3f%% sales tax out of %s (rows already before tax: %s)",
+            tax_rate * 100,
+            tariff_key,
+            sorted(pre_tax_rate_names) or "none",
+        )
+        df = remove_embedded_sales_tax(df, tax_rate, pre_tax_rate_names)
+    df, revenue_tax_notes = remove_embedded_revenue_taxes(df, configs.embedded_revenue_taxes, tariff_key)
+    removals = gas_report_removals(
+        as_fetched,
+        df,
+        tariff_key=tariff_key,
+        tax_rows=[
+            (t.rateacuity_rate, t.rateacuity_rate_determinant) for t in configs.tax_rows if tariff_key in t.tariff_keys
+        ],
+        sales_tax=None if tax_rate is None else TaxInside(tax="sales tax", how=SALES, rate=tax_rate),
+        rates_without_sales_tax=pre_tax_rate_names,
+        revenue_taxes=[
+            (TaxInside(tax=t.tax, how=REVENUE, rate=t.tax_rate), t.rateacuity_rates)
+            for t in configs.embedded_revenue_taxes
+            if tariff_key in t.tariff_keys
+        ],
+        sales_tax_decimals_per_month=_PRE_TAX_DECIMALS_PER_MONTH,
+        sales_tax_decimals_per_unit=_PRE_TAX_DECIMALS_PER_UNIT,
+        revenue_tax_decimals=_EMBEDDED_REVENUE_TAX_DECIMALS,
+    )
+    return df, removals, tax_notes, revenue_tax_notes
+
+
 def build_tariff_item(
     df: pl.DataFrame,
     *,
@@ -956,20 +1006,16 @@ def build_tariff_item(
     ``df`` has Rate Acuity's dated month columns for the 12 months starting at
     ``start_month``. Applies, in order: tax rows, the embedded sales tax, embedded
     revenue taxes, rate corrections and the customer baseline excess charge.
+    Stops if a before-tax value, with the taxes put back, is not the fetched
+    figure (utils.validations.tax_removal).
     """
     log.info("Converting %s to URDB...", tariff_key)
-    df, tax_notes = drop_tax_rows(df, configs.tax_rows, tariff_key)
+    df, removals, tax_notes, revenue_tax_notes = take_taxes_out(
+        df, tariff_key=tariff_key, utility_shortcode=utility_shortcode, configs=configs
+    )
+    require_all_match(removals, f"{tariff_key}: tax removal")
+    log.info("%s: %d before-tax value(s) give the fetched figure with the taxes put back", tariff_key, len(removals))
     tax_rate = UTILITY_EMBEDDED_SALES_TAX_RATES.get(utility_shortcode)
-    pre_tax_rate_names = UTILITY_PRE_TAX_RATE_NAMES.get(utility_shortcode, frozenset())
-    if tax_rate is not None:
-        log.info(
-            "Dividing %.3f%% sales tax out of %s (rows already before tax: %s)",
-            tax_rate * 100,
-            tariff_key,
-            sorted(pre_tax_rate_names) or "none",
-        )
-        df = remove_embedded_sales_tax(df, tax_rate, pre_tax_rate_names)
-    df, revenue_tax_notes = remove_embedded_revenue_taxes(df, configs.embedded_revenue_taxes, tariff_key)
     df, correction_notes = apply_rate_corrections(df, configs.rate_corrections, tariff_key)
     baseline_excess_source = configs.baseline_excess_sources.get(tariff_key)
     baseline_excess_charge: BaselineExcessCharge | None = None
