@@ -461,13 +461,13 @@ National Grid's Merchant Function Charge rider (tariffId 3445398) contains 27 su
 
 **Category 1: MFC entries with supply commodity VRKs.** Six "Working Capital on Purchased Power Costs Factor - Supply Charge" entries and six "Electricity Supply Uncollectible Expense Factor - Supply Charge" entries. Each has a VRK like `electricSupplyChargeSC1{Zone}`, identical to the main supply commodity entries from rider 801. Sample rates are also identical — Genability is echoing the underlying supply rate into the MFC sub-entry. **Decision: `exclude_zonal` for all 12** (VRK overlap with supply commodity rates).
 
-**Category 2: MFC entries with ESR VRKs.** Six "Working Capital on ... ESRM" and six "Uncollectible Expense ... ESRM" entries, with VRKs like `esrMechanismSC1{Zone}`. These overlap with the base ESR entries. **Decision:** Keep Working Capital ESRM for Central zone (`add_to_srr`); `exclude_zonal` for other 5 zones; `exclude_zonal` Uncollectible Expense ESRM Central (duplicate VRK of Working Capital); `exclude_zonal` for other 5 zones.
+**Category 2: MFC entries with ESR VRKs.** Six "Working Capital on ... ESRM" and six "Uncollectible Expense ... ESRM" entries, with VRKs like `esrMechanismSC1{Zone}`. These overlap with the base ESR entries: Genability gives each one the full ESR rate of its zone, not the factor times that rate (the statement's working capital factor is about 0.3%). **Decision:** `exclude_trueup` for Working Capital ESRM Central, because the rate it carries is the ESR, a supply cost true-up; `exclude_zonal` for the other 5 zones; `exclude_zonal` Uncollectible Expense ESRM Central (duplicate VRK of Working Capital); `exclude_zonal` for other 5 zones.
 
 **Category 3: MFC entry with CES Supply VRK.** One "Electricity Supply Uncollectible Expense Factor - CESS" entry with VRK `cleanEnergyStandardSupply579`, matching the CES Supply base rate. **Decision: `exclude_zonal`** (VRK overlap with CES Supply).
 
 **Category 4: Non-overlapping MFC entries.** "Electricity Supply Procurement Charge" (VRK `merchantFunction...Procurement`) and "Electricity Supply Credit and Collection Charge" (VRK `merchantFunction...CreditCollection`) are genuine, unique MFC sub-components with their own VRKs. **Decision: `add_to_srr`.**
 
-The pattern: any NiMo MFC entry whose `variable_rate_key` starts with `electricSupplyChargeSC1`, `esrMechanismSC1`, or `cleanEnergyStandardSupply` is an overlap duplicate and should be `exclude_zonal` (both VRK-overlap entries and non-representative zones of ESR entries use this decision).
+The pattern: any NiMo MFC entry whose `variable_rate_key` starts with `electricSupplyChargeSC1`, `esrMechanismSC1`, or `cleanEnergyStandardSupply` is an overlap duplicate and should be excluded: `exclude_zonal` for VRK-overlap entries and non-representative zones, `exclude_trueup` for the Central zone's Working Capital ESRM entry. The merchant function charge the platform holds for National Grid is then the Procurement Charge plus the Credit and Collection Charge, as the MFC statement prints them.
 
 ---
 
