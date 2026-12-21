@@ -11,9 +11,16 @@
 #
 # Electric tariff maps, from rate_design/hp_rates/:
 #   just s nj create-electric-tariff-maps      # pseg_default.csv, pseg_default_supply.csv
-# This reads config/scenarios/scenarios_pseg.yaml, a placeholder until NJ has a
-# pipeline YAML. Only PSE&G is modeled: the other NJ electric utilities are under
-# excluded_electric_utilities in data/resstock/state_configs.yaml.
+# This reads config/scenarios/scenarios_pseg.yaml, which the pipeline's preflight
+# step regenerates from pipeline_pseg.yaml. Only PSE&G is modeled: the other NJ
+# electric utilities are under excluded_electric_utilities in
+# data/resstock/state_configs.yaml.
+#
+# Prefect runs, from rate_design/hp_rates/ (run-hp-rates skill):
+#   just s nj run-pipeline nj_<YYYYMMDD>_<letter>
+#   just s nj build-all-master-prefect nj_<YYYYMMDD>_<letter>
+# pipeline_pseg.yaml's revenue requirement and marginal costs are dummies
+# (issue #683); see that file's header.
 
 set dotenv-path := "state.env"
 
