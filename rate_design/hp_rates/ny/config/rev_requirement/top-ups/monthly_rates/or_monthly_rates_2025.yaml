@@ -217,4 +217,4 @@ excluded:
   minimum_charge:
     decision: exclude_redundant
   customer_benefit_contribution:
-    decision: exclude_percentage
+    decision: exclude_eligibility

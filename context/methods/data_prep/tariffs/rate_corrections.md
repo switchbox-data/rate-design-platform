@@ -66,7 +66,7 @@ corrections:
 - **`rate_segments`** lists every tariff rate in force during the month. The first starts on the 1st. The fetch weights them by days.
 - **A change on the 1st** needs one segment. A change inside the month needs two.
 - **One entry per month.** A change entered a month late is wrong in one month only. A change entered two months late needs two entries.
-- **Only flat charges** can be corrected. A wrong tiered or time-of-use rate needs the code extended first.
+- **Flat charges, and one period of a charge held by period.** For a time-of-use charge, add `period: <period key>` (for example `winter_on_peak`) under `charge`; the entry then replaces that period's rate only. A wrong tiered rate needs the code extended first.
 
 ## What the fetch does with it
 
@@ -81,6 +81,42 @@ corrections:
 2. Rebuild the tariffs that use the file.
 3. Record the correction in the utility's decision doc under `context/decisions/`: the change, the tariff's date, Arcadia's date, both rates and the sources.
 
+## Tariffs built from a tariff book
+
+Maryland's default tariffs are not built from a monthly-rate file. `fetch_electric_tariffs_genability.py` converts Arcadia's tariff straight to URDB ([md_tariff_fetch.md](../../../code/data/md_tariff_fetch.md)). That route has its own corrections file, `<tariff key>_tariff_corrections.yaml`, in the same `rate_corrections/` folder. The rules above on when to correct and what evidence to give apply. The file differs because a correction here replaces an Arcadia rate over a range of dates, not a monthly value:
+
+```yaml
+tariff_key: <tariff key>
+corrections:
+  - rate_name: <Arcadia rate name>
+    rate_group: <Arcadia rate group> # only where two rates of the tariff share the name
+    from: "YYYY-MM-DD"
+    to: "YYYY-MM-DD" # first day the correction stops; leave out for no end
+    arcadia_rate: <rate Arcadia gives in those dates>
+    rate: <rate the tariff prints>
+    charge_type: FIXED_PRICE # only where Arcadia files a monthly charge as another kind
+    reason: >-
+      What the tariff says and what Arcadia has instead.
+    sources:
+      - document: <tariff page or statement>
+        shows: <the rate and its dates, as printed>
+        source_url: <where it was read>
+```
+
+- **`rate` is the rate as the tariff prints it**, with any tax the tariff's rate has inside and with Arcadia's sign (a credit is negative). The revenue tax in `EMBEDDED_REVENUE_TAXES` is taken out afterwards.
+- **One entry per rate and per value.** A rate with four values in a year that are all wrong needs four entries, each with its dates.
+- **`charge_type: FIXED_PRICE`** turns a rate into a fixed monthly charge. Use it where the tariff has a customer charge that Arcadia files as a minimum bill, which the converter would drop. `rate` equals `arcadia_rate` when only the kind is wrong.
+- **A rate Arcadia does not hold at all cannot be added** this way. Open an issue (Berlin's universal service surcharge, RDP-342).
+- **The fetch stops** if Arcadia's rate is no longer `arcadia_rate`, or if a correction that overlaps the fetch year matches no rate.
+- **The components file records it.** `<tariff key>_components.yaml` shows the corrected rate as `as_fetched` and Arcadia's as `arcadia_rate`.
+
+After adding one, refetch the tariff key, check that only the corrected rate changed (`git diff` on the two URDB files), and enter the corrected figure in `config/taxes/source_values.yaml` so the check holds it to the document.
+
 ## In use
 
-PSE&G is the one utility with a corrections file: three changes to its BGS transmission charge that Arcadia dates a month late. See [pseg_residential_charges.md](../../../decisions/2026_nj_hp_rates/tariffs/pseg_residential_charges.md#corrections-to-arcadias-transmission-dates) and `rate_design/hp_rates/nj/config/rev_requirement/top-ups/rate_corrections/pseg_rate_corrections.yaml`.
+Monthly-rate corrections:
+
+- **PSE&G**: three changes to its BGS transmission charge that Arcadia dates a month late. See [pseg_residential_charges.md](../../../decisions/2026_nj_hp_rates/tariffs/pseg_residential_charges.md#corrections-to-arcadias-transmission-dates).
+- **RG&E, PSEG Long Island, Rhode Island Energy, Eversource (time-of-use)**: one file each under the state's `rate_corrections/` folder. Each entry gives its reason and source.
+
+Tariff-book corrections (Maryland): Choptank, Pepco, Hagerstown and Easton. The table in [md_tariff_fetch.md](../../../code/data/md_tariff_fetch.md#components-corrections-and-the-documents-behind-each-rate) lists each one.

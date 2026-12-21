@@ -201,6 +201,6 @@ excluded:
   earnings_adjustment_mechanism:
     decision: exclude_negligible
   customer_benefit_contribution:
-    decision: exclude_percentage
+    decision: exclude_eligibility
   residential_agricultural_discount:
     decision: exclude_eligibility

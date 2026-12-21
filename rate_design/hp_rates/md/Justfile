@@ -93,6 +93,8 @@ run-report-with-lmi batch *scenarios:
 # fetch-default-electric-tariffs: fetches both the Genability snapshot (for the
 #   revenue-requirement pipeline) and URDB v7 delivery + supply JSONs (for CAIRO).
 #   Snapshot → config/rev_requirement/top-ups/default_tariffs/
+#   Rates behind each URDB value → .../default_tariffs/{tariff_key}_components.yaml
+#   Reads .../top-ups/rate_corrections/{tariff_key}_tariff_corrections.yaml when there is one.
 #   URDB     → config/tariffs/electric/{utility}_default.json
 #              config/tariffs/electric/{utility}_default_supply.json
 #
@@ -109,6 +111,7 @@ fetch-default-electric-tariffs effective_date="2025-01-01" tariff_key="":
       --effective-date "{{ effective_date }}" \
       --urdb \
       --path-urdb-dir "{{ path_tariffs_electric }}" \
+      --path-corrections-dir "{{ path_genability }}/rate_corrections" \
       {{ if tariff_key != "" { "--tariff-key \"" + tariff_key + "\"" } else { "" } }}
 
 # =============================================================================
@@ -134,7 +137,7 @@ path_ugi_pgc_csv := path_tariffs_gas / "ugi_central_penn_pgc.csv"
 path_easton_pgc_csv := path_tariffs_gas / "easton_muni_pgc.csv"
 tariff_year := "2025"
 
-fetch-gas-tariffs:
+fetch-gas-tariffs: && validate-tax-removal
     uv run python {{ path_repo }}/utils/data_prep/tariffs/gas/fetch_gas_tariffs_rateacuity.py \
       "{{ path_rateacuity_yaml }}" \
       "{{ path_tariffs_gas }}"

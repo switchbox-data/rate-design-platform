@@ -1,0 +1,265 @@
+# The Arcadia rates behind each value of this tariff's URDB files.
+# Written by fetch_electric_tariffs_genability.py; do not edit by hand.
+# See utils/data_prep/tariffs/electric/tariff_components.py for the fields.
+tariff_key: choptank
+master_tariff_id: 2422
+effective_date: '2025-01-01'
+year: 2025
+tariffs:
+  choptank_default.json:
+    fixedchargefirstmeter:
+      value: 12.07
+      components:
+        consumer_charge:
+          rate_name: Consumer Charge
+          rate_group: Delivery Service Charge
+          charge_class:
+            - DISTRIBUTION
+          as_fetched: 11.75
+          before_tax: 11.75
+          in_tariff: 11.75
+        universal_service_program_charge:
+          rate_name: Universal Service Program Charge
+          charge_class:
+            - DISTRIBUTION
+          as_fetched: 0.32
+          before_tax: 0.32
+          in_tariff: 0.32
+    energyratestructure:
+      - period: 0
+        months:
+          - 1
+          - 2
+          - 3
+          - 4
+          - 5
+          - 6
+        tiers:
+          - rate: 0.078965
+            components:
+              energy_charge:
+                rate_name: Energy Charge
+                rate_group: Delivery Service Charge
+                charge_class:
+                  - DISTRIBUTION
+                as_fetched: 0.06351
+                before_tax: 0.06351
+                in_tariff: 0.06351
+              maryland_environmental_surcharge:
+                rate_name: Maryland Environmental Surcharge
+                charge_class: []
+                as_fetched: 0.000155
+                before_tax: 0.000155
+                in_tariff: 0.000155
+              transmission_charge:
+                rate_name: Transmission Charge
+                rate_group: Standard Offer Service Charge
+                charge_class:
+                  - TRANSMISSION
+                  - CONTRACTED
+                as_fetched: 0.0153
+                before_tax: 0.0153
+                in_tariff: 0.0153
+      - period: 1
+        months:
+          - 7
+          - 8
+          - 9
+          - 10
+          - 11
+          - 12
+        tiers:
+          - rate: 0.07897
+            components:
+              energy_charge:
+                rate_name: Energy Charge
+                rate_group: Delivery Service Charge
+                charge_class:
+                  - DISTRIBUTION
+                as_fetched: 0.06351
+                before_tax: 0.06351
+                in_tariff: 0.06351
+              maryland_environmental_surcharge:
+                rate_name: Maryland Environmental Surcharge
+                charge_class: []
+                as_fetched: 0.00016
+                before_tax: 0.00016
+                in_tariff: 0.00016
+              transmission_charge:
+                rate_name: Transmission Charge
+                rate_group: Standard Offer Service Charge
+                charge_class:
+                  - TRANSMISSION
+                  - CONTRACTED
+                as_fetched: 0.0153
+                before_tax: 0.0153
+                in_tariff: 0.0153
+  choptank_default_supply.json:
+    fixedchargefirstmeter:
+      value: 12.07
+      components:
+        consumer_charge:
+          rate_name: Consumer Charge
+          rate_group: Delivery Service Charge
+          charge_class:
+            - DISTRIBUTION
+          as_fetched: 11.75
+          before_tax: 11.75
+          in_tariff: 11.75
+        universal_service_program_charge:
+          rate_name: Universal Service Program Charge
+          charge_class:
+            - DISTRIBUTION
+          as_fetched: 0.32
+          before_tax: 0.32
+          in_tariff: 0.32
+    energyratestructure:
+      - period: 0
+        months:
+          - 1
+          - 2
+          - 3
+          - 4
+        tiers:
+          - rate: 0.153145
+            components:
+              energy_charge:
+                rate_name: Energy Charge
+                rate_group: Delivery Service Charge
+                charge_class:
+                  - DISTRIBUTION
+                as_fetched: 0.06351
+                before_tax: 0.06351
+                in_tariff: 0.06351
+              supply_capacity_energy:
+                rate_name: Supply, Capacity, Energy
+                rate_group: Standard Offer Service Charge
+                charge_class:
+                  - SUPPLY
+                  - CONTRACTED
+                as_fetched: 0.05918
+                before_tax: 0.05918
+                in_tariff: 0.05918
+              maryland_environmental_surcharge:
+                rate_name: Maryland Environmental Surcharge
+                charge_class: []
+                as_fetched: 0.000155
+                before_tax: 0.000155
+                in_tariff: 0.000155
+              transmission_charge:
+                rate_name: Transmission Charge
+                rate_group: Standard Offer Service Charge
+                charge_class:
+                  - TRANSMISSION
+                  - CONTRACTED
+                as_fetched: 0.0153
+                before_tax: 0.0153
+                in_tariff: 0.0153
+              power_cost_adjustment:
+                rate_name: Power Cost Adjustment
+                charge_class:
+                  - SUPPLY
+                  - CONTRACTED
+                as_fetched: 0.015
+                before_tax: 0.015
+                in_tariff: 0.015
+      - period: 1
+        months:
+          - 5
+          - 6
+        tiers:
+          - rate: 0.162635
+            components:
+              energy_charge:
+                rate_name: Energy Charge
+                rate_group: Delivery Service Charge
+                charge_class:
+                  - DISTRIBUTION
+                as_fetched: 0.06351
+                before_tax: 0.06351
+                in_tariff: 0.06351
+              supply_capacity_energy:
+                rate_name: Supply, Capacity, Energy
+                rate_group: Standard Offer Service Charge
+                charge_class:
+                  - SUPPLY
+                  - CONTRACTED
+                as_fetched: 0.05918
+                before_tax: 0.05918
+                in_tariff: 0.05918
+              maryland_environmental_surcharge:
+                rate_name: Maryland Environmental Surcharge
+                charge_class: []
+                as_fetched: 0.000155
+                before_tax: 0.000155
+                in_tariff: 0.000155
+              transmission_charge:
+                rate_name: Transmission Charge
+                rate_group: Standard Offer Service Charge
+                charge_class:
+                  - TRANSMISSION
+                  - CONTRACTED
+                as_fetched: 0.0153
+                before_tax: 0.0153
+                in_tariff: 0.0153
+              power_cost_adjustment:
+                rate_name: Power Cost Adjustment
+                charge_class:
+                  - SUPPLY
+                  - CONTRACTED
+                arcadia_rate: 0.015
+                as_fetched: 0.02449
+                before_tax: 0.02449
+                in_tariff: 0.02449
+      - period: 2
+        months:
+          - 7
+          - 8
+          - 9
+          - 10
+          - 11
+          - 12
+        tiers:
+          - rate: 0.16264
+            components:
+              energy_charge:
+                rate_name: Energy Charge
+                rate_group: Delivery Service Charge
+                charge_class:
+                  - DISTRIBUTION
+                as_fetched: 0.06351
+                before_tax: 0.06351
+                in_tariff: 0.06351
+              supply_capacity_energy:
+                rate_name: Supply, Capacity, Energy
+                rate_group: Standard Offer Service Charge
+                charge_class:
+                  - SUPPLY
+                  - CONTRACTED
+                as_fetched: 0.05918
+                before_tax: 0.05918
+                in_tariff: 0.05918
+              maryland_environmental_surcharge:
+                rate_name: Maryland Environmental Surcharge
+                charge_class: []
+                as_fetched: 0.00016
+                before_tax: 0.00016
+                in_tariff: 0.00016
+              transmission_charge:
+                rate_name: Transmission Charge
+                rate_group: Standard Offer Service Charge
+                charge_class:
+                  - TRANSMISSION
+                  - CONTRACTED
+                as_fetched: 0.0153
+                before_tax: 0.0153
+                in_tariff: 0.0153
+              power_cost_adjustment:
+                rate_name: Power Cost Adjustment
+                charge_class:
+                  - SUPPLY
+                  - CONTRACTED
+                arcadia_rate: 0.015
+                as_fetched: 0.02449
+                before_tax: 0.02449
+                in_tariff: 0.02449

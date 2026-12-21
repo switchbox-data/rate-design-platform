@@ -29,12 +29,12 @@ sum of supply-side top-ups (commodity charges, MFC, securitization, etc.).
 
 Each charge in the monthly rates YAML carries a `charge_unit`:
 
-| `charge_unit` | Revenue calculation                                                                                                |
-| ------------- | ------------------------------------------------------------------------------------------------------------------ |
-| `$/kWh`       | Day-weighted average rate x total residential kWh                                                                  |
-| `$/day`       | Rate x days-in-month x residential customer count                                                                  |
-| `$/month`     | Rate x residential customer count                                                                                  |
-| `%`           | Skipped by `compute_rr.py` (percentage-of-bill charges; handled via CAIRO's `utility_tax_rate` or post-processing) |
+| `charge_unit` | Revenue calculation                                                                                                                                                                                                                                                                                                                                                                |
+| ------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `$/kWh`       | Day-weighted average rate x total residential kWh                                                                                                                                                                                                                                                                                                                                  |
+| `$/day`       | Rate x days-in-month x residential customer count                                                                                                                                                                                                                                                                                                                                  |
+| `$/month`     | Rate x residential customer count                                                                                                                                                                                                                                                                                                                                                  |
+| `%`           | Skipped by `compute_rr.py`. Taxes are left out of every revenue requirement and added back after the run ([with_tax_values.md](../../../context/methods/data_prep/tariffs/with_tax_values.md)); other percentage charges are `exclude_percentage` ([charge_decisions.md](../../../context/methods/data_prep/tariffs/charge_decisions.md)). CAIRO's `utility_tax_rate` is not used. |
 
 ## Track 1 vs Track 2
 

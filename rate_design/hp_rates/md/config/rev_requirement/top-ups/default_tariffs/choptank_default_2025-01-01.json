@@ -406,6 +406,10 @@
         "fromDateTime": "2024-08-01T00:00:00-04:00",
         "toDateTime": null,
         "chargeType": "CONSUMPTION_BASED",
+        "chargeClass": [
+          "SUPPLY",
+          "CONTRACTED"
+        ],
         "chargePeriod": "MONTHLY",
         "rateBands": [
           {
@@ -427,6 +431,7 @@
         "tariffBookRateName": "Power Cost Adjustment",
         "transactionType": "NET"
       }
-    ]
+    ],
+    "hasRateWhenBilledRates": false
   }
 ]

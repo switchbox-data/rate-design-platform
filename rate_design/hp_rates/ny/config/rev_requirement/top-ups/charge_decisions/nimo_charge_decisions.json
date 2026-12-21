@@ -526,9 +526,10 @@
     "season": null,
     "time_of_use": null,
     "source": "rider_resolved",
-    "decision": "add_to_srr",
+    "decision": "exclude_trueup",
     "master_charge": "Merchant Function Charge",
-    "master_type": "Merchant function"
+    "master_type": "Merchant function",
+    "_exclude_reason": "Arcadia gives this entry the full Electricity Supply Reconciliation Mechanism rate (same VRK), not 0.326% of it; the ESRM is a supply cost true-up"
   },
   "19819743": {
     "rate_name": "Working Capital on Purchased Power Costs Factor - ESRM",
@@ -1580,7 +1581,7 @@
     "rate_group_name": "Customer Benefit Contribution",
     "rider_tariff_id": 3493258,
     "master_tariff_rate_id": 19244555,
-    "charge_unit": "%",
+    "charge_unit": "$/kW",
     "sample_rate": 1.49,
     "is_tiered": false,
     "rate_bands": [
@@ -1592,9 +1593,9 @@
     "season": null,
     "time_of_use": null,
     "source": "rider_resolved",
-    "decision": "exclude_percentage",
-    "master_charge": "Customer Benefit Contribution",
-    "master_type": "Percentage of bill"
+    "decision": "exclude_eligibility",
+    "master_charge": "CBC (solar only)",
+    "master_type": "Eligibility / optional"
   },
   "20761838": {
     "rate_name": "GreenUp Charge",

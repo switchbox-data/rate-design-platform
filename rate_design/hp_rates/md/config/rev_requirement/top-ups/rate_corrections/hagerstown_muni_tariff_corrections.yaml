@@ -1,0 +1,33 @@
+# Corrections to Arcadia's rates for the Hagerstown Light Department, Schedule
+# "R" (Residential Service), read by fetch_electric_tariffs_genability.py when
+# it builds hagerstown_muni_default.json and hagerstown_muni_default_supply.json.
+#
+# Until January 31, 2025, Schedule R had a minimum charge of $4.11 a month and
+# no customer charge. The page in effect from February 1, 2025 replaces it with
+# a customer charge of $5.00 a month, paid on top of the energy charge. Arcadia
+# still files the $5.00 as a minimum bill, which the converter drops, so the
+# tariff files had no customer charge. The amount is right; only the kind of
+# charge is corrected (charge_type), from February 1, 2025.
+#
+# Hagerstown bills the franchise tax as a surcharge of its own ($0.00062 per
+# kWh, tariff page 13), which the tariff files leave out, so the customer
+# charge has no tax inside it. arcadia_rate is the rate Arcadia gave when the
+# correction was written: the fetch stops if Arcadia now returns something else.
+tariff_key: hagerstown_muni
+corrections:
+  - rate_name: Minimum Charge
+    from: "2025-02-01"
+    arcadia_rate: 5.0
+    rate: 5.0
+    charge_type: FIXED_PRICE
+    reason: >-
+      From February 1, 2025, Schedule R has a customer charge of $5.00 a month in place of the earlier minimum charge. Arcadia files it as a minimum bill, so it was left out of the fixed charge.
+    sources:
+      - document: Hagerstown Light Department, P.S.C. Md. No. 16, Second Revision of Page No. 4, Residential Service, Schedule "R" (issued December 27, 2024, effective all service rendered on or after February 1, 2025)
+        shows: >-
+          "MONTHLY RATE Energy Charge All kilowatt-hours used $0.01946 per kilowatt-hour" and "CUSTOMER CHARGE $5.00 per month". The page has no minimum charge.
+        source_url: https://www.hagerstownmd.org/DocumentCenter/View/5379
+      - document: Hagerstown Light Department, P.S.C. Md. No. 16, First Page No. 4, Residential Service, Schedule "R", as archived on July 9, 2022
+        shows: >-
+          The page this one cancels: "Energy Charge All kilowatt hours used $0.06263 per kilowatt hour" and "MINIMUM CHARGE $4.11 per month", with no customer charge.
+        source_url: https://web.archive.org/web/20220709041314/https://www.hagerstownmd.org/DocumentCenter/View/5379/HLD-Tariff?bidId=

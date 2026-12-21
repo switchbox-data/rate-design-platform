@@ -26,7 +26,7 @@ Charges are classified into families based on their economic structure, not thei
 | **Supply commodity**          | LRS (Standard Offer) bundling ISO-NE wholesale energy, capacity, ancillary, admin   | Mixed — see sub-components                 | `add_to_srr`           |
 | **Merchant function**         | LRS administrative cost adjustment (procurement, working capital)                   | Weak                                       | `add_to_srr`           |
 | **RES supply**                | Per-MWh REC obligation (Renewable Energy Standard); cost scales with load           | No                                         | `add_to_srr` + MC 8760 |
-| **Tax pass-through**          | Gross Earnings Tax (% of bill); pipeline cannot handle %-of-bill charges            | No                                         | `exclude_percentage`   |
+| **Tax pass-through**          | Gross Earnings Tax (% of bill)                                                      | No                                         | `exclude_tax`          |
 | **Eligibility / optional**    | A-60 low-income discount; $0 for default A-16 customer                              | N/A                                        | `exclude_eligibility`  |
 
 ---
@@ -65,7 +65,7 @@ The Standard Offer Service (LRS) charge bundles several ISO-NE cost components. 
 | **↳ LRS: Working capital / admin**            | Supply sub-component  | $/kWh (embedded) | **No**        | **No**               | **No**              | Scales with procurement volume                                                 | (in s.r.r.)           | No—residual            |
 | **LRS Administrative Cost Adjustment Factor** | Merchant function     | $/kWh            | **No**        | Mixed                | **Weak**            | Procurement, admin; part scales with load                                      | `add_to_srr`          | No—residual            |
 | **Renewable Standard Energy Charge**          | RES supply            | $/kWh            | **No**        | **No**               | **No**              | Per-MWh REC obligation; cost scales with load                                  | `add_to_srr`          | Yes—flat $/kWh all hrs |
-| **Gross Earnings Tax**                        | Tax pass-through      | % of charges     | **No**        | **No**               | **No**              | % of own bill; no fixed pool                                                   | `exclude_percentage`  | —                      |
+| **Gross Earnings Tax**                        | Tax pass-through      | % of charges     | **No**        | **No**               | **No**              | % of own bill; no fixed pool                                                   | `exclude_tax`         | —                      |
 
 ---
 
@@ -208,7 +208,7 @@ Rhode Island Energy procures default supply through **Last Resort Service (LRS)*
 
 ### Tax pass-through
 
-**Gross Earnings Tax (GET).** **4.166667%** of charges (Genability: QUANTITY, PERCENTAGE). Rhode Island's public service corporation gross earnings tax (R.I. Gen. Laws Ch. 44-13) on electric (and gas) utilities, passed through to customers. Percentage of each customer's bill; no fixed pool. `**exclude_percentage`** — the pipeline cannot handle percentage-of-bill charges.
+**Gross Earnings Tax (GET).** **4.166667%** of charges (Genability: QUANTITY, PERCENTAGE). Rhode Island's public service corporation gross earnings tax (R.I. Gen. Laws Ch. 44-13) on electric (and gas) utilities, passed through to customers. Percentage of each customer's bill; no fixed pool. **`exclude_tax`** — a tax passed through on the bill ([charge_decisions.md, Taxes](../data_prep/tariffs/charge_decisions.md#taxes)).
 
 ---
 

@@ -99,12 +99,13 @@
     "rider_tariff_id": null,
     "master_tariff_rate_id": 17002223,
     "charge_unit": "$/month",
-    "sample_rate": 8.44,
+    "sample_rate": 0.17224352,
+    "calculation_factor": 0.020408,
     "is_credit": false,
     "is_tiered": false,
     "rate_bands": [
       {
-        "rate_amount": 8.44,
+        "rate_amount": 0.17224352,
         "upper_limit": null
       }
     ],
@@ -125,12 +126,13 @@
     "rider_tariff_id": null,
     "master_tariff_rate_id": 17002224,
     "charge_unit": "$/kWh",
-    "sample_rate": 0.0876,
+    "sample_rate": 0.00178774,
+    "calculation_factor": 0.020408,
     "is_credit": false,
     "is_tiered": false,
     "rate_bands": [
       {
-        "rate_amount": 0.0876,
+        "rate_amount": 0.00178774,
         "upper_limit": null
       }
     ],
@@ -157,12 +159,13 @@
     "rider_tariff_id": null,
     "master_tariff_rate_id": 17002225,
     "charge_unit": "$/kWh",
-    "sample_rate": 0.04328,
+    "sample_rate": 0.00088326,
+    "calculation_factor": 0.020408,
     "is_credit": false,
     "is_tiered": false,
     "rate_bands": [
       {
-        "rate_amount": 0.04328,
+        "rate_amount": 0.00088326,
         "upper_limit": null
       }
     ],
@@ -215,12 +218,13 @@
     "rider_tariff_id": null,
     "master_tariff_rate_id": 17002227,
     "charge_unit": "$/kWh",
-    "sample_rate": 0.02101,
+    "sample_rate": 0.00042877,
+    "calculation_factor": 0.020408,
     "is_credit": false,
     "is_tiered": false,
     "rate_bands": [
       {
-        "rate_amount": 0.02101,
+        "rate_amount": 0.00042877,
         "upper_limit": null
       }
     ],

@@ -1,0 +1,149 @@
+# Corrections to Arcadia's rates for Pepco (Maryland), Schedule R, read by
+# fetch_electric_tariffs_genability.py when it builds pepco_default.json and
+# pepco_default_supply.json.
+#
+# Rider "RDM" (Revenue Deferral Mechanism) recovered revenue deferred during
+# Case No. 9702. Its rates for Schedule R were $0.05 a month, $0.00400 per kWh
+# in summer and $0.00238 per kWh in winter for the Revenue Deferral Recovery
+# Period, September 1, 2024 to March 31, 2025. The rider prints no rate after
+# that period. Arcadia holds the three rates with no end, so they are set to
+# zero from April 1, 2025.
+#
+# Rider "MYP Adjustment" (Multi-Year Plan Adjustment) is $0.00020 per kWh for
+# Schedule R from August 1, 2024 to March 31, 2025 and $0.00091 from April 1,
+# 2025 to March 31, 2026. Arcadia's tariff holds $0.00020 for the whole of
+# 2025, so it is set to $0.00091 from April 1, 2025. The tariff book read here
+# prints no rate after March 31, 2026, so the correction stops there.
+#
+# Rider "AC" (Administrative Credit) returns part of the Standard Offer Service
+# administrative charge to every delivery customer, so it lowers the bill.
+# Arcadia holds its size as a positive rate, which the tariff files would add.
+# Each 2025 rate is given its minus sign here. Only the sign is corrected: no
+# document for the 2025 sizes was found (Pepco's website shows the current
+# year only), so the sizes are Arcadia's. Delmarva's and Potomac Edison's
+# administrative credits already come from Arcadia as negative rates. A fetch
+# for a later year needs a new entry for each of that year's rates.
+#
+# The monthly-rate route already leaves all three riders out
+# (pepco_charge_decisions.json, exclude_trueup). No run uses pepco_default.json.
+#
+# The rates carry no tax: Pepco's gross receipts tax is a surcharge of its own,
+# which the tariff files leave out. arcadia_rate is the rate Arcadia gave when
+# the correction was written: the fetch stops if Arcadia now returns something
+# else, so a fix on Arcadia's side is noticed.
+tariff_key: pepco
+corrections:
+  - rate_name: Customer Charge
+    rate_group: Revenue Deferral Mechanism
+    from: "2025-04-01"
+    arcadia_rate: 0.05
+    rate: 0.0
+    reason: >-
+      Rider RDM's customer charge of $0.05 a month applied from September 1, 2024 to March 31, 2025, the Revenue Deferral Recovery Period. Arcadia keeps it with no end.
+    sources: &rdm_sources
+      - document: Pepco Maryland tariff, P.S.C. Md. No. 1, Rider "RDM" Revenue Deferral Mechanism Rider, Original Page Nos. 63 and 63.1 (issued August 30, 2024, effective usage on and after September 1, 2024), in the tariff book updated August 26, 2025
+        shows: >-
+          "Revenue Deferral Recovery Period (September 1, 2024 - March 31, 2025)". Schedules R and R-PIV, column "September 1, 2024 - March 31, 2025": Customer Charge $0.05, Kilowatt-Hour Charge (Summer) $0.00400, Kilowatt-Hour Charge (Winter) $0.00238. The table has no column after March 31, 2025.
+        source_url: https://www.pepco.com/cdn/assets/v3/assets/bltbb7c204688a1a6a8/blte8a580e4cc79e2c4/68b197de1030ec18d9f574de/2025-08-26_MASTER_MD_Pepco_Tariff_Book.pdf
+  - rate_name: Energy Charge - Winter
+    rate_group: Revenue Deferral Mechanism
+    from: "2025-04-01"
+    arcadia_rate: 0.00238
+    rate: 0.0
+    reason: >-
+      Rider RDM's winter kilowatt-hour charge of $0.00238 applied from September 1, 2024 to March 31, 2025, the Revenue Deferral Recovery Period. Arcadia keeps it with no end.
+    sources: *rdm_sources
+  - rate_name: Energy Charge - Summer
+    rate_group: Revenue Deferral Mechanism
+    from: "2025-04-01"
+    arcadia_rate: 0.004
+    rate: 0.0
+    reason: >-
+      Rider RDM's summer kilowatt-hour charge of $0.00400 applied from September 1, 2024 to March 31, 2025, the Revenue Deferral Recovery Period, which has no summer month in 2025. Arcadia keeps it with no end.
+    sources: *rdm_sources
+  - rate_name: Multi-Year Plan Adjustment
+    from: "2025-04-01"
+    to: "2026-04-01"
+    arcadia_rate: 0.0002
+    rate: 0.00091
+    reason: >-
+      Rider MYP Adjustment for Schedule R is $0.00091 per kWh from April 1, 2025 to March 31, 2026. Arcadia still gives the rate for August 1, 2024 to March 31, 2025, $0.00020.
+    sources:
+      - document: Pepco Maryland tariff, P.S.C. Md. No. 1, Rider "MYP Adjustment" Multi-Year Plan Adjustment Rider, Original Page Nos. 62.1 and 62.4 (issued August 6, 2024, effective usage on and after July 29, 2024), in the tariff book updated August 26, 2025
+        shows: >-
+          Page 62.1, "Rates Effective August 1, 2024 - March 31, 2025": "R $0.00020 per kWh". Page 62.4, "Rates Effective April 1, 2025 - March 31, 2026": "R $0.00091 per kWh".
+        source_url: https://www.pepco.com/cdn/assets/v3/assets/bltbb7c204688a1a6a8/blte8a580e4cc79e2c4/68b197de1030ec18d9f574de/2025-08-26_MASTER_MD_Pepco_Tariff_Book.pdf
+  - rate_name: Administrative Credit
+    from: "2025-01-01"
+    to: "2025-02-01"
+    arcadia_rate: 0.00163
+    rate: -0.00163
+    reason: >-
+      Rider AC is a credit to customers. Arcadia gives its size for January 2025, $0.00163 per kWh, as a charge.
+    sources: &ac_sources
+      - document: Pepco Maryland tariff, P.S.C. Md. No. 1, Rider "AC" Administrative Credit, Sixth Page No. 44 (issued September 30, 2022, effective usage on and after October 1, 2022), in the tariff book updated August 26, 2025
+        shows: >-
+          "Customers served under these Rate Schedules will receive the applicable credit each month based on SOS type". "The credit, by SOS type, is a $ per kilowatt-hour rate and is applied to the Customer's billed kilowatt-hours." The rider prints no rate: "The current applicable Rider AC by SOS Type is available on the Company's website".
+        source_url: https://www.pepco.com/cdn/assets/v3/assets/bltbb7c204688a1a6a8/blte8a580e4cc79e2c4/68b197de1030ec18d9f574de/2025-08-26_MASTER_MD_Pepco_Tariff_Book.pdf
+      - document: Potomac Electric Power Company, Maryland, "Administrative Credit ($/kWh) Applicable to Delivery Service Customers", rates effective June 1, 2026
+        shows: >-
+          The credit is printed as a size without a sign: Residential 0.0011800 for June to September 2026 and 0.0012500 from October 2026. It shows how Pepco publishes the credit, not the 2025 sizes.
+        source_url: https://www.pepco.com/cdn/assets/v3/assets/bltbb7c204688a1a6a8/blteda6ce8aea39a7c0/6abd91df9c17130cafc66f32/Pepco_MD_Admin_Credit_-_102026_.pdf
+  - rate_name: Administrative Credit
+    from: "2025-02-01"
+    to: "2025-06-01"
+    arcadia_rate: 0.00109
+    rate: -0.00109
+    reason: >-
+      Rider AC is a credit to customers. Arcadia gives its size for February to May 2025, $0.00109 per kWh, as a charge.
+    sources: *ac_sources
+  - rate_name: Administrative Credit
+    from: "2025-06-01"
+    to: "2025-10-01"
+    arcadia_rate: 0.00106
+    rate: -0.00106
+    reason: >-
+      Rider AC is a credit to customers. Arcadia gives its size for June to September 2025, $0.00106 per kWh, as a charge.
+    sources: *ac_sources
+  - rate_name: Administrative Credit
+    from: "2025-10-01"
+    to: "2026-01-01"
+    arcadia_rate: 0.00111
+    rate: -0.00111
+    reason: >-
+      Rider AC is a credit to customers. Arcadia gives its size for October to December 2025, $0.00111 per kWh, as a charge.
+    sources: *ac_sources
+  # Rider "BSA" (Bill Stabilization Adjustment) is set each month by Pepco's
+  # monthly report in Case No. 9092. Arcadia's rates match the reports from
+  # January to September 2025, then lag: October and November hold September's
+  # rate and December holds October's. Each quarter's last report prints a
+  # summary of that quarter's three rates.
+  - rate_name: Bill Stabilization Adjustment
+    from: "2025-10-01"
+    to: "2025-11-01"
+    arcadia_rate: -0.009755
+    rate: -0.003077
+    reason: >-
+      Pepco's Rider BSA rate for Schedule R in the October 2025 billing month is ($0.003077) per kWh. Arcadia keeps September's ($0.009755).
+    sources: &bsa_q4
+      - document: Pepco, monthly Rider BSA filing in Case No. 9092 of November 17, 2025, for the December 2025 billing month
+        shows: >-
+          Summary of BSA rates by rate class, Oct-25, Nov-25, Dec-25: "R* (0.003077) 0.005707 0.003631" ($/kWh; R* includes Rate Schedules R, PIV, R-PIV and R-TOU-P).
+        citekey: pepco_Docket9092Monthly_2025c
+        short_url: https://pub.switch.box/pepco_Docket9092Monthly_2025c
+  - rate_name: Bill Stabilization Adjustment
+    from: "2025-11-01"
+    to: "2025-12-01"
+    arcadia_rate: -0.009755
+    rate: 0.005707
+    reason: >-
+      Pepco's Rider BSA rate for Schedule R in the November 2025 billing month is $0.005707 per kWh. Arcadia keeps September's ($0.009755).
+    sources: *bsa_q4
+  - rate_name: Bill Stabilization Adjustment
+    from: "2025-12-01"
+    to: "2026-01-01"
+    arcadia_rate: -0.003077
+    rate: 0.003631
+    reason: >-
+      Pepco's Rider BSA rate for Schedule R in the December 2025 billing month is $0.003631 per kWh. Arcadia gives October's ($0.003077).
+    sources: *bsa_q4

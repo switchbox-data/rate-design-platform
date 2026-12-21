@@ -1,0 +1,79 @@
+# Corrections to Arcadia's monthly rates for Central Hudson, Service
+# Classification No. 1.
+#
+# Central Hudson's System Benefits Charge Statement No. 52 (P.S.C. No. 15),
+# in force from January 1 to June 30, 2025, prints a total SBC of 0.00764 $/kWh:
+# Clean Energy Fund 0.00738 plus a total Clean Energy Standard of 0.00026
+# (CES 0.00008 and IEDR 0.00018). Arcadia gives 0.00764 for January 1 only and
+# 0.00746 from January 2, with the last two digits swapped. No statement takes
+# effect on January 2. Statement No. 53 (0.00228 from July 1) matches Arcadia.
+#
+# New York's statement rates are before tax as filed. arcadia_rate is the rate
+# Arcadia gave when the correction was written: the fetch stops if Arcadia now
+# returns something else, so a fix on Arcadia's side is noticed.
+#
+# The same figure is checked on every run by just validate-tax-removal
+# (config/taxes/source_values.yaml, "Central Hudson SBC, January to June 2025").
+utility: cenhud
+corrections:
+  - charge: system_benefits_charge
+    month: "2025-01"
+    arcadia_rate: 0.0074658065
+    rate_segments:
+      - from: "2025-01-01"
+        rate: 0.00764
+    reason: >-
+      Statement No. 52 sets the SBC at 0.00764 $/kWh from January 1 to June 30, 2025. Arcadia gives 0.00764 for January 1 and 0.00746 from January 2.
+    sources: &sbc52
+      - document: Central Hudson, P.S.C. No. 15 - Electricity, Statement of System Benefits Charge, Statement No. 52
+        sheet: page 1
+        shows: >-
+          Initial effective date 01/01/2025, issued in compliance with the order in Case 20-M-0082 dated December 20, 2024. Clean Energy Fund (CEF) per kWh $0.00738; Clean Energy Standard (CES) per kWh $0.00008; Integrated Energy Data Resource (IEDR) per kWh $0.00018; Total Clean Energy Standard (CES) per kWh $0.00026; Total System Benefit Charge (SBC) per kWh $0.00764. Cancelled by Statement No. 53 effective 07/01/2025.
+        citekey: chge_StatementSystemBenefits_2025
+        short_url: https://pub.switch.box/chge_StatementSystemBenefits_2025
+        source_url: https://ets.dps.ny.gov/ets_web/search/showPDF.cfm?%2E%3E%29S2%3DJ9JSBW%27%5D%2AS%2D%20LP%20%0A
+  - charge: system_benefits_charge
+    month: "2025-02"
+    arcadia_rate: 0.00746
+    rate_segments:
+      - from: "2025-02-01"
+        rate: 0.00764
+    reason: >-
+      Statement No. 52 sets the SBC at 0.00764 $/kWh from January 1 to June 30, 2025. Arcadia gives 0.00746.
+    sources: *sbc52
+  - charge: system_benefits_charge
+    month: "2025-03"
+    arcadia_rate: 0.00746
+    rate_segments:
+      - from: "2025-03-01"
+        rate: 0.00764
+    reason: >-
+      Statement No. 52 sets the SBC at 0.00764 $/kWh from January 1 to June 30, 2025. Arcadia gives 0.00746.
+    sources: *sbc52
+  - charge: system_benefits_charge
+    month: "2025-04"
+    arcadia_rate: 0.00746
+    rate_segments:
+      - from: "2025-04-01"
+        rate: 0.00764
+    reason: >-
+      Statement No. 52 sets the SBC at 0.00764 $/kWh from January 1 to June 30, 2025. Arcadia gives 0.00746.
+    sources: *sbc52
+  - charge: system_benefits_charge
+    month: "2025-05"
+    arcadia_rate: 0.00746
+    rate_segments:
+      - from: "2025-05-01"
+        rate: 0.00764
+    reason: >-
+      Statement No. 52 sets the SBC at 0.00764 $/kWh from January 1 to June 30, 2025. Arcadia gives 0.00746.
+    sources: *sbc52
+  - charge: system_benefits_charge
+    month: "2025-06"
+    arcadia_rate: 0.00746
+    rate_segments:
+      - from: "2025-06-01"
+        rate: 0.00764
+    reason: >-
+      Statement No. 52 sets the SBC at 0.00764 $/kWh from January 1 to June 30, 2025. Arcadia gives 0.00746.
+    sources: *sbc52

@@ -46,7 +46,7 @@ import '../Justfile'
 
 gas_tariff_start_month := "2025-01"
 
-fetch-gas-tariffs start_month=gas_tariff_start_month:
+fetch-gas-tariffs start_month=gas_tariff_start_month: && validate-tax-removal
     uv run python {{ path_repo }}/utils/data_prep/tariffs/gas/fetch_gas_tariffs_rateacuity.py \
       "{{ path_rateacuity_yaml }}" \
       "{{ path_tariffs_gas }}" \

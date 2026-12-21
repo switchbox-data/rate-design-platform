@@ -8,6 +8,23 @@ embedded_revenue_tax_removed:
     - core_delivery_rate
     - customer_charge
     - electric_system_improvements_esi
+rate_corrections:
+  - charge: competitive_transition_assessment_cta
+    month: 2025-01
+    arcadia_rate: -0.00038
+    rate: 0.00038
+  - charge: competitive_transition_assessment_cta
+    month: 2025-02
+    arcadia_rate: -0.00038
+    rate: 0.00038
+  - charge: competitive_transition_assessment_cta
+    month: 2025-03
+    arcadia_rate: -0.00038
+    rate: 0.00038
+  - charge: competitive_transition_assessment_cta
+    month: 2025-04
+    arcadia_rate: -0.00038
+    rate: 0.00038
 add_to_drr:
   rate_structure: seasonal_tou
   tou_periods:
@@ -69,10 +86,10 @@ add_to_drr:
     competitive_transition_assessment_cta:
       charge_unit: $/kWh
       monthly_rates:
-        2025-01: -0.00038
-        2025-02: -0.00038
-        2025-03: -0.00038
-        2025-04: -0.00038
+        2025-01: 0.00038
+        2025-02: 0.00038
+        2025-03: 0.00038
+        2025-04: 0.00038
         2025-05: -0.00029
         2025-06: -0.00029
         2025-07: -0.00029

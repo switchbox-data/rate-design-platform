@@ -1,0 +1,679 @@
+# Figures read from filed documents, with the taxes inside each one.
+#
+# The platform holds every rate and revenue requirement before tax
+# (context/methods/data_prep/tariffs/with_tax_values.md). Each entry here is a
+# figure a filed document prints, the taxes that are inside that figure, and
+# where the platform holds the before-tax value. utils/validations/validate_tax_removal.py
+# (just validate-tax-removal) puts the taxes back into the before-tax value and
+# stops if the result is not the filed figure.
+#
+# Each entry. Every field is required except citekey and short_url:
+#   name            what the figure is
+#   as_filed        the figure as the document prints it, in quotes so its decimals
+#                   are kept ("10.00"). A list when the document prints it in parts
+#                   (one per rate schedule); the parts are added up.
+#                   When the parts are taxed differently (a charge with a tax
+#                   inside it plus a surcharge with none, held as one value),
+#                   each part is a mapping with figure and its own taxes_inside,
+#                   and the entry's taxes_inside is []. The tax inside each
+#                   part is then put back as an amount.
+#   document        the filing, exhibit and page it was read from
+#   taxes_inside    the taxes inside the filed figure; [] when it is already before tax.
+#                   Each has: tax (what it is, with its row in tax_inventory.md),
+#                   how ("sales": filed = before tax x (1 + rate); "revenue":
+#                   filed = before tax / (1 - rate)) and rate (0.02 for 2%).
+#   platform_value  where the before-tax value is held: file (under this state's
+#                   config/) and key (the keys down to the number). A list when
+#                   it is held in more than one place.
+#   citekey         optional: the document's key in the Switchbox source library,
+#                   when the document is in it; a list when the value is worked
+#                   out from two documents
+#   short_url       optional: https://pub.switch.box/<citekey>, the library's public
+#                   copy (a list, in the same order, beside a list of keys). A
+#                   document in the library with no public copy yet has a
+#                   citekey and no short_url.
+#
+# An entry with taxes_inside: [] still does work: it stops the platform value
+# from drifting away from the document.
+source_values:
+  - name: "PSE&G RS service charge, including Sales and Use Tax"
+    as_filed: "6.00"
+    document: >-
+      PSE&G Tariff for Electric Service, B.P.U.N.J. No. 17, edition effective June 1, 2025, Sheet No. 93, Rate Schedule RS: $5.63 in each month, $6.00 including SUT. The sheet prints the charge before and including the tax.
+    citekey: pseg_ElectricTariffBPUNJ_2025a
+    short_url: https://pub.switch.box/pseg_ElectricTariffBPUNJ_2025a
+    taxes_inside:
+      - tax: New Jersey Sales and Use Tax, 6.625% (tax_inventory.md row 14)
+        how: sales
+        rate: 0.06625
+    platform_value:
+      - file: rev_requirement/top-ups/monthly_rates/pseg_monthly_rates_2025.yaml
+        key: [already_in_drr, charges, customer_charge, monthly_rates, "2025-07"]
+      - file: rev_requirement/top-ups/monthly_rates/pseg_monthly_rates_2025-2026.yaml
+        key: [already_in_drr, charges, customer_charge, monthly_rates, "2025-07"]
+  - name: "PSE&G RS distribution charge, October through May, including Sales and Use Tax"
+    as_filed: "0.047989"
+    document: >-
+      PSE&G Tariff for Electric Service, B.P.U.N.J. No. 17, edition effective June 1, 2025, Sheet No. 93, Rate Schedule RS: $0.045007 per kWh, $0.047989 including SUT, for the first 600 kWh and in excess of 600 kWh. The sheet prints the charge before and including the tax.
+    citekey: pseg_ElectricTariffBPUNJ_2025a
+    short_url: https://pub.switch.box/pseg_ElectricTariffBPUNJ_2025a
+    taxes_inside:
+      - tax: New Jersey Sales and Use Tax, 6.625% (tax_inventory.md row 14)
+        how: sales
+        rate: 0.06625
+    platform_value:
+      - file: rev_requirement/top-ups/monthly_rates/pseg_monthly_rates_2025.yaml
+        key: [already_in_drr, charges, core_delivery_rate, tiers, 0, monthly_rates, winter, "2025-07"]
+      - file: rev_requirement/top-ups/monthly_rates/pseg_monthly_rates_2025.yaml
+        key: [already_in_drr, charges, core_delivery_rate, tiers, 1, monthly_rates, winter, "2025-07"]
+      - file: rev_requirement/top-ups/monthly_rates/pseg_monthly_rates_2025-2026.yaml
+        key: [already_in_drr, charges, core_delivery_rate, tiers, 0, monthly_rates, winter, "2025-07"]
+      - file: rev_requirement/top-ups/monthly_rates/pseg_monthly_rates_2025-2026.yaml
+        key: [already_in_drr, charges, core_delivery_rate, tiers, 1, monthly_rates, winter, "2025-07"]
+  - name: "PSE&G RS distribution charge, June through September, first 600 kWh, including Sales and Use Tax"
+    as_filed: "0.082602"
+    document: >-
+      PSE&G Tariff for Electric Service, B.P.U.N.J. No. 17, edition effective June 1, 2025, Sheet No. 93, Rate Schedule RS: $0.077470 per kWh, $0.082602 including SUT. The sheet prints the charge before and including the tax.
+    citekey: pseg_ElectricTariffBPUNJ_2025a
+    short_url: https://pub.switch.box/pseg_ElectricTariffBPUNJ_2025a
+    taxes_inside:
+      - tax: New Jersey Sales and Use Tax, 6.625% (tax_inventory.md row 14)
+        how: sales
+        rate: 0.06625
+    platform_value:
+      - file: rev_requirement/top-ups/monthly_rates/pseg_monthly_rates_2025.yaml
+        key: [already_in_drr, charges, core_delivery_rate, tiers, 0, monthly_rates, summer, "2025-07"]
+      - file: rev_requirement/top-ups/monthly_rates/pseg_monthly_rates_2025-2026.yaml
+        key: [already_in_drr, charges, core_delivery_rate, tiers, 0, monthly_rates, summer, "2025-07"]
+  - name: "PSE&G RS distribution charge, June through September, in excess of 600 kWh, including Sales and Use Tax"
+    as_filed: "0.086677"
+    document: >-
+      PSE&G Tariff for Electric Service, B.P.U.N.J. No. 17, edition effective June 1, 2025, Sheet No. 93, Rate Schedule RS: $0.081291 per kWh, $0.086677 including SUT. The sheet prints the charge before and including the tax.
+    citekey: pseg_ElectricTariffBPUNJ_2025a
+    short_url: https://pub.switch.box/pseg_ElectricTariffBPUNJ_2025a
+    taxes_inside:
+      - tax: New Jersey Sales and Use Tax, 6.625% (tax_inventory.md row 14)
+        how: sales
+        rate: 0.06625
+    platform_value:
+      - file: rev_requirement/top-ups/monthly_rates/pseg_monthly_rates_2025.yaml
+        key: [already_in_drr, charges, core_delivery_rate, tiers, 1, monthly_rates, summer, "2025-07"]
+      - file: rev_requirement/top-ups/monthly_rates/pseg_monthly_rates_2025-2026.yaml
+        key: [already_in_drr, charges, core_delivery_rate, tiers, 1, monthly_rates, summer, "2025-07"]
+  - name: "PSE&G Societal Benefits Charge, secondary service, including Sales and Use Tax"
+    as_filed: "0.009822"
+    document: >-
+      PSE&G Tariff for Electric Service, B.P.U.N.J. No. 17, edition effective June 1, 2025, Sheet No. 57, Societal Benefits Charge: total charge $0.009212 per kWh, $0.009822 including SUT. The sheet prints the charge before and including the tax.
+    citekey: pseg_ElectricTariffBPUNJ_2025a
+    short_url: https://pub.switch.box/pseg_ElectricTariffBPUNJ_2025a
+    taxes_inside:
+      - tax: New Jersey Sales and Use Tax, 6.625% (tax_inventory.md row 14)
+        how: sales
+        rate: 0.06625
+    platform_value:
+      - file: rev_requirement/top-ups/monthly_rates/pseg_monthly_rates_2025.yaml
+        key: [add_to_drr, charges, societal_benefits_charge, monthly_rates, "2025-07"]
+      - file: rev_requirement/top-ups/monthly_rates/pseg_monthly_rates_2025-2026.yaml
+        key: [add_to_drr, charges, societal_benefits_charge, monthly_rates, "2025-07"]
+  - name: "PSE&G Non-utility Generation Charge, RS, including Sales and Use Tax"
+    as_filed: "0.000026"
+    document: >-
+      PSE&G Tariff for Electric Service, B.P.U.N.J. No. 17, edition effective June 1, 2025, Sheet No. 60, Non-utility Generation Charge: total $0.000024 per kWh, $0.000026 including SUT. The sheet prints the charge before and including the tax.
+    citekey: pseg_ElectricTariffBPUNJ_2025a
+    short_url: https://pub.switch.box/pseg_ElectricTariffBPUNJ_2025a
+    taxes_inside:
+      - tax: New Jersey Sales and Use Tax, 6.625% (tax_inventory.md row 14)
+        how: sales
+        rate: 0.06625
+    platform_value:
+      - file: rev_requirement/top-ups/monthly_rates/pseg_monthly_rates_2025.yaml
+        key: [add_to_drr, charges, non_utility_generation_charge, monthly_rates, "2025-07"]
+      - file: rev_requirement/top-ups/monthly_rates/pseg_monthly_rates_2025-2026.yaml
+        key: [add_to_drr, charges, non_utility_generation_charge, monthly_rates, "2025-07"]
+  - name: "PSE&G Solar Pilot Recovery Charge, including Sales and Use Tax"
+    as_filed: "0.000002"
+    document: >-
+      PSE&G Tariff for Electric Service, B.P.U.N.J. No. 17, edition effective June 1, 2025, Sheet No. 64, Solar Pilot Recovery Charge: $0.000002 per kWh, $0.000002 including SUT. The sheet prints the charge before and including the tax.
+    citekey: pseg_ElectricTariffBPUNJ_2025a
+    short_url: https://pub.switch.box/pseg_ElectricTariffBPUNJ_2025a
+    taxes_inside:
+      - tax: New Jersey Sales and Use Tax, 6.625% (tax_inventory.md row 14)
+        how: sales
+        rate: 0.06625
+    platform_value:
+      - file: rev_requirement/top-ups/monthly_rates/pseg_monthly_rates_2025.yaml
+        key: [add_to_drr, charges, solar_pilot_recovery_charge, monthly_rates, "2025-07"]
+      - file: rev_requirement/top-ups/monthly_rates/pseg_monthly_rates_2025-2026.yaml
+        key: [add_to_drr, charges, solar_pilot_recovery_charge, monthly_rates, "2025-07"]
+  - name: "PSE&G Green Programs Recovery Charge, including Sales and Use Tax"
+    as_filed: "0.008049"
+    document: >-
+      PSE&G Tariff for Electric Service, B.P.U.N.J. No. 17, edition effective June 1, 2025, Sheet No. 65, Green Programs Recovery Charge: sub-total $0.007549 per kWh, $0.008049 including SUT. The sheet prints the charge before and including the tax.
+    citekey: pseg_ElectricTariffBPUNJ_2025a
+    short_url: https://pub.switch.box/pseg_ElectricTariffBPUNJ_2025a
+    taxes_inside:
+      - tax: New Jersey Sales and Use Tax, 6.625% (tax_inventory.md row 14)
+        how: sales
+        rate: 0.06625
+    platform_value:
+      - file: rev_requirement/top-ups/monthly_rates/pseg_monthly_rates_2025.yaml
+        key: [add_to_drr, charges, green_programs_recovery_charge, monthly_rates, "2025-07"]
+      - file: rev_requirement/top-ups/monthly_rates/pseg_monthly_rates_2025-2026.yaml
+        key: [add_to_drr, charges, green_programs_recovery_charge, monthly_rates, "2025-07"]
+  - name: "PSE&G COVID-19 Cost Recovery Charge, including Sales and Use Tax"
+    as_filed: "0.000518"
+    document: >-
+      PSE&G Tariff for Electric Service, B.P.U.N.J. No. 17, edition effective June 1, 2025, Sheet No. 67, COVID-19 Cost Recovery Charge: $0.000486 per kWh, $0.000518 including SUT. The sheet prints the charge before and including the tax.
+    citekey: pseg_ElectricTariffBPUNJ_2025a
+    short_url: https://pub.switch.box/pseg_ElectricTariffBPUNJ_2025a
+    taxes_inside:
+      - tax: New Jersey Sales and Use Tax, 6.625% (tax_inventory.md row 14)
+        how: sales
+        rate: 0.06625
+    platform_value:
+      - file: rev_requirement/top-ups/monthly_rates/pseg_monthly_rates_2025.yaml
+        key: [add_to_drr, charges, covid_19_cost_recovery_charge, monthly_rates, "2025-07"]
+      - file: rev_requirement/top-ups/monthly_rates/pseg_monthly_rates_2025-2026.yaml
+        key: [add_to_drr, charges, covid_19_cost_recovery_charge, monthly_rates, "2025-07"]
+  - name: "PSE&G BGS transmission charge, RS, including Sales and Use Tax"
+    as_filed: "0.065877"
+    document: >-
+      PSE&G Tariff for Electric Service, B.P.U.N.J. No. 17, edition effective June 1, 2025, Sheet No. 76, BGS-RSCP transmission charges: RS $0.061784 per kWh, $0.065877 including SUT. The sheet prints the charge before and including the tax.
+    citekey: pseg_ElectricTariffBPUNJ_2025a
+    short_url: https://pub.switch.box/pseg_ElectricTariffBPUNJ_2025a
+    taxes_inside:
+      - tax: New Jersey Sales and Use Tax, 6.625% (tax_inventory.md row 14)
+        how: sales
+        rate: 0.06625
+    platform_value:
+      - file: rev_requirement/top-ups/monthly_rates/pseg_monthly_rates_2025.yaml
+        key: [add_to_drr, charges, transmission_rate_adjustment, monthly_rates, "2025-07"]
+      - file: rev_requirement/top-ups/monthly_rates/pseg_monthly_rates_2025-2026.yaml
+        key: [add_to_drr, charges, transmission_rate_adjustment, monthly_rates, "2025-07"]
+  - name: "PSE&G BGS energy and capacity charge, RS, October through May, including Sales and Use Tax"
+    as_filed: "0.134599"
+    document: >-
+      PSE&G Tariff for Electric Service, B.P.U.N.J. No. 17, edition effective June 1, 2025, Sheet No. 75, BGS-RSCP energy and capacity charges: RS $0.126236 per kWh, $0.134599 including SUT, for the first 600 kWh and in excess of 600 kWh. The sheet prints the charge before and including the tax.
+    citekey: pseg_ElectricTariffBPUNJ_2025a
+    short_url: https://pub.switch.box/pseg_ElectricTariffBPUNJ_2025a
+    taxes_inside:
+      - tax: New Jersey Sales and Use Tax, 6.625% (tax_inventory.md row 14)
+        how: sales
+        rate: 0.06625
+    platform_value:
+      - file: rev_requirement/top-ups/monthly_rates/pseg_monthly_rates_2025.yaml
+        key: [add_to_srr, charges, supply_commodity_bundled, tiers, 0, monthly_rates, winter, "2025-07"]
+      - file: rev_requirement/top-ups/monthly_rates/pseg_monthly_rates_2025.yaml
+        key: [add_to_srr, charges, supply_commodity_bundled, tiers, 1, monthly_rates, winter, "2025-07"]
+      - file: rev_requirement/top-ups/monthly_rates/pseg_monthly_rates_2025-2026.yaml
+        key: [add_to_srr, charges, supply_commodity_bundled, tiers, 0, monthly_rates, winter, "2025-07"]
+      - file: rev_requirement/top-ups/monthly_rates/pseg_monthly_rates_2025-2026.yaml
+        key: [add_to_srr, charges, supply_commodity_bundled, tiers, 1, monthly_rates, winter, "2025-07"]
+  - name: "PSE&G BGS energy and capacity charge, RS, June through September, first 600 kWh, including Sales and Use Tax"
+    as_filed: "0.131800"
+    document: >-
+      PSE&G Tariff for Electric Service, B.P.U.N.J. No. 17, edition effective June 1, 2025, Sheet No. 75, BGS-RSCP energy and capacity charges: RS $0.123611 per kWh, $0.131800 including SUT. The sheet prints the charge before and including the tax.
+    citekey: pseg_ElectricTariffBPUNJ_2025a
+    short_url: https://pub.switch.box/pseg_ElectricTariffBPUNJ_2025a
+    taxes_inside:
+      - tax: New Jersey Sales and Use Tax, 6.625% (tax_inventory.md row 14)
+        how: sales
+        rate: 0.06625
+    platform_value:
+      - file: rev_requirement/top-ups/monthly_rates/pseg_monthly_rates_2025.yaml
+        key: [add_to_srr, charges, supply_commodity_bundled, tiers, 0, monthly_rates, summer, "2025-07"]
+      - file: rev_requirement/top-ups/monthly_rates/pseg_monthly_rates_2025-2026.yaml
+        key: [add_to_srr, charges, supply_commodity_bundled, tiers, 0, monthly_rates, summer, "2025-07"]
+  - name: "PSE&G BGS energy and capacity charge, RS, June through September, in excess of 600 kWh, including Sales and Use Tax"
+    as_filed: "0.141148"
+    document: >-
+      PSE&G Tariff for Electric Service, B.P.U.N.J. No. 17, edition effective June 1, 2025, Sheet No. 75, BGS-RSCP energy and capacity charges: RS $0.132378 per kWh, $0.141148 including SUT. The sheet prints the charge before and including the tax.
+    citekey: pseg_ElectricTariffBPUNJ_2025a
+    short_url: https://pub.switch.box/pseg_ElectricTariffBPUNJ_2025a
+    taxes_inside:
+      - tax: New Jersey Sales and Use Tax, 6.625% (tax_inventory.md row 14)
+        how: sales
+        rate: 0.06625
+    platform_value:
+      - file: rev_requirement/top-ups/monthly_rates/pseg_monthly_rates_2025.yaml
+        key: [add_to_srr, charges, supply_commodity_bundled, tiers, 1, monthly_rates, summer, "2025-07"]
+      - file: rev_requirement/top-ups/monthly_rates/pseg_monthly_rates_2025-2026.yaml
+        key: [add_to_srr, charges, supply_commodity_bundled, tiers, 1, monthly_rates, summer, "2025-07"]
+  - name: "PSE&G Zero Emission Certificate Recovery Charge, January to May 2025, including Sales and Use Tax"
+    as_filed: "0.004265"
+    document: >-
+      PSE&G Tariff for Electric Service, B.P.U.N.J. No. 17, edition effective January 1, 2025 (https://nj.pseg.com/-/media/pseg/public-site/documents/current-electric-tariff/electric-tariff-17-gprc-effective-20250101.ashx), Sheet No. 61 (effective October 15, 2024; the First Revised Sheet effective February 15, 2025 in the May 1, 2025 edition prints the same figures): Zero Emission Certificate Recovery Charge: total charge $0.004000 per kWh, $0.004265 including SUT. The sheet prints the charge before and including the tax.
+    citekey: pseg_ElectricTariffBPUNJ_2025c
+    short_url: https://pub.switch.box/pseg_ElectricTariffBPUNJ_2025c
+    taxes_inside:
+      - tax: New Jersey Sales and Use Tax, 6.625% (tax_inventory.md row 14)
+        how: sales
+        rate: 0.06625
+    platform_value:
+      - file: rev_requirement/top-ups/monthly_rates/pseg_monthly_rates_2025.yaml
+        key: [add_to_drr, charges, zero_emission_certificate_recovery_charge, monthly_rates, "2025-01"]
+      - file: rev_requirement/top-ups/monthly_rates/pseg_monthly_rates_2025.yaml
+        key: [add_to_drr, charges, zero_emission_certificate_recovery_charge, monthly_rates, "2025-02"]
+      - file: rev_requirement/top-ups/monthly_rates/pseg_monthly_rates_2025.yaml
+        key: [add_to_drr, charges, zero_emission_certificate_recovery_charge, monthly_rates, "2025-03"]
+      - file: rev_requirement/top-ups/monthly_rates/pseg_monthly_rates_2025.yaml
+        key: [add_to_drr, charges, zero_emission_certificate_recovery_charge, monthly_rates, "2025-04"]
+      - file: rev_requirement/top-ups/monthly_rates/pseg_monthly_rates_2025.yaml
+        key: [add_to_drr, charges, zero_emission_certificate_recovery_charge, monthly_rates, "2025-05"]
+      - file: rev_requirement/top-ups/monthly_rates/pseg_monthly_rates_2025-2026.yaml
+        key: [add_to_drr, charges, zero_emission_certificate_recovery_charge, monthly_rates, "2025-01"]
+      - file: rev_requirement/top-ups/monthly_rates/pseg_monthly_rates_2025-2026.yaml
+        key: [add_to_drr, charges, zero_emission_certificate_recovery_charge, monthly_rates, "2025-02"]
+      - file: rev_requirement/top-ups/monthly_rates/pseg_monthly_rates_2025-2026.yaml
+        key: [add_to_drr, charges, zero_emission_certificate_recovery_charge, monthly_rates, "2025-03"]
+      - file: rev_requirement/top-ups/monthly_rates/pseg_monthly_rates_2025-2026.yaml
+        key: [add_to_drr, charges, zero_emission_certificate_recovery_charge, monthly_rates, "2025-04"]
+      - file: rev_requirement/top-ups/monthly_rates/pseg_monthly_rates_2025-2026.yaml
+        key: [add_to_drr, charges, zero_emission_certificate_recovery_charge, monthly_rates, "2025-05"]
+  - name: "PSE&G Zero Emission Certificate Recovery Charge, June 2025 to May 2026, including Sales and Use Tax"
+    as_filed: "0.000000"
+    document: >-
+      PSE&G Tariff for Electric Service, B.P.U.N.J. No. 17, edition effective June 1, 2025, Sheet No. 61 (effective June 1, 2025): Zero Emission Certificate Recovery Charge: total charge $0, $0.000000 including SUT. The sheet prints the charge before and including the tax.
+    citekey: pseg_ElectricTariffBPUNJ_2025a
+    short_url: https://pub.switch.box/pseg_ElectricTariffBPUNJ_2025a
+    taxes_inside:
+      - tax: New Jersey Sales and Use Tax, 6.625% (tax_inventory.md row 14)
+        how: sales
+        rate: 0.06625
+    platform_value:
+      - file: rev_requirement/top-ups/monthly_rates/pseg_monthly_rates_2025.yaml
+        key: [add_to_drr, charges, zero_emission_certificate_recovery_charge, monthly_rates, "2025-06"]
+      - file: rev_requirement/top-ups/monthly_rates/pseg_monthly_rates_2025.yaml
+        key: [add_to_drr, charges, zero_emission_certificate_recovery_charge, monthly_rates, "2025-07"]
+      - file: rev_requirement/top-ups/monthly_rates/pseg_monthly_rates_2025.yaml
+        key: [add_to_drr, charges, zero_emission_certificate_recovery_charge, monthly_rates, "2025-08"]
+      - file: rev_requirement/top-ups/monthly_rates/pseg_monthly_rates_2025.yaml
+        key: [add_to_drr, charges, zero_emission_certificate_recovery_charge, monthly_rates, "2025-09"]
+      - file: rev_requirement/top-ups/monthly_rates/pseg_monthly_rates_2025.yaml
+        key: [add_to_drr, charges, zero_emission_certificate_recovery_charge, monthly_rates, "2025-10"]
+      - file: rev_requirement/top-ups/monthly_rates/pseg_monthly_rates_2025.yaml
+        key: [add_to_drr, charges, zero_emission_certificate_recovery_charge, monthly_rates, "2025-11"]
+      - file: rev_requirement/top-ups/monthly_rates/pseg_monthly_rates_2025.yaml
+        key: [add_to_drr, charges, zero_emission_certificate_recovery_charge, monthly_rates, "2025-12"]
+      - file: rev_requirement/top-ups/monthly_rates/pseg_monthly_rates_2025-2026.yaml
+        key: [add_to_drr, charges, zero_emission_certificate_recovery_charge, monthly_rates, "2025-06"]
+      - file: rev_requirement/top-ups/monthly_rates/pseg_monthly_rates_2025-2026.yaml
+        key: [add_to_drr, charges, zero_emission_certificate_recovery_charge, monthly_rates, "2025-07"]
+      - file: rev_requirement/top-ups/monthly_rates/pseg_monthly_rates_2025-2026.yaml
+        key: [add_to_drr, charges, zero_emission_certificate_recovery_charge, monthly_rates, "2025-08"]
+      - file: rev_requirement/top-ups/monthly_rates/pseg_monthly_rates_2025-2026.yaml
+        key: [add_to_drr, charges, zero_emission_certificate_recovery_charge, monthly_rates, "2025-09"]
+      - file: rev_requirement/top-ups/monthly_rates/pseg_monthly_rates_2025-2026.yaml
+        key: [add_to_drr, charges, zero_emission_certificate_recovery_charge, monthly_rates, "2025-10"]
+      - file: rev_requirement/top-ups/monthly_rates/pseg_monthly_rates_2025-2026.yaml
+        key: [add_to_drr, charges, zero_emission_certificate_recovery_charge, monthly_rates, "2025-11"]
+      - file: rev_requirement/top-ups/monthly_rates/pseg_monthly_rates_2025-2026.yaml
+        key: [add_to_drr, charges, zero_emission_certificate_recovery_charge, monthly_rates, "2025-12"]
+      - file: rev_requirement/top-ups/monthly_rates/pseg_monthly_rates_2025-2026.yaml
+        key: [add_to_drr, charges, zero_emission_certificate_recovery_charge, monthly_rates, "2026-01"]
+      - file: rev_requirement/top-ups/monthly_rates/pseg_monthly_rates_2025-2026.yaml
+        key: [add_to_drr, charges, zero_emission_certificate_recovery_charge, monthly_rates, "2026-02"]
+      - file: rev_requirement/top-ups/monthly_rates/pseg_monthly_rates_2025-2026.yaml
+        key: [add_to_drr, charges, zero_emission_certificate_recovery_charge, monthly_rates, "2026-03"]
+      - file: rev_requirement/top-ups/monthly_rates/pseg_monthly_rates_2025-2026.yaml
+        key: [add_to_drr, charges, zero_emission_certificate_recovery_charge, monthly_rates, "2026-04"]
+      - file: rev_requirement/top-ups/monthly_rates/pseg_monthly_rates_2025-2026.yaml
+        key: [add_to_drr, charges, zero_emission_certificate_recovery_charge, monthly_rates, "2026-05"]
+  - name: "PSE&G Zero Emission Certificate Recovery Charge, from June 2026, including Sales and Use Tax"
+    as_filed: "-0.004265"
+    document: >-
+      PSE&G Tariff for Electric Service, B.P.U.N.J. No. 17, edition effective June 1, 2026 (https://nj.pseg.com/-/media/pseg/public-site/documents/current-electric-tariff/electric-tariff-17-sbc-ngc-zec-covid-bgs-effective-20260601.ashx), Sheet No. 61 (effective June 1, 2026): Zero Emission Certificate Recovery Charge: Return of Excess Collections ($0.004000) per kWh, ($0.004265) including SUT. The sheet prints the charge before and including the tax.
+    citekey: pseg_ElectricTariffBPUNJ_2026b
+    short_url: https://pub.switch.box/pseg_ElectricTariffBPUNJ_2026b
+    taxes_inside:
+      - tax: New Jersey Sales and Use Tax, 6.625% (tax_inventory.md row 14)
+        how: sales
+        rate: 0.06625
+    platform_value:
+      - file: rev_requirement/top-ups/monthly_rates/pseg_monthly_rates_2025-2026.yaml
+        key: [add_to_drr, charges, zero_emission_certificate_recovery_charge, monthly_rates, "2026-06"]
+      - file: rev_requirement/top-ups/monthly_rates/pseg_monthly_rates_2025-2026.yaml
+        key: [add_to_drr, charges, zero_emission_certificate_recovery_charge, monthly_rates, "2026-07"]
+      - file: rev_requirement/top-ups/monthly_rates/pseg_monthly_rates_2025-2026.yaml
+        key: [add_to_drr, charges, zero_emission_certificate_recovery_charge, monthly_rates, "2026-08"]
+      - file: rev_requirement/top-ups/monthly_rates/pseg_monthly_rates_2025-2026.yaml
+        key: [add_to_drr, charges, zero_emission_certificate_recovery_charge, monthly_rates, "2026-09"]
+      - file: rev_requirement/top-ups/monthly_rates/pseg_monthly_rates_2025-2026.yaml
+        key: [add_to_drr, charges, zero_emission_certificate_recovery_charge, monthly_rates, "2026-10"]
+      - file: rev_requirement/top-ups/monthly_rates/pseg_monthly_rates_2025-2026.yaml
+        key: [add_to_drr, charges, zero_emission_certificate_recovery_charge, monthly_rates, "2026-11"]
+      - file: rev_requirement/top-ups/monthly_rates/pseg_monthly_rates_2025-2026.yaml
+        key: [add_to_drr, charges, zero_emission_certificate_recovery_charge, monthly_rates, "2026-12"]
+  - name: "PSE&G Solar Pilot Recovery Charge, January to April 2025, including Sales and Use Tax"
+    as_filed: "0.000061"
+    document: >-
+      PSE&G Tariff for Electric Service, B.P.U.N.J. No. 17, edition effective January 1, 2025 (https://nj.pseg.com/-/media/pseg/public-site/documents/current-electric-tariff/electric-tariff-17-gprc-effective-20250101.ashx), Sheet No. 64 (effective October 15, 2024): Solar Pilot Recovery Charge: $0.000057 per kWh, $0.000061 including SUT. The sheet prints the charge before and including the tax.
+    citekey: pseg_ElectricTariffBPUNJ_2025c
+    short_url: https://pub.switch.box/pseg_ElectricTariffBPUNJ_2025c
+    taxes_inside:
+      - tax: New Jersey Sales and Use Tax, 6.625% (tax_inventory.md row 14)
+        how: sales
+        rate: 0.06625
+    platform_value:
+      - file: rev_requirement/top-ups/monthly_rates/pseg_monthly_rates_2025.yaml
+        key: [add_to_drr, charges, solar_pilot_recovery_charge, monthly_rates, "2025-01"]
+      - file: rev_requirement/top-ups/monthly_rates/pseg_monthly_rates_2025.yaml
+        key: [add_to_drr, charges, solar_pilot_recovery_charge, monthly_rates, "2025-02"]
+      - file: rev_requirement/top-ups/monthly_rates/pseg_monthly_rates_2025.yaml
+        key: [add_to_drr, charges, solar_pilot_recovery_charge, monthly_rates, "2025-03"]
+      - file: rev_requirement/top-ups/monthly_rates/pseg_monthly_rates_2025.yaml
+        key: [add_to_drr, charges, solar_pilot_recovery_charge, monthly_rates, "2025-04"]
+      - file: rev_requirement/top-ups/monthly_rates/pseg_monthly_rates_2025-2026.yaml
+        key: [add_to_drr, charges, solar_pilot_recovery_charge, monthly_rates, "2025-01"]
+      - file: rev_requirement/top-ups/monthly_rates/pseg_monthly_rates_2025-2026.yaml
+        key: [add_to_drr, charges, solar_pilot_recovery_charge, monthly_rates, "2025-02"]
+      - file: rev_requirement/top-ups/monthly_rates/pseg_monthly_rates_2025-2026.yaml
+        key: [add_to_drr, charges, solar_pilot_recovery_charge, monthly_rates, "2025-03"]
+      - file: rev_requirement/top-ups/monthly_rates/pseg_monthly_rates_2025-2026.yaml
+        key: [add_to_drr, charges, solar_pilot_recovery_charge, monthly_rates, "2025-04"]
+  - name: "PSE&G Solar Pilot Recovery Charge, from April 2026, including Sales and Use Tax"
+    as_filed: "0.000000"
+    document: >-
+      PSE&G Tariff for Electric Service, B.P.U.N.J. No. 17, edition effective April 1, 2026 (https://nj.pseg.com/-/media/pseg/public-site/documents/electric-prior-tariffs/electric-tariff-17-sprc-effective-20260401-stc-links.ashx), Sheet No. 64 (effective April 1, 2026): Solar Pilot Recovery Charge: $0.000000 including SUT. The sheet prints the charge before and including the tax.
+    citekey: pseg_ElectricTariffBPUNJ_2026d
+    short_url: https://pub.switch.box/pseg_ElectricTariffBPUNJ_2026d
+    taxes_inside:
+      - tax: New Jersey Sales and Use Tax, 6.625% (tax_inventory.md row 14)
+        how: sales
+        rate: 0.06625
+    platform_value:
+      - file: rev_requirement/top-ups/monthly_rates/pseg_monthly_rates_2025-2026.yaml
+        key: [add_to_drr, charges, solar_pilot_recovery_charge, monthly_rates, "2026-04"]
+      - file: rev_requirement/top-ups/monthly_rates/pseg_monthly_rates_2025-2026.yaml
+        key: [add_to_drr, charges, solar_pilot_recovery_charge, monthly_rates, "2026-05"]
+      - file: rev_requirement/top-ups/monthly_rates/pseg_monthly_rates_2025-2026.yaml
+        key: [add_to_drr, charges, solar_pilot_recovery_charge, monthly_rates, "2026-06"]
+      - file: rev_requirement/top-ups/monthly_rates/pseg_monthly_rates_2025-2026.yaml
+        key: [add_to_drr, charges, solar_pilot_recovery_charge, monthly_rates, "2026-07"]
+      - file: rev_requirement/top-ups/monthly_rates/pseg_monthly_rates_2025-2026.yaml
+        key: [add_to_drr, charges, solar_pilot_recovery_charge, monthly_rates, "2026-08"]
+      - file: rev_requirement/top-ups/monthly_rates/pseg_monthly_rates_2025-2026.yaml
+        key: [add_to_drr, charges, solar_pilot_recovery_charge, monthly_rates, "2026-09"]
+      - file: rev_requirement/top-ups/monthly_rates/pseg_monthly_rates_2025-2026.yaml
+        key: [add_to_drr, charges, solar_pilot_recovery_charge, monthly_rates, "2026-10"]
+      - file: rev_requirement/top-ups/monthly_rates/pseg_monthly_rates_2025-2026.yaml
+        key: [add_to_drr, charges, solar_pilot_recovery_charge, monthly_rates, "2026-11"]
+      - file: rev_requirement/top-ups/monthly_rates/pseg_monthly_rates_2025-2026.yaml
+        key: [add_to_drr, charges, solar_pilot_recovery_charge, monthly_rates, "2026-12"]
+  - name: "PSE&G Societal Benefits Charge, secondary service, January 2025, including Sales and Use Tax"
+    as_filed: "0.009911"
+    document: >-
+      PSE&G Tariff for Electric Service, B.P.U.N.J. No. 17, edition effective January 1, 2025 (https://nj.pseg.com/-/media/pseg/public-site/documents/current-electric-tariff/electric-tariff-17-gprc-effective-20250101.ashx), Sheet No. 57 (effective October 15, 2024): Societal Benefits Charge: total charge $0.009295 per kWh, $0.009911 including SUT. The sheet prints the charge before and including the tax. February 2025 holds the day-weighted mix of this rate and the one effective February 15, 2025.
+    citekey: pseg_ElectricTariffBPUNJ_2025c
+    short_url: https://pub.switch.box/pseg_ElectricTariffBPUNJ_2025c
+    taxes_inside:
+      - tax: New Jersey Sales and Use Tax, 6.625% (tax_inventory.md row 14)
+        how: sales
+        rate: 0.06625
+    platform_value:
+      - file: rev_requirement/top-ups/monthly_rates/pseg_monthly_rates_2025.yaml
+        key: [add_to_drr, charges, societal_benefits_charge, monthly_rates, "2025-01"]
+      - file: rev_requirement/top-ups/monthly_rates/pseg_monthly_rates_2025-2026.yaml
+        key: [add_to_drr, charges, societal_benefits_charge, monthly_rates, "2025-01"]
+  - name: "PSE&G Societal Benefits Charge, secondary service, October 2025 to May 2026, including Sales and Use Tax"
+    as_filed: "0.011361"
+    document: >-
+      PSE&G Tariff for Electric Service, B.P.U.N.J. No. 17, edition effective December 8, 2025 (https://nj.pseg.com/-/media/pseg/public-site/documents/current-electric-tariff/electric-tariff-17-rs3ptou-effective-20251208.ashx), Sheet No. 57 (effective October 1, 2025): Societal Benefits Charge: total charge $0.010655 per kWh, $0.011361 including SUT. The sheet prints the charge before and including the tax.
+    citekey: pseg_ElectricTariffBPUNJ_2025d
+    short_url: https://pub.switch.box/pseg_ElectricTariffBPUNJ_2025d
+    taxes_inside:
+      - tax: New Jersey Sales and Use Tax, 6.625% (tax_inventory.md row 14)
+        how: sales
+        rate: 0.06625
+    platform_value:
+      - file: rev_requirement/top-ups/monthly_rates/pseg_monthly_rates_2025.yaml
+        key: [add_to_drr, charges, societal_benefits_charge, monthly_rates, "2025-10"]
+      - file: rev_requirement/top-ups/monthly_rates/pseg_monthly_rates_2025.yaml
+        key: [add_to_drr, charges, societal_benefits_charge, monthly_rates, "2025-11"]
+      - file: rev_requirement/top-ups/monthly_rates/pseg_monthly_rates_2025.yaml
+        key: [add_to_drr, charges, societal_benefits_charge, monthly_rates, "2025-12"]
+      - file: rev_requirement/top-ups/monthly_rates/pseg_monthly_rates_2025-2026.yaml
+        key: [add_to_drr, charges, societal_benefits_charge, monthly_rates, "2025-10"]
+      - file: rev_requirement/top-ups/monthly_rates/pseg_monthly_rates_2025-2026.yaml
+        key: [add_to_drr, charges, societal_benefits_charge, monthly_rates, "2025-11"]
+      - file: rev_requirement/top-ups/monthly_rates/pseg_monthly_rates_2025-2026.yaml
+        key: [add_to_drr, charges, societal_benefits_charge, monthly_rates, "2025-12"]
+      - file: rev_requirement/top-ups/monthly_rates/pseg_monthly_rates_2025-2026.yaml
+        key: [add_to_drr, charges, societal_benefits_charge, monthly_rates, "2026-01"]
+      - file: rev_requirement/top-ups/monthly_rates/pseg_monthly_rates_2025-2026.yaml
+        key: [add_to_drr, charges, societal_benefits_charge, monthly_rates, "2026-02"]
+      - file: rev_requirement/top-ups/monthly_rates/pseg_monthly_rates_2025-2026.yaml
+        key: [add_to_drr, charges, societal_benefits_charge, monthly_rates, "2026-03"]
+      - file: rev_requirement/top-ups/monthly_rates/pseg_monthly_rates_2025-2026.yaml
+        key: [add_to_drr, charges, societal_benefits_charge, monthly_rates, "2026-04"]
+      - file: rev_requirement/top-ups/monthly_rates/pseg_monthly_rates_2025-2026.yaml
+        key: [add_to_drr, charges, societal_benefits_charge, monthly_rates, "2026-05"]
+  - name: "PSE&G Societal Benefits Charge, secondary service, June to September 2026, including Sales and Use Tax"
+    as_filed: "0.011365"
+    document: >-
+      PSE&G Tariff for Electric Service, B.P.U.N.J. No. 17, edition effective June 1, 2026 (https://nj.pseg.com/-/media/pseg/public-site/documents/current-electric-tariff/electric-tariff-17-sbc-ngc-zec-covid-bgs-effective-20260601.ashx), Sheet No. 57 (effective June 1, 2026): Societal Benefits Charge: total charge $0.010659 per kWh, $0.011365 including SUT. The sheet prints the charge before and including the tax.
+    citekey: pseg_ElectricTariffBPUNJ_2026b
+    short_url: https://pub.switch.box/pseg_ElectricTariffBPUNJ_2026b
+    taxes_inside:
+      - tax: New Jersey Sales and Use Tax, 6.625% (tax_inventory.md row 14)
+        how: sales
+        rate: 0.06625
+    platform_value:
+      - file: rev_requirement/top-ups/monthly_rates/pseg_monthly_rates_2025-2026.yaml
+        key: [add_to_drr, charges, societal_benefits_charge, monthly_rates, "2026-06"]
+      - file: rev_requirement/top-ups/monthly_rates/pseg_monthly_rates_2025-2026.yaml
+        key: [add_to_drr, charges, societal_benefits_charge, monthly_rates, "2026-07"]
+      - file: rev_requirement/top-ups/monthly_rates/pseg_monthly_rates_2025-2026.yaml
+        key: [add_to_drr, charges, societal_benefits_charge, monthly_rates, "2026-08"]
+      - file: rev_requirement/top-ups/monthly_rates/pseg_monthly_rates_2025-2026.yaml
+        key: [add_to_drr, charges, societal_benefits_charge, monthly_rates, "2026-09"]
+  - name: "PSE&G Societal Benefits Charge, secondary service, from October 2026, including Sales and Use Tax"
+    as_filed: "0.010443"
+    document: >-
+      PSE&G Tariff for Electric Service, B.P.U.N.J. No. 17, edition effective October 1, 2026 (https://nj.pseg.com/-/media/pseg/public-site/documents/current-electric-tariff/electric-tariff-17-cefev-iap-nits-usf-effective-20261001.ashx), Sheet No. 57 (effective October 1, 2026): Societal Benefits Charge: total charge $0.009794 per kWh, $0.010443 including SUT. The sheet prints the charge before and including the tax.
+    citekey: pseg_ElectricTariffBPUNJ_2026a
+    short_url: https://pub.switch.box/pseg_ElectricTariffBPUNJ_2026a
+    taxes_inside:
+      - tax: New Jersey Sales and Use Tax, 6.625% (tax_inventory.md row 14)
+        how: sales
+        rate: 0.06625
+    platform_value:
+      - file: rev_requirement/top-ups/monthly_rates/pseg_monthly_rates_2025-2026.yaml
+        key: [add_to_drr, charges, societal_benefits_charge, monthly_rates, "2026-10"]
+      - file: rev_requirement/top-ups/monthly_rates/pseg_monthly_rates_2025-2026.yaml
+        key: [add_to_drr, charges, societal_benefits_charge, monthly_rates, "2026-11"]
+      - file: rev_requirement/top-ups/monthly_rates/pseg_monthly_rates_2025-2026.yaml
+        key: [add_to_drr, charges, societal_benefits_charge, monthly_rates, "2026-12"]
+  - name: "PSE&G Green Programs Recovery Charge, January to May 2025, including Sales and Use Tax"
+    as_filed: "0.006599"
+    document: >-
+      PSE&G Tariff for Electric Service, B.P.U.N.J. No. 17, edition effective January 1, 2025 (https://nj.pseg.com/-/media/pseg/public-site/documents/current-electric-tariff/electric-tariff-17-gprc-effective-20250101.ashx), Sheet No. 65 (effective January 1, 2025): Green Programs Recovery Charge: sub-total $0.006189 per kWh, $0.006599 including SUT. The sheet prints the charge before and including the tax.
+    citekey: pseg_ElectricTariffBPUNJ_2025c
+    short_url: https://pub.switch.box/pseg_ElectricTariffBPUNJ_2025c
+    taxes_inside:
+      - tax: New Jersey Sales and Use Tax, 6.625% (tax_inventory.md row 14)
+        how: sales
+        rate: 0.06625
+    platform_value:
+      - file: rev_requirement/top-ups/monthly_rates/pseg_monthly_rates_2025.yaml
+        key: [add_to_drr, charges, green_programs_recovery_charge, monthly_rates, "2025-01"]
+      - file: rev_requirement/top-ups/monthly_rates/pseg_monthly_rates_2025.yaml
+        key: [add_to_drr, charges, green_programs_recovery_charge, monthly_rates, "2025-02"]
+      - file: rev_requirement/top-ups/monthly_rates/pseg_monthly_rates_2025.yaml
+        key: [add_to_drr, charges, green_programs_recovery_charge, monthly_rates, "2025-03"]
+      - file: rev_requirement/top-ups/monthly_rates/pseg_monthly_rates_2025.yaml
+        key: [add_to_drr, charges, green_programs_recovery_charge, monthly_rates, "2025-04"]
+      - file: rev_requirement/top-ups/monthly_rates/pseg_monthly_rates_2025.yaml
+        key: [add_to_drr, charges, green_programs_recovery_charge, monthly_rates, "2025-05"]
+      - file: rev_requirement/top-ups/monthly_rates/pseg_monthly_rates_2025-2026.yaml
+        key: [add_to_drr, charges, green_programs_recovery_charge, monthly_rates, "2025-01"]
+      - file: rev_requirement/top-ups/monthly_rates/pseg_monthly_rates_2025-2026.yaml
+        key: [add_to_drr, charges, green_programs_recovery_charge, monthly_rates, "2025-02"]
+      - file: rev_requirement/top-ups/monthly_rates/pseg_monthly_rates_2025-2026.yaml
+        key: [add_to_drr, charges, green_programs_recovery_charge, monthly_rates, "2025-03"]
+      - file: rev_requirement/top-ups/monthly_rates/pseg_monthly_rates_2025-2026.yaml
+        key: [add_to_drr, charges, green_programs_recovery_charge, monthly_rates, "2025-04"]
+      - file: rev_requirement/top-ups/monthly_rates/pseg_monthly_rates_2025-2026.yaml
+        key: [add_to_drr, charges, green_programs_recovery_charge, monthly_rates, "2025-05"]
+  - name: "PSE&G BGS transmission charge, RS, January to April 2025, including Sales and Use Tax"
+    as_filed: "0.060444"
+    document: >-
+      PSE&G Tariff for Electric Service, B.P.U.N.J. No. 17, edition effective January 1, 2025 (https://nj.pseg.com/-/media/pseg/public-site/documents/current-electric-tariff/electric-tariff-17-gprc-effective-20250101.ashx), Sheet No. 76 (effective October 15, 2024): BGS-RSCP transmission charges: RS $0.056688 per kWh, $0.060444 including SUT. The sheet prints the charge before and including the tax.
+    citekey: pseg_ElectricTariffBPUNJ_2025c
+    short_url: https://pub.switch.box/pseg_ElectricTariffBPUNJ_2025c
+    taxes_inside:
+      - tax: New Jersey Sales and Use Tax, 6.625% (tax_inventory.md row 14)
+        how: sales
+        rate: 0.06625
+    platform_value:
+      - file: rev_requirement/top-ups/monthly_rates/pseg_monthly_rates_2025.yaml
+        key: [add_to_drr, charges, transmission_rate_adjustment, monthly_rates, "2025-01"]
+      - file: rev_requirement/top-ups/monthly_rates/pseg_monthly_rates_2025.yaml
+        key: [add_to_drr, charges, transmission_rate_adjustment, monthly_rates, "2025-02"]
+      - file: rev_requirement/top-ups/monthly_rates/pseg_monthly_rates_2025.yaml
+        key: [add_to_drr, charges, transmission_rate_adjustment, monthly_rates, "2025-03"]
+      - file: rev_requirement/top-ups/monthly_rates/pseg_monthly_rates_2025.yaml
+        key: [add_to_drr, charges, transmission_rate_adjustment, monthly_rates, "2025-04"]
+      - file: rev_requirement/top-ups/monthly_rates/pseg_monthly_rates_2025-2026.yaml
+        key: [add_to_drr, charges, transmission_rate_adjustment, monthly_rates, "2025-01"]
+      - file: rev_requirement/top-ups/monthly_rates/pseg_monthly_rates_2025-2026.yaml
+        key: [add_to_drr, charges, transmission_rate_adjustment, monthly_rates, "2025-02"]
+      - file: rev_requirement/top-ups/monthly_rates/pseg_monthly_rates_2025-2026.yaml
+        key: [add_to_drr, charges, transmission_rate_adjustment, monthly_rates, "2025-03"]
+      - file: rev_requirement/top-ups/monthly_rates/pseg_monthly_rates_2025-2026.yaml
+        key: [add_to_drr, charges, transmission_rate_adjustment, monthly_rates, "2025-04"]
+  - name: "PSE&G BGS transmission charge, RS, October 2025 to June 2026, including Sales and Use Tax"
+    as_filed: "0.063992"
+    document: >-
+      PSE&G Tariff for Electric Service, B.P.U.N.J. No. 17, edition effective September 15, 2025 (https://nj.pseg.com/-/media/pseg/public-site/documents/current-electric-tariff/electric-tariff-17-nitstec-effective-20250915.ashx), Sheet No. 76 (effective September 15, 2025): BGS-RSCP transmission charges: RS $0.060016 per kWh, $0.063992 including SUT. The sheet prints the charge before and including the tax. September 2025 holds the day-weighted mix of this rate and the May 1, 2025 rate.
+    citekey: pseg_ElectricTariffBPUNJ_2025b
+    short_url: https://pub.switch.box/pseg_ElectricTariffBPUNJ_2025b
+    taxes_inside:
+      - tax: New Jersey Sales and Use Tax, 6.625% (tax_inventory.md row 14)
+        how: sales
+        rate: 0.06625
+    platform_value:
+      - file: rev_requirement/top-ups/monthly_rates/pseg_monthly_rates_2025.yaml
+        key: [add_to_drr, charges, transmission_rate_adjustment, monthly_rates, "2025-10"]
+      - file: rev_requirement/top-ups/monthly_rates/pseg_monthly_rates_2025.yaml
+        key: [add_to_drr, charges, transmission_rate_adjustment, monthly_rates, "2025-11"]
+      - file: rev_requirement/top-ups/monthly_rates/pseg_monthly_rates_2025.yaml
+        key: [add_to_drr, charges, transmission_rate_adjustment, monthly_rates, "2025-12"]
+      - file: rev_requirement/top-ups/monthly_rates/pseg_monthly_rates_2025-2026.yaml
+        key: [add_to_drr, charges, transmission_rate_adjustment, monthly_rates, "2025-10"]
+      - file: rev_requirement/top-ups/monthly_rates/pseg_monthly_rates_2025-2026.yaml
+        key: [add_to_drr, charges, transmission_rate_adjustment, monthly_rates, "2025-11"]
+      - file: rev_requirement/top-ups/monthly_rates/pseg_monthly_rates_2025-2026.yaml
+        key: [add_to_drr, charges, transmission_rate_adjustment, monthly_rates, "2025-12"]
+      - file: rev_requirement/top-ups/monthly_rates/pseg_monthly_rates_2025-2026.yaml
+        key: [add_to_drr, charges, transmission_rate_adjustment, monthly_rates, "2026-01"]
+      - file: rev_requirement/top-ups/monthly_rates/pseg_monthly_rates_2025-2026.yaml
+        key: [add_to_drr, charges, transmission_rate_adjustment, monthly_rates, "2026-02"]
+      - file: rev_requirement/top-ups/monthly_rates/pseg_monthly_rates_2025-2026.yaml
+        key: [add_to_drr, charges, transmission_rate_adjustment, monthly_rates, "2026-03"]
+      - file: rev_requirement/top-ups/monthly_rates/pseg_monthly_rates_2025-2026.yaml
+        key: [add_to_drr, charges, transmission_rate_adjustment, monthly_rates, "2026-04"]
+      - file: rev_requirement/top-ups/monthly_rates/pseg_monthly_rates_2025-2026.yaml
+        key: [add_to_drr, charges, transmission_rate_adjustment, monthly_rates, "2026-05"]
+      - file: rev_requirement/top-ups/monthly_rates/pseg_monthly_rates_2025-2026.yaml
+        key: [add_to_drr, charges, transmission_rate_adjustment, monthly_rates, "2026-06"]
+  - name: "PSE&G BGS transmission charge, RS, August and September 2026, including Sales and Use Tax"
+    as_filed: "0.068781"
+    document: >-
+      PSE&G Tariff for Electric Service, B.P.U.N.J. No. 17, edition effective July 15, 2026 (https://nj.pseg.com/-/media/pseg/public-site/documents/current-electric-tariff/electric-tariff-17-transmission-effective-20260715.ashx), Sheet No. 76 (effective July 15, 2026): BGS-RSCP transmission charges: RS $0.064507 per kWh, $0.068781 including SUT. The sheet prints the charge before and including the tax. July 2026 holds the day-weighted mix of this rate and the one before it.
+    citekey: pseg_ElectricTariffBPUNJ_2026c
+    short_url: https://pub.switch.box/pseg_ElectricTariffBPUNJ_2026c
+    taxes_inside:
+      - tax: New Jersey Sales and Use Tax, 6.625% (tax_inventory.md row 14)
+        how: sales
+        rate: 0.06625
+    platform_value:
+      - file: rev_requirement/top-ups/monthly_rates/pseg_monthly_rates_2025-2026.yaml
+        key: [add_to_drr, charges, transmission_rate_adjustment, monthly_rates, "2026-08"]
+      - file: rev_requirement/top-ups/monthly_rates/pseg_monthly_rates_2025-2026.yaml
+        key: [add_to_drr, charges, transmission_rate_adjustment, monthly_rates, "2026-09"]
+  - name: "PSE&G BGS transmission charge, RS, from October 2026, including Sales and Use Tax"
+    as_filed: "0.068806"
+    document: >-
+      PSE&G Tariff for Electric Service, B.P.U.N.J. No. 17, edition effective October 1, 2026 (https://nj.pseg.com/-/media/pseg/public-site/documents/current-electric-tariff/electric-tariff-17-cefev-iap-nits-usf-effective-20261001.ashx), Sheet No. 76 (effective October 1, 2026): BGS-RSCP transmission charges: RS $0.064531 per kWh, $0.068806 including SUT. The sheet prints the charge before and including the tax.
+    citekey: pseg_ElectricTariffBPUNJ_2026a
+    short_url: https://pub.switch.box/pseg_ElectricTariffBPUNJ_2026a
+    taxes_inside:
+      - tax: New Jersey Sales and Use Tax, 6.625% (tax_inventory.md row 14)
+        how: sales
+        rate: 0.06625
+    platform_value:
+      - file: rev_requirement/top-ups/monthly_rates/pseg_monthly_rates_2025-2026.yaml
+        key: [add_to_drr, charges, transmission_rate_adjustment, monthly_rates, "2026-10"]
+      - file: rev_requirement/top-ups/monthly_rates/pseg_monthly_rates_2025-2026.yaml
+        key: [add_to_drr, charges, transmission_rate_adjustment, monthly_rates, "2026-11"]
+      - file: rev_requirement/top-ups/monthly_rates/pseg_monthly_rates_2025-2026.yaml
+        key: [add_to_drr, charges, transmission_rate_adjustment, monthly_rates, "2026-12"]
+  - name: "PSE&G COVID-19 Cost Recovery Charge, from June 2026, including Sales and Use Tax"
+    as_filed: "0.000429"
+    document: >-
+      PSE&G Tariff for Electric Service, B.P.U.N.J. No. 17, edition effective June 1, 2026 (https://nj.pseg.com/-/media/pseg/public-site/documents/current-electric-tariff/electric-tariff-17-sbc-ngc-zec-covid-bgs-effective-20260601.ashx), Sheet No. 67 (effective June 1, 2026): COVID-19 Cost Recovery Charge: $0.000402 per kWh, $0.000429 including SUT. The sheet prints the charge before and including the tax.
+    citekey: pseg_ElectricTariffBPUNJ_2026b
+    short_url: https://pub.switch.box/pseg_ElectricTariffBPUNJ_2026b
+    taxes_inside:
+      - tax: New Jersey Sales and Use Tax, 6.625% (tax_inventory.md row 14)
+        how: sales
+        rate: 0.06625
+    platform_value:
+      - file: rev_requirement/top-ups/monthly_rates/pseg_monthly_rates_2025-2026.yaml
+        key: [add_to_drr, charges, covid_19_cost_recovery_charge, monthly_rates, "2026-06"]
+      - file: rev_requirement/top-ups/monthly_rates/pseg_monthly_rates_2025-2026.yaml
+        key: [add_to_drr, charges, covid_19_cost_recovery_charge, monthly_rates, "2026-07"]
+      - file: rev_requirement/top-ups/monthly_rates/pseg_monthly_rates_2025-2026.yaml
+        key: [add_to_drr, charges, covid_19_cost_recovery_charge, monthly_rates, "2026-08"]
+      - file: rev_requirement/top-ups/monthly_rates/pseg_monthly_rates_2025-2026.yaml
+        key: [add_to_drr, charges, covid_19_cost_recovery_charge, monthly_rates, "2026-09"]
+      - file: rev_requirement/top-ups/monthly_rates/pseg_monthly_rates_2025-2026.yaml
+        key: [add_to_drr, charges, covid_19_cost_recovery_charge, monthly_rates, "2026-10"]
+      - file: rev_requirement/top-ups/monthly_rates/pseg_monthly_rates_2025-2026.yaml
+        key: [add_to_drr, charges, covid_19_cost_recovery_charge, monthly_rates, "2026-11"]
+      - file: rev_requirement/top-ups/monthly_rates/pseg_monthly_rates_2025-2026.yaml
+        key: [add_to_drr, charges, covid_19_cost_recovery_charge, monthly_rates, "2026-12"]
+  - name: "PSE&G COVID-19 Cost Recovery Charge, January to May 2025: no charge"
+    as_filed: "0"
+    document: >-
+      PSE&G Tariff for Electric Service, B.P.U.N.J. No. 17, edition effective May 1, 2025 (https://nj.pseg.com/-/media/pseg/public-site/documents/current-electric-tariff/electric-tariff-17-sprc-iap-nits-effective-20250501.ashx), Sheet Nos. 67 and 68 (effective October 15, 2024): RESERVED FOR FUTURE USE; the tariff has no COVID-19 Cost Recovery Charge until Sheet No. 67 effective June 1, 2025.
+    citekey: pseg_ElectricTariffBPUNJ_2025
+    short_url: https://pub.switch.box/pseg_ElectricTariffBPUNJ_2025
+    taxes_inside: []
+    platform_value:
+      - file: rev_requirement/top-ups/monthly_rates/pseg_monthly_rates_2025.yaml
+        key: [add_to_drr, charges, covid_19_cost_recovery_charge, monthly_rates, "2025-01"]
+      - file: rev_requirement/top-ups/monthly_rates/pseg_monthly_rates_2025.yaml
+        key: [add_to_drr, charges, covid_19_cost_recovery_charge, monthly_rates, "2025-02"]
+      - file: rev_requirement/top-ups/monthly_rates/pseg_monthly_rates_2025.yaml
+        key: [add_to_drr, charges, covid_19_cost_recovery_charge, monthly_rates, "2025-03"]
+      - file: rev_requirement/top-ups/monthly_rates/pseg_monthly_rates_2025.yaml
+        key: [add_to_drr, charges, covid_19_cost_recovery_charge, monthly_rates, "2025-04"]
+      - file: rev_requirement/top-ups/monthly_rates/pseg_monthly_rates_2025.yaml
+        key: [add_to_drr, charges, covid_19_cost_recovery_charge, monthly_rates, "2025-05"]
+  - name: "PSE&G Non-utility Generation Charge, RS, from June 2026, including Sales and Use Tax"
+    as_filed: "-0.000065"
+    document: >-
+      PSE&G Tariff for Electric Service, B.P.U.N.J. No. 17, edition effective June 1, 2026 (https://nj.pseg.com/-/media/pseg/public-site/documents/current-electric-tariff/electric-tariff-17-sbc-ngc-zec-covid-bgs-effective-20260601.ashx), Sheet No. 60 (effective June 1, 2026): Non-utility Generation Charge: RS, RHS and RLM total ($0.000061) per kWh, ($0.000065) including SUT. The sheet prints the charge before and including the tax.
+    citekey: pseg_ElectricTariffBPUNJ_2026b
+    short_url: https://pub.switch.box/pseg_ElectricTariffBPUNJ_2026b
+    taxes_inside:
+      - tax: New Jersey Sales and Use Tax, 6.625% (tax_inventory.md row 14)
+        how: sales
+        rate: 0.06625
+    platform_value:
+      - file: rev_requirement/top-ups/monthly_rates/pseg_monthly_rates_2025-2026.yaml
+        key: [add_to_drr, charges, non_utility_generation_charge, monthly_rates, "2026-06"]
+      - file: rev_requirement/top-ups/monthly_rates/pseg_monthly_rates_2025-2026.yaml
+        key: [add_to_drr, charges, non_utility_generation_charge, monthly_rates, "2026-07"]
+      - file: rev_requirement/top-ups/monthly_rates/pseg_monthly_rates_2025-2026.yaml
+        key: [add_to_drr, charges, non_utility_generation_charge, monthly_rates, "2026-08"]
+      - file: rev_requirement/top-ups/monthly_rates/pseg_monthly_rates_2025-2026.yaml
+        key: [add_to_drr, charges, non_utility_generation_charge, monthly_rates, "2026-09"]
+      - file: rev_requirement/top-ups/monthly_rates/pseg_monthly_rates_2025-2026.yaml
+        key: [add_to_drr, charges, non_utility_generation_charge, monthly_rates, "2026-10"]
+      - file: rev_requirement/top-ups/monthly_rates/pseg_monthly_rates_2025-2026.yaml
+        key: [add_to_drr, charges, non_utility_generation_charge, monthly_rates, "2026-11"]
+      - file: rev_requirement/top-ups/monthly_rates/pseg_monthly_rates_2025-2026.yaml
+        key: [add_to_drr, charges, non_utility_generation_charge, monthly_rates, "2026-12"]

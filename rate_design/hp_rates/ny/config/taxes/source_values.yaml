@@ -1,0 +1,2352 @@
+# Figures read from filed documents, with the taxes inside each one.
+#
+# The platform holds every rate and revenue requirement before tax
+# (context/methods/data_prep/tariffs/with_tax_values.md). Each entry here is a
+# figure a filed document prints, the taxes that are inside that figure, and
+# where the platform holds the before-tax value. utils/validations/validate_tax_removal.py
+# (just validate-tax-removal) puts the taxes back into the before-tax value and
+# stops if the result is not the filed figure.
+#
+# Each entry. Every field is required except citekey and short_url:
+#   name            what the figure is
+#   as_filed        the figure as the document prints it, in quotes so its decimals
+#                   are kept ("10.00"). A list when the document prints it in parts
+#                   (one per rate schedule); the parts are added up.
+#                   When the parts are taxed differently (a charge with a tax
+#                   inside it plus a surcharge with none, held as one value),
+#                   each part is a mapping with figure and its own taxes_inside,
+#                   and the entry's taxes_inside is []. The tax inside each
+#                   part is then put back as an amount.
+#   document        the filing, exhibit and page it was read from
+#   taxes_inside    the taxes inside the filed figure; [] when it is already before tax.
+#                   Each has: tax (what it is, with its row in tax_inventory.md),
+#                   how ("sales": filed = before tax x (1 + rate); "revenue":
+#                   filed = before tax / (1 - rate)) and rate (0.02 for 2%).
+#   platform_value  where the before-tax value is held: file (under this state's
+#                   config/) and key (the keys down to the number). A list when
+#                   it is held in more than one place.
+#   citekey         optional: the document's key in the Switchbox source library,
+#                   when the document is in it; a list when the value is worked
+#                   out from two documents
+#   short_url       optional: https://pub.switch.box/<citekey>, the library's public
+#                   copy (a list, in the same order, beside a list of keys). A
+#                   document in the library with no public copy yet has a
+#                   citekey and no short_url.
+#
+# An entry with taxes_inside: [] still does work: it stops the platform value
+# from drifting away from the document.
+#
+# New York's rate-case delivery revenues are before tax as filed: the state and
+# municipal revenue taxes are surcharges added on the bill, outside base
+# revenue. What was read for each utility and why it is before tax: the Revenue
+# requirements table in context/decisions/2026_ny_hp_rates/rates/ny_taxes_left_out.md.
+# PSEG Long Island has no revenue entry: its figure is an estimate from LIPA's
+# budget, not a figure a document prints.
+# The tariff rates below are before tax as filed for the same reason.
+source_values:
+  - name: Central Hudson residential delivery revenue, S.C. No. 1, rate year 1
+    as_filed: "394388063"
+    document: >-
+      Joint Proposal, Cases 24-E-0461 and 24-G-0462, S.C. No. 1 revenue, Rate Year 1, the 12 months ending June 2026 (p. 213 of the file).
+    citekey: chge_Docket24E01580Joint_2025
+    short_url: https://pub.switch.box/chge_Docket24E01580Joint_2025
+    taxes_inside: []
+    platform_value:
+      - file: rev_requirement/delivery_rev_requirements_from_rate_cases.yaml
+        key: [cenhud]
+      - file: rev_requirement/cenhud.yaml
+        key: [delivery_revenue_requirement_from_rate_case]
+  - name: ConEd residential delivery revenue, SC 1, 2025
+    as_filed: "3116197000"
+    document: >-
+      PSC No. 10 Electricity, Leaf 351, in the January 31, 2025 filing: SC 1 Allowed Pure Base Revenue for 2025, $3,116,197 thousand. Leaf 17 defines Pure Base Revenue as before the Increase in Rates and Charges, which is the tax surcharge.
+    citekey: ketschke_Docket25E00722025_2025
+    short_url: https://pub.switch.box/ketschke_Docket25E00722025_2025
+    taxes_inside: []
+    platform_value:
+      - file: rev_requirement/delivery_rev_requirements_from_rate_cases.yaml
+        key: [coned]
+      - file: rev_requirement/coned.yaml
+        key: [delivery_revenue_requirement_from_rate_case]
+  - name: National Grid (Niagara Mohawk) residential delivery revenue, SC-1 and SC-1C, rate year 1
+    as_filed: ["1302289469", "12151655"]
+    document: >-
+      Joint Proposal, Appendix 2, Schedule 9, p. 1: Rate Year 1 annual target delivery revenues for the revenue decoupling mechanism, SC-1 1,302,289,469 and SC-1C 12,151,655.
+    citekey: nimo_Docket24E0322Joint_2025
+    short_url: https://pub.switch.box/nimo_Docket24E0322Joint_2025
+    taxes_inside: []
+    platform_value:
+      - file: rev_requirement/delivery_rev_requirements_from_rate_cases.yaml
+        key: [nimo]
+      - file: rev_requirement/nimo.yaml
+        key: [delivery_revenue_requirement_from_rate_case]
+  - name: NYSEG residential delivery revenue, SC1, SC8 and SC12
+    as_filed: "834673681"
+    document: >-
+      Cases 25-E-0375 et al., Staff Exhibit SERP-2, company column, Current Delivery Revenues Prior to Increase, SC1 plus SC8 plus SC12.
+    citekey: nydps_Docket25E0375Corrected_2026
+    short_url: https://pub.switch.box/nydps_Docket25E0375Corrected_2026
+    taxes_inside: []
+    platform_value:
+      - file: rev_requirement/delivery_rev_requirements_from_rate_cases.yaml
+        key: [nyseg]
+      - file: rev_requirement/nyseg.yaml
+        key: [delivery_revenue_requirement_from_rate_case]
+  - name: O&R residential delivery revenue, SC 1 and SC 19, rate year ending December 31, 2025
+    as_filed: "248359000"
+    document: >-
+      Order in Cases 24-E-0060 and 24-G-0061, Appendix 20, Schedule 1, Revenue Targets for Rate Year Ending December 31, 2025: $248,359 thousand (p. 390 of the file).
+    citekey: nypsc_Docket24E0060Order_2025
+    short_url: https://pub.switch.box/nypsc_Docket24E0060Order_2025
+    taxes_inside: []
+    platform_value:
+      - file: rev_requirement/delivery_rev_requirements_from_rate_cases.yaml
+        key: [or]
+      - file: rev_requirement/or.yaml
+        key: [delivery_revenue_requirement_from_rate_case]
+  - name: RG&E residential delivery revenue, SC1 and SC4
+    as_filed: ["318369549", "6213430"]
+    document: >-
+      Cases 25-E-0375 et al., RG&E Exhibit RARD-2CU-Supp, Schedule 2, Delivery Revenue Prior to Rate Increase: SC1 318,369,549 and SC4 6,213,430.
+    citekey: nyseg_Docket25E0375Revenue_2025
+    short_url: https://pub.switch.box/nyseg_Docket25E0375Revenue_2025
+    taxes_inside: []
+    platform_value:
+      - file: rev_requirement/delivery_rev_requirements_from_rate_cases.yaml
+        key: [rge]
+      - file: rev_requirement/rge.yaml
+        key: [delivery_revenue_requirement_from_rate_case]
+  - name: "Central Hudson S.C. No. 1 customer charge before rate year 1"
+    as_filed: "21.50"
+    document: >-
+      Joint Proposal, Cases 24-E-0461 and 24-G-0462, Appendix O, table of current and rate-year rates (p. 173 of the file), S.C. No. 1: Customer Charge, Current Rates, $21.50.
+    citekey: chge_Docket24E01580Joint_2025
+    short_url: https://pub.switch.box/chge_Docket24E01580Joint_2025
+    taxes_inside: []
+    platform_value:
+      file: rev_requirement/top-ups/monthly_rates/cenhud_monthly_rates_2025.yaml
+      key: [already_in_drr, charges, customer_charge, monthly_rates, "2025-01"]
+  - name: "Central Hudson S.C. No. 1 delivery charge before rate year 1"
+    as_filed: "0.12777"
+    document: >-
+      Joint Proposal, Cases 24-E-0461 and 24-G-0462, Appendix O, table of current and rate-year rates (p. 173 of the file), S.C. No. 1: kWh Delivery, Current Rates, $0.12777.
+    citekey: chge_Docket24E01580Joint_2025
+    short_url: https://pub.switch.box/chge_Docket24E01580Joint_2025
+    taxes_inside: []
+    platform_value:
+      file: rev_requirement/top-ups/monthly_rates/cenhud_monthly_rates_2025.yaml
+      key: [already_in_drr, charges, core_delivery_rate, monthly_rates, "2025-01"]
+  - name: "Central Hudson S.C. No. 1 customer charge, rate year 1"
+    as_filed: "22.50"
+    document: >-
+      Joint Proposal, Cases 24-E-0461 and 24-G-0462, Appendix O, table of current and rate-year rates (p. 173 of the file), S.C. No. 1: Customer Charge, Rate Year 1, $22.50.
+    citekey: chge_Docket24E01580Joint_2025
+    short_url: https://pub.switch.box/chge_Docket24E01580Joint_2025
+    taxes_inside: []
+    platform_value:
+      file: rev_requirement/top-ups/monthly_rates/cenhud_monthly_rates_2025.yaml
+      key: [already_in_drr, charges, customer_charge, monthly_rates, "2025-07"]
+  - name: "Central Hudson S.C. No. 1 delivery charge, rate year 1"
+    as_filed: "0.13860"
+    document: >-
+      Joint Proposal, Cases 24-E-0461 and 24-G-0462, Appendix O, table of current and rate-year rates (p. 173 of the file), S.C. No. 1: kWh Delivery, Rate Year 1, $0.13860.
+    citekey: chge_Docket24E01580Joint_2025
+    short_url: https://pub.switch.box/chge_Docket24E01580Joint_2025
+    taxes_inside: []
+    platform_value:
+      file: rev_requirement/top-ups/monthly_rates/cenhud_monthly_rates_2025.yaml
+      key: [already_in_drr, charges, core_delivery_rate, monthly_rates, "2025-07"]
+  - name: "O&R SC 1 customer charge, rate year 1"
+    as_filed: "22.00"
+    document: >-
+      Order in Cases 24-E-0060 and 24-G-0061, Appendix 17, Schedule 5, page 1 of 22, Rates in Brief, Rate Year 1, Service Classification No. 1, Proposed column (p. 283 of the file): Customer Charge $22.00 a month.
+    citekey: nypsc_Docket24E0060Order_2025
+    short_url: https://pub.switch.box/nypsc_Docket24E0060Order_2025
+    taxes_inside: []
+    platform_value:
+      file: rev_requirement/top-ups/monthly_rates/or_monthly_rates_2025.yaml
+      key: [already_in_drr, charges, customer_charge, monthly_rates, "2025-07"]
+  - name: "O&R SC 1 delivery charge, first 250 kWh, rate year 1"
+    as_filed: "0.10409"
+    document: >-
+      Order in Cases 24-E-0060 and 24-G-0061, Appendix 17, Schedule 5, page 1 of 22, Rates in Brief, Rate Year 1, Service Classification No. 1, Proposed column (p. 283 of the file): First 250 kWh, 10.409 cents per kWh, summer and winter; over 250 kWh in winter is the same.
+    citekey: nypsc_Docket24E0060Order_2025
+    short_url: https://pub.switch.box/nypsc_Docket24E0060Order_2025
+    taxes_inside: []
+    platform_value:
+      - file: rev_requirement/top-ups/monthly_rates/or_monthly_rates_2025.yaml
+        key: [already_in_drr, charges, core_delivery_rate, tiers, 0, monthly_rates, summer, "2025-07"]
+      - file: rev_requirement/top-ups/monthly_rates/or_monthly_rates_2025.yaml
+        key: [already_in_drr, charges, core_delivery_rate, tiers, 0, monthly_rates, winter, "2025-07"]
+      - file: rev_requirement/top-ups/monthly_rates/or_monthly_rates_2025.yaml
+        key: [already_in_drr, charges, core_delivery_rate, tiers, 1, monthly_rates, winter, "2025-07"]
+  - name: "O&R SC 1 delivery charge, over 250 kWh, summer, rate year 1"
+    as_filed: "0.13018"
+    document: >-
+      Order in Cases 24-E-0060 and 24-G-0061, Appendix 17, Schedule 5, page 1 of 22, Rates in Brief, Rate Year 1, Service Classification No. 1, Proposed column (p. 283 of the file): Over 250 kWh, summer, 13.018 cents per kWh.
+    citekey: nypsc_Docket24E0060Order_2025
+    short_url: https://pub.switch.box/nypsc_Docket24E0060Order_2025
+    taxes_inside: []
+    platform_value:
+      file: rev_requirement/top-ups/monthly_rates/or_monthly_rates_2025.yaml
+      key: [already_in_drr, charges, core_delivery_rate, tiers, 1, monthly_rates, summer, "2025-07"]
+  - name: "ConEd SC 1 Rate I customer charge, 2025"
+    as_filed: "20.00"
+    document: >-
+      Case 25-E-0072, Exhibit 1257, Con Edison Electric Rate Summaries and Estimated Bill Impacts for Rate Years 1 to 3 (December 10, 2025), Exhibit (ERP-2), Schedule 3, Table No. 1, SC 1 - Rate I - Residential & Religious, Present (2025) Rates and Charges (p. 5 of the file): Customer Charge - All Others $20.00.
+    citekey: coned_Docket25E0072Exhibit_2025a
+    short_url: https://pub.switch.box/coned_Docket25E0072Exhibit_2025a
+    taxes_inside: []
+    platform_value:
+      file: rev_requirement/top-ups/monthly_rates/coned_monthly_rates_2025.yaml
+      key: [already_in_drr, charges, customer_charge, monthly_rates, "2025-12"]
+  - name: "ConEd SC 1 Rate I energy delivery charge, 2025: first 250 kWh in every month, and over 250 kWh outside June to September"
+    as_filed: "0.16107"
+    document: >-
+      Case 25-E-0072, Exhibit 1257, Exhibit (ERP-2), Schedule 3, Table No. 1, SC 1 - Rate I, Present (2025) Rates and Charges (p. 5 of the file): First 250 kWhr $0.16107 per kWhr in both billing periods; Over 250 kWhr $0.16107 per kWhr in the winter billing period (all other months).
+    citekey: coned_Docket25E0072Exhibit_2025a
+    short_url: https://pub.switch.box/coned_Docket25E0072Exhibit_2025a
+    taxes_inside: []
+    platform_value:
+      - file: rev_requirement/top-ups/monthly_rates/coned_monthly_rates_2025.yaml
+        key: [already_in_drr, charges, core_delivery_rate, tiers, 0, monthly_rates, summer, "2025-07"]
+      - file: rev_requirement/top-ups/monthly_rates/coned_monthly_rates_2025.yaml
+        key: [already_in_drr, charges, core_delivery_rate, tiers, 0, monthly_rates, winter, "2025-01"]
+      - file: rev_requirement/top-ups/monthly_rates/coned_monthly_rates_2025.yaml
+        key: [already_in_drr, charges, core_delivery_rate, tiers, 1, monthly_rates, winter, "2025-01"]
+  - name: "ConEd SC 1 Rate I energy delivery charge, 2025: over 250 kWh, June to September"
+    as_filed: "0.18518"
+    document: >-
+      Case 25-E-0072, Exhibit 1257, Exhibit (ERP-2), Schedule 3, Table No. 1, SC 1 - Rate I, Present (2025) Rates and Charges (p. 5 of the file): Over 250 kWhr $0.18518 per kWhr in the summer billing period, June 1 to September 30.
+    citekey: coned_Docket25E0072Exhibit_2025a
+    short_url: https://pub.switch.box/coned_Docket25E0072Exhibit_2025a
+    taxes_inside: []
+    platform_value:
+      file: rev_requirement/top-ups/monthly_rates/coned_monthly_rates_2025.yaml
+      key: [already_in_drr, charges, core_delivery_rate, tiers, 1, monthly_rates, summer, "2025-07"]
+  - name: "ConEd billing and payment processing charge, 2025"
+    as_filed: "1.28"
+    document: >-
+      Case 25-E-0072, Exhibit 1257, Exhibit (ERP-2), Schedule 3, Table No. 51, Billing and Payment Processing Charge, Present (2025) Rates and Charges (p. 93 of the file): Full Service Bill $1.28 per bill.
+    citekey: coned_Docket25E0072Exhibit_2025a
+    short_url: https://pub.switch.box/coned_Docket25E0072Exhibit_2025a
+    taxes_inside: []
+    platform_value:
+      file: rev_requirement/top-ups/monthly_rates/coned_monthly_rates_2025.yaml
+      key: [already_in_drr, charges, billing_payment_processing, monthly_rates, "2025-12"]
+  - name: "National Grid (Niagara Mohawk) SC1 customer charge before rate year 1"
+    as_filed: "17.33"
+    document: >-
+      Joint Proposal, Cases 24-E-0322 and 24-G-0323, Appendix 2, Schedule 5.8.1, page 1 of 5, SC1 Residential, Customer Charge - Standard: Stayout Rates, $17.33.
+    citekey: nimo_Docket24E0322Joint_2025
+    short_url: https://pub.switch.box/nimo_Docket24E0322Joint_2025
+    taxes_inside: []
+    platform_value:
+      file: rev_requirement/top-ups/monthly_rates/nimo_monthly_rates_2025.yaml
+      key: [already_in_drr, charges, customer_charge, monthly_rates, "2025-01"]
+  - name: "National Grid (Niagara Mohawk) SC1 customer charge, rate year 1"
+    as_filed: "19.00"
+    document: >-
+      Joint Proposal, Cases 24-E-0322 and 24-G-0323, Appendix 2, Schedule 5.8.1, page 1 of 5, SC1 Residential, Customer Charge - Standard: Proposed Rate Year 1 Compressed Rates, $19.00.
+    citekey: nimo_Docket24E0322Joint_2025
+    short_url: https://pub.switch.box/nimo_Docket24E0322Joint_2025
+    taxes_inside: []
+    platform_value:
+      file: rev_requirement/top-ups/monthly_rates/nimo_monthly_rates_2025.yaml
+      key: [already_in_drr, charges, customer_charge, monthly_rates, "2025-12"]
+  - name: "National Grid (Niagara Mohawk) SC1 delivery rate before rate year 1"
+    as_filed: "0.07576"
+    document: >-
+      Order Adopting Terms of Joint Proposal, Cases 20-E-0380 and 20-G-0381, Appendix 2, Schedule 5.2, page 4 of 4, Proposed Stayout Period Rates Revenue Neutral to Parent Service Class (p. 751 of the file): SC1 Parent Service Class Delivery Rate $0.07576.
+    citekey: nypsc_Docket20E0380Order_2022
+    short_url: https://pub.switch.box/nypsc_Docket20E0380Order_2022
+    taxes_inside: []
+    platform_value:
+      file: rev_requirement/top-ups/monthly_rates/nimo_monthly_rates_2025.yaml
+      key: [already_in_drr, charges, core_delivery_rate, monthly_rates, "2025-01"]
+  - name: "National Grid (Niagara Mohawk) SC1 delivery rate, rate year 1"
+    as_filed: "0.08889"
+    document: >-
+      Joint Proposal, Cases 24-E-0322 and 24-G-0323, Appendix 2, Schedule 5.2, page 1 of 4 (p. 5 of the file): SC1 Parent Service Class Delivery Rate $0.08889.
+    citekey: nimo_Docket24E0322Joint_2025
+    short_url: https://pub.switch.box/nimo_Docket24E0322Joint_2025
+    taxes_inside: []
+    platform_value:
+      file: rev_requirement/top-ups/monthly_rates/nimo_monthly_rates_2025.yaml
+      key: [already_in_drr, charges, core_delivery_rate, monthly_rates, "2025-12"]
+  - name: "NYSEG SC 1 energy charge, rate year 2 (to April 2025)"
+    as_filed: "0.07618"
+    document: >-
+      Order Adopting Joint Proposal, Cases 22-E-0317 et al. (October 12, 2023), Appendix CC, Schedule A-1, page 1 of 14, P.S.C. No. 120, Service Class No. 1, Rate Year 2 Rates: Energy Charge, all kWh, $0.07618 per kWh. The page is a scanned image.
+    citekey: nyseg_Docket22E0317Order_2023
+    short_url: https://pub.switch.box/nyseg_Docket22E0317Order_2023
+    taxes_inside: []
+    platform_value:
+      file: rev_requirement/top-ups/monthly_rates/nyseg_monthly_rates_2025.yaml
+      key: [already_in_drr, charges, core_delivery_rate, monthly_rates, "2025-01"]
+  - name: "NYSEG SC 1 customer charge, rate year 2 (to April 2025)"
+    as_filed: "19.00"
+    document: >-
+      Order Adopting Joint Proposal, Cases 22-E-0317 et al. (October 12, 2023), Appendix CC, Schedule A-1, page 1 of 14, Service Class No. 1, Rate Year 2 Rates: Customer Charge $19.00.
+    citekey: nyseg_Docket22E0317Order_2023
+    short_url: https://pub.switch.box/nyseg_Docket22E0317Order_2023
+    taxes_inside: []
+    platform_value:
+      file: rev_requirement/top-ups/monthly_rates/nyseg_monthly_rates_2025.yaml
+      key: [already_in_drr, charges, customer_charge, monthly_rates, "2025-01"]
+  - name: "NYSEG SC 1 bill issuance and payment processing charge"
+    as_filed: "0.89"
+    document: >-
+      Order Adopting Joint Proposal, Cases 22-E-0317 et al. (October 12, 2023), Appendix CC, Schedule A-1, page 1 of 14, Service Class No. 1, Rate Year 2 and Rate Year 3 Rates: Bill Issuance Payment Processing Charge $0.89.
+    citekey: nyseg_Docket22E0317Order_2023
+    short_url: https://pub.switch.box/nyseg_Docket22E0317Order_2023
+    taxes_inside: []
+    platform_value:
+      - file: rev_requirement/top-ups/monthly_rates/nyseg_monthly_rates_2025.yaml
+        key: [already_in_drr, charges, billing_payment_processing, monthly_rates, "2025-01"]
+      - file: rev_requirement/top-ups/monthly_rates/nyseg_monthly_rates_2025.yaml
+        key: [already_in_drr, charges, billing_payment_processing, monthly_rates, "2025-12"]
+  - name: "RG&E SC 1 energy charge, rate year 2 (to April 2025)"
+    as_filed: "0.07167"
+    document: >-
+      Order Adopting Joint Proposal, Cases 22-E-0317 et al. (October 12, 2023), Appendix CC, Schedule A-2, page 1 of 13, P.S.C. No. 19, Service Classification No. 1, Rate Year 2 Rates: Energy Charge, all kWh, $0.07167 per kWh. The page is a scanned image. Rate Year 2 began May 1, 2024 (the companies' compliance letter of March 29, 2024).
+    citekey: nyseg_Docket22E0317Order_2023
+    short_url: https://pub.switch.box/nyseg_Docket22E0317Order_2023
+    taxes_inside: []
+    platform_value:
+      - file: rev_requirement/top-ups/monthly_rates/rge_monthly_rates_2025.yaml
+        key: [already_in_drr, charges, core_delivery_rate, monthly_rates, "2025-01"]
+      - file: rev_requirement/top-ups/monthly_rates/rge_monthly_rates_2025.yaml
+        key: [already_in_drr, charges, core_delivery_rate, monthly_rates, "2025-04"]
+  - name: "RG&E SC 1 customer charge, rate year 2 (to April 2025)"
+    as_filed: "23.00"
+    document: >-
+      Order Adopting Joint Proposal, Cases 22-E-0317 et al. (October 12, 2023), Appendix CC, Schedule A-2, page 1 of 13, Service Classification No. 1, Rate Year 2 Rates: Customer Charge $23.00.
+    citekey: nyseg_Docket22E0317Order_2023
+    short_url: https://pub.switch.box/nyseg_Docket22E0317Order_2023
+    taxes_inside: []
+    platform_value:
+      file: rev_requirement/top-ups/monthly_rates/rge_monthly_rates_2025.yaml
+      key: [already_in_drr, charges, customer_charge, monthly_rates, "2025-01"]
+  - name: "NYSEG SC 1 customer charge"
+    as_filed: "19.00"
+    document: >-
+      Cases 25-E-0375 et al., Staff Exhibit SERP-8, Schedule 1, Current Rates, SC 1: Customer Charge $19.00.
+    citekey: nydps_Docket25E0375Corrected_2026
+    short_url: https://pub.switch.box/nydps_Docket25E0375Corrected_2026
+    taxes_inside: []
+    platform_value:
+      file: rev_requirement/top-ups/monthly_rates/nyseg_monthly_rates_2025.yaml
+      key: [already_in_drr, charges, customer_charge, monthly_rates, "2025-12"]
+  - name: "NYSEG SC 1 energy charge"
+    as_filed: "0.09507"
+    document: >-
+      Cases 25-E-0375 et al., Staff Exhibit SERP-8, Schedule 1, Current Rates, SC 1: Energy Charge $0.09507 per kWh.
+    citekey: nydps_Docket25E0375Corrected_2026
+    short_url: https://pub.switch.box/nydps_Docket25E0375Corrected_2026
+    taxes_inside: []
+    platform_value:
+      file: rev_requirement/top-ups/monthly_rates/nyseg_monthly_rates_2025.yaml
+      key: [already_in_drr, charges, core_delivery_rate, monthly_rates, "2025-12"]
+  - name: "RG&E SC 1 customer charge"
+    as_filed: "23.00"
+    document: >-
+      Cases 25-E-0375 et al., RG&E Exhibit RARD-5CU-Supp, Schedule 2, page 1 of 21, P.S.C. No. 19, Service Classification No. 1, Current Rates: Customer Charge $23.00.
+    citekey: nyseg_Docket25E0375Revenue_2025
+    short_url: https://pub.switch.box/nyseg_Docket25E0375Revenue_2025
+    taxes_inside: []
+    platform_value:
+      file: rev_requirement/top-ups/monthly_rates/rge_monthly_rates_2025.yaml
+      key: [already_in_drr, charges, customer_charge, monthly_rates, "2025-12"]
+  - name: "RG&E SC 1 energy charge"
+    as_filed: "0.08316"
+    document: >-
+      Cases 25-E-0375 et al., RG&E Exhibit RARD-5CU-Supp, Schedule 2, page 1 of 21, P.S.C. No. 19, Service Classification No. 1, Current Rates: All kWh, $0.08316 per kWh.
+    citekey: nyseg_Docket25E0375Revenue_2025
+    short_url: https://pub.switch.box/nyseg_Docket25E0375Revenue_2025
+    taxes_inside: []
+    platform_value:
+      file: rev_requirement/top-ups/monthly_rates/rge_monthly_rates_2025.yaml
+      key: [already_in_drr, charges, core_delivery_rate, monthly_rates, "2025-12"]
+  - name: "RG&E SC 1 bill issuance and payment processing charge"
+    as_filed: "0.99"
+    document: >-
+      Cases 25-E-0375 et al., RG&E Exhibit RARD-5CU-Supp, Schedule 2, page 1 of 21, P.S.C. No. 19, Service Classification No. 1, Current Rates: Bill Issuance Payment Processing Charge $0.99.
+    citekey: nyseg_Docket25E0375Revenue_2025
+    short_url: https://pub.switch.box/nyseg_Docket25E0375Revenue_2025
+    taxes_inside: []
+    platform_value:
+      file: rev_requirement/top-ups/monthly_rates/rge_monthly_rates_2025.yaml
+      key: [already_in_drr, charges, billing_payment_processing, monthly_rates, "2025-12"]
+  - name: "PSEG Long Island service charge per day, Rate Code 194"
+    as_filed: "0.5400"
+    document: >-
+      Long Island Power Authority Tariff for Electric Service, Eighteenth Revised Leaf No. 184, effective January 1, 2025, Service Classification No. 1, Rate Code 194: Service Charge per Day $0.5400.
+    citekey: lipa_TariffElectricService_2025
+    short_url: https://pub.switch.box/lipa_TariffElectricService_2025
+    taxes_inside: []
+    platform_value:
+      file: rev_requirement/top-ups/monthly_rates/psegli_monthly_rates_2025.yaml
+      key: [already_in_drr, charges, customer_charge, monthly_rates, "2025-01"]
+  - name: "PSEG Long Island energy charge, peak hours, June to September, Rate Code 194"
+    as_filed: "0.2127"
+    document: >-
+      Long Island Power Authority Tariff for Electric Service, Eighteenth Revised Leaf No. 184, effective January 1, 2025, Service Classification No. 1, Rate Code 194: Peak Hours, June to September, $0.2127 per kWh.
+    citekey: lipa_TariffElectricService_2025
+    short_url: https://pub.switch.box/lipa_TariffElectricService_2025
+    taxes_inside: []
+    platform_value:
+      file: rev_requirement/top-ups/monthly_rates/psegli_monthly_rates_2025.yaml
+      key: [already_in_drr, charges, core_delivery_rate, monthly_rates, summer_on_peak, "2025-07"]
+  - name: "PSEG Long Island energy charge, off-peak hours, June to September, Rate Code 194"
+    as_filed: "0.1049"
+    document: >-
+      Long Island Power Authority Tariff for Electric Service, Eighteenth Revised Leaf No. 184, effective January 1, 2025, Service Classification No. 1, Rate Code 194: Off-Peak Hours, June to September, $0.1049 per kWh.
+    citekey: lipa_TariffElectricService_2025
+    short_url: https://pub.switch.box/lipa_TariffElectricService_2025
+    taxes_inside: []
+    platform_value:
+      file: rev_requirement/top-ups/monthly_rates/psegli_monthly_rates_2025.yaml
+      key: [already_in_drr, charges, core_delivery_rate, monthly_rates, summer_off_peak, "2025-07"]
+  - name: "PSEG Long Island energy charge, peak hours, October to May, Rate Code 194"
+    as_filed: "0.1809"
+    document: >-
+      Long Island Power Authority Tariff for Electric Service, Eighteenth Revised Leaf No. 184, effective January 1, 2025, Service Classification No. 1, Rate Code 194: Peak Hours, October to May, $0.1809 per kWh.
+    citekey: lipa_TariffElectricService_2025
+    short_url: https://pub.switch.box/lipa_TariffElectricService_2025
+    taxes_inside: []
+    platform_value:
+      file: rev_requirement/top-ups/monthly_rates/psegli_monthly_rates_2025.yaml
+      key: [already_in_drr, charges, core_delivery_rate, monthly_rates, winter_on_peak, "2025-01"]
+  - name: "PSEG Long Island energy charge, off-peak hours, October to May, Rate Code 194"
+    as_filed: "0.0891"
+    document: >-
+      Long Island Power Authority Tariff for Electric Service, Eighteenth Revised Leaf No. 184, effective January 1, 2025, Service Classification No. 1, Rate Code 194: Off-Peak Hours, October to May, $0.0891 per kWh.
+    citekey: lipa_TariffElectricService_2025
+    short_url: https://pub.switch.box/lipa_TariffElectricService_2025
+    taxes_inside: []
+    platform_value:
+      file: rev_requirement/top-ups/monthly_rates/psegli_monthly_rates_2025.yaml
+      key: [already_in_drr, charges, core_delivery_rate, monthly_rates, winter_off_peak, "2025-01"]
+  - name: "NYSEG SC 1 Dynamic Load Management surcharge from May 1, 2025"
+    as_filed: "0.000131"
+    document: >-
+      Cases 25-E-0375 et al., Staff Exhibit SERP-10, Schedule 1, page 1 of 12, P.S.C. No. 120, SC 1 Residential, Current column: DLM per kWh $0.000131. Note 1: the rate of 05/01/2025.
+    citekey: nydps_Docket25E0375Corrected_2026
+    short_url: https://pub.switch.box/nydps_Docket25E0375Corrected_2026
+    taxes_inside: []
+    platform_value:
+      - file: rev_requirement/top-ups/monthly_rates/nyseg_monthly_rates_2025.yaml
+        key: [add_to_drr, charges, dlm_surcharge, monthly_rates, "2025-05"]
+      - file: rev_requirement/top-ups/monthly_rates/nyseg_monthly_rates_2025.yaml
+        key: [add_to_drr, charges, dlm_surcharge, monthly_rates, "2025-12"]
+  - name: "NYSEG SC 1 electric vehicle make-ready surcharge from February 1, 2025"
+    as_filed: "0.000171"
+    document: >-
+      Cases 25-E-0375 et al., Staff Exhibit SERP-10, Schedule 1, page 1 of 12, P.S.C. No. 120, SC 1 Residential, Current column: EV per kWh $0.000171. Note 1: the rate of 02/01/2025.
+    citekey: nydps_Docket25E0375Corrected_2026
+    short_url: https://pub.switch.box/nydps_Docket25E0375Corrected_2026
+    taxes_inside: []
+    platform_value:
+      - file: rev_requirement/top-ups/monthly_rates/nyseg_monthly_rates_2025.yaml
+        key: [add_to_drr, charges, ev_make_ready, monthly_rates, "2025-02"]
+      - file: rev_requirement/top-ups/monthly_rates/nyseg_monthly_rates_2025.yaml
+        key: [add_to_drr, charges, ev_make_ready, monthly_rates, "2025-12"]
+  - name: "NYSEG SC 1 System Benefits Charge from July 1, 2025"
+    as_filed: ["0.000202", "0.006352", "0.000075"]
+    document: >-
+      Cases 25-E-0375 et al., Staff Exhibit SERP-10, Schedule 1, page 1 of 12, P.S.C. No. 120, SC 1 Residential, Current column: SBC Charge Components, IEDR $0.000202, CEF $0.006352 and RRES $0.000075 per kWh. Note 1: the rates of 07/01/2025.
+    citekey: nydps_Docket25E0375Corrected_2026
+    short_url: https://pub.switch.box/nydps_Docket25E0375Corrected_2026
+    taxes_inside: []
+    platform_value:
+      - file: rev_requirement/top-ups/monthly_rates/nyseg_monthly_rates_2025.yaml
+        key: [add_to_drr, charges, system_benefits_charge, monthly_rates, "2025-07"]
+      - file: rev_requirement/top-ups/monthly_rates/nyseg_monthly_rates_2025.yaml
+        key: [add_to_drr, charges, system_benefits_charge, monthly_rates, "2025-12"]
+  - name: "NYSEG SC 1 Merchant Function Charge, May 2025"
+    as_filed: "0.004159"
+    document: >-
+      Cases 25-E-0375 et al., Staff Exhibit SERP-10, Schedule 1, page 1 of 12, P.S.C. No. 120, SC 1 Residential, Current column: MFC per kWh $0.004159. Note 1: the rate of 05/01/2025.
+    citekey: nydps_Docket25E0375Corrected_2026
+    short_url: https://pub.switch.box/nydps_Docket25E0375Corrected_2026
+    taxes_inside: []
+    platform_value:
+      - file: rev_requirement/top-ups/monthly_rates/nyseg_monthly_rates_2025.yaml
+        key: [add_to_srr, charges, merchant_function_charge, monthly_rates, "2025-05"]
+  - name: "RG&E SC 1 Dynamic Load Management surcharge from May 1, 2025"
+    as_filed: "0.000084"
+    document: >-
+      Cases 25-E-0375 et al., Staff Exhibit SERP-11, Schedule 1, page 1 of 13, P.S.C. No. 19, SC 1 Residential, Current column: Trans-DLM-kWh $0.000084. Note 1: the rate of 05/01/2025.
+    citekey: nydps_Docket25E0375Corrected_2026
+    short_url: https://pub.switch.box/nydps_Docket25E0375Corrected_2026
+    taxes_inside: []
+    platform_value:
+      - file: rev_requirement/top-ups/monthly_rates/rge_monthly_rates_2025.yaml
+        key: [add_to_drr, charges, dlm_surcharge, monthly_rates, "2025-05"]
+      - file: rev_requirement/top-ups/monthly_rates/rge_monthly_rates_2025.yaml
+        key: [add_to_drr, charges, dlm_surcharge, monthly_rates, "2025-12"]
+  - name: "RG&E SC 1 electric vehicle make-ready surcharge from February 1, 2025"
+    as_filed: "0.000156"
+    document: >-
+      Cases 25-E-0375 et al., Staff Exhibit SERP-11, Schedule 1, page 1 of 13, P.S.C. No. 19, SC 1 Residential, Current column: Trans-EV-kWh $0.000156. Note 1: the rate of 02/01/2025.
+    citekey: nydps_Docket25E0375Corrected_2026
+    short_url: https://pub.switch.box/nydps_Docket25E0375Corrected_2026
+    taxes_inside: []
+    platform_value:
+      - file: rev_requirement/top-ups/monthly_rates/rge_monthly_rates_2025.yaml
+        key: [add_to_drr, charges, ev_make_ready, monthly_rates, "2025-02"]
+      - file: rev_requirement/top-ups/monthly_rates/rge_monthly_rates_2025.yaml
+        key: [add_to_drr, charges, ev_make_ready, monthly_rates, "2025-12"]
+  - name: "RG&E SC 1 System Benefits Charge from July 1, 2025"
+    as_filed: ["0.006289", "0.000187", "0.000071"]
+    document: >-
+      Cases 25-E-0375 et al., Staff Exhibit SERP-11, Schedule 1, page 1 of 13, P.S.C. No. 19, SC 1 Residential, Current column: SBC Charge Components, CEF $0.006289, IEDR $0.000187 and RRES $0.000071 per kWh. Note 1: the rates of 07/01/2025.
+    citekey: nydps_Docket25E0375Corrected_2026
+    short_url: https://pub.switch.box/nydps_Docket25E0375Corrected_2026
+    taxes_inside: []
+    platform_value:
+      - file: rev_requirement/top-ups/monthly_rates/rge_monthly_rates_2025.yaml
+        key: [add_to_drr, charges, system_benefits_charge, monthly_rates, "2025-07"]
+      - file: rev_requirement/top-ups/monthly_rates/rge_monthly_rates_2025.yaml
+        key: [add_to_drr, charges, system_benefits_charge, monthly_rates, "2025-12"]
+  - name: "RG&E SC 1 Merchant Function Charge, May 2025"
+    as_filed: "0.004063"
+    document: >-
+      Cases 25-E-0375 et al., Staff Exhibit SERP-11, Schedule 1, page 1 of 13, P.S.C. No. 19, SC 1 Residential, Current column: MFC per kWh $0.004063. Note 1: the rate of 05/01/2025.
+    citekey: nydps_Docket25E0375Corrected_2026
+    short_url: https://pub.switch.box/nydps_Docket25E0375Corrected_2026
+    taxes_inside: []
+    platform_value:
+      - file: rev_requirement/top-ups/monthly_rates/rge_monthly_rates_2025.yaml
+        key: [add_to_srr, charges, merchant_function_charge, monthly_rates, "2025-05"]
+  - name: "National Grid (Niagara Mohawk) SC1 System Benefits Charge, January to June 2025"
+    as_filed: "0.007235"
+    document: >-
+      Niagara Mohawk Power Corporation, P.S.C. No. 220 Electricity, Statement of System Benefits Charge, Statement No. 27 (SBC), initial effective date 01/01/2025: SBC CEF $0.007237, IEDR -$0.000002, Total Factor $0.007235 per kWh. Rates are exclusive of gross receipts taxes. Published at nationalgridus.com/media/pdfs/billing-payments/electric-rates/upstate-ny/2025/stat27-sbc-220.pdf.
+    citekey: nimo_StatementSystemBenefits_2025
+    short_url: https://pub.switch.box/nimo_StatementSystemBenefits_2025
+    taxes_inside: []
+    platform_value:
+      - file: rev_requirement/top-ups/monthly_rates/nimo_monthly_rates_2025.yaml
+        key: [add_to_drr, charges, system_benefits_charge, monthly_rates, "2025-01"]
+      - file: rev_requirement/top-ups/monthly_rates/nimo_monthly_rates_2025.yaml
+        key: [add_to_drr, charges, system_benefits_charge, monthly_rates, "2025-06"]
+  - name: "National Grid (Niagara Mohawk) SC1 System Benefits Charge from July 1, 2025"
+    as_filed: "0.003024"
+    document: >-
+      Niagara Mohawk Power Corporation, P.S.C. No. 220 Electricity, Statement of System Benefits Charge, Statement No. 28 (SBC), initial effective date 07/01/2025: SBC CEF $0.003026, IEDR -$0.000002, Total Factor $0.003024 per kWh. Rates are exclusive of gross receipts taxes. Published at nationalgridus.com/media/pdfs/billing-payments/electric-rates/upstate-ny/2025/stat28-sbc-220.pdf.
+    citekey: nimo_StatementSystemBenefits_2025a
+    short_url: https://pub.switch.box/nimo_StatementSystemBenefits_2025a
+    taxes_inside: []
+    platform_value:
+      - file: rev_requirement/top-ups/monthly_rates/nimo_monthly_rates_2025.yaml
+        key: [add_to_drr, charges, system_benefits_charge, monthly_rates, "2025-07"]
+      - file: rev_requirement/top-ups/monthly_rates/nimo_monthly_rates_2025.yaml
+        key: [add_to_drr, charges, system_benefits_charge, monthly_rates, "2025-12"]
+  - name: "National Grid (Niagara Mohawk) SC1 Clean Energy Standard delivery charge, 2025"
+    as_filed: "0.00025"
+    document: >-
+      Niagara Mohawk Power Corporation, P.S.C. No. 220 Electricity, Statement of Clean Energy Supply - Delivery Charges, Statement No. 5 (CESD), effective January 1, 2025: all service classifications, CESD 0.00008, IEDR Phase 2 0.00017, Total Factor 0.00025 per kWh. Statement No. 6 follows on January 1, 2026. Rates are exclusive of gross receipts taxes. Published at nationalgridus.com/media/pdfs/billing-payments/electric-rates/upstate-ny/2025/stat-cesd_220.pdf.
+    citekey: nimo_StatementCleanEnergy_2025
+    short_url: https://pub.switch.box/nimo_StatementCleanEnergy_2025
+    taxes_inside: []
+    platform_value:
+      - file: rev_requirement/top-ups/monthly_rates/nimo_monthly_rates_2025.yaml
+        key: [add_to_drr, charges, ces_delivery, monthly_rates, "2025-01"]
+      - file: rev_requirement/top-ups/monthly_rates/nimo_monthly_rates_2025.yaml
+        key: [add_to_drr, charges, ces_delivery, monthly_rates, "2025-12"]
+  - name: "National Grid (Niagara Mohawk) SC1 Dynamic Load Management surcharge, 2025"
+    as_filed: "0.000649"
+    document: >-
+      Niagara Mohawk Power Corporation, P.S.C. No. 220 Electricity, Statement of Dynamic Load Management Surcharge, Statement No. 34 (DLM), initial effective date January 1, 2025: SC1 $0.000649 per kWh. Statement No. 35 follows on January 1, 2026. Rates are exclusive of gross receipts taxes. Published at nationalgridus.com/media/pdfs/billing-payments/electric-rates/upstate-ny/2025/stat_dlm_34_psc-220.pdf.
+    citekey: nimo_StatementDynamicLoad_2025
+    short_url: https://pub.switch.box/nimo_StatementDynamicLoad_2025
+    taxes_inside: []
+    platform_value:
+      - file: rev_requirement/top-ups/monthly_rates/nimo_monthly_rates_2025.yaml
+        key: [add_to_drr, charges, dlm_surcharge, monthly_rates, "2025-01"]
+      - file: rev_requirement/top-ups/monthly_rates/nimo_monthly_rates_2025.yaml
+        key: [add_to_drr, charges, dlm_surcharge, monthly_rates, "2025-12"]
+  - name: "National Grid (Niagara Mohawk) SC1 Electric Vehicle Make-Ready surcharge from February 2025"
+    as_filed: "0.00036"
+    document: >-
+      Niagara Mohawk Power Corporation, P.S.C. No. 220 Electricity, Statement of Electric Vehicle Make-Ready Surcharge, Statement No. 6 (EVS), effective January 30, 2025 for batch billings and February 1, 2025 for calendar month billings: SC1 $0.00036 per kWh. Statement No. 7 follows on January 30, 2026. Rates are exclusive of gross receipts taxes. Published at nationalgridus.com/media/pdfs/billing-payments/electric-rates/upstate-ny/2025/stat_evmr_6_220_effective_january_30_2025.pdf.
+    citekey: nimo_StatementElectricVehicle_2025
+    short_url: https://pub.switch.box/nimo_StatementElectricVehicle_2025
+    taxes_inside: []
+    platform_value:
+      - file: rev_requirement/top-ups/monthly_rates/nimo_monthly_rates_2025.yaml
+        key: [add_to_drr, charges, ev_make_ready, monthly_rates, "2025-02"]
+      - file: rev_requirement/top-ups/monthly_rates/nimo_monthly_rates_2025.yaml
+        key: [add_to_drr, charges, ev_make_ready, monthly_rates, "2025-12"]
+  - name: "National Grid (Niagara Mohawk) SC1 Arrears Management Program recovery surcharge to July 2025"
+    as_filed: ["0.00120", "0.00090"]
+    document: >-
+      Niagara Mohawk Power Corporation, P.S.C. No. 220 Electricity, Statement of Arrears Management Program Recovery Surcharge, Statement No. 5 (AMP), effective August 1, 2024: SC1, AMP Phase 1 $0.00120 and AMP Phase 2 $0.00090 per kWh. The platform holds the sum. Rates are exclusive of gross receipts taxes. Published at nationalgridus.com/media/pdfs/billing-payments/electric-rates/upstate-ny/2024/stat-amp-5_220-(effective-august-1-2024).pdf.
+    citekey: nimo_StatementArrearsManagement_2024
+    short_url: https://pub.switch.box/nimo_StatementArrearsManagement_2024
+    taxes_inside: []
+    platform_value:
+      - file: rev_requirement/top-ups/monthly_rates/nimo_monthly_rates_2025.yaml
+        key: [add_to_drr, charges, arrears_arrearage_recovery, monthly_rates, "2025-01"]
+      - file: rev_requirement/top-ups/monthly_rates/nimo_monthly_rates_2025.yaml
+        key: [add_to_drr, charges, arrears_arrearage_recovery, monthly_rates, "2025-07"]
+  - name: "National Grid (Niagara Mohawk) SC1 Arrears Management Program recovery surcharge from August 1, 2025"
+    as_filed: ["0.00000", "0.00087"]
+    document: >-
+      Niagara Mohawk Power Corporation, P.S.C. No. 220 Electricity, Statement of Arrears Management Program Recovery Surcharge, Statement No. 6 (AMP), effective August 1, 2025: SC1, AMP Phase 1 $0.00000 and AMP Phase 2 $0.00087 per kWh. The platform holds the sum. Rates are exclusive of gross receipts taxes. Published at nationalgridus.com/media/pdfs/billing-payments/electric-rates/upstate-ny/2025/stat_amp_6_220_effective_august_1_2025.pdf.
+    citekey: nimo_StatementArrearsManagement_2025
+    short_url: https://pub.switch.box/nimo_StatementArrearsManagement_2025
+    taxes_inside: []
+    platform_value:
+      - file: rev_requirement/top-ups/monthly_rates/nimo_monthly_rates_2025.yaml
+        key: [add_to_drr, charges, arrears_arrearage_recovery, monthly_rates, "2025-08"]
+      - file: rev_requirement/top-ups/monthly_rates/nimo_monthly_rates_2025.yaml
+        key: [add_to_drr, charges, arrears_arrearage_recovery, monthly_rates, "2025-12"]
+  - name: "National Grid (Niagara Mohawk) SC1 late payment charges and other fees surcharge, January to June 2025"
+    as_filed: "-0.00037"
+    document: >-
+      Niagara Mohawk Power Corporation, P.S.C. No. 220 Electricity, Statement of Late Payment Charges and Other Fees, Statement No. 3 (LPCO), initial effective date July 1, 2024: SC1 -$0.00037 per kWh, a credit. Supplement No. 70 cancels the statement on July 1, 2025 (2025/suppcanc_220_70.pdf). Rates are exclusive of gross receipts taxes. Published at nationalgridus.com/media/pdfs/billing-payments/electric-rates/upstate-ny/2024/stat_psc220_lpco3.pdf.
+    citekey: nimo_StatementLatePayment_2024
+    short_url: https://pub.switch.box/nimo_StatementLatePayment_2024
+    taxes_inside: []
+    platform_value:
+      - file: rev_requirement/top-ups/monthly_rates/nimo_monthly_rates_2025.yaml
+        key: [add_to_drr, charges, late_payment_waived_fees, monthly_rates, "2025-01"]
+      - file: rev_requirement/top-ups/monthly_rates/nimo_monthly_rates_2025.yaml
+        key: [add_to_drr, charges, late_payment_waived_fees, monthly_rates, "2025-06"]
+  - name: "National Grid (Niagara Mohawk) SC1 Clean Energy Standard supply charge to March 2025"
+    as_filed: "0.00570"
+    document: >-
+      Niagara Mohawk Power Corporation, P.S.C. No. 220 Electricity, Statement of Clean Energy Standard Supply Charges, Statement No. 8 (CESS), effective March 28, 2024 for batch billings and April 1, 2024 for calendar month billings: all service classifications, all zones, CESS 0.00570 per kWh. Rates are exclusive of gross receipts taxes. Published at nationalgridus.com/media/pdfs/billing-payments/electric-rates/upstate-ny/2024/stat_220_cess8.pdf.
+    citekey: nimo_StatementCleanEnergy_2024
+    short_url: https://pub.switch.box/nimo_StatementCleanEnergy_2024
+    taxes_inside: []
+    platform_value:
+      - file: rev_requirement/top-ups/monthly_rates/nimo_monthly_rates_2025.yaml
+        key: [add_to_srr, charges, ces_supply_surcharge, monthly_rates, "2025-01"]
+      - file: rev_requirement/top-ups/monthly_rates/nimo_monthly_rates_2025.yaml
+        key: [add_to_srr, charges, ces_supply_surcharge, monthly_rates, "2025-03"]
+  - name: "National Grid (Niagara Mohawk) SC1 Clean Energy Standard supply charge from April 2025"
+    as_filed: "0.00741"
+    document: >-
+      Niagara Mohawk Power Corporation, P.S.C. No. 220 Electricity, Statement of Clean Energy Standard Supply Charges, Statement No. 9 (CESS), effective March 31, 2025 for batch billings and April 1, 2025 for calendar month billings: all service classifications, all zones, CESS 0.00741 per kWh. Rates are exclusive of gross receipts taxes. Published at nationalgridus.com/media/pdfs/billing-payments/electric-rates/upstate-ny/2025/stat_220_cess9.pdf.
+    citekey: nimo_StatementCleanEnergy_2025a
+    short_url: https://pub.switch.box/nimo_StatementCleanEnergy_2025a
+    taxes_inside: []
+    platform_value:
+      - file: rev_requirement/top-ups/monthly_rates/nimo_monthly_rates_2025.yaml
+        key: [add_to_srr, charges, ces_supply_surcharge, monthly_rates, "2025-04"]
+      - file: rev_requirement/top-ups/monthly_rates/nimo_monthly_rates_2025.yaml
+        key: [add_to_srr, charges, ces_supply_surcharge, monthly_rates, "2025-12"]
+  - name: "National Grid (Niagara Mohawk) SC1 electricity supply cost, Central zone, January 2025"
+    as_filed: "0.09303"
+    document: >-
+      Niagara Mohawk Power Corporation, P.S.C. No. 220 Electricity, Statement of Supply Service Charges, Statement No. 161 (SC), initial effective date December 31, 2024, for the billing month of January 2025: Rule 46.1.1 Electricity Supply Cost, S.C. No. 1, C - Central (2), All Hours, 0.09303 per kWh. The platform holds the Central zone's rate for the whole territory; the statement prints six zones. Rates are exclusive of gross receipts taxes. Published at nationalgridus.com/media/pdfs/billing-payments/electric-rates/upstate-ny/2025/statsc161-220.pdf.
+    citekey: nimo_StatementSupplyService_2024
+    short_url: https://pub.switch.box/nimo_StatementSupplyService_2024
+    taxes_inside: []
+    platform_value:
+      - file: rev_requirement/top-ups/monthly_rates/nimo_monthly_rates_2025.yaml
+        key: [add_to_srr, charges, supply_commodity_bundled, monthly_rates, "2025-01"]
+  - name: "National Grid (Niagara Mohawk) SC1 electricity supply cost, Central zone, February 2025"
+    as_filed: "0.09041"
+    document: >-
+      Niagara Mohawk Power Corporation, P.S.C. No. 220 Electricity, Statement of Supply Service Charges, Statement No. 162 (SC), initial effective date January 30, 2025, for the billing month of February 2025: Rule 46.1.1 Electricity Supply Cost, S.C. No. 1, C - Central (2), All Hours, 0.09041 per kWh. The platform holds the Central zone's rate for the whole territory; the statement prints six zones. Rates are exclusive of gross receipts taxes. Published at nationalgridus.com/media/pdfs/billing-payments/electric-rates/upstate-ny/2025/statsc162-220.pdf.
+    citekey: nimo_StatementSupplyService_2025
+    short_url: https://pub.switch.box/nimo_StatementSupplyService_2025
+    taxes_inside: []
+    platform_value:
+      - file: rev_requirement/top-ups/monthly_rates/nimo_monthly_rates_2025.yaml
+        key: [add_to_srr, charges, supply_commodity_bundled, monthly_rates, "2025-02"]
+  - name: "National Grid (Niagara Mohawk) SC1 electricity supply cost, Central zone, March 2025"
+    as_filed: "0.06353"
+    document: >-
+      Niagara Mohawk Power Corporation, P.S.C. No. 220 Electricity, Statement of Supply Service Charges, Statement No. 163 (SC), initial effective date February 28, 2025, for the billing month of March 2025: Rule 46.1.1 Electricity Supply Cost, S.C. No. 1, C - Central (2), All Hours, 0.06353 per kWh. The platform holds the Central zone's rate for the whole territory; the statement prints six zones. Rates are exclusive of gross receipts taxes. Published at nationalgridus.com/media/pdfs/billing-payments/electric-rates/upstate-ny/2025/statsc163-220.pdf.
+    citekey: nimo_StatementSupplyService_2025a
+    short_url: https://pub.switch.box/nimo_StatementSupplyService_2025a
+    taxes_inside: []
+    platform_value:
+      - file: rev_requirement/top-ups/monthly_rates/nimo_monthly_rates_2025.yaml
+        key: [add_to_srr, charges, supply_commodity_bundled, monthly_rates, "2025-03"]
+  - name: "National Grid (Niagara Mohawk) SC1 electricity supply cost, Central zone, April 2025"
+    as_filed: "0.05105"
+    document: >-
+      Niagara Mohawk Power Corporation, P.S.C. No. 220 Electricity, Statement of Supply Service Charges, Statement No. 164 (SC), initial effective date March 31, 2025, for the billing month of April 2025: Rule 46.1.1 Electricity Supply Cost, S.C. No. 1, C - Central (2), All Hours, 0.05105 per kWh. The platform holds the Central zone's rate for the whole territory; the statement prints six zones. Rates are exclusive of gross receipts taxes. Published at nationalgridus.com/media/pdfs/billing-payments/electric-rates/upstate-ny/2025/statsc164-220.pdf.
+    citekey: nimo_StatementSupplyService_2025b
+    short_url: https://pub.switch.box/nimo_StatementSupplyService_2025b
+    taxes_inside: []
+    platform_value:
+      - file: rev_requirement/top-ups/monthly_rates/nimo_monthly_rates_2025.yaml
+        key: [add_to_srr, charges, supply_commodity_bundled, monthly_rates, "2025-04"]
+  - name: "National Grid (Niagara Mohawk) SC1 electricity supply cost, Central zone, May 2025"
+    as_filed: "0.05458"
+    document: >-
+      Niagara Mohawk Power Corporation, P.S.C. No. 220 Electricity, Statement of Supply Service Charges, Statement No. 165 (SC), initial effective date April 30, 2025, for the billing month of May 2025: Rule 46.1.1 Electricity Supply Cost, S.C. No. 1, C - Central (2), All Hours, 0.05458 per kWh. The platform holds the Central zone's rate for the whole territory; the statement prints six zones. Rates are exclusive of gross receipts taxes. Published at nationalgridus.com/media/pdfs/billing-payments/electric-rates/upstate-ny/2025/statsc165-220.pdf.
+    citekey: nimo_StatementSupplyService_2025c
+    short_url: https://pub.switch.box/nimo_StatementSupplyService_2025c
+    taxes_inside: []
+    platform_value:
+      - file: rev_requirement/top-ups/monthly_rates/nimo_monthly_rates_2025.yaml
+        key: [add_to_srr, charges, supply_commodity_bundled, monthly_rates, "2025-05"]
+  - name: "National Grid (Niagara Mohawk) SC1 electricity supply cost, Central zone, June 2025"
+    as_filed: "0.06700"
+    document: >-
+      Niagara Mohawk Power Corporation, P.S.C. No. 220 Electricity, Statement of Supply Service Charges, Statement No. 166 (SC), initial effective date May 30, 2025, for the billing month of June 2025: Rule 46.1.1 Electricity Supply Cost, S.C. No. 1, C - Central (2), All Hours, 0.06700 per kWh. The platform holds the Central zone's rate for the whole territory; the statement prints six zones. Rates are exclusive of gross receipts taxes. Published at nationalgridus.com/media/pdfs/billing-payments/electric-rates/upstate-ny/2025/statsc166-220.pdf.
+    citekey: nimo_StatementSupplyService_2025d
+    short_url: https://pub.switch.box/nimo_StatementSupplyService_2025d
+    taxes_inside: []
+    platform_value:
+      - file: rev_requirement/top-ups/monthly_rates/nimo_monthly_rates_2025.yaml
+        key: [add_to_srr, charges, supply_commodity_bundled, monthly_rates, "2025-06"]
+  - name: "National Grid (Niagara Mohawk) SC1 electricity supply cost, Central zone, July 2025"
+    as_filed: "0.07874"
+    document: >-
+      Niagara Mohawk Power Corporation, P.S.C. No. 220 Electricity, Statement of Supply Service Charges, Statement No. 167 (SC), initial effective date June 30, 2025, for the billing month of July 2025: Rule 46.1.1 Electricity Supply Cost, S.C. No. 1, C - Central (2), All Hours, 0.07874 per kWh. The platform holds the Central zone's rate for the whole territory; the statement prints six zones. Rates are exclusive of gross receipts taxes. Published at nationalgridus.com/media/pdfs/billing-payments/electric-rates/upstate-ny/2025/statsc167-220.pdf.
+    citekey: nimo_StatementSupplyService_2025e
+    short_url: https://pub.switch.box/nimo_StatementSupplyService_2025e
+    taxes_inside: []
+    platform_value:
+      - file: rev_requirement/top-ups/monthly_rates/nimo_monthly_rates_2025.yaml
+        key: [add_to_srr, charges, supply_commodity_bundled, monthly_rates, "2025-07"]
+  - name: "National Grid (Niagara Mohawk) SC1 electricity supply cost, Central zone, August 2025"
+    as_filed: "0.08025"
+    document: >-
+      Niagara Mohawk Power Corporation, P.S.C. No. 220 Electricity, Statement of Supply Service Charges, Statement No. 168 (SC), initial effective date July 31, 2025, for the billing month of August 2025: Rule 46.1.1 Electricity Supply Cost, S.C. No. 1, C - Central (2), All Hours, 0.08025 per kWh. The platform holds the Central zone's rate for the whole territory; the statement prints six zones. Rates are exclusive of gross receipts taxes. Published at nationalgridus.com/media/pdfs/billing-payments/electric-rates/upstate-ny/2025/statsc168-220.pdf.
+    citekey: nimo_StatementSupplyService_2025f
+    short_url: https://pub.switch.box/nimo_StatementSupplyService_2025f
+    taxes_inside: []
+    platform_value:
+      - file: rev_requirement/top-ups/monthly_rates/nimo_monthly_rates_2025.yaml
+        key: [add_to_srr, charges, supply_commodity_bundled, monthly_rates, "2025-08"]
+  - name: "National Grid (Niagara Mohawk) SC1 electricity supply cost, Central zone, September 2025"
+    as_filed: "0.06669"
+    document: >-
+      Niagara Mohawk Power Corporation, P.S.C. No. 220 Electricity, Statement of Supply Service Charges, Statement No. 170 (SC), initial effective date September 1, 2025, for the billing month of September 2025: Rule 46.1.1 Electricity Supply Cost, S.C. No. 1, C - Central (2), All Hours, 0.06669 per kWh. Statement No. 169 (August 29, 2025) printed 0.06554 and was replaced by this one. The platform holds the Central zone's rate for the whole territory; the statement prints six zones. Rates are exclusive of gross receipts taxes. Published at nationalgridus.com/media/pdfs/billing-payments/electric-rates/upstate-ny/2025/statsc170-220.pdf.
+    citekey: nimo_StatementSupplyService_2025g
+    short_url: https://pub.switch.box/nimo_StatementSupplyService_2025g
+    taxes_inside: []
+    platform_value:
+      - file: rev_requirement/top-ups/monthly_rates/nimo_monthly_rates_2025.yaml
+        key: [add_to_srr, charges, supply_commodity_bundled, monthly_rates, "2025-09"]
+  - name: "National Grid (Niagara Mohawk) SC1 electricity supply cost, Central zone, October 2025"
+    as_filed: "0.06854"
+    document: >-
+      Niagara Mohawk Power Corporation, P.S.C. No. 220 Electricity, Statement of Supply Service Charges, Statement No. 171 (SC), initial effective date September 30, 2025, for the billing month of October 2025: Rule 46.1.1 Electricity Supply Cost, S.C. No. 1, C - Central (2), All Hours, 0.06854 per kWh. The platform holds the Central zone's rate for the whole territory; the statement prints six zones. Rates are exclusive of gross receipts taxes. Published at nationalgridus.com/media/pdfs/billing-payments/electric-rates/upstate-ny/2025/statsc171-220.pdf.
+    citekey: nimo_StatementSupplyService_2025h
+    short_url: https://pub.switch.box/nimo_StatementSupplyService_2025h
+    taxes_inside: []
+    platform_value:
+      - file: rev_requirement/top-ups/monthly_rates/nimo_monthly_rates_2025.yaml
+        key: [add_to_srr, charges, supply_commodity_bundled, monthly_rates, "2025-10"]
+  - name: "National Grid (Niagara Mohawk) SC1 electricity supply cost, Central zone, November 2025"
+    as_filed: "0.06498"
+    document: >-
+      Niagara Mohawk Power Corporation, P.S.C. No. 220 Electricity, Statement of Supply Service Charges, Statement No. 172 (SC), initial effective date October 29, 2025, for the billing month of November 2025: Rule 46.1.1 Electricity Supply Cost, S.C. No. 1, C - Central (2), All Hours, 0.06498 per kWh. The platform holds the Central zone's rate for the whole territory; the statement prints six zones. Rates are exclusive of gross receipts taxes. Published at nationalgridus.com/media/pdfs/billing-payments/electric-rates/upstate-ny/2025/stattsc172-220.pdf.
+    citekey: nimo_StatementSupplyService_2025i
+    short_url: https://pub.switch.box/nimo_StatementSupplyService_2025i
+    taxes_inside: []
+    platform_value:
+      - file: rev_requirement/top-ups/monthly_rates/nimo_monthly_rates_2025.yaml
+        key: [add_to_srr, charges, supply_commodity_bundled, monthly_rates, "2025-11"]
+  - name: "National Grid (Niagara Mohawk) SC1 electricity supply cost, Central zone, December 2025"
+    as_filed: "0.11251"
+    document: >-
+      Niagara Mohawk Power Corporation, P.S.C. No. 220 Electricity, Statement of Supply Service Charges, Statement No. 173 (SC), initial effective date December 1, 2025, for the billing month of December 2025: Rule 46.1.1 Electricity Supply Cost, S.C. No. 1, C - Central (2), All Hours, 0.11251 per kWh. The platform holds the Central zone's rate for the whole territory; the statement prints six zones. Rates are exclusive of gross receipts taxes. Published at nationalgridus.com/media/pdfs/billing-payments/electric-rates/upstate-ny/2025/statsc173-220.pdf.
+    citekey: nimo_StatementSupplyService_2025j
+    short_url: https://pub.switch.box/nimo_StatementSupplyService_2025j
+    taxes_inside: []
+    platform_value:
+      - file: rev_requirement/top-ups/monthly_rates/nimo_monthly_rates_2025.yaml
+        key: [add_to_srr, charges, supply_commodity_bundled, monthly_rates, "2025-12"]
+  - name: "Con Edison SC 1 System Benefits Charge, January to June 2025"
+    as_filed: "0.0066"
+    document: >-
+      Consolidated Edison Company of New York, P.S.C. No. 10 - Electricity, Statement of System Benefits Charge, Statement No. 15 (SBC), effective 01/01/2025, in cents per kWh: Energy Efficiency Tracker Surcharge 0.00, Clean Energy Fund Surcharge 0.66, Integrated Energy Data Resource Surcharge 0.00. The figure here is in dollars. Linked from coned.com/en/rates-tariffs/rates/electric-rates-schedule/electric-psc-10 as sbc-202501.pdf.
+    citekey: coned_StatementSystemBenefits_2025
+    short_url: https://pub.switch.box/coned_StatementSystemBenefits_2025
+    taxes_inside: []
+    platform_value:
+      - file: rev_requirement/top-ups/monthly_rates/coned_monthly_rates_2025.yaml
+        key: [add_to_drr, charges, system_benefits_charge, monthly_rates, "2025-01"]
+      - file: rev_requirement/top-ups/monthly_rates/coned_monthly_rates_2025.yaml
+        key: [add_to_drr, charges, system_benefits_charge, monthly_rates, "2025-06"]
+  - name: "Con Edison SC 1 System Benefits Charge from July 1, 2025"
+    as_filed: "0.0047"
+    document: >-
+      Consolidated Edison Company of New York, P.S.C. No. 10 - Electricity, Statement of System Benefits Charge, Statement No. 16 (SBC), effective 07/01/2025, in cents per kWh: Energy Efficiency Tracker Surcharge 0.00, Clean Energy Fund Surcharge 0.47, Integrated Energy Data Resource Surcharge 0.00. The figure here is in dollars. Linked from coned.com/en/rates-tariffs/rates/electric-rates-schedule/electric-psc-10 as sbc-202507.pdf.
+    citekey: coned_StatementSystemBenefits_2025a
+    short_url: https://pub.switch.box/coned_StatementSystemBenefits_2025a
+    taxes_inside: []
+    platform_value:
+      - file: rev_requirement/top-ups/monthly_rates/coned_monthly_rates_2025.yaml
+        key: [add_to_drr, charges, system_benefits_charge, monthly_rates, "2025-07"]
+      - file: rev_requirement/top-ups/monthly_rates/coned_monthly_rates_2025.yaml
+        key: [add_to_drr, charges, system_benefits_charge, monthly_rates, "2025-12"]
+  - name: "Con Edison SC 1 Clean Energy Standard delivery surcharge, 2025"
+    as_filed: "0.000289"
+    document: >-
+      Consolidated Edison Company of New York, P.S.C. No. 10 - Electricity, Statement of Clean Energy Standard Delivery Surcharge, Statement No. 5 (CESD), initial effective date 01/01/2025, in cents per kWh: TOTAL CESD SURCHARGE 0.0289 (backstop charges 0.0024, Integrated Energy Data Resource Phase 2 0.0189, storage programs 0.0076). The figure here is in dollars. The next statement is dated January 2026. Linked from coned.com/en/rates-tariffs/rates/electric-rates-schedule/electric-psc-10 as cesd-202501.pdf.
+    citekey: coned_StatementCleanEnergy_2025
+    short_url: https://pub.switch.box/coned_StatementCleanEnergy_2025
+    taxes_inside: []
+    platform_value:
+      - file: rev_requirement/top-ups/monthly_rates/coned_monthly_rates_2025.yaml
+        key: [add_to_drr, charges, ces_delivery, monthly_rates, "2025-01"]
+      - file: rev_requirement/top-ups/monthly_rates/coned_monthly_rates_2025.yaml
+        key: [add_to_drr, charges, ces_delivery, monthly_rates, "2025-12"]
+  - name: "Con Edison SC 1 Dynamic Load Management surcharge to April 2025"
+    as_filed: "0.0016"
+    document: >-
+      Consolidated Edison Company of New York, P.S.C. No. 10 - Electricity, Statement of Dynamic Load Management Surcharge, Statement No. 9 (DLM), initial effective date 6/1/2024: SC 1 - Rates I, II, III and IV, Total DLM $0.0016 per kWh (0.0010 and 0.0006). Linked from coned.com/en/rates-tariffs/rates/electric-rates-schedule/electric-psc-10 as dlm-202406.pdf.
+    citekey: coned_StatementDynamicLoad_2024
+    short_url: https://pub.switch.box/coned_StatementDynamicLoad_2024
+    taxes_inside: []
+    platform_value:
+      - file: rev_requirement/top-ups/monthly_rates/coned_monthly_rates_2025.yaml
+        key: [add_to_drr, charges, dlm_surcharge, monthly_rates, "2025-01"]
+      - file: rev_requirement/top-ups/monthly_rates/coned_monthly_rates_2025.yaml
+        key: [add_to_drr, charges, dlm_surcharge, monthly_rates, "2025-04"]
+  - name: "Con Edison SC 1 Dynamic Load Management surcharge from May 1, 2025"
+    as_filed: "0.0018"
+    document: >-
+      Consolidated Edison Company of New York, P.S.C. No. 10 - Electricity, Statement of Dynamic Load Management Surcharge, Statement No. 10 (DLM), initial effective date 5/1/2025: SC 1 - Rates I, II, III and IV, Total DLM $0.0018 per kWh (0.0009 and 0.0009). Linked from coned.com/en/rates-tariffs/rates/electric-rates-schedule/electric-psc-10 as dlm-202505.pdf.
+    citekey: coned_StatementDynamicLoad_2025
+    short_url: https://pub.switch.box/coned_StatementDynamicLoad_2025
+    taxes_inside: []
+    platform_value:
+      - file: rev_requirement/top-ups/monthly_rates/coned_monthly_rates_2025.yaml
+        key: [add_to_drr, charges, dlm_surcharge, monthly_rates, "2025-05"]
+      - file: rev_requirement/top-ups/monthly_rates/coned_monthly_rates_2025.yaml
+        key: [add_to_drr, charges, dlm_surcharge, monthly_rates, "2025-12"]
+  - name: "Con Edison SC 1 Electric Vehicle Make-Ready surcharge, January 2025"
+    as_filed: "0.0003"
+    document: >-
+      Consolidated Edison Company of New York, P.S.C. No. 10 - Electricity, Statement of Electric Vehicle Make-Ready Surcharge, Statement No. 5 (EVS), effective 06/01/2024: SC 1 - Rates I, II, III and IV, $0.0003 per kWh. Linked from coned.com/en/rates-tariffs/rates/electric-rates-schedule/electric-psc-10 as evs-202406.pdf.
+    citekey: coned_StatementElectricVehicle_2024
+    short_url: https://pub.switch.box/coned_StatementElectricVehicle_2024
+    taxes_inside: []
+    platform_value:
+      - file: rev_requirement/top-ups/monthly_rates/coned_monthly_rates_2025.yaml
+        key: [add_to_drr, charges, ev_make_ready, monthly_rates, "2025-01"]
+  - name: "Con Edison SC 1 Electric Vehicle Make-Ready surcharge from February 1, 2025"
+    as_filed: "0.0008"
+    document: >-
+      Consolidated Edison Company of New York, P.S.C. No. 10 - Electricity, Statement of Electric Vehicle Make-Ready Surcharge, Statement No. 6 (EVS), effective 02/01/2025: SC 1 - Rates I, II, III and IV, $0.0008 per kWh. The next statement is dated February 2026. Linked from coned.com/en/rates-tariffs/rates/electric-rates-schedule/electric-psc-10 as evs-202502.pdf.
+    citekey: coned_StatementElectricVehicle_2025
+    short_url: https://pub.switch.box/coned_StatementElectricVehicle_2025
+    taxes_inside: []
+    platform_value:
+      - file: rev_requirement/top-ups/monthly_rates/coned_monthly_rates_2025.yaml
+        key: [add_to_drr, charges, ev_make_ready, monthly_rates, "2025-02"]
+      - file: rev_requirement/top-ups/monthly_rates/coned_monthly_rates_2025.yaml
+        key: [add_to_drr, charges, ev_make_ready, monthly_rates, "2025-12"]
+  - name: "Con Edison SC 1 Arrears Management Program surcharge to April 2025"
+    as_filed: "0.0012"
+    document: >-
+      Consolidated Edison Company of New York, P.S.C. No. 10 - Electricity, Statement of Arrears Management Program Recovery Surcharge, Statement No. 1 (AMP), initial effective date 6/1/2024: SC 1 - Rates I, II, III, and IV, $0.0012 per kWh. Linked from coned.com/en/rates-tariffs/rates/electric-rates-schedule/electric-psc-10 as amp-202406.pdf.
+    citekey: coned_StatementArrearsManagement_2024
+    short_url: https://pub.switch.box/coned_StatementArrearsManagement_2024
+    taxes_inside: []
+    platform_value:
+      - file: rev_requirement/top-ups/monthly_rates/coned_monthly_rates_2025.yaml
+        key: [add_to_drr, charges, arrears_covid_forgiveness, monthly_rates, "2025-01"]
+      - file: rev_requirement/top-ups/monthly_rates/coned_monthly_rates_2025.yaml
+        key: [add_to_drr, charges, arrears_covid_forgiveness, monthly_rates, "2025-04"]
+  - name: "Con Edison SC 1 Arrears Management Program surcharge from May 1, 2025"
+    as_filed: "0.0012"
+    document: >-
+      Consolidated Edison Company of New York, P.S.C. No. 10 - Electricity, Statement of Arrears Management Program Recovery Surcharge, Statement No. 2 (AMP), initial effective date 5/1/2025: SC 1 - Rates I, II, III, and IV, $0.0012 per kWh. The next statement is dated May 2026. Linked from coned.com/en/rates-tariffs/rates/electric-rates-schedule/electric-psc-10 as amp-202505.pdf.
+    citekey: coned_StatementArrearsManagement_2025
+    short_url: https://pub.switch.box/coned_StatementArrearsManagement_2025
+    taxes_inside: []
+    platform_value:
+      - file: rev_requirement/top-ups/monthly_rates/coned_monthly_rates_2025.yaml
+        key: [add_to_drr, charges, arrears_covid_forgiveness, monthly_rates, "2025-05"]
+      - file: rev_requirement/top-ups/monthly_rates/coned_monthly_rates_2025.yaml
+        key: [add_to_drr, charges, arrears_covid_forgiveness, monthly_rates, "2025-12"]
+  - name: "Con Edison SC 1 Value of Distributed Energy Resources cost recovery, April to November 2025"
+    as_filed: ["0.0002", "0.0001", "0.0003", "0.0000", "0.0001", "0.0004"]
+    document: >-
+      Consolidated Edison Company of New York, P.S.C. No. 10 - Electricity, Statement of Value of Distributed Energy Resources Cost Recovery, Statement No. 11 (VDER - CR), initial effective date 4/01/2025, page 1 of 4, charges assessed to non-standby customers served under SC 1, Delivery Charge: Capacity Component - Market Value $0.0002/kWh (NYC and Westchester), Capacity Component - Out of Market Value $0.0001, Demand Reduction Value $0.0003, Locational System Relief Value $0.0000, Market Transition Credit $0.0001, Community Credit $0.0004; the Environmental Component is NA. The platform holds the sum. The next statement is dated December 2025. Linked from coned.com/en/rates-tariffs/rates/electric-rates-schedule/electric-psc-10 as vder-cr-202504.pdf.
+    citekey: coned_StatementValueDistributed_2025
+    short_url: https://pub.switch.box/coned_StatementValueDistributed_2025
+    taxes_inside: []
+    platform_value:
+      - file: rev_requirement/top-ups/monthly_rates/coned_monthly_rates_2025.yaml
+        key: [add_to_drr, charges, vder_der_cost_recovery, monthly_rates, "2025-04"]
+      - file: rev_requirement/top-ups/monthly_rates/coned_monthly_rates_2025.yaml
+        key: [add_to_drr, charges, vder_der_cost_recovery, monthly_rates, "2025-11"]
+  - name: "Con Edison SC 1 Clean Energy Standard supply surcharge to March 2025"
+    as_filed: ["0.003418", "0.003635", "0.000000", "0.000134"]
+    document: >-
+      Consolidated Edison Company of New York, P.S.C. No. 10 - Electricity, Statement of Clean Energy Standard Supply Surcharge, Statement No. 9 (CESS), initial effective date 04/01/2024, in cents per kWh: Renewable Energy Credits and Alternative Compliance Payments 0.3418, Zero Emission Credits 0.3635, Offshore Wind Renewable Energy Credits 0.0000, Environmental Component Credit of the Rider R Value Stack 0.0134. The figures here are in dollars and the platform holds the sum. Linked from coned.com/en/rates-tariffs/rates/electric-rates-schedule/electric-psc-10 as cess-202404.pdf.
+    citekey: coned_StatementCleanEnergy_2024
+    short_url: https://pub.switch.box/coned_StatementCleanEnergy_2024
+    taxes_inside: []
+    platform_value:
+      - file: rev_requirement/top-ups/monthly_rates/coned_monthly_rates_2025.yaml
+        key: [add_to_srr, charges, ces_supply_surcharge, monthly_rates, "2025-01"]
+      - file: rev_requirement/top-ups/monthly_rates/coned_monthly_rates_2025.yaml
+        key: [add_to_srr, charges, ces_supply_surcharge, monthly_rates, "2025-03"]
+  - name: "Con Edison SC 1 Clean Energy Standard supply surcharge from April 1, 2025"
+    as_filed: ["-0.000156", "0.002691", "0.000000", "0.000485"]
+    document: >-
+      Consolidated Edison Company of New York, P.S.C. No. 10 - Electricity, Statement of Clean Energy Standard Supply Surcharge, Statement No. 10 (CESS), initial effective date 04/01/2025, in cents per kWh: Renewable Energy Credits and Alternative Compliance Payments (0.0156), a credit; Zero Emission Credits 0.2691; Offshore Wind Renewable Energy Credits 0.0000; Environmental Component Credit of the Rider R Value Stack 0.0485. The figures here are in dollars and the platform holds the sum. Linked from coned.com/en/rates-tariffs/rates/electric-rates-schedule/electric-psc-10 as cess-202504.pdf.
+    citekey: coned_StatementCleanEnergy_2025a
+    short_url: https://pub.switch.box/coned_StatementCleanEnergy_2025a
+    taxes_inside: []
+    platform_value:
+      - file: rev_requirement/top-ups/monthly_rates/coned_monthly_rates_2025.yaml
+        key: [add_to_srr, charges, ces_supply_surcharge, monthly_rates, "2025-04"]
+      - file: rev_requirement/top-ups/monthly_rates/coned_monthly_rates_2025.yaml
+        key: [add_to_srr, charges, ces_supply_surcharge, monthly_rates, "2025-12"]
+  - name: "Con Edison SC 1 Merchant Function Charge, January 2025"
+    as_filed: "0.003975"
+    document: >-
+      Consolidated Edison Company of New York, P.S.C. No. 10 - Electricity, Statement of Merchant Function Charge, Statement No. 160 (MFC), initial effective date 01/01/2025, in cents per kWh: SC 1, Total Merchant Function Charge 0.3975. The figure here is in dollars. Linked from coned.com/en/rates-tariffs/rates/electric-rates-schedule/electric-psc-10 as mfc-202501.pdf.
+    citekey: coned_StatementMerchantFunction_2025
+    short_url: https://pub.switch.box/coned_StatementMerchantFunction_2025
+    taxes_inside: []
+    platform_value:
+      - file: rev_requirement/top-ups/monthly_rates/coned_monthly_rates_2025.yaml
+        key: [add_to_srr, charges, merchant_function_charge, monthly_rates, "2025-01"]
+  - name: "Con Edison SC 1 Merchant Function Charge, February 2025"
+    as_filed: "0.004455"
+    document: >-
+      Consolidated Edison Company of New York, P.S.C. No. 10 - Electricity, Statement of Merchant Function Charge, Statement No. 161 (MFC), initial effective date 02/01/2025, in cents per kWh: SC 1, Total Merchant Function Charge 0.4455. The figure here is in dollars. Linked from coned.com/en/rates-tariffs/rates/electric-rates-schedule/electric-psc-10 as mfc-202502.pdf.
+    citekey: coned_StatementMerchantFunction_2025a
+    short_url: https://pub.switch.box/coned_StatementMerchantFunction_2025a
+    taxes_inside: []
+    platform_value:
+      - file: rev_requirement/top-ups/monthly_rates/coned_monthly_rates_2025.yaml
+        key: [add_to_srr, charges, merchant_function_charge, monthly_rates, "2025-02"]
+  - name: "Con Edison SC 1 Merchant Function Charge, March 2025"
+    as_filed: "0.004977"
+    document: >-
+      Consolidated Edison Company of New York, P.S.C. No. 10 - Electricity, Statement of Merchant Function Charge, Statement No. 162 (MFC), initial effective date 03/01/2025, in cents per kWh: SC 1, Total Merchant Function Charge 0.4977. The figure here is in dollars. Linked from coned.com/en/rates-tariffs/rates/electric-rates-schedule/electric-psc-10 as mfc-202503.pdf.
+    citekey: coned_StatementMerchantFunction_2025b
+    short_url: https://pub.switch.box/coned_StatementMerchantFunction_2025b
+    taxes_inside: []
+    platform_value:
+      - file: rev_requirement/top-ups/monthly_rates/coned_monthly_rates_2025.yaml
+        key: [add_to_srr, charges, merchant_function_charge, monthly_rates, "2025-03"]
+  - name: "Con Edison SC 1 Merchant Function Charge, April 2025"
+    as_filed: "0.006581"
+    document: >-
+      Consolidated Edison Company of New York, P.S.C. No. 10 - Electricity, Statement of Merchant Function Charge, Statement No. 163 (MFC), initial effective date 04/01/2025, in cents per kWh: SC 1, Total Merchant Function Charge 0.6581. The figure here is in dollars. Linked from coned.com/en/rates-tariffs/rates/electric-rates-schedule/electric-psc-10 as mfc-202504.pdf.
+    citekey: coned_StatementMerchantFunction_2025c
+    short_url: https://pub.switch.box/coned_StatementMerchantFunction_2025c
+    taxes_inside: []
+    platform_value:
+      - file: rev_requirement/top-ups/monthly_rates/coned_monthly_rates_2025.yaml
+        key: [add_to_srr, charges, merchant_function_charge, monthly_rates, "2025-04"]
+  - name: "Con Edison SC 1 Merchant Function Charge, May 2025"
+    as_filed: "0.004128"
+    document: >-
+      Consolidated Edison Company of New York, P.S.C. No. 10 - Electricity, Statement of Merchant Function Charge, Statement No. 164 (MFC), initial effective date 05/01/2025, in cents per kWh: SC 1, Total Merchant Function Charge 0.4128. The figure here is in dollars. Linked from coned.com/en/rates-tariffs/rates/electric-rates-schedule/electric-psc-10 as mfc-202505.pdf.
+    citekey: coned_StatementMerchantFunction_2025d
+    short_url: https://pub.switch.box/coned_StatementMerchantFunction_2025d
+    taxes_inside: []
+    platform_value:
+      - file: rev_requirement/top-ups/monthly_rates/coned_monthly_rates_2025.yaml
+        key: [add_to_srr, charges, merchant_function_charge, monthly_rates, "2025-05"]
+  - name: "Con Edison SC 1 Merchant Function Charge, June 2025"
+    as_filed: "0.003790"
+    document: >-
+      Consolidated Edison Company of New York, P.S.C. No. 10 - Electricity, Statement of Merchant Function Charge, Statement No. 165 (MFC), initial effective date 06/01/2025, in cents per kWh: SC 1, Total Merchant Function Charge 0.3790. The figure here is in dollars. Linked from coned.com/en/rates-tariffs/rates/electric-rates-schedule/electric-psc-10 as mfc-202506.pdf.
+    citekey: coned_StatementMerchantFunction_2025e
+    short_url: https://pub.switch.box/coned_StatementMerchantFunction_2025e
+    taxes_inside: []
+    platform_value:
+      - file: rev_requirement/top-ups/monthly_rates/coned_monthly_rates_2025.yaml
+        key: [add_to_srr, charges, merchant_function_charge, monthly_rates, "2025-06"]
+  - name: "Con Edison SC 1 Merchant Function Charge, July 2025"
+    as_filed: "0.003808"
+    document: >-
+      Consolidated Edison Company of New York, P.S.C. No. 10 - Electricity, Statement of Merchant Function Charge, Statement No. 166 (MFC), initial effective date 07/01/2025, in cents per kWh: SC 1, Total Merchant Function Charge 0.3808. The figure here is in dollars. Linked from coned.com/en/rates-tariffs/rates/electric-rates-schedule/electric-psc-10 as mfc-202507.pdf.
+    citekey: coned_StatementMerchantFunction_2025f
+    short_url: https://pub.switch.box/coned_StatementMerchantFunction_2025f
+    taxes_inside: []
+    platform_value:
+      - file: rev_requirement/top-ups/monthly_rates/coned_monthly_rates_2025.yaml
+        key: [add_to_srr, charges, merchant_function_charge, monthly_rates, "2025-07"]
+  - name: "Con Edison SC 1 Merchant Function Charge, August 2025"
+    as_filed: "0.004055"
+    document: >-
+      Consolidated Edison Company of New York, P.S.C. No. 10 - Electricity, Statement of Merchant Function Charge, Statement No. 167 (MFC), initial effective date 08/01/2025, in cents per kWh: SC 1, Total Merchant Function Charge 0.4055. The figure here is in dollars. Linked from coned.com/en/rates-tariffs/rates/electric-rates-schedule/electric-psc-10 as mfc-202508.pdf.
+    citekey: coned_StatementMerchantFunction_2025g
+    short_url: https://pub.switch.box/coned_StatementMerchantFunction_2025g
+    taxes_inside: []
+    platform_value:
+      - file: rev_requirement/top-ups/monthly_rates/coned_monthly_rates_2025.yaml
+        key: [add_to_srr, charges, merchant_function_charge, monthly_rates, "2025-08"]
+  - name: "Con Edison SC 1 Merchant Function Charge, September 2025"
+    as_filed: "0.004946"
+    document: >-
+      Consolidated Edison Company of New York, P.S.C. No. 10 - Electricity, Statement of Merchant Function Charge, Statement No. 168 (MFC), initial effective date 09/01/2025, in cents per kWh: SC 1, Total Merchant Function Charge 0.4946. The figure here is in dollars. Linked from coned.com/en/rates-tariffs/rates/electric-rates-schedule/electric-psc-10 as mfc-202509.pdf.
+    citekey: coned_StatementMerchantFunction_2025h
+    short_url: https://pub.switch.box/coned_StatementMerchantFunction_2025h
+    taxes_inside: []
+    platform_value:
+      - file: rev_requirement/top-ups/monthly_rates/coned_monthly_rates_2025.yaml
+        key: [add_to_srr, charges, merchant_function_charge, monthly_rates, "2025-09"]
+  - name: "Con Edison SC 1 Merchant Function Charge, October 2025"
+    as_filed: "0.005414"
+    document: >-
+      Consolidated Edison Company of New York, P.S.C. No. 10 - Electricity, Statement of Merchant Function Charge, Statement No. 169 (MFC), initial effective date 10/01/2025, in cents per kWh: SC 1, Total Merchant Function Charge 0.5414. The figure here is in dollars. Linked from coned.com/en/rates-tariffs/rates/electric-rates-schedule/electric-psc-10 as mfc-202510.pdf.
+    citekey: coned_StatementMerchantFunction_2025i
+    short_url: https://pub.switch.box/coned_StatementMerchantFunction_2025i
+    taxes_inside: []
+    platform_value:
+      - file: rev_requirement/top-ups/monthly_rates/coned_monthly_rates_2025.yaml
+        key: [add_to_srr, charges, merchant_function_charge, monthly_rates, "2025-10"]
+  - name: "Con Edison SC 1 Merchant Function Charge, November 2025"
+    as_filed: "0.004262"
+    document: >-
+      Consolidated Edison Company of New York, P.S.C. No. 10 - Electricity, Statement of Merchant Function Charge, Statement No. 170 (MFC), initial effective date 11/01/2025, in cents per kWh: SC 1, Total Merchant Function Charge 0.4262. The figure here is in dollars. Linked from coned.com/en/rates-tariffs/rates/electric-rates-schedule/electric-psc-10 as mfc-202511.pdf.
+    citekey: coned_StatementMerchantFunction_2025j
+    short_url: https://pub.switch.box/coned_StatementMerchantFunction_2025j
+    taxes_inside: []
+    platform_value:
+      - file: rev_requirement/top-ups/monthly_rates/coned_monthly_rates_2025.yaml
+        key: [add_to_srr, charges, merchant_function_charge, monthly_rates, "2025-11"]
+  - name: "Con Edison SC 1 Merchant Function Charge, December 2025"
+    as_filed: "0.003697"
+    document: >-
+      Consolidated Edison Company of New York, P.S.C. No. 10 - Electricity, Statement of Merchant Function Charge, Statement No. 171 (MFC), initial effective date 12/01/2025, in cents per kWh: SC 1, Total Merchant Function Charge 0.3697. The figure here is in dollars. Linked from coned.com/en/rates-tariffs/rates/electric-rates-schedule/electric-psc-10 as mfc-202512.pdf.
+    citekey: coned_StatementMerchantFunction_2025k
+    short_url: https://pub.switch.box/coned_StatementMerchantFunction_2025k
+    taxes_inside: []
+    platform_value:
+      - file: rev_requirement/top-ups/monthly_rates/coned_monthly_rates_2025.yaml
+        key: [add_to_srr, charges, merchant_function_charge, monthly_rates, "2025-12"]
+  - name: "Orange & Rockland SC 1 System Benefits Charge, January to June 2025"
+    as_filed: "0.00762"
+    document: >-
+      Orange and Rockland Utilities, P.S.C. No. 3 - Electricity, Statement of System Benefits Charge, Statement No. 15 (SBC), initial effective date 01/01/2025: CEF Portion $0.00761, IEDR Portion $0.00001, Total SBC Rate (per kWh) $0.00762. Published at oru.com/-/media/files/oru/documents/rates/new-york/electric/delivery/system-benefits-charge/sbc-202501.pdf.
+    citekey: or_StatementSystemBenefits_2025
+    short_url: https://pub.switch.box/or_StatementSystemBenefits_2025
+    taxes_inside: []
+    platform_value:
+      - file: rev_requirement/top-ups/monthly_rates/or_monthly_rates_2025.yaml
+        key: [add_to_drr, charges, system_benefits_charge, monthly_rates, "2025-01"]
+      - file: rev_requirement/top-ups/monthly_rates/or_monthly_rates_2025.yaml
+        key: [add_to_drr, charges, system_benefits_charge, monthly_rates, "2025-06"]
+  - name: "Orange & Rockland SC 1 System Benefits Charge from July 1, 2025"
+    as_filed: "0.00446"
+    document: >-
+      Orange and Rockland Utilities, P.S.C. No. 3 - Electricity, Statement of System Benefits Charge, Statement No. 16 (SBC), initial effective date 07/01/2025: CEF Portion $0.00447, IEDR Portion ($0.00001), Total SBC Rate (per kWh) $0.00446. Published at oru.com/-/media/files/oru/documents/rates/new-york/electric/delivery/system-benefits-charge/sbc-202507.pdf.
+    citekey: or_StatementSystemBenefits_2025a
+    short_url: https://pub.switch.box/or_StatementSystemBenefits_2025a
+    taxes_inside: []
+    platform_value:
+      - file: rev_requirement/top-ups/monthly_rates/or_monthly_rates_2025.yaml
+        key: [add_to_drr, charges, system_benefits_charge, monthly_rates, "2025-07"]
+      - file: rev_requirement/top-ups/monthly_rates/or_monthly_rates_2025.yaml
+        key: [add_to_drr, charges, system_benefits_charge, monthly_rates, "2025-12"]
+  - name: "Orange & Rockland SC 1 Energy Storage Surcharge, 2025"
+    as_filed: "0.00002"
+    document: >-
+      Orange and Rockland Utilities, P.S.C. No. 3 - Electricity, Statement of Energy Storage Surcharge, Statement No. 5 (ESS), initial effective date 01/01/2025: Group 1, SC Nos. 1 and 19 Customers, 0.00002 $/kWh. The next statement is dated January 2026. Published at oru.com/-/media/files/oru/documents/rates/new-york/electric/delivery/energy-storage-surcharge/ess-202501.pdf.
+    citekey: or_StatementEnergyStorage_2025
+    short_url: https://pub.switch.box/or_StatementEnergyStorage_2025
+    taxes_inside: []
+    platform_value:
+      - file: rev_requirement/top-ups/monthly_rates/or_monthly_rates_2025.yaml
+        key: [add_to_drr, charges, energy_storage_surcharge, monthly_rates, "2025-01"]
+      - file: rev_requirement/top-ups/monthly_rates/or_monthly_rates_2025.yaml
+        key: [add_to_drr, charges, energy_storage_surcharge, monthly_rates, "2025-12"]
+  - name: "Orange & Rockland SC 1 Dynamic Load Management surcharge to April 2025"
+    as_filed: "0.00043"
+    document: >-
+      Orange and Rockland Utilities, P.S.C. No. 3 - Electricity, Statement of Dynamic Load Management Surcharge, Statement No. 9 (DLM), initial effective date 06/1/2024, page 1 of 2: Group A, SC Nos. 1 and 19 (Standard Rates), 0.00007 and 0.00036, Total DLM Surcharge 0.00043 $/kWh. Published at oru.com/-/media/files/oru/documents/rates/new-york/electric/delivery/dynamic-load-management/dlm-202406.pdf.
+    citekey: or_StatementDynamicLoad_2024
+    short_url: https://pub.switch.box/or_StatementDynamicLoad_2024
+    taxes_inside: []
+    platform_value:
+      - file: rev_requirement/top-ups/monthly_rates/or_monthly_rates_2025.yaml
+        key: [add_to_drr, charges, dlm_surcharge, monthly_rates, "2025-01"]
+      - file: rev_requirement/top-ups/monthly_rates/or_monthly_rates_2025.yaml
+        key: [add_to_drr, charges, dlm_surcharge, monthly_rates, "2025-04"]
+  - name: "Orange & Rockland SC 1 Dynamic Load Management surcharge from May 1, 2025"
+    as_filed: "0.00036"
+    document: >-
+      Orange and Rockland Utilities, P.S.C. No. 3 - Electricity, Statement of Dynamic Load Management Surcharge, Statement No. 10 (DLM), initial effective date 05/1/2025, page 1 of 2: Group A, SC Nos. 1 and 19 (Standard Rates), 0.00011 and 0.00025, Total DLM Surcharge 0.00036 $/kWh. Published at oru.com/-/media/files/oru/documents/rates/new-york/electric/delivery/dynamic-load-management/dlm-202505.pdf.
+    citekey: or_StatementDynamicLoad_2025
+    short_url: https://pub.switch.box/or_StatementDynamicLoad_2025
+    taxes_inside: []
+    platform_value:
+      - file: rev_requirement/top-ups/monthly_rates/or_monthly_rates_2025.yaml
+        key: [add_to_drr, charges, dlm_surcharge, monthly_rates, "2025-05"]
+      - file: rev_requirement/top-ups/monthly_rates/or_monthly_rates_2025.yaml
+        key: [add_to_drr, charges, dlm_surcharge, monthly_rates, "2025-12"]
+  - name: "Orange & Rockland SC 1 Electric Vehicle Make-Ready surcharge, January 2025"
+    as_filed: "0.00073"
+    document: >-
+      Orange and Rockland Utilities, P.S.C. No. 3 - Electricity, Statement of Electric Vehicle Make-Ready Surcharge, Statement No. 5 (EVS), initial effective date 6/1/2024: Service Classification 1, Standard Rates, 0.00073 $/kWh. Published at oru.com/-/media/files/oru/documents/rates/new-york/electric/delivery/electric-vehicle-make-ready/evs-202406.pdf.
+    citekey: or_StatementElectricVehicle_2024
+    short_url: https://pub.switch.box/or_StatementElectricVehicle_2024
+    taxes_inside: []
+    platform_value:
+      - file: rev_requirement/top-ups/monthly_rates/or_monthly_rates_2025.yaml
+        key: [add_to_drr, charges, ev_make_ready, monthly_rates, "2025-01"]
+  - name: "Orange & Rockland SC 1 Electric Vehicle Make-Ready surcharge from February 1, 2025"
+    as_filed: "0.00260"
+    document: >-
+      Orange and Rockland Utilities, P.S.C. No. 3 - Electricity, Statement of Electric Vehicle Make-Ready Surcharge, Statement No. 6 (EVS), initial effective date 2/1/2025: Service Classification 1, Standard Rates, 0.00260 $/kWh. Statement No. 7 (3/1/2025, evs-202503.pdf) prints the same SC 1 rate, and the next statement is dated February 2026. Published at oru.com/-/media/files/oru/documents/rates/new-york/electric/delivery/electric-vehicle-make-ready/evs-202502.pdf.
+    citekey: or_StatementElectricVehicle_2025
+    short_url: https://pub.switch.box/or_StatementElectricVehicle_2025
+    taxes_inside: []
+    platform_value:
+      - file: rev_requirement/top-ups/monthly_rates/or_monthly_rates_2025.yaml
+        key: [add_to_drr, charges, ev_make_ready, monthly_rates, "2025-02"]
+      - file: rev_requirement/top-ups/monthly_rates/or_monthly_rates_2025.yaml
+        key: [add_to_drr, charges, ev_make_ready, monthly_rates, "2025-12"]
+  - name: "Orange & Rockland SC 1 Merchant Function Charge, January 2025"
+    as_filed: "0.00342"
+    document: >-
+      Orange and Rockland Utilities, P.S.C. No. 3 - Electricity, Statement of Merchant Function Charge, Statement No. 154 (MFC), initial effective date 01/01/2025, all rates in $/kWh: Service Class Nos. 1 & 19, Total 0.00342. Published at oru.com/-/media/files/oru/documents/rates/new-york/electric/supply/merchant-function-charge/mfc-202501.pdf.
+    citekey: or_StatementMerchantFunction_2025
+    short_url: https://pub.switch.box/or_StatementMerchantFunction_2025
+    taxes_inside: []
+    platform_value:
+      - file: rev_requirement/top-ups/monthly_rates/or_monthly_rates_2025.yaml
+        key: [add_to_srr, charges, merchant_function_charge, monthly_rates, "2025-01"]
+  - name: "Orange & Rockland SC 1 Merchant Function Charge, February 2025"
+    as_filed: "0.00340"
+    document: >-
+      Orange and Rockland Utilities, P.S.C. No. 3 - Electricity, Statement of Merchant Function Charge, Statement No. 155 (MFC), initial effective date 02/01/2025, all rates in $/kWh: Service Class Nos. 1 & 19, Total 0.00340. Published at oru.com/-/media/files/oru/documents/rates/new-york/electric/supply/merchant-function-charge/mfc-202502.pdf.
+    citekey: or_StatementMerchantFunction_2025a
+    short_url: https://pub.switch.box/or_StatementMerchantFunction_2025a
+    taxes_inside: []
+    platform_value:
+      - file: rev_requirement/top-ups/monthly_rates/or_monthly_rates_2025.yaml
+        key: [add_to_srr, charges, merchant_function_charge, monthly_rates, "2025-02"]
+  - name: "Orange & Rockland SC 1 Merchant Function Charge, March 2025"
+    as_filed: "0.00345"
+    document: >-
+      Orange and Rockland Utilities, P.S.C. No. 3 - Electricity, Statement of Merchant Function Charge, Statement No. 156 (MFC), initial effective date 03/01/2025, all rates in $/kWh: Service Class Nos. 1 & 19, Total 0.00345. Published at oru.com/-/media/files/oru/documents/rates/new-york/electric/supply/merchant-function-charge/mfc-202503.pdf.
+    citekey: or_StatementMerchantFunction_2025b
+    short_url: https://pub.switch.box/or_StatementMerchantFunction_2025b
+    taxes_inside: []
+    platform_value:
+      - file: rev_requirement/top-ups/monthly_rates/or_monthly_rates_2025.yaml
+        key: [add_to_srr, charges, merchant_function_charge, monthly_rates, "2025-03"]
+  - name: "Orange & Rockland SC 1 Merchant Function Charge, April 2025"
+    as_filed: "0.00377"
+    document: >-
+      Orange and Rockland Utilities, P.S.C. No. 3 - Electricity, Statement of Merchant Function Charge, Statement No. 157 (MFC), initial effective date 04/01/2025, all rates in $/kWh: Service Class Nos. 1 & 19, Total 0.00377. Published at oru.com/-/media/files/oru/documents/rates/new-york/electric/supply/merchant-function-charge/mfc-202504.pdf.
+    citekey: or_StatementMerchantFunction_2025c
+    short_url: https://pub.switch.box/or_StatementMerchantFunction_2025c
+    taxes_inside: []
+    platform_value:
+      - file: rev_requirement/top-ups/monthly_rates/or_monthly_rates_2025.yaml
+        key: [add_to_srr, charges, merchant_function_charge, monthly_rates, "2025-04"]
+  - name: "Orange & Rockland SC 1 Merchant Function Charge, May 2025"
+    as_filed: "0.00375"
+    document: >-
+      Orange and Rockland Utilities, P.S.C. No. 3 - Electricity, Statement of Merchant Function Charge, Statement No. 158 (MFC), initial effective date 05/01/2025, all rates in $/kWh: Service Class Nos. 1 & 19, Total 0.00375. Published at oru.com/-/media/files/oru/documents/rates/new-york/electric/supply/merchant-function-charge/mfc-202505.pdf.
+    citekey: or_StatementMerchantFunction_2025d
+    short_url: https://pub.switch.box/or_StatementMerchantFunction_2025d
+    taxes_inside: []
+    platform_value:
+      - file: rev_requirement/top-ups/monthly_rates/or_monthly_rates_2025.yaml
+        key: [add_to_srr, charges, merchant_function_charge, monthly_rates, "2025-05"]
+  - name: "Orange & Rockland SC 1 Merchant Function Charge, June 2025"
+    as_filed: "0.00387"
+    document: >-
+      Orange and Rockland Utilities, P.S.C. No. 3 - Electricity, Statement of Merchant Function Charge, Statement No. 159 (MFC), initial effective date 06/01/2025, all rates in $/kWh: Service Class Nos. 1 & 19, Total 0.00387. Published at oru.com/-/media/files/oru/documents/rates/new-york/electric/supply/merchant-function-charge/mfc-202506.pdf.
+    citekey: or_StatementMerchantFunction_2025e
+    short_url: https://pub.switch.box/or_StatementMerchantFunction_2025e
+    taxes_inside: []
+    platform_value:
+      - file: rev_requirement/top-ups/monthly_rates/or_monthly_rates_2025.yaml
+        key: [add_to_srr, charges, merchant_function_charge, monthly_rates, "2025-06"]
+  - name: "Orange & Rockland SC 1 Merchant Function Charge, July 2025"
+    as_filed: "0.00400"
+    document: >-
+      Orange and Rockland Utilities, P.S.C. No. 3 - Electricity, Statement of Merchant Function Charge, Statement No. 160 (MFC), initial effective date 07/01/2025, all rates in $/kWh: Service Class Nos. 1 & 19, Total 0.00400. Published at oru.com/-/media/files/oru/documents/rates/new-york/electric/supply/merchant-function-charge/mfc-202507.pdf.
+    citekey: or_StatementMerchantFunction_2025f
+    short_url: https://pub.switch.box/or_StatementMerchantFunction_2025f
+    taxes_inside: []
+    platform_value:
+      - file: rev_requirement/top-ups/monthly_rates/or_monthly_rates_2025.yaml
+        key: [add_to_srr, charges, merchant_function_charge, monthly_rates, "2025-07"]
+  - name: "Orange & Rockland SC 1 Merchant Function Charge, August 2025"
+    as_filed: "0.00399"
+    document: >-
+      Orange and Rockland Utilities, P.S.C. No. 3 - Electricity, Statement of Merchant Function Charge, Statement No. 161 (MFC), initial effective date 08/01/2025, all rates in $/kWh: Service Class Nos. 1 & 19, Total 0.00399. Published at oru.com/-/media/files/oru/documents/rates/new-york/electric/supply/merchant-function-charge/mfc-202508.pdf.
+    citekey: or_StatementMerchantFunction_2025g
+    short_url: https://pub.switch.box/or_StatementMerchantFunction_2025g
+    taxes_inside: []
+    platform_value:
+      - file: rev_requirement/top-ups/monthly_rates/or_monthly_rates_2025.yaml
+        key: [add_to_srr, charges, merchant_function_charge, monthly_rates, "2025-08"]
+  - name: "Orange & Rockland SC 1 Merchant Function Charge, September 2025"
+    as_filed: "0.00377"
+    document: >-
+      Orange and Rockland Utilities, P.S.C. No. 3 - Electricity, Statement of Merchant Function Charge, Statement No. 162 (MFC), initial effective date 09/01/2025, all rates in $/kWh: Service Class Nos. 1 & 19, Total 0.00377. Published at oru.com/-/media/files/oru/documents/rates/new-york/electric/supply/merchant-function-charge/mfc-202509.pdf.
+    citekey: or_StatementMerchantFunction_2025h
+    short_url: https://pub.switch.box/or_StatementMerchantFunction_2025h
+    taxes_inside: []
+    platform_value:
+      - file: rev_requirement/top-ups/monthly_rates/or_monthly_rates_2025.yaml
+        key: [add_to_srr, charges, merchant_function_charge, monthly_rates, "2025-09"]
+  - name: "Orange & Rockland SC 1 Merchant Function Charge, October 2025"
+    as_filed: "0.00378"
+    document: >-
+      Orange and Rockland Utilities, P.S.C. No. 3 - Electricity, Statement of Merchant Function Charge, Statement No. 163 (MFC), initial effective date 10/01/2025, all rates in $/kWh: Service Class Nos. 1 & 19, Total 0.00378. Published at oru.com/-/media/files/oru/documents/rates/new-york/electric/supply/merchant-function-charge/mfc-202510.pdf.
+    citekey: or_StatementMerchantFunction_2025i
+    short_url: https://pub.switch.box/or_StatementMerchantFunction_2025i
+    taxes_inside: []
+    platform_value:
+      - file: rev_requirement/top-ups/monthly_rates/or_monthly_rates_2025.yaml
+        key: [add_to_srr, charges, merchant_function_charge, monthly_rates, "2025-10"]
+  - name: "Orange & Rockland SC 1 Merchant Function Charge, November 2025"
+    as_filed: "0.00393"
+    document: >-
+      Orange and Rockland Utilities, P.S.C. No. 3 - Electricity, Statement of Merchant Function Charge, Statement No. 164 (MFC), initial effective date 11/01/2025, all rates in $/kWh: Service Class Nos. 1 & 19, Total 0.00393. Published at oru.com/-/media/files/oru/documents/rates/new-york/electric/supply/merchant-function-charge/mfc-202511.pdf.
+    citekey: or_StatementMerchantFunction_2025j
+    short_url: https://pub.switch.box/or_StatementMerchantFunction_2025j
+    taxes_inside: []
+    platform_value:
+      - file: rev_requirement/top-ups/monthly_rates/or_monthly_rates_2025.yaml
+        key: [add_to_srr, charges, merchant_function_charge, monthly_rates, "2025-11"]
+  - name: "Orange & Rockland SC 1 Merchant Function Charge, December 2025"
+    as_filed: "0.00410"
+    document: >-
+      Orange and Rockland Utilities, P.S.C. No. 3 - Electricity, Statement of Merchant Function Charge, Statement No. 165 (MFC), initial effective date 12/01/2025, all rates in $/kWh: Service Class Nos. 1 & 19, Total 0.00410. Published at oru.com/-/media/files/oru/documents/rates/new-york/electric/supply/merchant-function-charge/mfc-202512.pdf.
+    citekey: or_StatementMerchantFunction_2025k
+    short_url: https://pub.switch.box/or_StatementMerchantFunction_2025k
+    taxes_inside: []
+    platform_value:
+      - file: rev_requirement/top-ups/monthly_rates/or_monthly_rates_2025.yaml
+        key: [add_to_srr, charges, merchant_function_charge, monthly_rates, "2025-12"]
+  - name: "Orange & Rockland SC 1 Market Supply Charge, January 2025"
+    as_filed: "0.08635"
+    document: >-
+      Orange and Rockland Utilities, P.S.C. No. 3 - Electricity, Statement of Market Supply Charge, Statement No. 154 (MSC), initial effective date 01/01/2025: SC No. 1 Residential Service, Forecast MSC Component 0.10360, MSC Adjustment (0.02388), ZEC/REC Component 0.00663, Total 0.08635 $/kWh. Published at oru.com/-/media/files/oru/documents/rates/new-york/electric/supply/market-supply-charge/msc-202501.pdf.
+    citekey: or_StatementMarketSupply_2025
+    short_url: https://pub.switch.box/or_StatementMarketSupply_2025
+    taxes_inside: []
+    platform_value:
+      - file: rev_requirement/top-ups/monthly_rates/or_monthly_rates_2025.yaml
+        key: [add_to_srr, charges, supply_commodity_bundled, monthly_rates, "2025-01"]
+  - name: "Orange & Rockland SC 1 Market Supply Charge, February 2025"
+    as_filed: "0.08222"
+    document: >-
+      Orange and Rockland Utilities, P.S.C. No. 3 - Electricity, Statement of Market Supply Charge, Statement No. 155 (MSC), initial effective date 02/01/2025: SC No. 1 Residential Service, Forecast MSC Component 0.10377, MSC Adjustment (0.02818), ZEC/REC Component 0.00663, Total 0.08222 $/kWh. Published at oru.com/-/media/files/oru/documents/rates/new-york/electric/supply/market-supply-charge/msc-202502.pdf.
+    citekey: or_StatementMarketSupply_2025a
+    short_url: https://pub.switch.box/or_StatementMarketSupply_2025a
+    taxes_inside: []
+    platform_value:
+      - file: rev_requirement/top-ups/monthly_rates/or_monthly_rates_2025.yaml
+        key: [add_to_srr, charges, supply_commodity_bundled, monthly_rates, "2025-02"]
+  - name: "Orange & Rockland SC 1 Market Supply Charge, March 2025"
+    as_filed: "0.08852"
+    document: >-
+      Orange and Rockland Utilities, P.S.C. No. 3 - Electricity, Statement of Market Supply Charge, Statement No. 156 (MSC), initial effective date 03/01/2025: SC No. 1 Residential Service, Forecast MSC Component 0.09474, MSC Adjustment (0.01285), ZEC/REC Component 0.00663, Total 0.08852 $/kWh. Published at oru.com/-/media/files/oru/documents/rates/new-york/electric/supply/market-supply-charge/msc-202503.pdf.
+    citekey: or_StatementMarketSupply_2025b
+    short_url: https://pub.switch.box/or_StatementMarketSupply_2025b
+    taxes_inside: []
+    platform_value:
+      - file: rev_requirement/top-ups/monthly_rates/or_monthly_rates_2025.yaml
+        key: [add_to_srr, charges, supply_commodity_bundled, monthly_rates, "2025-03"]
+  - name: "Orange & Rockland SC 1 Market Supply Charge, April 2025"
+    as_filed: "0.07315"
+    document: >-
+      Orange and Rockland Utilities, P.S.C. No. 3 - Electricity, Statement of Market Supply Charge, Statement No. 157 (MSC), initial effective date 04/01/2025: SC No. 1 Residential Service, Forecast MSC Component 0.09116, MSC Adjustment (0.02297), ZEC/REC Component 0.00496, Total 0.07315 $/kWh. Published at oru.com/-/media/files/oru/documents/rates/new-york/electric/supply/market-supply-charge/msc-202504.pdf.
+    citekey: or_StatementMarketSupply_2025c
+    short_url: https://pub.switch.box/or_StatementMarketSupply_2025c
+    taxes_inside: []
+    platform_value:
+      - file: rev_requirement/top-ups/monthly_rates/or_monthly_rates_2025.yaml
+        key: [add_to_srr, charges, supply_commodity_bundled, monthly_rates, "2025-04"]
+  - name: "Orange & Rockland SC 1 Market Supply Charge, May 2025"
+    as_filed: "0.07204"
+    document: >-
+      Orange and Rockland Utilities, P.S.C. No. 3 - Electricity, Statement of Market Supply Charge, Statement No. 158 (MSC), initial effective date 05/01/2025: SC No. 1 Residential Service, Forecast MSC Component 0.08585, MSC Adjustment (0.01877), ZEC/REC Component 0.00496, Total 0.07204 $/kWh. Published at oru.com/-/media/files/oru/documents/rates/new-york/electric/supply/market-supply-charge/msc-202505.pdf.
+    citekey: or_StatementMarketSupply_2025d
+    short_url: https://pub.switch.box/or_StatementMarketSupply_2025d
+    taxes_inside: []
+    platform_value:
+      - file: rev_requirement/top-ups/monthly_rates/or_monthly_rates_2025.yaml
+        key: [add_to_srr, charges, supply_commodity_bundled, monthly_rates, "2025-05"]
+  - name: "Orange & Rockland SC 1 Market Supply Charge, June 2025"
+    as_filed: "0.09231"
+    document: >-
+      Orange and Rockland Utilities, P.S.C. No. 3 - Electricity, Statement of Market Supply Charge, Statement No. 159 (MSC), initial effective date 06/01/2025: SC No. 1 Residential Service, Forecast MSC Component 0.08645, MSC Adjustment 0.00090, ZEC/REC Component 0.00496, Total 0.09231 $/kWh. Published at oru.com/-/media/files/oru/documents/rates/new-york/electric/supply/market-supply-charge/msc-202506.pdf.
+    citekey: or_StatementMarketSupply_2025e
+    short_url: https://pub.switch.box/or_StatementMarketSupply_2025e
+    taxes_inside: []
+    platform_value:
+      - file: rev_requirement/top-ups/monthly_rates/or_monthly_rates_2025.yaml
+        key: [add_to_srr, charges, supply_commodity_bundled, monthly_rates, "2025-06"]
+  - name: "Orange & Rockland SC 1 Market Supply Charge, July 2025"
+    as_filed: "0.11895"
+    document: >-
+      Orange and Rockland Utilities, P.S.C. No. 3 - Electricity, Statement of Market Supply Charge, Statement No. 160 (MSC), initial effective date 07/01/2025: SC No. 1 Residential Service, Forecast MSC Component 0.09533, MSC Adjustment 0.01866, ZEC/REC Component 0.00496, Total 0.11895 $/kWh. Published at oru.com/-/media/files/oru/documents/rates/new-york/electric/supply/market-supply-charge/msc-202507.pdf.
+    citekey: or_StatementMarketSupply_2025f
+    short_url: https://pub.switch.box/or_StatementMarketSupply_2025f
+    taxes_inside: []
+    platform_value:
+      - file: rev_requirement/top-ups/monthly_rates/or_monthly_rates_2025.yaml
+        key: [add_to_srr, charges, supply_commodity_bundled, monthly_rates, "2025-07"]
+  - name: "Orange & Rockland SC 1 Market Supply Charge, August 2025"
+    as_filed: "0.11822"
+    document: >-
+      Orange and Rockland Utilities, P.S.C. No. 3 - Electricity, Statement of Market Supply Charge, Statement No. 161 (MSC), initial effective date 08/01/2025: SC No. 1 Residential Service, Forecast MSC Component 0.09161, MSC Adjustment 0.02165, ZEC/REC Component 0.00496, Total 0.11822 $/kWh. Published at oru.com/-/media/files/oru/documents/rates/new-york/electric/supply/market-supply-charge/msc-202508.pdf.
+    citekey: or_StatementMarketSupply_2025g
+    short_url: https://pub.switch.box/or_StatementMarketSupply_2025g
+    taxes_inside: []
+    platform_value:
+      - file: rev_requirement/top-ups/monthly_rates/or_monthly_rates_2025.yaml
+        key: [add_to_srr, charges, supply_commodity_bundled, monthly_rates, "2025-08"]
+  - name: "Orange & Rockland SC 1 Market Supply Charge, September 2025"
+    as_filed: "0.07723"
+    document: >-
+      Orange and Rockland Utilities, P.S.C. No. 3 - Electricity, Statement of Market Supply Charge, Statement No. 162 (MSC), initial effective date 09/01/2025: SC No. 1 Residential Service, Forecast MSC Component 0.08461, MSC Adjustment (0.01234), ZEC/REC Component 0.00496, Total 0.07723 $/kWh. Published at oru.com/-/media/files/oru/documents/rates/new-york/electric/supply/market-supply-charge/msc-202509.pdf.
+    citekey: or_StatementMarketSupply_2025h
+    short_url: https://pub.switch.box/or_StatementMarketSupply_2025h
+    taxes_inside: []
+    platform_value:
+      - file: rev_requirement/top-ups/monthly_rates/or_monthly_rates_2025.yaml
+        key: [add_to_srr, charges, supply_commodity_bundled, monthly_rates, "2025-09"]
+  - name: "Orange & Rockland SC 1 Market Supply Charge, October 2025"
+    as_filed: "0.07860"
+    document: >-
+      Orange and Rockland Utilities, P.S.C. No. 3 - Electricity, Statement of Market Supply Charge, Statement No. 163 (MSC), initial effective date 10/01/2025: SC No. 1 Residential Service, Forecast MSC Component 0.08198, MSC Adjustment (0.00834), ZEC/REC Component 0.00496, Total 0.07860 $/kWh. Published at oru.com/-/media/files/oru/documents/rates/new-york/electric/supply/market-supply-charge/msc-202510.pdf.
+    citekey: or_StatementMarketSupply_2025i
+    short_url: https://pub.switch.box/or_StatementMarketSupply_2025i
+    taxes_inside: []
+    platform_value:
+      - file: rev_requirement/top-ups/monthly_rates/or_monthly_rates_2025.yaml
+        key: [add_to_srr, charges, supply_commodity_bundled, monthly_rates, "2025-10"]
+  - name: "Orange & Rockland SC 1 Market Supply Charge, November 2025"
+    as_filed: "0.10229"
+    document: >-
+      Orange and Rockland Utilities, P.S.C. No. 3 - Electricity, Statement of Market Supply Charge, Statement No. 164 (MSC), initial effective date 11/01/2025: SC No. 1 Residential Service, Forecast MSC Component 0.09399, MSC Adjustment 0.00334, ZEC/REC Component 0.00496, Total 0.10229 $/kWh. Published at oru.com/-/media/files/oru/documents/rates/new-york/electric/supply/market-supply-charge/msc-202511.pdf.
+    citekey: or_StatementMarketSupply_2025j
+    short_url: https://pub.switch.box/or_StatementMarketSupply_2025j
+    taxes_inside: []
+    platform_value:
+      - file: rev_requirement/top-ups/monthly_rates/or_monthly_rates_2025.yaml
+        key: [add_to_srr, charges, supply_commodity_bundled, monthly_rates, "2025-11"]
+  - name: "Orange & Rockland SC 1 Market Supply Charge, December 2025"
+    as_filed: "0.13357"
+    document: >-
+      Orange and Rockland Utilities, P.S.C. No. 3 - Electricity, Statement of Market Supply Charge, Statement No. 165 (MSC), initial effective date 12/01/2025: SC No. 1 Residential Service, Forecast MSC Component 0.11689, MSC Adjustment 0.01172, ZEC/REC Component 0.00496, Total 0.13357 $/kWh. Published at oru.com/-/media/files/oru/documents/rates/new-york/electric/supply/market-supply-charge/msc-202512.pdf.
+    citekey: or_StatementMarketSupply_2025k
+    short_url: https://pub.switch.box/or_StatementMarketSupply_2025k
+    taxes_inside: []
+    platform_value:
+      - file: rev_requirement/top-ups/monthly_rates/or_monthly_rates_2025.yaml
+        key: [add_to_srr, charges, supply_commodity_bundled, monthly_rates, "2025-12"]
+  - name: "National Grid (Niagara Mohawk) SC1 merchant function charges, January to June 2025"
+    as_filed: ["0.00009", "0.00012"]
+    document: >-
+      Niagara Mohawk Power Corporation, P.S.C. No. 220 Electricity, Merchant Function Charge Statement, Statement No. 20 (MFC), initial effective date July 1, 2024, Non-Demand (SC1, SC1C, SC2ND): Electricity Supply Procurement Charge $0.00009, Electricity Supply Credit and Collection Charge $0.00012. The platform holds the sum of these two charges. The statement's two percentage factors (uncollectible expense and working capital) are not held: Arcadia gives them as the supply and reconciliation rates they multiply, so they are excluded. Rates are exclusive of gross receipts taxes. Published at nationalgridus.com/media/pdfs/billing-payments/electric-rates/upstate-ny/2024/statmfc20220.pdf.
+    citekey: nimo_MerchantFunctionCharge_2024
+    short_url: https://pub.switch.box/nimo_MerchantFunctionCharge_2024
+    taxes_inside: []
+    platform_value:
+      - file: rev_requirement/top-ups/monthly_rates/nimo_monthly_rates_2025.yaml
+        key: [add_to_srr, charges, merchant_function_charge, monthly_rates, "2025-01"]
+      - file: rev_requirement/top-ups/monthly_rates/nimo_monthly_rates_2025.yaml
+        key: [add_to_srr, charges, merchant_function_charge, monthly_rates, "2025-06"]
+  - name: "National Grid (Niagara Mohawk) SC1 merchant function charges, July and August 2025"
+    as_filed: ["0.00008", "0.00011"]
+    document: >-
+      Niagara Mohawk Power Corporation, P.S.C. No. 220 Electricity, Merchant Function Charge Statement, Statement No. 21 (MFC), initial effective date July 1, 2025, Non-Demand (SC1, SC1C, SC2ND): Electricity Supply Procurement Charge $0.00008, Electricity Supply Credit and Collection Charge $0.00011. The platform holds the sum of these two charges. The statement's two percentage factors (uncollectible expense and working capital) are not held: Arcadia gives them as the supply and reconciliation rates they multiply, so they are excluded. Rates are exclusive of gross receipts taxes. Published at nationalgridus.com/media/pdfs/billing-payments/electric-rates/upstate-ny/2025/statmfc21220.pdf.
+    citekey: nimo_MerchantFunctionCharge_2025
+    short_url: https://pub.switch.box/nimo_MerchantFunctionCharge_2025
+    taxes_inside: []
+    platform_value:
+      - file: rev_requirement/top-ups/monthly_rates/nimo_monthly_rates_2025.yaml
+        key: [add_to_srr, charges, merchant_function_charge, monthly_rates, "2025-07"]
+      - file: rev_requirement/top-ups/monthly_rates/nimo_monthly_rates_2025.yaml
+        key: [add_to_srr, charges, merchant_function_charge, monthly_rates, "2025-08"]
+  - name: "National Grid (Niagara Mohawk) SC1 merchant function charges, from September 1, 2025"
+    as_filed: ["0.00010", "0.00033"]
+    document: >-
+      Niagara Mohawk Power Corporation, P.S.C. No. 220 Electricity, Merchant Function Charge Statement, Statement No. 22 (MFC), initial effective date September 1, 2025, Non-Demand (SC1, SC1C, SC2ND): Electricity Supply Procurement Charge $0.00010, Electricity Supply Credit and Collection Charge $0.00033. The platform holds the sum of these two charges. The statement's two percentage factors (uncollectible expense and working capital) are not held: Arcadia gives them as the supply and reconciliation rates they multiply, so they are excluded. Rates are exclusive of gross receipts taxes. Published at nationalgridus.com/media/pdfs/billing-payments/electric-rates/upstate-ny/2025/statmfc22220.pdf.
+    citekey: nimo_MerchantFunctionCharge_2025a
+    short_url: https://pub.switch.box/nimo_MerchantFunctionCharge_2025a
+    taxes_inside: []
+    platform_value:
+      - file: rev_requirement/top-ups/monthly_rates/nimo_monthly_rates_2025.yaml
+        key: [add_to_srr, charges, merchant_function_charge, monthly_rates, "2025-09"]
+      - file: rev_requirement/top-ups/monthly_rates/nimo_monthly_rates_2025.yaml
+        key: [add_to_srr, charges, merchant_function_charge, monthly_rates, "2025-12"]
+  - name: "National Grid (Niagara Mohawk) SC1 Electric Vehicle Make-Ready surcharge, January 2025"
+    as_filed: "0.00022"
+    document: >-
+      Niagara Mohawk Power Corporation, P.S.C. No. 220 Electricity, Statement of Electric Vehicle Make-Ready Surcharge, Statement No. 5 (EVS), effective January 30, 2024 for batch billings and February 1, 2024 for calendar month billings: SC1 $0.00022 per kWh. Rates are exclusive of gross receipts taxes. Published at nationalgridus.com/media/pdfs/billing-payments/electric-rates/upstate-ny/stat-evmr-5_220-(effective-january-30-2024).pdf.
+    citekey: nimo_StatementElectricVehicle_2024
+    short_url: https://pub.switch.box/nimo_StatementElectricVehicle_2024
+    taxes_inside: []
+    platform_value:
+      - file: rev_requirement/top-ups/monthly_rates/nimo_monthly_rates_2025.yaml
+        key: [add_to_drr, charges, ev_make_ready, monthly_rates, "2025-01"]
+  - name: "O&R billing and payment processing charge, rate year 1"
+    as_filed: "2.10"
+    document: >-
+      Order in Cases 24-E-0060 and 24-G-0061, Joint Proposal, Tariff Changes, Rate Year One Compliance Filing Changes, page 41 (p. 124 of the file): Update the Billing and Payment Processing Charge to $2.10.
+    citekey: nypsc_Docket24E0060Order_2025
+    short_url: https://pub.switch.box/nypsc_Docket24E0060Order_2025
+    taxes_inside: []
+    platform_value:
+      - file: rev_requirement/top-ups/monthly_rates/or_monthly_rates_2025.yaml
+        key: [already_in_drr, charges, billing_payment_processing, monthly_rates, "2025-01"]
+      - file: rev_requirement/top-ups/monthly_rates/or_monthly_rates_2025.yaml
+        key: [already_in_drr, charges, billing_payment_processing, monthly_rates, "2025-12"]
+  - name: "Con Edison SC 1 Value of Distributed Energy Resources cost recovery, December 2025"
+    as_filed: ["0.0003", "0.0001", "0.0006", "0.0001", "0.0000", "0.0004"]
+    document: >-
+      Consolidated Edison Company of New York, P.S.C. No. 10 - Electricity, Statement of Value of Distributed Energy Resources Cost Recovery, Statement No. 12 (VDER - CR), initial effective date 12/01/2025, page 1 of 4, charges assessed to non-standby customers served under SC 1, Delivery Charge: Capacity Component - Market Value $0.0003/kWh (NYC; Westchester is $0.0004), Capacity Component - Out of Market Value $0.0001, Demand Reduction Value $0.0006, Locational System Relief Value $0.0001, Market Transition Credit $0.0000, Community Credit $0.0004; the Environmental Component is NA. The platform holds the New York City sum. Linked from coned.com/en/rates-tariffs/rates/electric-rates-schedule/electric-psc-10 as vder-cr-202512.pdf.
+    citekey: coned_StatementValueDistributed_2025a
+    short_url: https://pub.switch.box/coned_StatementValueDistributed_2025a
+    taxes_inside: []
+    platform_value:
+      - file: rev_requirement/top-ups/monthly_rates/coned_monthly_rates_2025.yaml
+        key: [add_to_drr, charges, vder_der_cost_recovery, monthly_rates, "2025-12"]
+  - name: "PSEG Long Island Power Supply Charge, Rate Code 194, summer peak, 2025-01"
+    as_filed: "0.241457"
+    document: >-
+      PSEG Long Island, Rate Information, Power Supply Charge, Historical Power Supply Charges, table for January 1, 2025, Residential rows 194 (S) and 194 (W): 194 (S) Peak $0.241457 per kWh. The published rate has no tax in it. Copy of the page kept by the Internet Archive on January 8, 2026: https://web.archive.org/web/20260108132309/https://www.psegliny.com/aboutpseglongisland/ratesandtariffs/rateinformation
+    citekey: psegli_RateInformation_2026
+    short_url: https://pub.switch.box/psegli_RateInformation_2026
+    taxes_inside: []
+    platform_value:
+      - file: rev_requirement/top-ups/monthly_rates/psegli_monthly_rates_2025.yaml
+        key: [add_to_srr, charges, supply_commodity_bundled, monthly_rates, summer_on_peak, "2025-01"]
+  - name: "PSEG Long Island Power Supply Charge, Rate Code 194, winter peak, 2025-01"
+    as_filed: "0.260945"
+    document: >-
+      PSEG Long Island, Rate Information, Power Supply Charge, Historical Power Supply Charges, table for January 1, 2025, Residential rows 194 (S) and 194 (W): 194 (W) Peak $0.260945 per kWh. The published rate has no tax in it. Copy of the page kept by the Internet Archive on January 8, 2026: https://web.archive.org/web/20260108132309/https://www.psegliny.com/aboutpseglongisland/ratesandtariffs/rateinformation Arcadia gives the summer peak rate for this period in January; rate_corrections/psegli_rate_corrections.yaml replaces it.
+    citekey: psegli_RateInformation_2026
+    short_url: https://pub.switch.box/psegli_RateInformation_2026
+    taxes_inside: []
+    platform_value:
+      - file: rev_requirement/top-ups/monthly_rates/psegli_monthly_rates_2025.yaml
+        key: [add_to_srr, charges, supply_commodity_bundled, monthly_rates, winter_on_peak, "2025-01"]
+  - name: "PSEG Long Island Power Supply Charge, Rate Code 194, off-peak, 2025-01"
+    as_filed: "0.102959"
+    document: >-
+      PSEG Long Island, Rate Information, Power Supply Charge, Historical Power Supply Charges, table for January 1, 2025, Residential rows 194 (S) and 194 (W): Off-Peak $0.102959 per kWh on both rows. The published rate has no tax in it. Copy of the page kept by the Internet Archive on January 8, 2026: https://web.archive.org/web/20260108132309/https://www.psegliny.com/aboutpseglongisland/ratesandtariffs/rateinformation
+    citekey: psegli_RateInformation_2026
+    short_url: https://pub.switch.box/psegli_RateInformation_2026
+    taxes_inside: []
+    platform_value:
+      - file: rev_requirement/top-ups/monthly_rates/psegli_monthly_rates_2025.yaml
+        key: [add_to_srr, charges, supply_commodity_bundled, monthly_rates, summer_off_peak, "2025-01"]
+      - file: rev_requirement/top-ups/monthly_rates/psegli_monthly_rates_2025.yaml
+        key: [add_to_srr, charges, supply_commodity_bundled, monthly_rates, winter_off_peak, "2025-01"]
+  - name: "PSEG Long Island Power Supply Charge, Rate Code 194, summer peak, 2025-02"
+    as_filed: "0.234327"
+    document: >-
+      PSEG Long Island, Rate Information, Power Supply Charge, Historical Power Supply Charges, table for February 1, 2025, Residential rows 194 (S) and 194 (W): 194 (S) Peak $0.234327 per kWh. The published rate has no tax in it. Copy of the page kept by the Internet Archive on January 8, 2026: https://web.archive.org/web/20260108132309/https://www.psegliny.com/aboutpseglongisland/ratesandtariffs/rateinformation
+    citekey: psegli_RateInformation_2026
+    short_url: https://pub.switch.box/psegli_RateInformation_2026
+    taxes_inside: []
+    platform_value:
+      - file: rev_requirement/top-ups/monthly_rates/psegli_monthly_rates_2025.yaml
+        key: [add_to_srr, charges, supply_commodity_bundled, monthly_rates, summer_on_peak, "2025-02"]
+  - name: "PSEG Long Island Power Supply Charge, Rate Code 194, winter peak, 2025-02"
+    as_filed: "0.253240"
+    document: >-
+      PSEG Long Island, Rate Information, Power Supply Charge, Historical Power Supply Charges, table for February 1, 2025, Residential rows 194 (S) and 194 (W): 194 (W) Peak $0.253240 per kWh. The published rate has no tax in it. Copy of the page kept by the Internet Archive on January 8, 2026: https://web.archive.org/web/20260108132309/https://www.psegliny.com/aboutpseglongisland/ratesandtariffs/rateinformation
+    citekey: psegli_RateInformation_2026
+    short_url: https://pub.switch.box/psegli_RateInformation_2026
+    taxes_inside: []
+    platform_value:
+      - file: rev_requirement/top-ups/monthly_rates/psegli_monthly_rates_2025.yaml
+        key: [add_to_srr, charges, supply_commodity_bundled, monthly_rates, winter_on_peak, "2025-02"]
+  - name: "PSEG Long Island Power Supply Charge, Rate Code 194, off-peak, 2025-02"
+    as_filed: "0.099919"
+    document: >-
+      PSEG Long Island, Rate Information, Power Supply Charge, Historical Power Supply Charges, table for February 1, 2025, Residential rows 194 (S) and 194 (W): Off-Peak $0.099919 per kWh on both rows. The published rate has no tax in it. Copy of the page kept by the Internet Archive on January 8, 2026: https://web.archive.org/web/20260108132309/https://www.psegliny.com/aboutpseglongisland/ratesandtariffs/rateinformation
+    citekey: psegli_RateInformation_2026
+    short_url: https://pub.switch.box/psegli_RateInformation_2026
+    taxes_inside: []
+    platform_value:
+      - file: rev_requirement/top-ups/monthly_rates/psegli_monthly_rates_2025.yaml
+        key: [add_to_srr, charges, supply_commodity_bundled, monthly_rates, summer_off_peak, "2025-02"]
+      - file: rev_requirement/top-ups/monthly_rates/psegli_monthly_rates_2025.yaml
+        key: [add_to_srr, charges, supply_commodity_bundled, monthly_rates, winter_off_peak, "2025-02"]
+  - name: "PSEG Long Island Power Supply Charge, Rate Code 194, summer peak, 2025-03"
+    as_filed: "0.253325"
+    document: >-
+      PSEG Long Island, Rate Information, Power Supply Charge, Historical Power Supply Charges, table for March 1, 2025, Residential rows 194 (S) and 194 (W): 194 (S) Peak $0.253325 per kWh. The published rate has no tax in it. Copy of the page kept by the Internet Archive on January 8, 2026: https://web.archive.org/web/20260108132309/https://www.psegliny.com/aboutpseglongisland/ratesandtariffs/rateinformation
+    citekey: psegli_RateInformation_2026
+    short_url: https://pub.switch.box/psegli_RateInformation_2026
+    taxes_inside: []
+    platform_value:
+      - file: rev_requirement/top-ups/monthly_rates/psegli_monthly_rates_2025.yaml
+        key: [add_to_srr, charges, supply_commodity_bundled, monthly_rates, summer_on_peak, "2025-03"]
+  - name: "PSEG Long Island Power Supply Charge, Rate Code 194, winter peak, 2025-03"
+    as_filed: "0.273771"
+    document: >-
+      PSEG Long Island, Rate Information, Power Supply Charge, Historical Power Supply Charges, table for March 1, 2025, Residential rows 194 (S) and 194 (W): 194 (W) Peak $0.273771 per kWh. The published rate has no tax in it. Copy of the page kept by the Internet Archive on January 8, 2026: https://web.archive.org/web/20260108132309/https://www.psegliny.com/aboutpseglongisland/ratesandtariffs/rateinformation
+    citekey: psegli_RateInformation_2026
+    short_url: https://pub.switch.box/psegli_RateInformation_2026
+    taxes_inside: []
+    platform_value:
+      - file: rev_requirement/top-ups/monthly_rates/psegli_monthly_rates_2025.yaml
+        key: [add_to_srr, charges, supply_commodity_bundled, monthly_rates, winter_on_peak, "2025-03"]
+  - name: "PSEG Long Island Power Supply Charge, Rate Code 194, off-peak, 2025-03"
+    as_filed: "0.108020"
+    document: >-
+      PSEG Long Island, Rate Information, Power Supply Charge, Historical Power Supply Charges, table for March 1, 2025, Residential rows 194 (S) and 194 (W): Off-Peak $0.108020 per kWh on both rows. The published rate has no tax in it. Copy of the page kept by the Internet Archive on January 8, 2026: https://web.archive.org/web/20260108132309/https://www.psegliny.com/aboutpseglongisland/ratesandtariffs/rateinformation
+    citekey: psegli_RateInformation_2026
+    short_url: https://pub.switch.box/psegli_RateInformation_2026
+    taxes_inside: []
+    platform_value:
+      - file: rev_requirement/top-ups/monthly_rates/psegli_monthly_rates_2025.yaml
+        key: [add_to_srr, charges, supply_commodity_bundled, monthly_rates, summer_off_peak, "2025-03"]
+      - file: rev_requirement/top-ups/monthly_rates/psegli_monthly_rates_2025.yaml
+        key: [add_to_srr, charges, supply_commodity_bundled, monthly_rates, winter_off_peak, "2025-03"]
+  - name: "PSEG Long Island Power Supply Charge, Rate Code 194, summer peak, 2025-04"
+    as_filed: "0.237090"
+    document: >-
+      PSEG Long Island, Rate Information, Power Supply Charge, Historical Power Supply Charges, table for April 1, 2025, Residential rows 194 (S) and 194 (W): 194 (S) Peak $0.237090 per kWh. The published rate has no tax in it. Copy of the page kept by the Internet Archive on January 8, 2026: https://web.archive.org/web/20260108132309/https://www.psegliny.com/aboutpseglongisland/ratesandtariffs/rateinformation
+    citekey: psegli_RateInformation_2026
+    short_url: https://pub.switch.box/psegli_RateInformation_2026
+    taxes_inside: []
+    platform_value:
+      - file: rev_requirement/top-ups/monthly_rates/psegli_monthly_rates_2025.yaml
+        key: [add_to_srr, charges, supply_commodity_bundled, monthly_rates, summer_on_peak, "2025-04"]
+  - name: "PSEG Long Island Power Supply Charge, Rate Code 194, winter peak, 2025-04"
+    as_filed: "0.256225"
+    document: >-
+      PSEG Long Island, Rate Information, Power Supply Charge, Historical Power Supply Charges, table for April 1, 2025, Residential rows 194 (S) and 194 (W): 194 (W) Peak $0.256225 per kWh. The published rate has no tax in it. Copy of the page kept by the Internet Archive on January 8, 2026: https://web.archive.org/web/20260108132309/https://www.psegliny.com/aboutpseglongisland/ratesandtariffs/rateinformation
+    citekey: psegli_RateInformation_2026
+    short_url: https://pub.switch.box/psegli_RateInformation_2026
+    taxes_inside: []
+    platform_value:
+      - file: rev_requirement/top-ups/monthly_rates/psegli_monthly_rates_2025.yaml
+        key: [add_to_srr, charges, supply_commodity_bundled, monthly_rates, winter_on_peak, "2025-04"]
+  - name: "PSEG Long Island Power Supply Charge, Rate Code 194, off-peak, 2025-04"
+    as_filed: "0.101096"
+    document: >-
+      PSEG Long Island, Rate Information, Power Supply Charge, Historical Power Supply Charges, table for April 1, 2025, Residential rows 194 (S) and 194 (W): Off-Peak $0.101096 per kWh on both rows. The published rate has no tax in it. Copy of the page kept by the Internet Archive on January 8, 2026: https://web.archive.org/web/20260108132309/https://www.psegliny.com/aboutpseglongisland/ratesandtariffs/rateinformation
+    citekey: psegli_RateInformation_2026
+    short_url: https://pub.switch.box/psegli_RateInformation_2026
+    taxes_inside: []
+    platform_value:
+      - file: rev_requirement/top-ups/monthly_rates/psegli_monthly_rates_2025.yaml
+        key: [add_to_srr, charges, supply_commodity_bundled, monthly_rates, summer_off_peak, "2025-04"]
+      - file: rev_requirement/top-ups/monthly_rates/psegli_monthly_rates_2025.yaml
+        key: [add_to_srr, charges, supply_commodity_bundled, monthly_rates, winter_off_peak, "2025-04"]
+  - name: "PSEG Long Island Power Supply Charge, Rate Code 194, summer peak, 2025-05"
+    as_filed: "0.238647"
+    document: >-
+      PSEG Long Island, Rate Information, Power Supply Charge, Historical Power Supply Charges, table for May 1, 2025, Residential rows 194 (S) and 194 (W): 194 (S) Peak $0.238647 per kWh. The published rate has no tax in it. Copy of the page kept by the Internet Archive on January 8, 2026: https://web.archive.org/web/20260108132309/https://www.psegliny.com/aboutpseglongisland/ratesandtariffs/rateinformation
+    citekey: psegli_RateInformation_2026
+    short_url: https://pub.switch.box/psegli_RateInformation_2026
+    taxes_inside: []
+    platform_value:
+      - file: rev_requirement/top-ups/monthly_rates/psegli_monthly_rates_2025.yaml
+        key: [add_to_srr, charges, supply_commodity_bundled, monthly_rates, summer_on_peak, "2025-05"]
+  - name: "PSEG Long Island Power Supply Charge, Rate Code 194, winter peak, 2025-05"
+    as_filed: "0.257908"
+    document: >-
+      PSEG Long Island, Rate Information, Power Supply Charge, Historical Power Supply Charges, table for May 1, 2025, Residential rows 194 (S) and 194 (W): 194 (W) Peak $0.257908 per kWh. The published rate has no tax in it. Copy of the page kept by the Internet Archive on January 8, 2026: https://web.archive.org/web/20260108132309/https://www.psegliny.com/aboutpseglongisland/ratesandtariffs/rateinformation
+    citekey: psegli_RateInformation_2026
+    short_url: https://pub.switch.box/psegli_RateInformation_2026
+    taxes_inside: []
+    platform_value:
+      - file: rev_requirement/top-ups/monthly_rates/psegli_monthly_rates_2025.yaml
+        key: [add_to_srr, charges, supply_commodity_bundled, monthly_rates, winter_on_peak, "2025-05"]
+  - name: "PSEG Long Island Power Supply Charge, Rate Code 194, off-peak, 2025-05"
+    as_filed: "0.101760"
+    document: >-
+      PSEG Long Island, Rate Information, Power Supply Charge, Historical Power Supply Charges, table for May 1, 2025, Residential rows 194 (S) and 194 (W): Off-Peak $0.101760 per kWh on both rows. The published rate has no tax in it. Copy of the page kept by the Internet Archive on January 8, 2026: https://web.archive.org/web/20260108132309/https://www.psegliny.com/aboutpseglongisland/ratesandtariffs/rateinformation
+    citekey: psegli_RateInformation_2026
+    short_url: https://pub.switch.box/psegli_RateInformation_2026
+    taxes_inside: []
+    platform_value:
+      - file: rev_requirement/top-ups/monthly_rates/psegli_monthly_rates_2025.yaml
+        key: [add_to_srr, charges, supply_commodity_bundled, monthly_rates, summer_off_peak, "2025-05"]
+      - file: rev_requirement/top-ups/monthly_rates/psegli_monthly_rates_2025.yaml
+        key: [add_to_srr, charges, supply_commodity_bundled, monthly_rates, winter_off_peak, "2025-05"]
+  - name: "PSEG Long Island Power Supply Charge, Rate Code 194, summer peak, 2025-06"
+    as_filed: "0.253148"
+    document: >-
+      PSEG Long Island, Rate Information, Power Supply Charge, Historical Power Supply Charges, table for June 1, 2025, Residential rows 194 (S) and 194 (W): 194 (S) Peak $0.253148 per kWh. The published rate has no tax in it. Copy of the page kept by the Internet Archive on January 8, 2026: https://web.archive.org/web/20260108132309/https://www.psegliny.com/aboutpseglongisland/ratesandtariffs/rateinformation
+    citekey: psegli_RateInformation_2026
+    short_url: https://pub.switch.box/psegli_RateInformation_2026
+    taxes_inside: []
+    platform_value:
+      - file: rev_requirement/top-ups/monthly_rates/psegli_monthly_rates_2025.yaml
+        key: [add_to_srr, charges, supply_commodity_bundled, monthly_rates, summer_on_peak, "2025-06"]
+  - name: "PSEG Long Island Power Supply Charge, Rate Code 194, winter peak, 2025-06"
+    as_filed: "0.273579"
+    document: >-
+      PSEG Long Island, Rate Information, Power Supply Charge, Historical Power Supply Charges, table for June 1, 2025, Residential rows 194 (S) and 194 (W): 194 (W) Peak $0.273579 per kWh. The published rate has no tax in it. Copy of the page kept by the Internet Archive on January 8, 2026: https://web.archive.org/web/20260108132309/https://www.psegliny.com/aboutpseglongisland/ratesandtariffs/rateinformation
+    citekey: psegli_RateInformation_2026
+    short_url: https://pub.switch.box/psegli_RateInformation_2026
+    taxes_inside: []
+    platform_value:
+      - file: rev_requirement/top-ups/monthly_rates/psegli_monthly_rates_2025.yaml
+        key: [add_to_srr, charges, supply_commodity_bundled, monthly_rates, winter_on_peak, "2025-06"]
+  - name: "PSEG Long Island Power Supply Charge, Rate Code 194, off-peak, 2025-06"
+    as_filed: "0.107944"
+    document: >-
+      PSEG Long Island, Rate Information, Power Supply Charge, Historical Power Supply Charges, table for June 1, 2025, Residential rows 194 (S) and 194 (W): Off-Peak $0.107944 per kWh on both rows. The published rate has no tax in it. Copy of the page kept by the Internet Archive on January 8, 2026: https://web.archive.org/web/20260108132309/https://www.psegliny.com/aboutpseglongisland/ratesandtariffs/rateinformation
+    citekey: psegli_RateInformation_2026
+    short_url: https://pub.switch.box/psegli_RateInformation_2026
+    taxes_inside: []
+    platform_value:
+      - file: rev_requirement/top-ups/monthly_rates/psegli_monthly_rates_2025.yaml
+        key: [add_to_srr, charges, supply_commodity_bundled, monthly_rates, summer_off_peak, "2025-06"]
+      - file: rev_requirement/top-ups/monthly_rates/psegli_monthly_rates_2025.yaml
+        key: [add_to_srr, charges, supply_commodity_bundled, monthly_rates, winter_off_peak, "2025-06"]
+  - name: "PSEG Long Island Power Supply Charge, Rate Code 194, summer peak, 2025-07"
+    as_filed: "0.230520"
+    document: >-
+      PSEG Long Island, Rate Information, Power Supply Charge, Historical Power Supply Charges, table for July 1, 2025, Residential rows 194 (S) and 194 (W): 194 (S) Peak $0.230520 per kWh. The published rate has no tax in it. Copy of the page kept by the Internet Archive on January 8, 2026: https://web.archive.org/web/20260108132309/https://www.psegliny.com/aboutpseglongisland/ratesandtariffs/rateinformation
+    citekey: psegli_RateInformation_2026
+    short_url: https://pub.switch.box/psegli_RateInformation_2026
+    taxes_inside: []
+    platform_value:
+      - file: rev_requirement/top-ups/monthly_rates/psegli_monthly_rates_2025.yaml
+        key: [add_to_srr, charges, supply_commodity_bundled, monthly_rates, summer_on_peak, "2025-07"]
+  - name: "PSEG Long Island Power Supply Charge, Rate Code 194, winter peak, 2025-07"
+    as_filed: "0.249125"
+    document: >-
+      PSEG Long Island, Rate Information, Power Supply Charge, Historical Power Supply Charges, table for July 1, 2025, Residential rows 194 (S) and 194 (W): 194 (W) Peak $0.249125 per kWh. The published rate has no tax in it. Copy of the page kept by the Internet Archive on January 8, 2026: https://web.archive.org/web/20260108132309/https://www.psegliny.com/aboutpseglongisland/ratesandtariffs/rateinformation
+    citekey: psegli_RateInformation_2026
+    short_url: https://pub.switch.box/psegli_RateInformation_2026
+    taxes_inside: []
+    platform_value:
+      - file: rev_requirement/top-ups/monthly_rates/psegli_monthly_rates_2025.yaml
+        key: [add_to_srr, charges, supply_commodity_bundled, monthly_rates, winter_on_peak, "2025-07"]
+  - name: "PSEG Long Island Power Supply Charge, Rate Code 194, off-peak, 2025-07"
+    as_filed: "0.098295"
+    document: >-
+      PSEG Long Island, Rate Information, Power Supply Charge, Historical Power Supply Charges, table for July 1, 2025, Residential rows 194 (S) and 194 (W): Off-Peak $0.098295 per kWh on both rows. The published rate has no tax in it. Copy of the page kept by the Internet Archive on January 8, 2026: https://web.archive.org/web/20260108132309/https://www.psegliny.com/aboutpseglongisland/ratesandtariffs/rateinformation
+    citekey: psegli_RateInformation_2026
+    short_url: https://pub.switch.box/psegli_RateInformation_2026
+    taxes_inside: []
+    platform_value:
+      - file: rev_requirement/top-ups/monthly_rates/psegli_monthly_rates_2025.yaml
+        key: [add_to_srr, charges, supply_commodity_bundled, monthly_rates, summer_off_peak, "2025-07"]
+      - file: rev_requirement/top-ups/monthly_rates/psegli_monthly_rates_2025.yaml
+        key: [add_to_srr, charges, supply_commodity_bundled, monthly_rates, winter_off_peak, "2025-07"]
+  - name: "PSEG Long Island Power Supply Charge, Rate Code 194, summer peak, 2025-08"
+    as_filed: "0.248759"
+    document: >-
+      PSEG Long Island, Rate Information, Power Supply Charge, Historical Power Supply Charges, table for August 1, 2025, Residential rows 194 (S) and 194 (W): 194 (S) Peak $0.248759 per kWh. The published rate has no tax in it. Copy of the page kept by the Internet Archive on January 8, 2026: https://web.archive.org/web/20260108132309/https://www.psegliny.com/aboutpseglongisland/ratesandtariffs/rateinformation
+    citekey: psegli_RateInformation_2026
+    short_url: https://pub.switch.box/psegli_RateInformation_2026
+    taxes_inside: []
+    platform_value:
+      - file: rev_requirement/top-ups/monthly_rates/psegli_monthly_rates_2025.yaml
+        key: [add_to_srr, charges, supply_commodity_bundled, monthly_rates, summer_on_peak, "2025-08"]
+  - name: "PSEG Long Island Power Supply Charge, Rate Code 194, winter peak, 2025-08"
+    as_filed: "0.268836"
+    document: >-
+      PSEG Long Island, Rate Information, Power Supply Charge, Historical Power Supply Charges, table for August 1, 2025, Residential rows 194 (S) and 194 (W): 194 (W) Peak $0.268836 per kWh. The published rate has no tax in it. Copy of the page kept by the Internet Archive on January 8, 2026: https://web.archive.org/web/20260108132309/https://www.psegliny.com/aboutpseglongisland/ratesandtariffs/rateinformation
+    citekey: psegli_RateInformation_2026
+    short_url: https://pub.switch.box/psegli_RateInformation_2026
+    taxes_inside: []
+    platform_value:
+      - file: rev_requirement/top-ups/monthly_rates/psegli_monthly_rates_2025.yaml
+        key: [add_to_srr, charges, supply_commodity_bundled, monthly_rates, winter_on_peak, "2025-08"]
+  - name: "PSEG Long Island Power Supply Charge, Rate Code 194, off-peak, 2025-08"
+    as_filed: "0.106072"
+    document: >-
+      PSEG Long Island, Rate Information, Power Supply Charge, Historical Power Supply Charges, table for August 1, 2025, Residential rows 194 (S) and 194 (W): Off-Peak $0.106072 per kWh on both rows. The published rate has no tax in it. Copy of the page kept by the Internet Archive on January 8, 2026: https://web.archive.org/web/20260108132309/https://www.psegliny.com/aboutpseglongisland/ratesandtariffs/rateinformation
+    citekey: psegli_RateInformation_2026
+    short_url: https://pub.switch.box/psegli_RateInformation_2026
+    taxes_inside: []
+    platform_value:
+      - file: rev_requirement/top-ups/monthly_rates/psegli_monthly_rates_2025.yaml
+        key: [add_to_srr, charges, supply_commodity_bundled, monthly_rates, summer_off_peak, "2025-08"]
+      - file: rev_requirement/top-ups/monthly_rates/psegli_monthly_rates_2025.yaml
+        key: [add_to_srr, charges, supply_commodity_bundled, monthly_rates, winter_off_peak, "2025-08"]
+  - name: "PSEG Long Island Power Supply Charge, Rate Code 194, summer peak, 2025-09"
+    as_filed: "0.253390"
+    document: >-
+      PSEG Long Island, Rate Information, Power Supply Charge, Historical Power Supply Charges, table for September 1, 2025, Residential rows 194 (S) and 194 (W): 194 (S) Peak $0.253390 per kWh. The published rate has no tax in it. Copy of the page kept by the Internet Archive on January 8, 2026: https://web.archive.org/web/20260108132309/https://www.psegliny.com/aboutpseglongisland/ratesandtariffs/rateinformation
+    citekey: psegli_RateInformation_2026
+    short_url: https://pub.switch.box/psegli_RateInformation_2026
+    taxes_inside: []
+    platform_value:
+      - file: rev_requirement/top-ups/monthly_rates/psegli_monthly_rates_2025.yaml
+        key: [add_to_srr, charges, supply_commodity_bundled, monthly_rates, summer_on_peak, "2025-09"]
+  - name: "PSEG Long Island Power Supply Charge, Rate Code 194, winter peak, 2025-09"
+    as_filed: "0.273840"
+    document: >-
+      PSEG Long Island, Rate Information, Power Supply Charge, Historical Power Supply Charges, table for September 1, 2025, Residential rows 194 (S) and 194 (W): 194 (W) Peak $0.273840 per kWh. The published rate has no tax in it. Copy of the page kept by the Internet Archive on January 8, 2026: https://web.archive.org/web/20260108132309/https://www.psegliny.com/aboutpseglongisland/ratesandtariffs/rateinformation
+    citekey: psegli_RateInformation_2026
+    short_url: https://pub.switch.box/psegli_RateInformation_2026
+    taxes_inside: []
+    platform_value:
+      - file: rev_requirement/top-ups/monthly_rates/psegli_monthly_rates_2025.yaml
+        key: [add_to_srr, charges, supply_commodity_bundled, monthly_rates, winter_on_peak, "2025-09"]
+  - name: "PSEG Long Island Power Supply Charge, Rate Code 194, off-peak, 2025-09"
+    as_filed: "0.108047"
+    document: >-
+      PSEG Long Island, Rate Information, Power Supply Charge, Historical Power Supply Charges, table for September 1, 2025, Residential rows 194 (S) and 194 (W): Off-Peak $0.108047 per kWh on both rows. The published rate has no tax in it. Copy of the page kept by the Internet Archive on January 8, 2026: https://web.archive.org/web/20260108132309/https://www.psegliny.com/aboutpseglongisland/ratesandtariffs/rateinformation
+    citekey: psegli_RateInformation_2026
+    short_url: https://pub.switch.box/psegli_RateInformation_2026
+    taxes_inside: []
+    platform_value:
+      - file: rev_requirement/top-ups/monthly_rates/psegli_monthly_rates_2025.yaml
+        key: [add_to_srr, charges, supply_commodity_bundled, monthly_rates, summer_off_peak, "2025-09"]
+      - file: rev_requirement/top-ups/monthly_rates/psegli_monthly_rates_2025.yaml
+        key: [add_to_srr, charges, supply_commodity_bundled, monthly_rates, winter_off_peak, "2025-09"]
+  - name: "PSEG Long Island Power Supply Charge, Rate Code 194, summer peak, 2025-10"
+    as_filed: "0.252432"
+    document: >-
+      PSEG Long Island, Rate Information, Power Supply Charge, Historical Power Supply Charges, table for October 1, 2025, Residential rows 194 (S) and 194 (W): 194 (S) Peak $0.252432 per kWh. The published rate has no tax in it. Copy of the page kept by the Internet Archive on January 8, 2026: https://web.archive.org/web/20260108132309/https://www.psegliny.com/aboutpseglongisland/ratesandtariffs/rateinformation
+    citekey: psegli_RateInformation_2026
+    short_url: https://pub.switch.box/psegli_RateInformation_2026
+    taxes_inside: []
+    platform_value:
+      - file: rev_requirement/top-ups/monthly_rates/psegli_monthly_rates_2025.yaml
+        key: [add_to_srr, charges, supply_commodity_bundled, monthly_rates, summer_on_peak, "2025-10"]
+  - name: "PSEG Long Island Power Supply Charge, Rate Code 194, winter peak, 2025-10"
+    as_filed: "0.272805"
+    document: >-
+      PSEG Long Island, Rate Information, Power Supply Charge, Historical Power Supply Charges, table for October 1, 2025, Residential rows 194 (S) and 194 (W): 194 (W) Peak $0.272805 per kWh. The published rate has no tax in it. Copy of the page kept by the Internet Archive on January 8, 2026: https://web.archive.org/web/20260108132309/https://www.psegliny.com/aboutpseglongisland/ratesandtariffs/rateinformation
+    citekey: psegli_RateInformation_2026
+    short_url: https://pub.switch.box/psegli_RateInformation_2026
+    taxes_inside: []
+    platform_value:
+      - file: rev_requirement/top-ups/monthly_rates/psegli_monthly_rates_2025.yaml
+        key: [add_to_srr, charges, supply_commodity_bundled, monthly_rates, winter_on_peak, "2025-10"]
+  - name: "PSEG Long Island Power Supply Charge, Rate Code 194, off-peak, 2025-10"
+    as_filed: "0.107639"
+    document: >-
+      PSEG Long Island, Rate Information, Power Supply Charge, Historical Power Supply Charges, table for October 1, 2025, Residential rows 194 (S) and 194 (W): Off-Peak $0.107639 per kWh on both rows. The published rate has no tax in it. Copy of the page kept by the Internet Archive on January 8, 2026: https://web.archive.org/web/20260108132309/https://www.psegliny.com/aboutpseglongisland/ratesandtariffs/rateinformation
+    citekey: psegli_RateInformation_2026
+    short_url: https://pub.switch.box/psegli_RateInformation_2026
+    taxes_inside: []
+    platform_value:
+      - file: rev_requirement/top-ups/monthly_rates/psegli_monthly_rates_2025.yaml
+        key: [add_to_srr, charges, supply_commodity_bundled, monthly_rates, summer_off_peak, "2025-10"]
+      - file: rev_requirement/top-ups/monthly_rates/psegli_monthly_rates_2025.yaml
+        key: [add_to_srr, charges, supply_commodity_bundled, monthly_rates, winter_off_peak, "2025-10"]
+  - name: "PSEG Long Island Power Supply Charge, Rate Code 194, summer peak, 2025-11"
+    as_filed: "0.248770"
+    document: >-
+      PSEG Long Island, Rate Information, Power Supply Charge, Historical Power Supply Charges, table for November 1, 2025, Residential rows 194 (S) and 194 (W): 194 (S) Peak $0.248770 per kWh. The published rate has no tax in it. Copy of the page kept by the Internet Archive on January 8, 2026: https://web.archive.org/web/20260108132309/https://www.psegliny.com/aboutpseglongisland/ratesandtariffs/rateinformation
+    citekey: psegli_RateInformation_2026
+    short_url: https://pub.switch.box/psegli_RateInformation_2026
+    taxes_inside: []
+    platform_value:
+      - file: rev_requirement/top-ups/monthly_rates/psegli_monthly_rates_2025.yaml
+        key: [add_to_srr, charges, supply_commodity_bundled, monthly_rates, summer_on_peak, "2025-11"]
+  - name: "PSEG Long Island Power Supply Charge, Rate Code 194, winter peak, 2025-11"
+    as_filed: "0.268848"
+    document: >-
+      PSEG Long Island, Rate Information, Power Supply Charge, Historical Power Supply Charges, table for November 1, 2025, Residential rows 194 (S) and 194 (W): 194 (W) Peak $0.268848 per kWh. The published rate has no tax in it. Copy of the page kept by the Internet Archive on January 8, 2026: https://web.archive.org/web/20260108132309/https://www.psegliny.com/aboutpseglongisland/ratesandtariffs/rateinformation
+    citekey: psegli_RateInformation_2026
+    short_url: https://pub.switch.box/psegli_RateInformation_2026
+    taxes_inside: []
+    platform_value:
+      - file: rev_requirement/top-ups/monthly_rates/psegli_monthly_rates_2025.yaml
+        key: [add_to_srr, charges, supply_commodity_bundled, monthly_rates, winter_on_peak, "2025-11"]
+  - name: "PSEG Long Island Power Supply Charge, Rate Code 194, off-peak, 2025-11"
+    as_filed: "0.106077"
+    document: >-
+      PSEG Long Island, Rate Information, Power Supply Charge, Historical Power Supply Charges, table for November 1, 2025, Residential rows 194 (S) and 194 (W): Off-Peak $0.106077 per kWh on both rows. The published rate has no tax in it. Copy of the page kept by the Internet Archive on January 8, 2026: https://web.archive.org/web/20260108132309/https://www.psegliny.com/aboutpseglongisland/ratesandtariffs/rateinformation
+    citekey: psegli_RateInformation_2026
+    short_url: https://pub.switch.box/psegli_RateInformation_2026
+    taxes_inside: []
+    platform_value:
+      - file: rev_requirement/top-ups/monthly_rates/psegli_monthly_rates_2025.yaml
+        key: [add_to_srr, charges, supply_commodity_bundled, monthly_rates, summer_off_peak, "2025-11"]
+      - file: rev_requirement/top-ups/monthly_rates/psegli_monthly_rates_2025.yaml
+        key: [add_to_srr, charges, supply_commodity_bundled, monthly_rates, winter_off_peak, "2025-11"]
+  - name: "PSEG Long Island Power Supply Charge, Rate Code 194, summer peak, 2025-12"
+    as_filed: "0.244336"
+    document: >-
+      PSEG Long Island, Rate Information, Power Supply Charge, Historical Power Supply Charges, table for December 1, 2025, Residential rows 194 (S) and 194 (W): 194 (S) Peak $0.244336 per kWh. The published rate has no tax in it. Copy of the page kept by the Internet Archive on January 8, 2026: https://web.archive.org/web/20260108132309/https://www.psegliny.com/aboutpseglongisland/ratesandtariffs/rateinformation
+    citekey: psegli_RateInformation_2026
+    short_url: https://pub.switch.box/psegli_RateInformation_2026
+    taxes_inside: []
+    platform_value:
+      - file: rev_requirement/top-ups/monthly_rates/psegli_monthly_rates_2025.yaml
+        key: [add_to_srr, charges, supply_commodity_bundled, monthly_rates, summer_on_peak, "2025-12"]
+  - name: "PSEG Long Island Power Supply Charge, Rate Code 194, winter peak, 2025-12"
+    as_filed: "0.264056"
+    document: >-
+      PSEG Long Island, Rate Information, Power Supply Charge, Historical Power Supply Charges, table for December 1, 2025, Residential rows 194 (S) and 194 (W): 194 (W) Peak $0.264056 per kWh. The published rate has no tax in it. Copy of the page kept by the Internet Archive on January 8, 2026: https://web.archive.org/web/20260108132309/https://www.psegliny.com/aboutpseglongisland/ratesandtariffs/rateinformation
+    citekey: psegli_RateInformation_2026
+    short_url: https://pub.switch.box/psegli_RateInformation_2026
+    taxes_inside: []
+    platform_value:
+      - file: rev_requirement/top-ups/monthly_rates/psegli_monthly_rates_2025.yaml
+        key: [add_to_srr, charges, supply_commodity_bundled, monthly_rates, winter_on_peak, "2025-12"]
+  - name: "PSEG Long Island Power Supply Charge, Rate Code 194, off-peak, 2025-12"
+    as_filed: "0.104187"
+    document: >-
+      PSEG Long Island, Rate Information, Power Supply Charge, Historical Power Supply Charges, table for December 1, 2025, Residential rows 194 (S) and 194 (W): Off-Peak $0.104187 per kWh on both rows. The published rate has no tax in it. Copy of the page kept by the Internet Archive on January 8, 2026: https://web.archive.org/web/20260108132309/https://www.psegliny.com/aboutpseglongisland/ratesandtariffs/rateinformation
+    citekey: psegli_RateInformation_2026
+    short_url: https://pub.switch.box/psegli_RateInformation_2026
+    taxes_inside: []
+    platform_value:
+      - file: rev_requirement/top-ups/monthly_rates/psegli_monthly_rates_2025.yaml
+        key: [add_to_srr, charges, supply_commodity_bundled, monthly_rates, summer_off_peak, "2025-12"]
+      - file: rev_requirement/top-ups/monthly_rates/psegli_monthly_rates_2025.yaml
+        key: [add_to_srr, charges, supply_commodity_bundled, monthly_rates, winter_off_peak, "2025-12"]
+  - name: "PSEG Long Island Merchant Function Charge, residential, 2025"
+    as_filed: "0.001885"
+    document: >-
+      Long Island Power Authority, Statement of Merchant Function Charge and Purchase of Receivables Rate, Statement No. 3-MFC, effective January 1, 2025: Merchant Function Charge, Residential, $0.001885 per kWh. https://www.lipower.org/wp-content/uploads/2024/12/Stat_MFC-3.pdf
+    citekey: lipa_StatementMerchantFunction_2025
+    short_url: https://pub.switch.box/lipa_StatementMerchantFunction_2025
+    taxes_inside: []
+    platform_value:
+      - file: rev_requirement/top-ups/monthly_rates/psegli_monthly_rates_2025.yaml
+        key: [add_to_srr, charges, merchant_function_charge, monthly_rates, "2025-01"]
+      - file: rev_requirement/top-ups/monthly_rates/psegli_monthly_rates_2025.yaml
+        key: [add_to_srr, charges, merchant_function_charge, monthly_rates, "2025-02"]
+      - file: rev_requirement/top-ups/monthly_rates/psegli_monthly_rates_2025.yaml
+        key: [add_to_srr, charges, merchant_function_charge, monthly_rates, "2025-03"]
+      - file: rev_requirement/top-ups/monthly_rates/psegli_monthly_rates_2025.yaml
+        key: [add_to_srr, charges, merchant_function_charge, monthly_rates, "2025-04"]
+      - file: rev_requirement/top-ups/monthly_rates/psegli_monthly_rates_2025.yaml
+        key: [add_to_srr, charges, merchant_function_charge, monthly_rates, "2025-05"]
+      - file: rev_requirement/top-ups/monthly_rates/psegli_monthly_rates_2025.yaml
+        key: [add_to_srr, charges, merchant_function_charge, monthly_rates, "2025-06"]
+      - file: rev_requirement/top-ups/monthly_rates/psegli_monthly_rates_2025.yaml
+        key: [add_to_srr, charges, merchant_function_charge, monthly_rates, "2025-07"]
+      - file: rev_requirement/top-ups/monthly_rates/psegli_monthly_rates_2025.yaml
+        key: [add_to_srr, charges, merchant_function_charge, monthly_rates, "2025-08"]
+      - file: rev_requirement/top-ups/monthly_rates/psegli_monthly_rates_2025.yaml
+        key: [add_to_srr, charges, merchant_function_charge, monthly_rates, "2025-09"]
+      - file: rev_requirement/top-ups/monthly_rates/psegli_monthly_rates_2025.yaml
+        key: [add_to_srr, charges, merchant_function_charge, monthly_rates, "2025-10"]
+      - file: rev_requirement/top-ups/monthly_rates/psegli_monthly_rates_2025.yaml
+        key: [add_to_srr, charges, merchant_function_charge, monthly_rates, "2025-11"]
+      - file: rev_requirement/top-ups/monthly_rates/psegli_monthly_rates_2025.yaml
+        key: [add_to_srr, charges, merchant_function_charge, monthly_rates, "2025-12"]
+  - name: "Central Hudson S.C. No. 1 System Benefits Charge, January to June 2025"
+    as_filed: "0.00764"
+    document: >-
+      Central Hudson Gas & Electric, P.S.C. No. 15 Electricity, Statement of System Benefits Charge, Statement No. 52, initial effective date 01/01/2025, all Service Classifications: Clean Energy Fund (CEF) $0.00738, Clean Energy Standard (CES) $0.00008, Integrated Energy Data Resource (IEDR) $0.00018, Total Clean Energy Standard $0.00026, Total System Benefit Charge (SBC) $0.00764 per kWh. Arcadia gives 0.00746 from January 2; cenhud_rate_corrections.yaml replaces it. Read in the New York tariff system (ets.dps.ny.gov).
+    citekey: chge_StatementSystemBenefits_2025
+    short_url: https://pub.switch.box/chge_StatementSystemBenefits_2025
+    taxes_inside: []
+    platform_value:
+      - file: rev_requirement/top-ups/monthly_rates/cenhud_monthly_rates_2025.yaml
+        key: [add_to_drr, charges, system_benefits_charge, monthly_rates, "2025-01"]
+      - file: rev_requirement/top-ups/monthly_rates/cenhud_monthly_rates_2025.yaml
+        key: [add_to_drr, charges, system_benefits_charge, monthly_rates, "2025-02"]
+      - file: rev_requirement/top-ups/monthly_rates/cenhud_monthly_rates_2025.yaml
+        key: [add_to_drr, charges, system_benefits_charge, monthly_rates, "2025-03"]
+      - file: rev_requirement/top-ups/monthly_rates/cenhud_monthly_rates_2025.yaml
+        key: [add_to_drr, charges, system_benefits_charge, monthly_rates, "2025-04"]
+      - file: rev_requirement/top-ups/monthly_rates/cenhud_monthly_rates_2025.yaml
+        key: [add_to_drr, charges, system_benefits_charge, monthly_rates, "2025-05"]
+      - file: rev_requirement/top-ups/monthly_rates/cenhud_monthly_rates_2025.yaml
+        key: [add_to_drr, charges, system_benefits_charge, monthly_rates, "2025-06"]
+  - name: "Central Hudson S.C. No. 1 System Benefits Charge from July 1, 2025"
+    as_filed: "0.00228"
+    document: >-
+      Central Hudson Gas & Electric, P.S.C. No. 15 Electricity, Statement of System Benefits Charge, Statement No. 53, initial effective date 07/01/25: Clean Energy Fund (CEF) $0.00202, Total Clean Energy Standard (CES) $0.00026, Total System Benefit Charge (SBC) $0.00228 per kWh. Read in the New York tariff system (ets.dps.ny.gov).
+    citekey: chge_StatementSystemBenefits_2025a
+    short_url: https://pub.switch.box/chge_StatementSystemBenefits_2025a
+    taxes_inside: []
+    platform_value:
+      - file: rev_requirement/top-ups/monthly_rates/cenhud_monthly_rates_2025.yaml
+        key: [add_to_drr, charges, system_benefits_charge, monthly_rates, "2025-07"]
+      - file: rev_requirement/top-ups/monthly_rates/cenhud_monthly_rates_2025.yaml
+        key: [add_to_drr, charges, system_benefits_charge, monthly_rates, "2025-08"]
+      - file: rev_requirement/top-ups/monthly_rates/cenhud_monthly_rates_2025.yaml
+        key: [add_to_drr, charges, system_benefits_charge, monthly_rates, "2025-09"]
+      - file: rev_requirement/top-ups/monthly_rates/cenhud_monthly_rates_2025.yaml
+        key: [add_to_drr, charges, system_benefits_charge, monthly_rates, "2025-10"]
+      - file: rev_requirement/top-ups/monthly_rates/cenhud_monthly_rates_2025.yaml
+        key: [add_to_drr, charges, system_benefits_charge, monthly_rates, "2025-11"]
+      - file: rev_requirement/top-ups/monthly_rates/cenhud_monthly_rates_2025.yaml
+        key: [add_to_drr, charges, system_benefits_charge, monthly_rates, "2025-12"]
+  - name: "Central Hudson S.C. No. 1 Merchant Function Charge, 2025-01 to 2025-06"
+    as_filed: ["0.00087", "0.00206", "0.00043"]
+    document: >-
+      Central Hudson Gas & Electric, P.S.C. No. 15 Electricity, Statement of Merchant Function Charge, Statement No. 23, initial effective date 08/01/24, S.C. No. 1 - Residential: MFC Administration Charge $0.00087, Base MFC Supply Charge $0.00206, Allocation of MFC Lost Revenue $0.00043 per kWh. The platform holds the sum of the three (the charge decisions add them); the statement's Transition Adjustment is excluded. Read in the New York tariff system (ets.dps.ny.gov).
+    citekey: chge_StatementMerchantFunction_2024
+    short_url: https://pub.switch.box/chge_StatementMerchantFunction_2024
+    taxes_inside: []
+    platform_value:
+      - file: rev_requirement/top-ups/monthly_rates/cenhud_monthly_rates_2025.yaml
+        key: [add_to_srr, charges, merchant_function_charge, monthly_rates, "2025-01"]
+      - file: rev_requirement/top-ups/monthly_rates/cenhud_monthly_rates_2025.yaml
+        key: [add_to_srr, charges, merchant_function_charge, monthly_rates, "2025-02"]
+      - file: rev_requirement/top-ups/monthly_rates/cenhud_monthly_rates_2025.yaml
+        key: [add_to_srr, charges, merchant_function_charge, monthly_rates, "2025-03"]
+      - file: rev_requirement/top-ups/monthly_rates/cenhud_monthly_rates_2025.yaml
+        key: [add_to_srr, charges, merchant_function_charge, monthly_rates, "2025-04"]
+      - file: rev_requirement/top-ups/monthly_rates/cenhud_monthly_rates_2025.yaml
+        key: [add_to_srr, charges, merchant_function_charge, monthly_rates, "2025-05"]
+      - file: rev_requirement/top-ups/monthly_rates/cenhud_monthly_rates_2025.yaml
+        key: [add_to_srr, charges, merchant_function_charge, monthly_rates, "2025-06"]
+  - name: "Central Hudson S.C. No. 1 Merchant Function Charge, 2025-07 to 2025-08"
+    as_filed: ["0.00087", "0.00206", "0.00020"]
+    document: >-
+      Central Hudson Gas & Electric, P.S.C. No. 15 Electricity, Statement of Merchant Function Charge, Statement No. 24, initial effective date 07/01/25, S.C. No. 1 - Residential: MFC Administration Charge $0.00087, Base MFC Supply Charge $0.00206, Allocation of MFC Lost Revenue $0.00020 per kWh. The platform holds the sum of the three (the charge decisions add them); the statement's Transition Adjustment is excluded. Read in the New York tariff system (ets.dps.ny.gov).
+    citekey: chge_StatementMerchantFunction_2025
+    short_url: https://pub.switch.box/chge_StatementMerchantFunction_2025
+    taxes_inside: []
+    platform_value:
+      - file: rev_requirement/top-ups/monthly_rates/cenhud_monthly_rates_2025.yaml
+        key: [add_to_srr, charges, merchant_function_charge, monthly_rates, "2025-07"]
+      - file: rev_requirement/top-ups/monthly_rates/cenhud_monthly_rates_2025.yaml
+        key: [add_to_srr, charges, merchant_function_charge, monthly_rates, "2025-08"]
+  - name: "Central Hudson S.C. No. 1 Merchant Function Charge, 2025-09 to 2025-12"
+    as_filed: ["0.00098", "0.00326", "0.00020"]
+    document: >-
+      Central Hudson Gas & Electric, P.S.C. No. 15 Electricity, Statement of Merchant Function Charge, Statement No. 25, initial effective date 09/01/2025, S.C. No. 1 - Residential: MFC Administration Charge $0.00098, Base MFC Supply Charge $0.00326, Allocation of MFC Lost Revenue $0.00020 per kWh. The platform holds the sum of the three (the charge decisions add them); the statement's Transition Adjustment is excluded. Read in the New York tariff system (ets.dps.ny.gov).
+    citekey: chge_StatementMerchantFunction_2025a
+    short_url: https://pub.switch.box/chge_StatementMerchantFunction_2025a
+    taxes_inside: []
+    platform_value:
+      - file: rev_requirement/top-ups/monthly_rates/cenhud_monthly_rates_2025.yaml
+        key: [add_to_srr, charges, merchant_function_charge, monthly_rates, "2025-09"]
+      - file: rev_requirement/top-ups/monthly_rates/cenhud_monthly_rates_2025.yaml
+        key: [add_to_srr, charges, merchant_function_charge, monthly_rates, "2025-10"]
+      - file: rev_requirement/top-ups/monthly_rates/cenhud_monthly_rates_2025.yaml
+        key: [add_to_srr, charges, merchant_function_charge, monthly_rates, "2025-11"]
+      - file: rev_requirement/top-ups/monthly_rates/cenhud_monthly_rates_2025.yaml
+        key: [add_to_srr, charges, merchant_function_charge, monthly_rates, "2025-12"]
+  - name: "NYSEG SC 1 Clean Energy Standard charge, January to March 2025"
+    as_filed: ["0.002570", "0.003530"]
+    document: >-
+      New York State Electric & Gas, P.S.C. No. 120 Electricity, Clean Energy Standard (CES), Statement Number 8, initial effective date April 1, 2024, applicable to all non-retail access kWh supplied: Renewable Energy Credit (REC) $0.002570, Zero Emission Credit (ZEC) $0.003530 per kWh. Cancelled by Statement 9 effective April 1, 2025. Read in the New York tariff system (ets.dps.ny.gov).
+    citekey: nyseg_CleanEnergyStandard_2024
+    short_url: https://pub.switch.box/nyseg_CleanEnergyStandard_2024
+    taxes_inside: []
+    platform_value:
+      - file: rev_requirement/top-ups/monthly_rates/nyseg_monthly_rates_2025.yaml
+        key: [add_to_drr, charges, ces_delivery, monthly_rates, "2025-01"]
+      - file: rev_requirement/top-ups/monthly_rates/nyseg_monthly_rates_2025.yaml
+        key: [add_to_drr, charges, ces_delivery, monthly_rates, "2025-02"]
+      - file: rev_requirement/top-ups/monthly_rates/nyseg_monthly_rates_2025.yaml
+        key: [add_to_drr, charges, ces_delivery, monthly_rates, "2025-03"]
+  - name: "NYSEG SC 1 Clean Energy Standard charge from April 1, 2025"
+    as_filed: ["0.001000", "0.002950"]
+    document: >-
+      New York State Electric & Gas, P.S.C. No. 120 Electricity, Clean Energy Standard (CES), Statement Number 9, initial effective date April 1, 2025: Renewable Energy Credit (REC) $0.001000, Zero Emission Credit (ZEC) $0.002950 per kWh. Read in the New York tariff system (ets.dps.ny.gov).
+    citekey: nyseg_CleanEnergyStandard_2025
+    short_url: https://pub.switch.box/nyseg_CleanEnergyStandard_2025
+    taxes_inside: []
+    platform_value:
+      - file: rev_requirement/top-ups/monthly_rates/nyseg_monthly_rates_2025.yaml
+        key: [add_to_drr, charges, ces_delivery, monthly_rates, "2025-04"]
+      - file: rev_requirement/top-ups/monthly_rates/nyseg_monthly_rates_2025.yaml
+        key: [add_to_drr, charges, ces_delivery, monthly_rates, "2025-05"]
+      - file: rev_requirement/top-ups/monthly_rates/nyseg_monthly_rates_2025.yaml
+        key: [add_to_drr, charges, ces_delivery, monthly_rates, "2025-06"]
+      - file: rev_requirement/top-ups/monthly_rates/nyseg_monthly_rates_2025.yaml
+        key: [add_to_drr, charges, ces_delivery, monthly_rates, "2025-07"]
+      - file: rev_requirement/top-ups/monthly_rates/nyseg_monthly_rates_2025.yaml
+        key: [add_to_drr, charges, ces_delivery, monthly_rates, "2025-08"]
+      - file: rev_requirement/top-ups/monthly_rates/nyseg_monthly_rates_2025.yaml
+        key: [add_to_drr, charges, ces_delivery, monthly_rates, "2025-09"]
+      - file: rev_requirement/top-ups/monthly_rates/nyseg_monthly_rates_2025.yaml
+        key: [add_to_drr, charges, ces_delivery, monthly_rates, "2025-10"]
+      - file: rev_requirement/top-ups/monthly_rates/nyseg_monthly_rates_2025.yaml
+        key: [add_to_drr, charges, ces_delivery, monthly_rates, "2025-11"]
+      - file: rev_requirement/top-ups/monthly_rates/nyseg_monthly_rates_2025.yaml
+        key: [add_to_drr, charges, ces_delivery, monthly_rates, "2025-12"]
+  - name: "NYSEG SC 1 Dynamic Load Management surcharge, January to April 2025"
+    as_filed: "0.000266"
+    document: >-
+      New York State Electric & Gas, P.S.C. No. 120 Electricity, Dynamic Load Management (DLM) Statement, Statement Number 7, initial effective date May 1, 2024: 1 – Residential Regular $0.000266 per kWh, all kWh. Read in the New York tariff system (ets.dps.ny.gov).
+    citekey: nyseg_DynamicLoadManagement_2024
+    short_url: https://pub.switch.box/nyseg_DynamicLoadManagement_2024
+    taxes_inside: []
+    platform_value:
+      - file: rev_requirement/top-ups/monthly_rates/nyseg_monthly_rates_2025.yaml
+        key: [add_to_drr, charges, dlm_surcharge, monthly_rates, "2025-01"]
+      - file: rev_requirement/top-ups/monthly_rates/nyseg_monthly_rates_2025.yaml
+        key: [add_to_drr, charges, dlm_surcharge, monthly_rates, "2025-02"]
+      - file: rev_requirement/top-ups/monthly_rates/nyseg_monthly_rates_2025.yaml
+        key: [add_to_drr, charges, dlm_surcharge, monthly_rates, "2025-03"]
+      - file: rev_requirement/top-ups/monthly_rates/nyseg_monthly_rates_2025.yaml
+        key: [add_to_drr, charges, dlm_surcharge, monthly_rates, "2025-04"]
+  - name: "NYSEG SC 1 electric vehicle make-ready surcharge, January 2025"
+    as_filed: "0.000061"
+    document: >-
+      New York State Electric & Gas, P.S.C. No. 120 Electricity, Electric Vehicle Make Ready Surcharge (EVMR) Statement, Statement Number 4, initial effective date February 1, 2024: 1 – Residential Regular $0.000061 per kWh, all kWh. Read in the New York tariff system (ets.dps.ny.gov).
+    citekey: nyseg_ElectricVehicleMake_2024
+    short_url: https://pub.switch.box/nyseg_ElectricVehicleMake_2024
+    taxes_inside: []
+    platform_value:
+      - file: rev_requirement/top-ups/monthly_rates/nyseg_monthly_rates_2025.yaml
+        key: [add_to_drr, charges, ev_make_ready, monthly_rates, "2025-01"]
+  - name: "NYSEG SC 1 late payment and waived fees surcharge, January to April 2025"
+    as_filed: "0.000039"
+    document: >-
+      New York State Electric & Gas, P.S.C. No. 120 Electricity, Late Payment Charge and Other Waived Fees (OTH) Surcharge Statement, Statement Number 4, initial effective date 05/01/2024: 1 – Residential Regular $0.000039 per kWh, all kWh. Read in the New York tariff system (ets.dps.ny.gov).
+    citekey: nyseg_LatePaymentCharge_2024
+    short_url: https://pub.switch.box/nyseg_LatePaymentCharge_2024
+    taxes_inside: []
+    platform_value:
+      - file: rev_requirement/top-ups/monthly_rates/nyseg_monthly_rates_2025.yaml
+        key: [add_to_drr, charges, late_payment_waived_fees, monthly_rates, "2025-01"]
+      - file: rev_requirement/top-ups/monthly_rates/nyseg_monthly_rates_2025.yaml
+        key: [add_to_drr, charges, late_payment_waived_fees, monthly_rates, "2025-02"]
+      - file: rev_requirement/top-ups/monthly_rates/nyseg_monthly_rates_2025.yaml
+        key: [add_to_drr, charges, late_payment_waived_fees, monthly_rates, "2025-03"]
+      - file: rev_requirement/top-ups/monthly_rates/nyseg_monthly_rates_2025.yaml
+        key: [add_to_drr, charges, late_payment_waived_fees, monthly_rates, "2025-04"]
+  - name: "RG&E SC 1 Dynamic Load Management surcharge, January to April 2025"
+    as_filed: "0.000328"
+    document: >-
+      Rochester Gas and Electric, P.S.C. No. 19 Electricity, Dynamic Load Management (DLM) Statement, Statement Number 7, initial effective date May 1, 2024: 1 – Residential Service $0.000328 per kWh, all kWh. Read in the New York tariff system (ets.dps.ny.gov).
+    citekey: rge_DynamicLoadManagement_2024
+    short_url: https://pub.switch.box/rge_DynamicLoadManagement_2024
+    taxes_inside: []
+    platform_value:
+      - file: rev_requirement/top-ups/monthly_rates/rge_monthly_rates_2025.yaml
+        key: [add_to_drr, charges, dlm_surcharge, monthly_rates, "2025-01"]
+      - file: rev_requirement/top-ups/monthly_rates/rge_monthly_rates_2025.yaml
+        key: [add_to_drr, charges, dlm_surcharge, monthly_rates, "2025-02"]
+      - file: rev_requirement/top-ups/monthly_rates/rge_monthly_rates_2025.yaml
+        key: [add_to_drr, charges, dlm_surcharge, monthly_rates, "2025-03"]
+      - file: rev_requirement/top-ups/monthly_rates/rge_monthly_rates_2025.yaml
+        key: [add_to_drr, charges, dlm_surcharge, monthly_rates, "2025-04"]
+  - name: "RG&E SC 1 electric vehicle make-ready surcharge, January 2025"
+    as_filed: "0.000064"
+    document: >-
+      Rochester Gas and Electric, P.S.C. No. 19 Electricity, Electric Vehicle Make Ready Surcharge Statement, Statement Number 4, initial effective date February 1, 2024: 1 – Residential Service $0.000064 per kWh, all kWh. Read in the New York tariff system (ets.dps.ny.gov).
+    citekey: rge_ElectricVehicleMake_2024
+    short_url: https://pub.switch.box/rge_ElectricVehicleMake_2024
+    taxes_inside: []
+    platform_value:
+      - file: rev_requirement/top-ups/monthly_rates/rge_monthly_rates_2025.yaml
+        key: [add_to_drr, charges, ev_make_ready, monthly_rates, "2025-01"]
+  - name: "NYSEG SC 1 System Benefits Charge, January to June 2025"
+    as_filed: ["0.005256", "0.000000", "0.000202", "0.000075"]
+    document: >-
+      New York State Electric & Gas, P.S.C. No. 120 Electricity, System Benefits Charge Statement, Statement Number 29, initial effective date January 1, 2025, Service Classification Nos. 1, 2, 3, 5, 6, 7, 8, 9, 11, 12, 13 and 14: System Benefits Charge (Clean Energy Fund) $0.005256, CES Tier 2 Maintenance and Backstop Charge $0.000000, Integrated Energy Data Resource (IEDR) $0.000202, Retail and Residential Energy Storage Program Surcharge $0.000075 per kWh. Read in the New York tariff system (ets.dps.ny.gov).
+    citekey: nyseg_SystemBenefitsCharge_2025
+    short_url: https://pub.switch.box/nyseg_SystemBenefitsCharge_2025
+    taxes_inside: []
+    platform_value:
+      - file: rev_requirement/top-ups/monthly_rates/nyseg_monthly_rates_2025.yaml
+        key: [add_to_drr, charges, system_benefits_charge, monthly_rates, "2025-01"]
+      - file: rev_requirement/top-ups/monthly_rates/nyseg_monthly_rates_2025.yaml
+        key: [add_to_drr, charges, system_benefits_charge, monthly_rates, "2025-02"]
+      - file: rev_requirement/top-ups/monthly_rates/nyseg_monthly_rates_2025.yaml
+        key: [add_to_drr, charges, system_benefits_charge, monthly_rates, "2025-03"]
+      - file: rev_requirement/top-ups/monthly_rates/nyseg_monthly_rates_2025.yaml
+        key: [add_to_drr, charges, system_benefits_charge, monthly_rates, "2025-04"]
+      - file: rev_requirement/top-ups/monthly_rates/nyseg_monthly_rates_2025.yaml
+        key: [add_to_drr, charges, system_benefits_charge, monthly_rates, "2025-05"]
+      - file: rev_requirement/top-ups/monthly_rates/nyseg_monthly_rates_2025.yaml
+        key: [add_to_drr, charges, system_benefits_charge, monthly_rates, "2025-06"]
+  - name: "RG&E SC 1 System Benefits Charge, January to June 2025"
+    as_filed: ["0.005681", "0.000000", "0.000187", "0.000071"]
+    document: >-
+      Rochester Gas and Electric, P.S.C. No. 19 Electricity, System Benefits Charge Statement, Statement No. 37, initial effective date January 1, 2025, Service Classification Nos. 1, 2, 3, 4, 6, 7, 8, 9, 10, 11 and 14: System Benefits Charge (Clean Energy Fund) $0.005681, CES Tier 2 Maintenance and Backstop Charges $0.000000, Integrated Energy Data Resource (IEDR) $0.000187, Retail and Residential Energy Storage Program Surcharge $0.000071 per kWh. Arcadia gives only the IEDR part; rge_rate_corrections.yaml supplies the sum. Read in the New York tariff system (ets.dps.ny.gov).
+    citekey: rge_SystemBenefitsCharge_2025
+    short_url: https://pub.switch.box/rge_SystemBenefitsCharge_2025
+    taxes_inside: []
+    platform_value:
+      - file: rev_requirement/top-ups/monthly_rates/rge_monthly_rates_2025.yaml
+        key: [add_to_drr, charges, system_benefits_charge, monthly_rates, "2025-01"]
+      - file: rev_requirement/top-ups/monthly_rates/rge_monthly_rates_2025.yaml
+        key: [add_to_drr, charges, system_benefits_charge, monthly_rates, "2025-02"]
+      - file: rev_requirement/top-ups/monthly_rates/rge_monthly_rates_2025.yaml
+        key: [add_to_drr, charges, system_benefits_charge, monthly_rates, "2025-03"]
+      - file: rev_requirement/top-ups/monthly_rates/rge_monthly_rates_2025.yaml
+        key: [add_to_drr, charges, system_benefits_charge, monthly_rates, "2025-04"]
+      - file: rev_requirement/top-ups/monthly_rates/rge_monthly_rates_2025.yaml
+        key: [add_to_drr, charges, system_benefits_charge, monthly_rates, "2025-05"]
+      - file: rev_requirement/top-ups/monthly_rates/rge_monthly_rates_2025.yaml
+        key: [add_to_drr, charges, system_benefits_charge, monthly_rates, "2025-06"]
+  - name: "NYSEG SC 1 Merchant Function Charge, January 2025"
+    as_filed: "0.003883"
+    document: >-
+      New York State Electric & Gas, P.S.C. No. 120 Electricity, Merchant Function Charge Statement, Statement No. 177, initial effective date January 01, 2025: Total MFC Rate per kWh, Non-Demand billed (Hedged), $0.003883. Service Classification Nos. 1, 5, 6 and 9 are billed the hedged rate. Read in the New York tariff system (ets.dps.ny.gov).
+    citekey: nyseg_MerchantFunctionCharge_2025
+    short_url: https://pub.switch.box/nyseg_MerchantFunctionCharge_2025
+    taxes_inside: []
+    platform_value:
+      - file: rev_requirement/top-ups/monthly_rates/nyseg_monthly_rates_2025.yaml
+        key: [add_to_srr, charges, merchant_function_charge, monthly_rates, "2025-01"]
+  - name: "NYSEG SC 1 Merchant Function Charge, February 2025"
+    as_filed: "0.003852"
+    document: >-
+      New York State Electric & Gas, P.S.C. No. 120 Electricity, Merchant Function Charge Statement, Statement No. 178, initial effective date February 01, 2025: Total MFC Rate per kWh, Non-Demand billed (Hedged), $0.003852. Service Classification Nos. 1, 5, 6 and 9 are billed the hedged rate. Read in the New York tariff system (ets.dps.ny.gov).
+    citekey: nyseg_MerchantFunctionCharge_2025a
+    short_url: https://pub.switch.box/nyseg_MerchantFunctionCharge_2025a
+    taxes_inside: []
+    platform_value:
+      - file: rev_requirement/top-ups/monthly_rates/nyseg_monthly_rates_2025.yaml
+        key: [add_to_srr, charges, merchant_function_charge, monthly_rates, "2025-02"]
+  - name: "NYSEG SC 1 Merchant Function Charge, March 2025"
+    as_filed: "0.003950"
+    document: >-
+      New York State Electric & Gas, P.S.C. No. 120 Electricity, Merchant Function Charge Statement, Statement No. 179, initial effective date March 01, 2025: Total MFC Rate per kWh, Non-Demand billed (Hedged), $0.003950. Service Classification Nos. 1, 5, 6 and 9 are billed the hedged rate. Read in the New York tariff system (ets.dps.ny.gov).
+    citekey: nyseg_MerchantFunctionCharge_2025b
+    short_url: https://pub.switch.box/nyseg_MerchantFunctionCharge_2025b
+    taxes_inside: []
+    platform_value:
+      - file: rev_requirement/top-ups/monthly_rates/nyseg_monthly_rates_2025.yaml
+        key: [add_to_srr, charges, merchant_function_charge, monthly_rates, "2025-03"]
+  - name: "NYSEG SC 1 Merchant Function Charge, April 2025"
+    as_filed: "0.004357"
+    document: >-
+      New York State Electric & Gas, P.S.C. No. 120 Electricity, Merchant Function Charge Statement, Statement No. 180, initial effective date April 01, 2025: Total MFC Rate per kWh, Non-Demand billed (Hedged), $0.004357. Service Classification Nos. 1, 5, 6 and 9 are billed the hedged rate. Read in the New York tariff system (ets.dps.ny.gov).
+    citekey: nyseg_MerchantFunctionCharge_2025c
+    short_url: https://pub.switch.box/nyseg_MerchantFunctionCharge_2025c
+    taxes_inside: []
+    platform_value:
+      - file: rev_requirement/top-ups/monthly_rates/nyseg_monthly_rates_2025.yaml
+        key: [add_to_srr, charges, merchant_function_charge, monthly_rates, "2025-04"]
+  - name: "NYSEG SC 1 Merchant Function Charge, June 2025"
+    as_filed: "0.004324"
+    document: >-
+      New York State Electric & Gas, P.S.C. No. 120 Electricity, Merchant Function Charge Statement, Statement No. 182, initial effective date June 01, 2025: Total MFC Rate per kWh, Non-Demand billed (Hedged), $0.004324. Service Classification Nos. 1, 5, 6 and 9 are billed the hedged rate. Read in the New York tariff system (ets.dps.ny.gov).
+    citekey: nyseg_MerchantFunctionCharge_2025d
+    short_url: https://pub.switch.box/nyseg_MerchantFunctionCharge_2025d
+    taxes_inside: []
+    platform_value:
+      - file: rev_requirement/top-ups/monthly_rates/nyseg_monthly_rates_2025.yaml
+        key: [add_to_srr, charges, merchant_function_charge, monthly_rates, "2025-06"]
+  - name: "NYSEG SC 1 Merchant Function Charge, July 2025"
+    as_filed: "0.004415"
+    document: >-
+      New York State Electric & Gas, P.S.C. No. 120 Electricity, Merchant Function Charge Statement, Statement No. 183, initial effective date July 01, 2025: Total MFC Rate per kWh, Non-Demand billed (Hedged), $0.004415. Service Classification Nos. 1, 5, 6 and 9 are billed the hedged rate. Read in the New York tariff system (ets.dps.ny.gov).
+    citekey: nyseg_MerchantFunctionCharge_2025e
+    short_url: https://pub.switch.box/nyseg_MerchantFunctionCharge_2025e
+    taxes_inside: []
+    platform_value:
+      - file: rev_requirement/top-ups/monthly_rates/nyseg_monthly_rates_2025.yaml
+        key: [add_to_srr, charges, merchant_function_charge, monthly_rates, "2025-07"]
+  - name: "NYSEG SC 1 Merchant Function Charge, August 2025"
+    as_filed: "0.003981"
+    document: >-
+      New York State Electric & Gas, P.S.C. No. 120 Electricity, Merchant Function Charge Statement, Statement No. 184, initial effective date August 01, 2025: Total MFC Rate per kWh, Non-Demand billed (Hedged), $0.003981. Service Classification Nos. 1, 5, 6 and 9 are billed the hedged rate. Read in the New York tariff system (ets.dps.ny.gov).
+    citekey: nyseg_MerchantFunctionCharge_2025f
+    short_url: https://pub.switch.box/nyseg_MerchantFunctionCharge_2025f
+    taxes_inside: []
+    platform_value:
+      - file: rev_requirement/top-ups/monthly_rates/nyseg_monthly_rates_2025.yaml
+        key: [add_to_srr, charges, merchant_function_charge, monthly_rates, "2025-08"]
+  - name: "NYSEG SC 1 Merchant Function Charge, September 2025"
+    as_filed: "0.003278"
+    document: >-
+      New York State Electric & Gas, P.S.C. No. 120 Electricity, Merchant Function Charge Statement, Statement No. 185, initial effective date September 01, 2025: Total MFC Rate per kWh, Non-Demand billed (Hedged), $0.003278. Service Classification Nos. 1, 5, 6 and 9 are billed the hedged rate. Read in the New York tariff system (ets.dps.ny.gov).
+    citekey: nyseg_MerchantFunctionCharge_2025g
+    short_url: https://pub.switch.box/nyseg_MerchantFunctionCharge_2025g
+    taxes_inside: []
+    platform_value:
+      - file: rev_requirement/top-ups/monthly_rates/nyseg_monthly_rates_2025.yaml
+        key: [add_to_srr, charges, merchant_function_charge, monthly_rates, "2025-09"]
+  - name: "NYSEG SC 1 Merchant Function Charge, October 2025"
+    as_filed: "0.003340"
+    document: >-
+      New York State Electric & Gas, P.S.C. No. 120 Electricity, Merchant Function Charge Statement, Statement No. 186, initial effective date October 01, 2025: Total MFC Rate per kWh, Non-Demand billed (Hedged), $0.003340. Service Classification Nos. 1, 5, 6 and 9 are billed the hedged rate. Read in the New York tariff system (ets.dps.ny.gov).
+    citekey: nyseg_MerchantFunctionCharge_2025h
+    short_url: https://pub.switch.box/nyseg_MerchantFunctionCharge_2025h
+    taxes_inside: []
+    platform_value:
+      - file: rev_requirement/top-ups/monthly_rates/nyseg_monthly_rates_2025.yaml
+        key: [add_to_srr, charges, merchant_function_charge, monthly_rates, "2025-10"]
+  - name: "NYSEG SC 1 Merchant Function Charge, November 2025"
+    as_filed: "0.003411"
+    document: >-
+      New York State Electric & Gas, P.S.C. No. 120 Electricity, Merchant Function Charge Statement, Statement No. 187, initial effective date November 01, 2025: Total MFC Rate per kWh, Non-Demand billed (Hedged), $0.003411. Service Classification Nos. 1, 5, 6 and 9 are billed the hedged rate. Read in the New York tariff system (ets.dps.ny.gov).
+    citekey: nyseg_MerchantFunctionCharge_2025i
+    short_url: https://pub.switch.box/nyseg_MerchantFunctionCharge_2025i
+    taxes_inside: []
+    platform_value:
+      - file: rev_requirement/top-ups/monthly_rates/nyseg_monthly_rates_2025.yaml
+        key: [add_to_srr, charges, merchant_function_charge, monthly_rates, "2025-11"]
+  - name: "NYSEG SC 1 Merchant Function Charge, December 2025"
+    as_filed: "0.003411"
+    document: >-
+      New York State Electric & Gas, P.S.C. No. 120 Electricity, Merchant Function Charge Statement, Statement No. 188, initial effective date December 01, 2025: Total MFC Rate per kWh, Non-Demand billed (Hedged), $0.003411. Service Classification Nos. 1, 5, 6 and 9 are billed the hedged rate. Read in the New York tariff system (ets.dps.ny.gov).
+    citekey: nyseg_MerchantFunctionCharge_2025j
+    short_url: https://pub.switch.box/nyseg_MerchantFunctionCharge_2025j
+    taxes_inside: []
+    platform_value:
+      - file: rev_requirement/top-ups/monthly_rates/nyseg_monthly_rates_2025.yaml
+        key: [add_to_srr, charges, merchant_function_charge, monthly_rates, "2025-12"]
+  - name: "RG&E SC 1 Merchant Function Charge, January 2025"
+    as_filed: "0.003241"
+    document: >-
+      Rochester Gas and Electric, P.S.C. No. 19 Electricity, Merchant Function Charge Statement, Statement No. 173, initial effective date January 01, 2025: Total MFC Rate per kWh, Non-Demand billed (Hedged), $0.003241. Service Classification Nos. 1, 2 and 6 are billed the hedged rate. Read in the New York tariff system (ets.dps.ny.gov).
+    citekey: rge_MerchantFunctionCharge_2025
+    short_url: https://pub.switch.box/rge_MerchantFunctionCharge_2025
+    taxes_inside: []
+    platform_value:
+      - file: rev_requirement/top-ups/monthly_rates/rge_monthly_rates_2025.yaml
+        key: [add_to_srr, charges, merchant_function_charge, monthly_rates, "2025-01"]
+  - name: "RG&E SC 1 Merchant Function Charge, February 2025"
+    as_filed: "0.003035"
+    document: >-
+      Rochester Gas and Electric, P.S.C. No. 19 Electricity, Merchant Function Charge Statement, Statement No. 174, initial effective date February 01, 2025: Total MFC Rate per kWh, Non-Demand billed (Hedged), $0.003035. Service Classification Nos. 1, 2 and 6 are billed the hedged rate. Read in the New York tariff system (ets.dps.ny.gov).
+    citekey: rge_MerchantFunctionCharge_2025a
+    short_url: https://pub.switch.box/rge_MerchantFunctionCharge_2025a
+    taxes_inside: []
+    platform_value:
+      - file: rev_requirement/top-ups/monthly_rates/rge_monthly_rates_2025.yaml
+        key: [add_to_srr, charges, merchant_function_charge, monthly_rates, "2025-02"]
+  - name: "RG&E SC 1 Merchant Function Charge, March 2025"
+    as_filed: "0.003004"
+    document: >-
+      Rochester Gas and Electric, P.S.C. No. 19 Electricity, Merchant Function Charge Statement, Statement No. 175, initial effective date March 01, 2025: Total MFC Rate per kWh, Non-Demand billed (Hedged), $0.003004. Service Classification Nos. 1, 2 and 6 are billed the hedged rate. Read in the New York tariff system (ets.dps.ny.gov).
+    citekey: rge_MerchantFunctionCharge_2025b
+    short_url: https://pub.switch.box/rge_MerchantFunctionCharge_2025b
+    taxes_inside: []
+    platform_value:
+      - file: rev_requirement/top-ups/monthly_rates/rge_monthly_rates_2025.yaml
+        key: [add_to_srr, charges, merchant_function_charge, monthly_rates, "2025-03"]
+  - name: "RG&E SC 1 Merchant Function Charge, April 2025"
+    as_filed: "0.003832"
+    document: >-
+      Rochester Gas and Electric, P.S.C. No. 19 Electricity, Merchant Function Charge Statement, Statement No. 176, initial effective date April 01, 2025: Total MFC Rate per kWh, Non-Demand billed (Hedged), $0.003832. Service Classification Nos. 1, 2 and 6 are billed the hedged rate. Read in the New York tariff system (ets.dps.ny.gov).
+    citekey: rge_MerchantFunctionCharge_2025c
+    short_url: https://pub.switch.box/rge_MerchantFunctionCharge_2025c
+    taxes_inside: []
+    platform_value:
+      - file: rev_requirement/top-ups/monthly_rates/rge_monthly_rates_2025.yaml
+        key: [add_to_srr, charges, merchant_function_charge, monthly_rates, "2025-04"]
+  - name: "RG&E SC 1 Merchant Function Charge, June 2025"
+    as_filed: "0.004528"
+    document: >-
+      Rochester Gas and Electric, P.S.C. No. 19 Electricity, Merchant Function Charge Statement, Statement No. 178, initial effective date June 01, 2025: Total MFC Rate per kWh, Non-Demand billed (Hedged), $0.004528. Service Classification Nos. 1, 2 and 6 are billed the hedged rate. Read in the New York tariff system (ets.dps.ny.gov).
+    citekey: rge_MerchantFunctionCharge_2025d
+    short_url: https://pub.switch.box/rge_MerchantFunctionCharge_2025d
+    taxes_inside: []
+    platform_value:
+      - file: rev_requirement/top-ups/monthly_rates/rge_monthly_rates_2025.yaml
+        key: [add_to_srr, charges, merchant_function_charge, monthly_rates, "2025-06"]
+  - name: "RG&E SC 1 Merchant Function Charge, July 2025"
+    as_filed: "0.004836"
+    document: >-
+      Rochester Gas and Electric, P.S.C. No. 19 Electricity, Merchant Function Charge Statement, Statement No. 179, initial effective date July 01, 2025: Total MFC Rate per kWh, Non-Demand billed (Hedged), $0.004836. Service Classification Nos. 1, 2 and 6 are billed the hedged rate. Read in the New York tariff system (ets.dps.ny.gov).
+    citekey: rge_MerchantFunctionCharge_2025e
+    short_url: https://pub.switch.box/rge_MerchantFunctionCharge_2025e
+    taxes_inside: []
+    platform_value:
+      - file: rev_requirement/top-ups/monthly_rates/rge_monthly_rates_2025.yaml
+        key: [add_to_srr, charges, merchant_function_charge, monthly_rates, "2025-07"]
+  - name: "RG&E SC 1 Merchant Function Charge, August 2025"
+    as_filed: "0.003958"
+    document: >-
+      Rochester Gas and Electric, P.S.C. No. 19 Electricity, Merchant Function Charge Statement, Statement No. 180, initial effective date August 01, 2025: Total MFC Rate per kWh, Non-Demand billed (Hedged), $0.003958. Service Classification Nos. 1, 2 and 6 are billed the hedged rate. Read in the New York tariff system (ets.dps.ny.gov).
+    citekey: rge_MerchantFunctionCharge_2025f
+    short_url: https://pub.switch.box/rge_MerchantFunctionCharge_2025f
+    taxes_inside: []
+    platform_value:
+      - file: rev_requirement/top-ups/monthly_rates/rge_monthly_rates_2025.yaml
+        key: [add_to_srr, charges, merchant_function_charge, monthly_rates, "2025-08"]
+  - name: "RG&E SC 1 Merchant Function Charge, September 2025"
+    as_filed: "0.003418"
+    document: >-
+      Rochester Gas and Electric, P.S.C. No. 19 Electricity, Merchant Function Charge Statement, Statement No. 181, initial effective date September 01, 2025: Total MFC Rate per kWh, Non-Demand billed (Hedged), $0.003418. Service Classification Nos. 1, 2 and 6 are billed the hedged rate. Read in the New York tariff system (ets.dps.ny.gov).
+    citekey: rge_MerchantFunctionCharge_2025g
+    short_url: https://pub.switch.box/rge_MerchantFunctionCharge_2025g
+    taxes_inside: []
+    platform_value:
+      - file: rev_requirement/top-ups/monthly_rates/rge_monthly_rates_2025.yaml
+        key: [add_to_srr, charges, merchant_function_charge, monthly_rates, "2025-09"]
+  - name: "RG&E SC 1 Merchant Function Charge, October 2025"
+    as_filed: "0.003670"
+    document: >-
+      Rochester Gas and Electric, P.S.C. No. 19 Electricity, Merchant Function Charge Statement, Statement No. 182, initial effective date October 01, 2025: Total MFC Rate per kWh, Non-Demand billed (Hedged), $0.003670. Service Classification Nos. 1, 2 and 6 are billed the hedged rate. Read in the New York tariff system (ets.dps.ny.gov).
+    citekey: rge_MerchantFunctionCharge_2025h
+    short_url: https://pub.switch.box/rge_MerchantFunctionCharge_2025h
+    taxes_inside: []
+    platform_value:
+      - file: rev_requirement/top-ups/monthly_rates/rge_monthly_rates_2025.yaml
+        key: [add_to_srr, charges, merchant_function_charge, monthly_rates, "2025-10"]
+  - name: "RG&E SC 1 Merchant Function Charge, November 2025"
+    as_filed: "0.003609"
+    document: >-
+      Rochester Gas and Electric, P.S.C. No. 19 Electricity, Merchant Function Charge Statement, Statement No. 183, initial effective date November 01, 2025: Total MFC Rate per kWh, Non-Demand billed (Hedged), $0.003609. Service Classification Nos. 1, 2 and 6 are billed the hedged rate. Read in the New York tariff system (ets.dps.ny.gov).
+    citekey: rge_MerchantFunctionCharge_2025i
+    short_url: https://pub.switch.box/rge_MerchantFunctionCharge_2025i
+    taxes_inside: []
+    platform_value:
+      - file: rev_requirement/top-ups/monthly_rates/rge_monthly_rates_2025.yaml
+        key: [add_to_srr, charges, merchant_function_charge, monthly_rates, "2025-11"]
+  - name: "RG&E SC 1 Merchant Function Charge, December 2025"
+    as_filed: "0.004320"
+    document: >-
+      Rochester Gas and Electric, P.S.C. No. 19 Electricity, Merchant Function Charge Statement, Statement No. 184, initial effective date December 01, 2025: Total MFC Rate per kWh, Non-Demand billed (Hedged), $0.004320. Service Classification Nos. 1, 2 and 6 are billed the hedged rate. Read in the New York tariff system (ets.dps.ny.gov).
+    citekey: rge_MerchantFunctionCharge_2025j
+    short_url: https://pub.switch.box/rge_MerchantFunctionCharge_2025j
+    taxes_inside: []
+    platform_value:
+      - file: rev_requirement/top-ups/monthly_rates/rge_monthly_rates_2025.yaml
+        key: [add_to_srr, charges, merchant_function_charge, monthly_rates, "2025-12"]
+  - name: "PSEG Long Island securitization charge offset, January to April 2025"
+    as_filed: ["-0.008081", "-0.005073", "-0.000788", "-0.000769", "-0.003822", "-0.001498"]
+    document: >-
+      Long Island Power Authority, as servicer to the Utility Debt Securitization Authority, Notices of Adjustment for the 2015, 2016A, 2016B, 2017, 2022 and 2023 Bonds, each dated April 15, 2025: "Adjustment Date: May 15, 2025 / November 15, 2024; Adjusted Charge" per kWh. The charges from November 15, 2024, by series: 2015 $0.008081, 2016A $0.005073, 2016B $0.000788, 2017 $0.000769, 2022 $0.003822, 2023 $0.001498 (sum $0.020031). The platform holds the sum with a minus sign: it takes the securitization charges, which PSEG Long Island bills on every kWh, back out of the supply side.
+    citekey: [lipa_NoticeAdjustment2015_2025, lipa_NoticeAdjustment2016A_2025, lipa_NoticeAdjustment2016B_2025, lipa_NoticeAdjustment2017_2025, lipa_NoticeAdjustment2022_2025, lipa_NoticeAdjustment2023_2025]
+    short_url: ['https://pub.switch.box/lipa_NoticeAdjustment2015_2025', 'https://pub.switch.box/lipa_NoticeAdjustment2016A_2025', 'https://pub.switch.box/lipa_NoticeAdjustment2016B_2025', 'https://pub.switch.box/lipa_NoticeAdjustment2017_2025', 'https://pub.switch.box/lipa_NoticeAdjustment2022_2025', 'https://pub.switch.box/lipa_NoticeAdjustment2023_2025']
+    taxes_inside: []
+    platform_value:
+      - file: rev_requirement/top-ups/monthly_rates/psegli_monthly_rates_2025.yaml
+        key: [add_to_srr, charges, securitization_charge_offset_udsa, monthly_rates, "2025-01"]
+      - file: rev_requirement/top-ups/monthly_rates/psegli_monthly_rates_2025.yaml
+        key: [add_to_srr, charges, securitization_charge_offset_udsa, monthly_rates, "2025-02"]
+      - file: rev_requirement/top-ups/monthly_rates/psegli_monthly_rates_2025.yaml
+        key: [add_to_srr, charges, securitization_charge_offset_udsa, monthly_rates, "2025-03"]
+      - file: rev_requirement/top-ups/monthly_rates/psegli_monthly_rates_2025.yaml
+        key: [add_to_srr, charges, securitization_charge_offset_udsa, monthly_rates, "2025-04"]
+  - name: "PSEG Long Island securitization charge offset, June to October 2025"
+    as_filed: ["-0.007037", "-0.005381", "-0.000549", "-0.000753", "-0.004492", "-0.002549"]
+    document: >-
+      Long Island Power Authority, as servicer to the Utility Debt Securitization Authority, Notices of Adjustment for the 2015, 2016A, 2016B, 2017, 2022 and 2023 Bonds, each dated April 15, 2025: the charges from May 15, 2025, by series: 2015 $0.007037, 2016A $0.005381, 2016B $0.000549, 2017 $0.000753, 2022 $0.004492, 2023 $0.002549 (sum $0.020761). The platform holds the sum with a minus sign, as for January to April. May blends the two sets by days; November and December follow the November 15, 2025 notices, which are not in the library.
+    citekey: [lipa_NoticeAdjustment2015_2025, lipa_NoticeAdjustment2016A_2025, lipa_NoticeAdjustment2016B_2025, lipa_NoticeAdjustment2017_2025, lipa_NoticeAdjustment2022_2025, lipa_NoticeAdjustment2023_2025]
+    short_url: ['https://pub.switch.box/lipa_NoticeAdjustment2015_2025', 'https://pub.switch.box/lipa_NoticeAdjustment2016A_2025', 'https://pub.switch.box/lipa_NoticeAdjustment2016B_2025', 'https://pub.switch.box/lipa_NoticeAdjustment2017_2025', 'https://pub.switch.box/lipa_NoticeAdjustment2022_2025', 'https://pub.switch.box/lipa_NoticeAdjustment2023_2025']
+    taxes_inside: []
+    platform_value:
+      - file: rev_requirement/top-ups/monthly_rates/psegli_monthly_rates_2025.yaml
+        key: [add_to_srr, charges, securitization_charge_offset_udsa, monthly_rates, "2025-06"]
+      - file: rev_requirement/top-ups/monthly_rates/psegli_monthly_rates_2025.yaml
+        key: [add_to_srr, charges, securitization_charge_offset_udsa, monthly_rates, "2025-07"]
+      - file: rev_requirement/top-ups/monthly_rates/psegli_monthly_rates_2025.yaml
+        key: [add_to_srr, charges, securitization_charge_offset_udsa, monthly_rates, "2025-08"]
+      - file: rev_requirement/top-ups/monthly_rates/psegli_monthly_rates_2025.yaml
+        key: [add_to_srr, charges, securitization_charge_offset_udsa, monthly_rates, "2025-09"]
+      - file: rev_requirement/top-ups/monthly_rates/psegli_monthly_rates_2025.yaml
+        key: [add_to_srr, charges, securitization_charge_offset_udsa, monthly_rates, "2025-10"]
+  - name: "PSEG Long Island DER cost recovery rate, residential, 2025"
+    as_filed: "0.005554"
+    document: >-
+      Long Island Power Authority, Statement No. 11 - DER, Statement of Distributed Energy Resources Cost Recovery Rate (DER), effective January 1, 2025 (Internet Archive capture of January 20, 2025): Residential & Small Commercial $0.005554 per kWh. No later 2025 statement was found; the platform holds the rate for every month of 2025.
+    citekey: lipa_StatementNo11_2025
+    short_url: https://pub.switch.box/lipa_StatementNo11_2025
+    taxes_inside: []
+    platform_value:
+      - file: rev_requirement/top-ups/monthly_rates/psegli_monthly_rates_2025.yaml
+        key: [add_to_drr, charges, vder_der_cost_recovery, monthly_rates, "2025-01"]
+      - file: rev_requirement/top-ups/monthly_rates/psegli_monthly_rates_2025.yaml
+        key: [add_to_drr, charges, vder_der_cost_recovery, monthly_rates, "2025-02"]
+      - file: rev_requirement/top-ups/monthly_rates/psegli_monthly_rates_2025.yaml
+        key: [add_to_drr, charges, vder_der_cost_recovery, monthly_rates, "2025-03"]
+      - file: rev_requirement/top-ups/monthly_rates/psegli_monthly_rates_2025.yaml
+        key: [add_to_drr, charges, vder_der_cost_recovery, monthly_rates, "2025-04"]
+      - file: rev_requirement/top-ups/monthly_rates/psegli_monthly_rates_2025.yaml
+        key: [add_to_drr, charges, vder_der_cost_recovery, monthly_rates, "2025-05"]
+      - file: rev_requirement/top-ups/monthly_rates/psegli_monthly_rates_2025.yaml
+        key: [add_to_drr, charges, vder_der_cost_recovery, monthly_rates, "2025-06"]
+      - file: rev_requirement/top-ups/monthly_rates/psegli_monthly_rates_2025.yaml
+        key: [add_to_drr, charges, vder_der_cost_recovery, monthly_rates, "2025-07"]
+      - file: rev_requirement/top-ups/monthly_rates/psegli_monthly_rates_2025.yaml
+        key: [add_to_drr, charges, vder_der_cost_recovery, monthly_rates, "2025-08"]
+      - file: rev_requirement/top-ups/monthly_rates/psegli_monthly_rates_2025.yaml
+        key: [add_to_drr, charges, vder_der_cost_recovery, monthly_rates, "2025-09"]
+      - file: rev_requirement/top-ups/monthly_rates/psegli_monthly_rates_2025.yaml
+        key: [add_to_drr, charges, vder_der_cost_recovery, monthly_rates, "2025-10"]
+      - file: rev_requirement/top-ups/monthly_rates/psegli_monthly_rates_2025.yaml
+        key: [add_to_drr, charges, vder_der_cost_recovery, monthly_rates, "2025-11"]
+      - file: rev_requirement/top-ups/monthly_rates/psegli_monthly_rates_2025.yaml
+        key: [add_to_drr, charges, vder_der_cost_recovery, monthly_rates, "2025-12"]

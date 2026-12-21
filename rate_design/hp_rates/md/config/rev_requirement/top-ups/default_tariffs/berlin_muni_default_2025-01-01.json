@@ -190,6 +190,7 @@
         "tariffBookRateName": "Conservation Cost Recovery",
         "transactionType": "NET"
       }
-    ]
+    ],
+    "hasRateWhenBilledRates": false
   }
 ]

@@ -1,0 +1,4732 @@
+# The Arcadia rates behind each value of this tariff's URDB files.
+# Written by fetch_electric_tariffs_genability.py; do not edit by hand.
+# See utils/data_prep/tariffs/electric/tariff_components.py for the fields.
+tariff_key: bge_rd
+master_tariff_id: 3350180
+effective_date: '2026-01-01'
+year: 2026
+tariffs:
+  bge_rd_default.json:
+    fixedchargefirstmeter:
+      value: 10.12
+      components:
+        delivery_service_customer_charge:
+          rate_name: Delivery Service Customer Charge
+          charge_class:
+            - DISTRIBUTION
+            - NON_BYPASSABLE
+          as_fetched: 10.0
+          revenue_tax: 0.02
+          before_tax: 9.8
+          in_tariff: 9.8
+        universal_service_charge:
+          rate_name: Universal Service Charge
+          rate_group: Miscellaneous Taxes and Surcharges
+          charge_class:
+            - DISTRIBUTION
+            - NON_BYPASSABLE
+          as_fetched: 0.32
+          before_tax: 0.32
+          in_tariff: 0.32
+        customer_charge_offset:
+          rate_name: Customer Charge Offset
+          rate_group: Base Distribution Revenue Offset
+          charge_class:
+            - DISTRIBUTION
+            - NON_BYPASSABLE
+          as_fetched: 0.0
+          before_tax: 0.0
+          in_tariff: 0.0
+    energyratestructure:
+      - period: 0
+        months:
+          - 1
+        tiers:
+          - rate: 0.065272
+            components:
+              transmission_rate_adjustment_winter_off_peak:
+                rate_name: Transmission Rate Adjustment - Winter Off-Peak
+                rate_group: Transmission Rate Adjustment
+                charge_class:
+                  - TRANSMISSION
+                as_fetched: 0.01206
+                revenue_tax: 0.02
+                before_tax: 0.0118188
+                in_tariff: 0.0118188
+              delivery_service_charge_winter_off_peak:
+                rate_name: Delivery Service Charge - Winter Off-Peak
+                rate_group: Delivery Service Charge
+                charge_class:
+                  - DISTRIBUTION
+                as_fetched: 0.03736
+                revenue_tax: 0.02
+                before_tax: 0.0366128
+                in_tariff: 0.0366128
+              empower_md_charge:
+                rate_name: EmPOWER Md. Charge
+                charge_class:
+                  - DISTRIBUTION
+                as_fetched: 0.0131
+                before_tax: 0.0131
+                in_tariff: 0.0131
+              energy_cost_adjustment:
+                rate_name: Energy Cost Adjustment
+                charge_class:
+                  - DISTRIBUTION
+                as_fetched: 0.00088
+                before_tax: 0.00088
+                in_tariff: 0.00088
+              administrative_cost_adjustment:
+                rate_name: Administrative Cost Adjustment
+                charge_class:
+                  - DISTRIBUTION
+                as_fetched: -0.00096
+                before_tax: -0.00096
+                in_tariff: -0.00096
+              envir_srchg:
+                rate_name: Envir Srchg
+                rate_group: Miscellaneous Taxes and Surcharges
+                charge_class:
+                  - DISTRIBUTION
+                as_fetched: 0.00015
+                before_tax: 0.00015
+                in_tariff: 0.00015
+              monthly_rate_adjustment:
+                rate_name: Monthly Rate Adjustment
+                charge_class:
+                  - DISTRIBUTION
+                as_fetched: 0.00367
+                before_tax: 0.00367
+                in_tariff: 0.00367
+              electric_reliability_initiative_surcharge:
+                rate_name: Electric Reliability Initiative Surcharge
+                charge_class:
+                  - DISTRIBUTION
+                as_fetched: 0.0
+                before_tax: 0.0
+                in_tariff: 0.0
+              delivery_service_charge_offset_winter_off_peak:
+                rate_name: Delivery Service Charge Offset - Winter Off-Peak
+                rate_group: Base Distribution Revenue Offset
+                charge_class:
+                  - DISTRIBUTION
+                as_fetched: 0.0
+                before_tax: 0.0
+                in_tariff: 0.0
+              multi_year_plan_adjustment:
+                rate_name: Multi-Year Plan Adjustment
+                charge_class:
+                  - DISTRIBUTION
+                as_fetched: 0.0
+                before_tax: 0.0
+                in_tariff: 0.0
+      - period: 1
+        months:
+          - 1
+        days: weekdays
+        hours:
+          - 6
+          - 7
+          - 8
+          - 17
+          - 18
+          - 19
+          - 20
+        tiers:
+          - rate: 0.162664
+            components:
+              transmission_rate_adjustment_winter_on_peak:
+                rate_name: Transmission Rate Adjustment - Winter On-Peak
+                rate_group: Transmission Rate Adjustment
+                charge_class:
+                  - TRANSMISSION
+                as_fetched: 0.06006
+                revenue_tax: 0.02
+                before_tax: 0.0588588
+                in_tariff: 0.0588588
+              delivery_service_charge_winter_on_peak:
+                rate_name: Delivery Service Charge - Winter On-Peak
+                rate_group: Delivery Service Charge
+                charge_class:
+                  - DISTRIBUTION
+                as_fetched: 0.08874
+                revenue_tax: 0.02
+                before_tax: 0.0869652
+                in_tariff: 0.0869652
+              empower_md_charge:
+                rate_name: EmPOWER Md. Charge
+                charge_class:
+                  - DISTRIBUTION
+                as_fetched: 0.0131
+                before_tax: 0.0131
+                in_tariff: 0.0131
+              energy_cost_adjustment:
+                rate_name: Energy Cost Adjustment
+                charge_class:
+                  - DISTRIBUTION
+                as_fetched: 0.00088
+                before_tax: 0.00088
+                in_tariff: 0.00088
+              administrative_cost_adjustment:
+                rate_name: Administrative Cost Adjustment
+                charge_class:
+                  - DISTRIBUTION
+                as_fetched: -0.00096
+                before_tax: -0.00096
+                in_tariff: -0.00096
+              envir_srchg:
+                rate_name: Envir Srchg
+                rate_group: Miscellaneous Taxes and Surcharges
+                charge_class:
+                  - DISTRIBUTION
+                as_fetched: 0.00015
+                before_tax: 0.00015
+                in_tariff: 0.00015
+              monthly_rate_adjustment:
+                rate_name: Monthly Rate Adjustment
+                charge_class:
+                  - DISTRIBUTION
+                as_fetched: 0.00367
+                before_tax: 0.00367
+                in_tariff: 0.00367
+              electric_reliability_initiative_surcharge:
+                rate_name: Electric Reliability Initiative Surcharge
+                charge_class:
+                  - DISTRIBUTION
+                as_fetched: 0.0
+                before_tax: 0.0
+                in_tariff: 0.0
+              delivery_service_charge_offset_winter_on_peak:
+                rate_name: Delivery Service Charge Offset - Winter On-Peak
+                rate_group: Base Distribution Revenue Offset
+                charge_class:
+                  - DISTRIBUTION
+                as_fetched: 0.0
+                before_tax: 0.0
+                in_tariff: 0.0
+              multi_year_plan_adjustment:
+                rate_name: Multi-Year Plan Adjustment
+                charge_class:
+                  - DISTRIBUTION
+                as_fetched: 0.0
+                before_tax: 0.0
+                in_tariff: 0.0
+      - period: 2
+        months:
+          - 2
+        tiers:
+          - rate: 0.059992
+            components:
+              transmission_rate_adjustment_winter_off_peak:
+                rate_name: Transmission Rate Adjustment - Winter Off-Peak
+                rate_group: Transmission Rate Adjustment
+                charge_class:
+                  - TRANSMISSION
+                as_fetched: 0.01206
+                revenue_tax: 0.02
+                before_tax: 0.0118188
+                in_tariff: 0.0118188
+              delivery_service_charge_winter_off_peak:
+                rate_name: Delivery Service Charge - Winter Off-Peak
+                rate_group: Delivery Service Charge
+                charge_class:
+                  - DISTRIBUTION
+                as_fetched: 0.03736
+                revenue_tax: 0.02
+                before_tax: 0.0366128
+                in_tariff: 0.0366128
+              empower_md_charge:
+                rate_name: EmPOWER Md. Charge
+                charge_class:
+                  - DISTRIBUTION
+                as_fetched: 0.0131
+                before_tax: 0.0131
+                in_tariff: 0.0131
+              energy_cost_adjustment:
+                rate_name: Energy Cost Adjustment
+                charge_class:
+                  - DISTRIBUTION
+                as_fetched: -0.00049
+                before_tax: -0.00049
+                in_tariff: -0.00049
+              administrative_cost_adjustment:
+                rate_name: Administrative Cost Adjustment
+                charge_class:
+                  - DISTRIBUTION
+                as_fetched: -0.00111
+                before_tax: -0.00111
+                in_tariff: -0.00111
+              envir_srchg:
+                rate_name: Envir Srchg
+                rate_group: Miscellaneous Taxes and Surcharges
+                charge_class:
+                  - DISTRIBUTION
+                as_fetched: 0.00015
+                before_tax: 0.00015
+                in_tariff: 0.00015
+              monthly_rate_adjustment:
+                rate_name: Monthly Rate Adjustment
+                charge_class:
+                  - DISTRIBUTION
+                as_fetched: -0.00095
+                before_tax: -0.00095
+                in_tariff: -0.00095
+              electric_reliability_initiative_surcharge:
+                rate_name: Electric Reliability Initiative Surcharge
+                charge_class:
+                  - DISTRIBUTION
+                as_fetched: 0.0
+                before_tax: 0.0
+                in_tariff: 0.0
+              delivery_service_charge_offset_winter_off_peak:
+                rate_name: Delivery Service Charge Offset - Winter Off-Peak
+                rate_group: Base Distribution Revenue Offset
+                charge_class:
+                  - DISTRIBUTION
+                as_fetched: 0.0
+                before_tax: 0.0
+                in_tariff: 0.0
+              multi_year_plan_adjustment:
+                rate_name: Multi-Year Plan Adjustment
+                charge_class:
+                  - DISTRIBUTION
+                as_fetched: 0.00086
+                before_tax: 0.00086
+                in_tariff: 0.00086
+              multi_year_plan_adjustment_2:
+                rate_name: Multi-Year Plan Adjustment
+                charge_class:
+                  - DISTRIBUTION
+                as_fetched: 0.0
+                before_tax: 0.0
+                in_tariff: 0.0
+      - period: 3
+        months:
+          - 2
+        days: weekdays
+        hours:
+          - 6
+          - 7
+          - 8
+          - 17
+          - 18
+          - 19
+          - 20
+        tiers:
+          - rate: 0.157384
+            components:
+              transmission_rate_adjustment_winter_on_peak:
+                rate_name: Transmission Rate Adjustment - Winter On-Peak
+                rate_group: Transmission Rate Adjustment
+                charge_class:
+                  - TRANSMISSION
+                as_fetched: 0.06006
+                revenue_tax: 0.02
+                before_tax: 0.0588588
+                in_tariff: 0.0588588
+              delivery_service_charge_winter_on_peak:
+                rate_name: Delivery Service Charge - Winter On-Peak
+                rate_group: Delivery Service Charge
+                charge_class:
+                  - DISTRIBUTION
+                as_fetched: 0.08874
+                revenue_tax: 0.02
+                before_tax: 0.0869652
+                in_tariff: 0.0869652
+              empower_md_charge:
+                rate_name: EmPOWER Md. Charge
+                charge_class:
+                  - DISTRIBUTION
+                as_fetched: 0.0131
+                before_tax: 0.0131
+                in_tariff: 0.0131
+              energy_cost_adjustment:
+                rate_name: Energy Cost Adjustment
+                charge_class:
+                  - DISTRIBUTION
+                as_fetched: -0.00049
+                before_tax: -0.00049
+                in_tariff: -0.00049
+              administrative_cost_adjustment:
+                rate_name: Administrative Cost Adjustment
+                charge_class:
+                  - DISTRIBUTION
+                as_fetched: -0.00111
+                before_tax: -0.00111
+                in_tariff: -0.00111
+              envir_srchg:
+                rate_name: Envir Srchg
+                rate_group: Miscellaneous Taxes and Surcharges
+                charge_class:
+                  - DISTRIBUTION
+                as_fetched: 0.00015
+                before_tax: 0.00015
+                in_tariff: 0.00015
+              monthly_rate_adjustment:
+                rate_name: Monthly Rate Adjustment
+                charge_class:
+                  - DISTRIBUTION
+                as_fetched: -0.00095
+                before_tax: -0.00095
+                in_tariff: -0.00095
+              electric_reliability_initiative_surcharge:
+                rate_name: Electric Reliability Initiative Surcharge
+                charge_class:
+                  - DISTRIBUTION
+                as_fetched: 0.0
+                before_tax: 0.0
+                in_tariff: 0.0
+              delivery_service_charge_offset_winter_on_peak:
+                rate_name: Delivery Service Charge Offset - Winter On-Peak
+                rate_group: Base Distribution Revenue Offset
+                charge_class:
+                  - DISTRIBUTION
+                as_fetched: 0.0
+                before_tax: 0.0
+                in_tariff: 0.0
+              multi_year_plan_adjustment:
+                rate_name: Multi-Year Plan Adjustment
+                charge_class:
+                  - DISTRIBUTION
+                as_fetched: 0.00086
+                before_tax: 0.00086
+                in_tariff: 0.00086
+              multi_year_plan_adjustment_2:
+                rate_name: Multi-Year Plan Adjustment
+                charge_class:
+                  - DISTRIBUTION
+                as_fetched: 0.0
+                before_tax: 0.0
+                in_tariff: 0.0
+      - period: 4
+        months:
+          - 3
+        tiers:
+          - rate: 0.059052
+            components:
+              transmission_rate_adjustment_winter_off_peak:
+                rate_name: Transmission Rate Adjustment - Winter Off-Peak
+                rate_group: Transmission Rate Adjustment
+                charge_class:
+                  - TRANSMISSION
+                as_fetched: 0.01206
+                revenue_tax: 0.02
+                before_tax: 0.0118188
+                in_tariff: 0.0118188
+              delivery_service_charge_winter_off_peak:
+                rate_name: Delivery Service Charge - Winter Off-Peak
+                rate_group: Delivery Service Charge
+                charge_class:
+                  - DISTRIBUTION
+                as_fetched: 0.03736
+                revenue_tax: 0.02
+                before_tax: 0.0366128
+                in_tariff: 0.0366128
+              empower_md_charge:
+                rate_name: EmPOWER Md. Charge
+                charge_class:
+                  - DISTRIBUTION
+                as_fetched: 0.0131
+                before_tax: 0.0131
+                in_tariff: 0.0131
+              energy_cost_adjustment:
+                rate_name: Energy Cost Adjustment
+                charge_class:
+                  - DISTRIBUTION
+                as_fetched: -0.00049
+                before_tax: -0.00049
+                in_tariff: -0.00049
+              administrative_cost_adjustment:
+                rate_name: Administrative Cost Adjustment
+                charge_class:
+                  - DISTRIBUTION
+                as_fetched: -0.00111
+                before_tax: -0.00111
+                in_tariff: -0.00111
+              envir_srchg:
+                rate_name: Envir Srchg
+                rate_group: Miscellaneous Taxes and Surcharges
+                charge_class:
+                  - DISTRIBUTION
+                as_fetched: 0.00015
+                before_tax: 0.00015
+                in_tariff: 0.00015
+              monthly_rate_adjustment:
+                rate_name: Monthly Rate Adjustment
+                charge_class:
+                  - DISTRIBUTION
+                as_fetched: -0.00189
+                before_tax: -0.00189
+                in_tariff: -0.00189
+              electric_reliability_initiative_surcharge:
+                rate_name: Electric Reliability Initiative Surcharge
+                charge_class:
+                  - DISTRIBUTION
+                as_fetched: 0.0
+                before_tax: 0.0
+                in_tariff: 0.0
+              delivery_service_charge_offset_winter_off_peak:
+                rate_name: Delivery Service Charge Offset - Winter Off-Peak
+                rate_group: Base Distribution Revenue Offset
+                charge_class:
+                  - DISTRIBUTION
+                as_fetched: 0.0
+                before_tax: 0.0
+                in_tariff: 0.0
+              multi_year_plan_adjustment:
+                rate_name: Multi-Year Plan Adjustment
+                charge_class:
+                  - DISTRIBUTION
+                as_fetched: 0.00086
+                before_tax: 0.00086
+                in_tariff: 0.00086
+              multi_year_plan_adjustment_2:
+                rate_name: Multi-Year Plan Adjustment
+                charge_class:
+                  - DISTRIBUTION
+                as_fetched: 0.0
+                before_tax: 0.0
+                in_tariff: 0.0
+      - period: 5
+        months:
+          - 3
+        days: weekdays
+        hours:
+          - 6
+          - 7
+          - 8
+          - 17
+          - 18
+          - 19
+          - 20
+        tiers:
+          - rate: 0.156444
+            components:
+              transmission_rate_adjustment_winter_on_peak:
+                rate_name: Transmission Rate Adjustment - Winter On-Peak
+                rate_group: Transmission Rate Adjustment
+                charge_class:
+                  - TRANSMISSION
+                as_fetched: 0.06006
+                revenue_tax: 0.02
+                before_tax: 0.0588588
+                in_tariff: 0.0588588
+              delivery_service_charge_winter_on_peak:
+                rate_name: Delivery Service Charge - Winter On-Peak
+                rate_group: Delivery Service Charge
+                charge_class:
+                  - DISTRIBUTION
+                as_fetched: 0.08874
+                revenue_tax: 0.02
+                before_tax: 0.0869652
+                in_tariff: 0.0869652
+              empower_md_charge:
+                rate_name: EmPOWER Md. Charge
+                charge_class:
+                  - DISTRIBUTION
+                as_fetched: 0.0131
+                before_tax: 0.0131
+                in_tariff: 0.0131
+              energy_cost_adjustment:
+                rate_name: Energy Cost Adjustment
+                charge_class:
+                  - DISTRIBUTION
+                as_fetched: -0.00049
+                before_tax: -0.00049
+                in_tariff: -0.00049
+              administrative_cost_adjustment:
+                rate_name: Administrative Cost Adjustment
+                charge_class:
+                  - DISTRIBUTION
+                as_fetched: -0.00111
+                before_tax: -0.00111
+                in_tariff: -0.00111
+              envir_srchg:
+                rate_name: Envir Srchg
+                rate_group: Miscellaneous Taxes and Surcharges
+                charge_class:
+                  - DISTRIBUTION
+                as_fetched: 0.00015
+                before_tax: 0.00015
+                in_tariff: 0.00015
+              monthly_rate_adjustment:
+                rate_name: Monthly Rate Adjustment
+                charge_class:
+                  - DISTRIBUTION
+                as_fetched: -0.00189
+                before_tax: -0.00189
+                in_tariff: -0.00189
+              electric_reliability_initiative_surcharge:
+                rate_name: Electric Reliability Initiative Surcharge
+                charge_class:
+                  - DISTRIBUTION
+                as_fetched: 0.0
+                before_tax: 0.0
+                in_tariff: 0.0
+              delivery_service_charge_offset_winter_on_peak:
+                rate_name: Delivery Service Charge Offset - Winter On-Peak
+                rate_group: Base Distribution Revenue Offset
+                charge_class:
+                  - DISTRIBUTION
+                as_fetched: 0.0
+                before_tax: 0.0
+                in_tariff: 0.0
+              multi_year_plan_adjustment:
+                rate_name: Multi-Year Plan Adjustment
+                charge_class:
+                  - DISTRIBUTION
+                as_fetched: 0.00086
+                before_tax: 0.00086
+                in_tariff: 0.00086
+              multi_year_plan_adjustment_2:
+                rate_name: Multi-Year Plan Adjustment
+                charge_class:
+                  - DISTRIBUTION
+                as_fetched: 0.0
+                before_tax: 0.0
+                in_tariff: 0.0
+      - period: 6
+        months:
+          - 4
+        tiers:
+          - rate: 0.057612
+            components:
+              transmission_rate_adjustment_winter_off_peak:
+                rate_name: Transmission Rate Adjustment - Winter Off-Peak
+                rate_group: Transmission Rate Adjustment
+                charge_class:
+                  - TRANSMISSION
+                as_fetched: 0.01206
+                revenue_tax: 0.02
+                before_tax: 0.0118188
+                in_tariff: 0.0118188
+              delivery_service_charge_winter_off_peak:
+                rate_name: Delivery Service Charge - Winter Off-Peak
+                rate_group: Delivery Service Charge
+                charge_class:
+                  - DISTRIBUTION
+                as_fetched: 0.03736
+                revenue_tax: 0.02
+                before_tax: 0.0366128
+                in_tariff: 0.0366128
+              empower_md_charge:
+                rate_name: EmPOWER Md. Charge
+                charge_class:
+                  - DISTRIBUTION
+                as_fetched: 0.0131
+                before_tax: 0.0131
+                in_tariff: 0.0131
+              energy_cost_adjustment:
+                rate_name: Energy Cost Adjustment
+                charge_class:
+                  - DISTRIBUTION
+                as_fetched: -0.00049
+                before_tax: -0.00049
+                in_tariff: -0.00049
+              administrative_cost_adjustment:
+                rate_name: Administrative Cost Adjustment
+                charge_class:
+                  - DISTRIBUTION
+                as_fetched: -0.00111
+                before_tax: -0.00111
+                in_tariff: -0.00111
+              envir_srchg:
+                rate_name: Envir Srchg
+                rate_group: Miscellaneous Taxes and Surcharges
+                charge_class:
+                  - DISTRIBUTION
+                as_fetched: 0.00015
+                before_tax: 0.00015
+                in_tariff: 0.00015
+              monthly_rate_adjustment:
+                rate_name: Monthly Rate Adjustment
+                charge_class:
+                  - DISTRIBUTION
+                as_fetched: -0.00333
+                before_tax: -0.00333
+                in_tariff: -0.00333
+              electric_reliability_initiative_surcharge:
+                rate_name: Electric Reliability Initiative Surcharge
+                charge_class:
+                  - DISTRIBUTION
+                as_fetched: 0.0
+                before_tax: 0.0
+                in_tariff: 0.0
+              delivery_service_charge_offset_winter_off_peak:
+                rate_name: Delivery Service Charge Offset - Winter Off-Peak
+                rate_group: Base Distribution Revenue Offset
+                charge_class:
+                  - DISTRIBUTION
+                as_fetched: 0.0
+                before_tax: 0.0
+                in_tariff: 0.0
+              multi_year_plan_adjustment:
+                rate_name: Multi-Year Plan Adjustment
+                charge_class:
+                  - DISTRIBUTION
+                as_fetched: 0.00086
+                before_tax: 0.00086
+                in_tariff: 0.00086
+              multi_year_plan_adjustment_2:
+                rate_name: Multi-Year Plan Adjustment
+                charge_class:
+                  - DISTRIBUTION
+                as_fetched: 0.0
+                before_tax: 0.0
+                in_tariff: 0.0
+      - period: 7
+        months:
+          - 4
+        days: weekdays
+        hours:
+          - 6
+          - 7
+          - 8
+          - 17
+          - 18
+          - 19
+          - 20
+        tiers:
+          - rate: 0.155004
+            components:
+              transmission_rate_adjustment_winter_on_peak:
+                rate_name: Transmission Rate Adjustment - Winter On-Peak
+                rate_group: Transmission Rate Adjustment
+                charge_class:
+                  - TRANSMISSION
+                as_fetched: 0.06006
+                revenue_tax: 0.02
+                before_tax: 0.0588588
+                in_tariff: 0.0588588
+              delivery_service_charge_winter_on_peak:
+                rate_name: Delivery Service Charge - Winter On-Peak
+                rate_group: Delivery Service Charge
+                charge_class:
+                  - DISTRIBUTION
+                as_fetched: 0.08874
+                revenue_tax: 0.02
+                before_tax: 0.0869652
+                in_tariff: 0.0869652
+              empower_md_charge:
+                rate_name: EmPOWER Md. Charge
+                charge_class:
+                  - DISTRIBUTION
+                as_fetched: 0.0131
+                before_tax: 0.0131
+                in_tariff: 0.0131
+              energy_cost_adjustment:
+                rate_name: Energy Cost Adjustment
+                charge_class:
+                  - DISTRIBUTION
+                as_fetched: -0.00049
+                before_tax: -0.00049
+                in_tariff: -0.00049
+              administrative_cost_adjustment:
+                rate_name: Administrative Cost Adjustment
+                charge_class:
+                  - DISTRIBUTION
+                as_fetched: -0.00111
+                before_tax: -0.00111
+                in_tariff: -0.00111
+              envir_srchg:
+                rate_name: Envir Srchg
+                rate_group: Miscellaneous Taxes and Surcharges
+                charge_class:
+                  - DISTRIBUTION
+                as_fetched: 0.00015
+                before_tax: 0.00015
+                in_tariff: 0.00015
+              monthly_rate_adjustment:
+                rate_name: Monthly Rate Adjustment
+                charge_class:
+                  - DISTRIBUTION
+                as_fetched: -0.00333
+                before_tax: -0.00333
+                in_tariff: -0.00333
+              electric_reliability_initiative_surcharge:
+                rate_name: Electric Reliability Initiative Surcharge
+                charge_class:
+                  - DISTRIBUTION
+                as_fetched: 0.0
+                before_tax: 0.0
+                in_tariff: 0.0
+              delivery_service_charge_offset_winter_on_peak:
+                rate_name: Delivery Service Charge Offset - Winter On-Peak
+                rate_group: Base Distribution Revenue Offset
+                charge_class:
+                  - DISTRIBUTION
+                as_fetched: 0.0
+                before_tax: 0.0
+                in_tariff: 0.0
+              multi_year_plan_adjustment:
+                rate_name: Multi-Year Plan Adjustment
+                charge_class:
+                  - DISTRIBUTION
+                as_fetched: 0.00086
+                before_tax: 0.00086
+                in_tariff: 0.00086
+              multi_year_plan_adjustment_2:
+                rate_name: Multi-Year Plan Adjustment
+                charge_class:
+                  - DISTRIBUTION
+                as_fetched: 0.0
+                before_tax: 0.0
+                in_tariff: 0.0
+      - period: 8
+        months:
+          - 5
+        tiers:
+          - rate: 0.065762
+            components:
+              transmission_rate_adjustment_winter_off_peak:
+                rate_name: Transmission Rate Adjustment - Winter Off-Peak
+                rate_group: Transmission Rate Adjustment
+                charge_class:
+                  - TRANSMISSION
+                as_fetched: 0.01206
+                revenue_tax: 0.02
+                before_tax: 0.0118188
+                in_tariff: 0.0118188
+              delivery_service_charge_winter_off_peak:
+                rate_name: Delivery Service Charge - Winter Off-Peak
+                rate_group: Delivery Service Charge
+                charge_class:
+                  - DISTRIBUTION
+                as_fetched: 0.03736
+                revenue_tax: 0.02
+                before_tax: 0.0366128
+                in_tariff: 0.0366128
+              empower_md_charge:
+                rate_name: EmPOWER Md. Charge
+                charge_class:
+                  - DISTRIBUTION
+                as_fetched: 0.0131
+                before_tax: 0.0131
+                in_tariff: 0.0131
+              energy_cost_adjustment:
+                rate_name: Energy Cost Adjustment
+                charge_class:
+                  - DISTRIBUTION
+                as_fetched: -0.00049
+                before_tax: -0.00049
+                in_tariff: -0.00049
+              administrative_cost_adjustment:
+                rate_name: Administrative Cost Adjustment
+                charge_class:
+                  - DISTRIBUTION
+                as_fetched: -0.00111
+                before_tax: -0.00111
+                in_tariff: -0.00111
+              envir_srchg:
+                rate_name: Envir Srchg
+                rate_group: Miscellaneous Taxes and Surcharges
+                charge_class:
+                  - DISTRIBUTION
+                as_fetched: 0.00015
+                before_tax: 0.00015
+                in_tariff: 0.00015
+              monthly_rate_adjustment:
+                rate_name: Monthly Rate Adjustment
+                charge_class:
+                  - DISTRIBUTION
+                as_fetched: 0.00482
+                before_tax: 0.00482
+                in_tariff: 0.00482
+              electric_reliability_initiative_surcharge:
+                rate_name: Electric Reliability Initiative Surcharge
+                charge_class:
+                  - DISTRIBUTION
+                as_fetched: 0.0
+                before_tax: 0.0
+                in_tariff: 0.0
+              delivery_service_charge_offset_winter_off_peak:
+                rate_name: Delivery Service Charge Offset - Winter Off-Peak
+                rate_group: Base Distribution Revenue Offset
+                charge_class:
+                  - DISTRIBUTION
+                as_fetched: 0.0
+                before_tax: 0.0
+                in_tariff: 0.0
+              multi_year_plan_adjustment:
+                rate_name: Multi-Year Plan Adjustment
+                charge_class:
+                  - DISTRIBUTION
+                as_fetched: 0.00086
+                before_tax: 0.00086
+                in_tariff: 0.00086
+              multi_year_plan_adjustment_2:
+                rate_name: Multi-Year Plan Adjustment
+                charge_class:
+                  - DISTRIBUTION
+                as_fetched: 0.0
+                before_tax: 0.0
+                in_tariff: 0.0
+      - period: 9
+        months:
+          - 5
+        days: weekdays
+        hours:
+          - 6
+          - 7
+          - 8
+          - 17
+          - 18
+          - 19
+          - 20
+        tiers:
+          - rate: 0.163154
+            components:
+              transmission_rate_adjustment_winter_on_peak:
+                rate_name: Transmission Rate Adjustment - Winter On-Peak
+                rate_group: Transmission Rate Adjustment
+                charge_class:
+                  - TRANSMISSION
+                as_fetched: 0.06006
+                revenue_tax: 0.02
+                before_tax: 0.0588588
+                in_tariff: 0.0588588
+              delivery_service_charge_winter_on_peak:
+                rate_name: Delivery Service Charge - Winter On-Peak
+                rate_group: Delivery Service Charge
+                charge_class:
+                  - DISTRIBUTION
+                as_fetched: 0.08874
+                revenue_tax: 0.02
+                before_tax: 0.0869652
+                in_tariff: 0.0869652
+              empower_md_charge:
+                rate_name: EmPOWER Md. Charge
+                charge_class:
+                  - DISTRIBUTION
+                as_fetched: 0.0131
+                before_tax: 0.0131
+                in_tariff: 0.0131
+              energy_cost_adjustment:
+                rate_name: Energy Cost Adjustment
+                charge_class:
+                  - DISTRIBUTION
+                as_fetched: -0.00049
+                before_tax: -0.00049
+                in_tariff: -0.00049
+              administrative_cost_adjustment:
+                rate_name: Administrative Cost Adjustment
+                charge_class:
+                  - DISTRIBUTION
+                as_fetched: -0.00111
+                before_tax: -0.00111
+                in_tariff: -0.00111
+              envir_srchg:
+                rate_name: Envir Srchg
+                rate_group: Miscellaneous Taxes and Surcharges
+                charge_class:
+                  - DISTRIBUTION
+                as_fetched: 0.00015
+                before_tax: 0.00015
+                in_tariff: 0.00015
+              monthly_rate_adjustment:
+                rate_name: Monthly Rate Adjustment
+                charge_class:
+                  - DISTRIBUTION
+                as_fetched: 0.00482
+                before_tax: 0.00482
+                in_tariff: 0.00482
+              electric_reliability_initiative_surcharge:
+                rate_name: Electric Reliability Initiative Surcharge
+                charge_class:
+                  - DISTRIBUTION
+                as_fetched: 0.0
+                before_tax: 0.0
+                in_tariff: 0.0
+              delivery_service_charge_offset_winter_on_peak:
+                rate_name: Delivery Service Charge Offset - Winter On-Peak
+                rate_group: Base Distribution Revenue Offset
+                charge_class:
+                  - DISTRIBUTION
+                as_fetched: 0.0
+                before_tax: 0.0
+                in_tariff: 0.0
+              multi_year_plan_adjustment:
+                rate_name: Multi-Year Plan Adjustment
+                charge_class:
+                  - DISTRIBUTION
+                as_fetched: 0.00086
+                before_tax: 0.00086
+                in_tariff: 0.00086
+              multi_year_plan_adjustment_2:
+                rate_name: Multi-Year Plan Adjustment
+                charge_class:
+                  - DISTRIBUTION
+                as_fetched: 0.0
+                before_tax: 0.0
+                in_tariff: 0.0
+      - period: 10
+        months:
+          - 6
+        tiers:
+          - rate: 0.0595
+            components:
+              transmission_rate_adjustment_summer_off_peak:
+                rate_name: Transmission Rate Adjustment - Summer Off-Peak
+                rate_group: Transmission Rate Adjustment
+                charge_class:
+                  - TRANSMISSION
+                as_fetched: 0.01114
+                revenue_tax: 0.02
+                before_tax: 0.0109172
+                in_tariff: 0.0109172
+              delivery_service_charge_summer_off_peak:
+                rate_name: Delivery Service Charge - Summer Off-Peak
+                rate_group: Delivery Service Charge
+                charge_class:
+                  - DISTRIBUTION
+                as_fetched: 0.03736
+                revenue_tax: 0.02
+                before_tax: 0.0366128
+                in_tariff: 0.0366128
+              empower_md_charge:
+                rate_name: EmPOWER Md. Charge
+                charge_class:
+                  - DISTRIBUTION
+                as_fetched: 0.0131
+                before_tax: 0.0131
+                in_tariff: 0.0131
+              energy_cost_adjustment:
+                rate_name: Energy Cost Adjustment
+                charge_class:
+                  - DISTRIBUTION
+                as_fetched: -0.00138
+                before_tax: -0.00138
+                in_tariff: -0.00138
+              administrative_cost_adjustment:
+                rate_name: Administrative Cost Adjustment
+                charge_class:
+                  - DISTRIBUTION
+                as_fetched: -0.00107
+                before_tax: -0.00107
+                in_tariff: -0.00107
+              envir_srchg:
+                rate_name: Envir Srchg
+                rate_group: Miscellaneous Taxes and Surcharges
+                charge_class:
+                  - DISTRIBUTION
+                as_fetched: 0.00015
+                before_tax: 0.00015
+                in_tariff: 0.00015
+              monthly_rate_adjustment:
+                rate_name: Monthly Rate Adjustment
+                charge_class:
+                  - DISTRIBUTION
+                as_fetched: 0.00031
+                before_tax: 0.00031
+                in_tariff: 0.00031
+              electric_reliability_initiative_surcharge:
+                rate_name: Electric Reliability Initiative Surcharge
+                charge_class:
+                  - DISTRIBUTION
+                as_fetched: 0.0
+                before_tax: 0.0
+                in_tariff: 0.0
+              delivery_service_charge_offset_summer_off_peak:
+                rate_name: Delivery Service Charge Offset - Summer Off-Peak
+                rate_group: Base Distribution Revenue Offset
+                charge_class:
+                  - DISTRIBUTION
+                as_fetched: 0.0
+                before_tax: 0.0
+                in_tariff: 0.0
+              multi_year_plan_adjustment:
+                rate_name: Multi-Year Plan Adjustment
+                charge_class:
+                  - DISTRIBUTION
+                as_fetched: 0.00086
+                before_tax: 0.00086
+                in_tariff: 0.00086
+              multi_year_plan_adjustment_2:
+                rate_name: Multi-Year Plan Adjustment
+                charge_class:
+                  - DISTRIBUTION
+                as_fetched: 0.0
+                before_tax: 0.0
+                in_tariff: 0.0
+      - period: 11
+        months:
+          - 6
+        days: weekdays
+        hours:
+          - 15
+          - 16
+          - 17
+          - 18
+          - 19
+        tiers:
+          - rate: 0.165242
+            components:
+              transmission_rate_adjustment_summer_on_peak:
+                rate_name: Transmission Rate Adjustment - Summer On-Peak
+                rate_group: Transmission Rate Adjustment
+                charge_class:
+                  - TRANSMISSION
+                as_fetched: 0.06766
+                revenue_tax: 0.02
+                before_tax: 0.0663068
+                in_tariff: 0.0663068
+              delivery_service_charge_summer_on_peak:
+                rate_name: Delivery Service Charge - Summer On-Peak
+                rate_group: Delivery Service Charge
+                charge_class:
+                  - DISTRIBUTION
+                as_fetched: 0.08874
+                revenue_tax: 0.02
+                before_tax: 0.0869652
+                in_tariff: 0.0869652
+              empower_md_charge:
+                rate_name: EmPOWER Md. Charge
+                charge_class:
+                  - DISTRIBUTION
+                as_fetched: 0.0131
+                before_tax: 0.0131
+                in_tariff: 0.0131
+              energy_cost_adjustment:
+                rate_name: Energy Cost Adjustment
+                charge_class:
+                  - DISTRIBUTION
+                as_fetched: -0.00138
+                before_tax: -0.00138
+                in_tariff: -0.00138
+              administrative_cost_adjustment:
+                rate_name: Administrative Cost Adjustment
+                charge_class:
+                  - DISTRIBUTION
+                as_fetched: -0.00107
+                before_tax: -0.00107
+                in_tariff: -0.00107
+              envir_srchg:
+                rate_name: Envir Srchg
+                rate_group: Miscellaneous Taxes and Surcharges
+                charge_class:
+                  - DISTRIBUTION
+                as_fetched: 0.00015
+                before_tax: 0.00015
+                in_tariff: 0.00015
+              monthly_rate_adjustment:
+                rate_name: Monthly Rate Adjustment
+                charge_class:
+                  - DISTRIBUTION
+                as_fetched: 0.00031
+                before_tax: 0.00031
+                in_tariff: 0.00031
+              electric_reliability_initiative_surcharge:
+                rate_name: Electric Reliability Initiative Surcharge
+                charge_class:
+                  - DISTRIBUTION
+                as_fetched: 0.0
+                before_tax: 0.0
+                in_tariff: 0.0
+              delivery_service_charge_offset_summer_on_peak:
+                rate_name: Delivery Service Charge Offset - Summer On-Peak
+                rate_group: Base Distribution Revenue Offset
+                charge_class:
+                  - DISTRIBUTION
+                as_fetched: 0.0
+                before_tax: 0.0
+                in_tariff: 0.0
+              multi_year_plan_adjustment:
+                rate_name: Multi-Year Plan Adjustment
+                charge_class:
+                  - DISTRIBUTION
+                as_fetched: 0.00086
+                before_tax: 0.00086
+                in_tariff: 0.00086
+              multi_year_plan_adjustment_2:
+                rate_name: Multi-Year Plan Adjustment
+                charge_class:
+                  - DISTRIBUTION
+                as_fetched: 0.0
+                before_tax: 0.0
+                in_tariff: 0.0
+      - period: 12
+        months:
+          - 7
+        tiers:
+          - rate: 0.06129
+            components:
+              transmission_rate_adjustment_summer_off_peak:
+                rate_name: Transmission Rate Adjustment - Summer Off-Peak
+                rate_group: Transmission Rate Adjustment
+                charge_class:
+                  - TRANSMISSION
+                as_fetched: 0.01114
+                revenue_tax: 0.02
+                before_tax: 0.0109172
+                in_tariff: 0.0109172
+              delivery_service_charge_summer_off_peak:
+                rate_name: Delivery Service Charge - Summer Off-Peak
+                rate_group: Delivery Service Charge
+                charge_class:
+                  - DISTRIBUTION
+                as_fetched: 0.03736
+                revenue_tax: 0.02
+                before_tax: 0.0366128
+                in_tariff: 0.0366128
+              empower_md_charge:
+                rate_name: EmPOWER Md. Charge
+                charge_class:
+                  - DISTRIBUTION
+                as_fetched: 0.0131
+                before_tax: 0.0131
+                in_tariff: 0.0131
+              energy_cost_adjustment:
+                rate_name: Energy Cost Adjustment
+                charge_class:
+                  - DISTRIBUTION
+                as_fetched: -0.00138
+                before_tax: -0.00138
+                in_tariff: -0.00138
+              administrative_cost_adjustment:
+                rate_name: Administrative Cost Adjustment
+                charge_class:
+                  - DISTRIBUTION
+                as_fetched: -0.00107
+                before_tax: -0.00107
+                in_tariff: -0.00107
+              envir_srchg:
+                rate_name: Envir Srchg
+                rate_group: Miscellaneous Taxes and Surcharges
+                charge_class:
+                  - DISTRIBUTION
+                as_fetched: 0.00015
+                before_tax: 0.00015
+                in_tariff: 0.00015
+              monthly_rate_adjustment:
+                rate_name: Monthly Rate Adjustment
+                charge_class:
+                  - DISTRIBUTION
+                as_fetched: 0.0021
+                before_tax: 0.0021
+                in_tariff: 0.0021
+              electric_reliability_initiative_surcharge:
+                rate_name: Electric Reliability Initiative Surcharge
+                charge_class:
+                  - DISTRIBUTION
+                as_fetched: 0.0
+                before_tax: 0.0
+                in_tariff: 0.0
+              delivery_service_charge_offset_summer_off_peak:
+                rate_name: Delivery Service Charge Offset - Summer Off-Peak
+                rate_group: Base Distribution Revenue Offset
+                charge_class:
+                  - DISTRIBUTION
+                as_fetched: 0.0
+                before_tax: 0.0
+                in_tariff: 0.0
+              multi_year_plan_adjustment:
+                rate_name: Multi-Year Plan Adjustment
+                charge_class:
+                  - DISTRIBUTION
+                as_fetched: 0.00086
+                before_tax: 0.00086
+                in_tariff: 0.00086
+              multi_year_plan_adjustment_2:
+                rate_name: Multi-Year Plan Adjustment
+                charge_class:
+                  - DISTRIBUTION
+                as_fetched: 0.0
+                before_tax: 0.0
+                in_tariff: 0.0
+      - period: 13
+        months:
+          - 7
+        days: weekdays
+        hours:
+          - 15
+          - 16
+          - 17
+          - 18
+          - 19
+        tiers:
+          - rate: 0.167032
+            components:
+              transmission_rate_adjustment_summer_on_peak:
+                rate_name: Transmission Rate Adjustment - Summer On-Peak
+                rate_group: Transmission Rate Adjustment
+                charge_class:
+                  - TRANSMISSION
+                as_fetched: 0.06766
+                revenue_tax: 0.02
+                before_tax: 0.0663068
+                in_tariff: 0.0663068
+              delivery_service_charge_summer_on_peak:
+                rate_name: Delivery Service Charge - Summer On-Peak
+                rate_group: Delivery Service Charge
+                charge_class:
+                  - DISTRIBUTION
+                as_fetched: 0.08874
+                revenue_tax: 0.02
+                before_tax: 0.0869652
+                in_tariff: 0.0869652
+              empower_md_charge:
+                rate_name: EmPOWER Md. Charge
+                charge_class:
+                  - DISTRIBUTION
+                as_fetched: 0.0131
+                before_tax: 0.0131
+                in_tariff: 0.0131
+              energy_cost_adjustment:
+                rate_name: Energy Cost Adjustment
+                charge_class:
+                  - DISTRIBUTION
+                as_fetched: -0.00138
+                before_tax: -0.00138
+                in_tariff: -0.00138
+              administrative_cost_adjustment:
+                rate_name: Administrative Cost Adjustment
+                charge_class:
+                  - DISTRIBUTION
+                as_fetched: -0.00107
+                before_tax: -0.00107
+                in_tariff: -0.00107
+              envir_srchg:
+                rate_name: Envir Srchg
+                rate_group: Miscellaneous Taxes and Surcharges
+                charge_class:
+                  - DISTRIBUTION
+                as_fetched: 0.00015
+                before_tax: 0.00015
+                in_tariff: 0.00015
+              monthly_rate_adjustment:
+                rate_name: Monthly Rate Adjustment
+                charge_class:
+                  - DISTRIBUTION
+                as_fetched: 0.0021
+                before_tax: 0.0021
+                in_tariff: 0.0021
+              electric_reliability_initiative_surcharge:
+                rate_name: Electric Reliability Initiative Surcharge
+                charge_class:
+                  - DISTRIBUTION
+                as_fetched: 0.0
+                before_tax: 0.0
+                in_tariff: 0.0
+              delivery_service_charge_offset_summer_on_peak:
+                rate_name: Delivery Service Charge Offset - Summer On-Peak
+                rate_group: Base Distribution Revenue Offset
+                charge_class:
+                  - DISTRIBUTION
+                as_fetched: 0.0
+                before_tax: 0.0
+                in_tariff: 0.0
+              multi_year_plan_adjustment:
+                rate_name: Multi-Year Plan Adjustment
+                charge_class:
+                  - DISTRIBUTION
+                as_fetched: 0.00086
+                before_tax: 0.00086
+                in_tariff: 0.00086
+              multi_year_plan_adjustment_2:
+                rate_name: Multi-Year Plan Adjustment
+                charge_class:
+                  - DISTRIBUTION
+                as_fetched: 0.0
+                before_tax: 0.0
+                in_tariff: 0.0
+      - period: 14
+        months:
+          - 8
+        tiers:
+          - rate: 0.05914
+            components:
+              transmission_rate_adjustment_summer_off_peak:
+                rate_name: Transmission Rate Adjustment - Summer Off-Peak
+                rate_group: Transmission Rate Adjustment
+                charge_class:
+                  - TRANSMISSION
+                as_fetched: 0.01114
+                revenue_tax: 0.02
+                before_tax: 0.0109172
+                in_tariff: 0.0109172
+              delivery_service_charge_summer_off_peak:
+                rate_name: Delivery Service Charge - Summer Off-Peak
+                rate_group: Delivery Service Charge
+                charge_class:
+                  - DISTRIBUTION
+                as_fetched: 0.03736
+                revenue_tax: 0.02
+                before_tax: 0.0366128
+                in_tariff: 0.0366128
+              empower_md_charge:
+                rate_name: EmPOWER Md. Charge
+                charge_class:
+                  - DISTRIBUTION
+                as_fetched: 0.0131
+                before_tax: 0.0131
+                in_tariff: 0.0131
+              energy_cost_adjustment:
+                rate_name: Energy Cost Adjustment
+                charge_class:
+                  - DISTRIBUTION
+                as_fetched: -0.00138
+                before_tax: -0.00138
+                in_tariff: -0.00138
+              administrative_cost_adjustment:
+                rate_name: Administrative Cost Adjustment
+                charge_class:
+                  - DISTRIBUTION
+                as_fetched: -0.00107
+                before_tax: -0.00107
+                in_tariff: -0.00107
+              envir_srchg:
+                rate_name: Envir Srchg
+                rate_group: Miscellaneous Taxes and Surcharges
+                charge_class:
+                  - DISTRIBUTION
+                as_fetched: 0.00015
+                before_tax: 0.00015
+                in_tariff: 0.00015
+              monthly_rate_adjustment:
+                rate_name: Monthly Rate Adjustment
+                charge_class:
+                  - DISTRIBUTION
+                as_fetched: -5.0e-05
+                before_tax: -5.0e-05
+                in_tariff: -5.0e-05
+              electric_reliability_initiative_surcharge:
+                rate_name: Electric Reliability Initiative Surcharge
+                charge_class:
+                  - DISTRIBUTION
+                as_fetched: 0.0
+                before_tax: 0.0
+                in_tariff: 0.0
+              delivery_service_charge_offset_summer_off_peak:
+                rate_name: Delivery Service Charge Offset - Summer Off-Peak
+                rate_group: Base Distribution Revenue Offset
+                charge_class:
+                  - DISTRIBUTION
+                as_fetched: 0.0
+                before_tax: 0.0
+                in_tariff: 0.0
+              multi_year_plan_adjustment:
+                rate_name: Multi-Year Plan Adjustment
+                charge_class:
+                  - DISTRIBUTION
+                as_fetched: 0.00086
+                before_tax: 0.00086
+                in_tariff: 0.00086
+              multi_year_plan_adjustment_2:
+                rate_name: Multi-Year Plan Adjustment
+                charge_class:
+                  - DISTRIBUTION
+                as_fetched: 0.0
+                before_tax: 0.0
+                in_tariff: 0.0
+      - period: 15
+        months:
+          - 8
+        days: weekdays
+        hours:
+          - 15
+          - 16
+          - 17
+          - 18
+          - 19
+        tiers:
+          - rate: 0.164882
+            components:
+              transmission_rate_adjustment_summer_on_peak:
+                rate_name: Transmission Rate Adjustment - Summer On-Peak
+                rate_group: Transmission Rate Adjustment
+                charge_class:
+                  - TRANSMISSION
+                as_fetched: 0.06766
+                revenue_tax: 0.02
+                before_tax: 0.0663068
+                in_tariff: 0.0663068
+              delivery_service_charge_summer_on_peak:
+                rate_name: Delivery Service Charge - Summer On-Peak
+                rate_group: Delivery Service Charge
+                charge_class:
+                  - DISTRIBUTION
+                as_fetched: 0.08874
+                revenue_tax: 0.02
+                before_tax: 0.0869652
+                in_tariff: 0.0869652
+              empower_md_charge:
+                rate_name: EmPOWER Md. Charge
+                charge_class:
+                  - DISTRIBUTION
+                as_fetched: 0.0131
+                before_tax: 0.0131
+                in_tariff: 0.0131
+              energy_cost_adjustment:
+                rate_name: Energy Cost Adjustment
+                charge_class:
+                  - DISTRIBUTION
+                as_fetched: -0.00138
+                before_tax: -0.00138
+                in_tariff: -0.00138
+              administrative_cost_adjustment:
+                rate_name: Administrative Cost Adjustment
+                charge_class:
+                  - DISTRIBUTION
+                as_fetched: -0.00107
+                before_tax: -0.00107
+                in_tariff: -0.00107
+              envir_srchg:
+                rate_name: Envir Srchg
+                rate_group: Miscellaneous Taxes and Surcharges
+                charge_class:
+                  - DISTRIBUTION
+                as_fetched: 0.00015
+                before_tax: 0.00015
+                in_tariff: 0.00015
+              monthly_rate_adjustment:
+                rate_name: Monthly Rate Adjustment
+                charge_class:
+                  - DISTRIBUTION
+                as_fetched: -5.0e-05
+                before_tax: -5.0e-05
+                in_tariff: -5.0e-05
+              electric_reliability_initiative_surcharge:
+                rate_name: Electric Reliability Initiative Surcharge
+                charge_class:
+                  - DISTRIBUTION
+                as_fetched: 0.0
+                before_tax: 0.0
+                in_tariff: 0.0
+              delivery_service_charge_offset_summer_on_peak:
+                rate_name: Delivery Service Charge Offset - Summer On-Peak
+                rate_group: Base Distribution Revenue Offset
+                charge_class:
+                  - DISTRIBUTION
+                as_fetched: 0.0
+                before_tax: 0.0
+                in_tariff: 0.0
+              multi_year_plan_adjustment:
+                rate_name: Multi-Year Plan Adjustment
+                charge_class:
+                  - DISTRIBUTION
+                as_fetched: 0.00086
+                before_tax: 0.00086
+                in_tariff: 0.00086
+              multi_year_plan_adjustment_2:
+                rate_name: Multi-Year Plan Adjustment
+                charge_class:
+                  - DISTRIBUTION
+                as_fetched: 0.0
+                before_tax: 0.0
+                in_tariff: 0.0
+      - period: 16
+        months:
+          - 9
+        tiers:
+          - rate: 0.05767
+            components:
+              transmission_rate_adjustment_summer_off_peak:
+                rate_name: Transmission Rate Adjustment - Summer Off-Peak
+                rate_group: Transmission Rate Adjustment
+                charge_class:
+                  - TRANSMISSION
+                as_fetched: 0.01114
+                revenue_tax: 0.02
+                before_tax: 0.0109172
+                in_tariff: 0.0109172
+              delivery_service_charge_summer_off_peak:
+                rate_name: Delivery Service Charge - Summer Off-Peak
+                rate_group: Delivery Service Charge
+                charge_class:
+                  - DISTRIBUTION
+                as_fetched: 0.03736
+                revenue_tax: 0.02
+                before_tax: 0.0366128
+                in_tariff: 0.0366128
+              empower_md_charge:
+                rate_name: EmPOWER Md. Charge
+                charge_class:
+                  - DISTRIBUTION
+                as_fetched: 0.0131
+                before_tax: 0.0131
+                in_tariff: 0.0131
+              energy_cost_adjustment:
+                rate_name: Energy Cost Adjustment
+                charge_class:
+                  - DISTRIBUTION
+                as_fetched: -0.00138
+                before_tax: -0.00138
+                in_tariff: -0.00138
+              administrative_cost_adjustment:
+                rate_name: Administrative Cost Adjustment
+                charge_class:
+                  - DISTRIBUTION
+                as_fetched: -0.00107
+                before_tax: -0.00107
+                in_tariff: -0.00107
+              envir_srchg:
+                rate_name: Envir Srchg
+                rate_group: Miscellaneous Taxes and Surcharges
+                charge_class:
+                  - DISTRIBUTION
+                as_fetched: 0.00015
+                before_tax: 0.00015
+                in_tariff: 0.00015
+              monthly_rate_adjustment:
+                rate_name: Monthly Rate Adjustment
+                charge_class:
+                  - DISTRIBUTION
+                as_fetched: -0.00152
+                before_tax: -0.00152
+                in_tariff: -0.00152
+              electric_reliability_initiative_surcharge:
+                rate_name: Electric Reliability Initiative Surcharge
+                charge_class:
+                  - DISTRIBUTION
+                as_fetched: 0.0
+                before_tax: 0.0
+                in_tariff: 0.0
+              delivery_service_charge_offset_summer_off_peak:
+                rate_name: Delivery Service Charge Offset - Summer Off-Peak
+                rate_group: Base Distribution Revenue Offset
+                charge_class:
+                  - DISTRIBUTION
+                as_fetched: 0.0
+                before_tax: 0.0
+                in_tariff: 0.0
+              multi_year_plan_adjustment:
+                rate_name: Multi-Year Plan Adjustment
+                charge_class:
+                  - DISTRIBUTION
+                as_fetched: 0.00086
+                before_tax: 0.00086
+                in_tariff: 0.00086
+              multi_year_plan_adjustment_2:
+                rate_name: Multi-Year Plan Adjustment
+                charge_class:
+                  - DISTRIBUTION
+                as_fetched: 0.0
+                before_tax: 0.0
+                in_tariff: 0.0
+      - period: 17
+        months:
+          - 9
+        days: weekdays
+        hours:
+          - 15
+          - 16
+          - 17
+          - 18
+          - 19
+        tiers:
+          - rate: 0.163412
+            components:
+              transmission_rate_adjustment_summer_on_peak:
+                rate_name: Transmission Rate Adjustment - Summer On-Peak
+                rate_group: Transmission Rate Adjustment
+                charge_class:
+                  - TRANSMISSION
+                as_fetched: 0.06766
+                revenue_tax: 0.02
+                before_tax: 0.0663068
+                in_tariff: 0.0663068
+              delivery_service_charge_summer_on_peak:
+                rate_name: Delivery Service Charge - Summer On-Peak
+                rate_group: Delivery Service Charge
+                charge_class:
+                  - DISTRIBUTION
+                as_fetched: 0.08874
+                revenue_tax: 0.02
+                before_tax: 0.0869652
+                in_tariff: 0.0869652
+              empower_md_charge:
+                rate_name: EmPOWER Md. Charge
+                charge_class:
+                  - DISTRIBUTION
+                as_fetched: 0.0131
+                before_tax: 0.0131
+                in_tariff: 0.0131
+              energy_cost_adjustment:
+                rate_name: Energy Cost Adjustment
+                charge_class:
+                  - DISTRIBUTION
+                as_fetched: -0.00138
+                before_tax: -0.00138
+                in_tariff: -0.00138
+              administrative_cost_adjustment:
+                rate_name: Administrative Cost Adjustment
+                charge_class:
+                  - DISTRIBUTION
+                as_fetched: -0.00107
+                before_tax: -0.00107
+                in_tariff: -0.00107
+              envir_srchg:
+                rate_name: Envir Srchg
+                rate_group: Miscellaneous Taxes and Surcharges
+                charge_class:
+                  - DISTRIBUTION
+                as_fetched: 0.00015
+                before_tax: 0.00015
+                in_tariff: 0.00015
+              monthly_rate_adjustment:
+                rate_name: Monthly Rate Adjustment
+                charge_class:
+                  - DISTRIBUTION
+                as_fetched: -0.00152
+                before_tax: -0.00152
+                in_tariff: -0.00152
+              electric_reliability_initiative_surcharge:
+                rate_name: Electric Reliability Initiative Surcharge
+                charge_class:
+                  - DISTRIBUTION
+                as_fetched: 0.0
+                before_tax: 0.0
+                in_tariff: 0.0
+              delivery_service_charge_offset_summer_on_peak:
+                rate_name: Delivery Service Charge Offset - Summer On-Peak
+                rate_group: Base Distribution Revenue Offset
+                charge_class:
+                  - DISTRIBUTION
+                as_fetched: 0.0
+                before_tax: 0.0
+                in_tariff: 0.0
+              multi_year_plan_adjustment:
+                rate_name: Multi-Year Plan Adjustment
+                charge_class:
+                  - DISTRIBUTION
+                as_fetched: 0.00086
+                before_tax: 0.00086
+                in_tariff: 0.00086
+              multi_year_plan_adjustment_2:
+                rate_name: Multi-Year Plan Adjustment
+                charge_class:
+                  - DISTRIBUTION
+                as_fetched: 0.0
+                before_tax: 0.0
+                in_tariff: 0.0
+      - period: 18
+        months:
+          - 10
+        tiers:
+          - rate: 0.04881
+            components:
+              transmission_rate_adjustment_winter_off_peak:
+                rate_name: Transmission Rate Adjustment - Winter Off-Peak
+                rate_group: Transmission Rate Adjustment
+                charge_class:
+                  - TRANSMISSION
+                as_fetched: 0.01163
+                revenue_tax: 0.02
+                before_tax: 0.0113974
+                in_tariff: 0.0113974
+              delivery_service_charge_winter_off_peak:
+                rate_name: Delivery Service Charge - Winter Off-Peak
+                rate_group: Delivery Service Charge
+                charge_class:
+                  - DISTRIBUTION
+                as_fetched: 0.03736
+                revenue_tax: 0.02
+                before_tax: 0.0366128
+                in_tariff: 0.0366128
+              empower_md_charge:
+                rate_name: EmPOWER Md. Charge
+                charge_class:
+                  - DISTRIBUTION
+                as_fetched: 0.0131
+                before_tax: 0.0131
+                in_tariff: 0.0131
+              energy_cost_adjustment:
+                rate_name: Energy Cost Adjustment
+                charge_class:
+                  - DISTRIBUTION
+                as_fetched: -0.0105
+                before_tax: -0.0105
+                in_tariff: -0.0105
+              administrative_cost_adjustment:
+                rate_name: Administrative Cost Adjustment
+                charge_class:
+                  - DISTRIBUTION
+                as_fetched: -0.00108
+                before_tax: -0.00108
+                in_tariff: -0.00108
+              envir_srchg:
+                rate_name: Envir Srchg
+                rate_group: Miscellaneous Taxes and Surcharges
+                charge_class:
+                  - DISTRIBUTION
+                as_fetched: 0.00015
+                before_tax: 0.00015
+                in_tariff: 0.00015
+              monthly_rate_adjustment:
+                rate_name: Monthly Rate Adjustment
+                charge_class:
+                  - DISTRIBUTION
+                as_fetched: -0.00173
+                before_tax: -0.00173
+                in_tariff: -0.00173
+              electric_reliability_initiative_surcharge:
+                rate_name: Electric Reliability Initiative Surcharge
+                charge_class:
+                  - DISTRIBUTION
+                as_fetched: 0.0
+                before_tax: 0.0
+                in_tariff: 0.0
+              delivery_service_charge_offset_winter_off_peak:
+                rate_name: Delivery Service Charge Offset - Winter Off-Peak
+                rate_group: Base Distribution Revenue Offset
+                charge_class:
+                  - DISTRIBUTION
+                as_fetched: 0.0
+                before_tax: 0.0
+                in_tariff: 0.0
+              multi_year_plan_adjustment:
+                rate_name: Multi-Year Plan Adjustment
+                charge_class:
+                  - DISTRIBUTION
+                as_fetched: 0.00086
+                before_tax: 0.00086
+                in_tariff: 0.00086
+              multi_year_plan_adjustment_2:
+                rate_name: Multi-Year Plan Adjustment
+                charge_class:
+                  - DISTRIBUTION
+                as_fetched: 0.0
+                before_tax: 0.0
+                in_tariff: 0.0
+      - period: 19
+        months:
+          - 10
+        days: weekdays
+        hours:
+          - 6
+          - 7
+          - 8
+          - 17
+          - 18
+          - 19
+          - 20
+        tiers:
+          - rate: 0.144341
+            components:
+              transmission_rate_adjustment_winter_on_peak:
+                rate_name: Transmission Rate Adjustment - Winter On-Peak
+                rate_group: Transmission Rate Adjustment
+                charge_class:
+                  - TRANSMISSION
+                as_fetched: 0.05773
+                revenue_tax: 0.02
+                before_tax: 0.0565754
+                in_tariff: 0.0565754
+              delivery_service_charge_winter_on_peak:
+                rate_name: Delivery Service Charge - Winter On-Peak
+                rate_group: Delivery Service Charge
+                charge_class:
+                  - DISTRIBUTION
+                as_fetched: 0.08874
+                revenue_tax: 0.02
+                before_tax: 0.0869652
+                in_tariff: 0.0869652
+              empower_md_charge:
+                rate_name: EmPOWER Md. Charge
+                charge_class:
+                  - DISTRIBUTION
+                as_fetched: 0.0131
+                before_tax: 0.0131
+                in_tariff: 0.0131
+              energy_cost_adjustment:
+                rate_name: Energy Cost Adjustment
+                charge_class:
+                  - DISTRIBUTION
+                as_fetched: -0.0105
+                before_tax: -0.0105
+                in_tariff: -0.0105
+              administrative_cost_adjustment:
+                rate_name: Administrative Cost Adjustment
+                charge_class:
+                  - DISTRIBUTION
+                as_fetched: -0.00108
+                before_tax: -0.00108
+                in_tariff: -0.00108
+              envir_srchg:
+                rate_name: Envir Srchg
+                rate_group: Miscellaneous Taxes and Surcharges
+                charge_class:
+                  - DISTRIBUTION
+                as_fetched: 0.00015
+                before_tax: 0.00015
+                in_tariff: 0.00015
+              monthly_rate_adjustment:
+                rate_name: Monthly Rate Adjustment
+                charge_class:
+                  - DISTRIBUTION
+                as_fetched: -0.00173
+                before_tax: -0.00173
+                in_tariff: -0.00173
+              electric_reliability_initiative_surcharge:
+                rate_name: Electric Reliability Initiative Surcharge
+                charge_class:
+                  - DISTRIBUTION
+                as_fetched: 0.0
+                before_tax: 0.0
+                in_tariff: 0.0
+              delivery_service_charge_offset_winter_on_peak:
+                rate_name: Delivery Service Charge Offset - Winter On-Peak
+                rate_group: Base Distribution Revenue Offset
+                charge_class:
+                  - DISTRIBUTION
+                as_fetched: 0.0
+                before_tax: 0.0
+                in_tariff: 0.0
+              multi_year_plan_adjustment:
+                rate_name: Multi-Year Plan Adjustment
+                charge_class:
+                  - DISTRIBUTION
+                as_fetched: 0.00086
+                before_tax: 0.00086
+                in_tariff: 0.00086
+              multi_year_plan_adjustment_2:
+                rate_name: Multi-Year Plan Adjustment
+                charge_class:
+                  - DISTRIBUTION
+                as_fetched: 0.0
+                before_tax: 0.0
+                in_tariff: 0.0
+      - period: 20
+        months:
+          - 11
+        tiers:
+          - rate: 0.04568
+            components:
+              transmission_rate_adjustment_winter_off_peak:
+                rate_name: Transmission Rate Adjustment - Winter Off-Peak
+                rate_group: Transmission Rate Adjustment
+                charge_class:
+                  - TRANSMISSION
+                as_fetched: 0.01163
+                revenue_tax: 0.02
+                before_tax: 0.0113974
+                in_tariff: 0.0113974
+              delivery_service_charge_winter_off_peak:
+                rate_name: Delivery Service Charge - Winter Off-Peak
+                rate_group: Delivery Service Charge
+                charge_class:
+                  - DISTRIBUTION
+                as_fetched: 0.03736
+                revenue_tax: 0.02
+                before_tax: 0.0366128
+                in_tariff: 0.0366128
+              empower_md_charge:
+                rate_name: EmPOWER Md. Charge
+                charge_class:
+                  - DISTRIBUTION
+                as_fetched: 0.0131
+                before_tax: 0.0131
+                in_tariff: 0.0131
+              energy_cost_adjustment:
+                rate_name: Energy Cost Adjustment
+                charge_class:
+                  - DISTRIBUTION
+                as_fetched: -0.0105
+                before_tax: -0.0105
+                in_tariff: -0.0105
+              administrative_cost_adjustment:
+                rate_name: Administrative Cost Adjustment
+                charge_class:
+                  - DISTRIBUTION
+                as_fetched: -0.00108
+                before_tax: -0.00108
+                in_tariff: -0.00108
+              envir_srchg:
+                rate_name: Envir Srchg
+                rate_group: Miscellaneous Taxes and Surcharges
+                charge_class:
+                  - DISTRIBUTION
+                as_fetched: 0.00015
+                before_tax: 0.00015
+                in_tariff: 0.00015
+              monthly_rate_adjustment:
+                rate_name: Monthly Rate Adjustment
+                charge_class:
+                  - DISTRIBUTION
+                as_fetched: -0.00486
+                before_tax: -0.00486
+                in_tariff: -0.00486
+              electric_reliability_initiative_surcharge:
+                rate_name: Electric Reliability Initiative Surcharge
+                charge_class:
+                  - DISTRIBUTION
+                as_fetched: 0.0
+                before_tax: 0.0
+                in_tariff: 0.0
+              delivery_service_charge_offset_winter_off_peak:
+                rate_name: Delivery Service Charge Offset - Winter Off-Peak
+                rate_group: Base Distribution Revenue Offset
+                charge_class:
+                  - DISTRIBUTION
+                as_fetched: 0.0
+                before_tax: 0.0
+                in_tariff: 0.0
+              multi_year_plan_adjustment:
+                rate_name: Multi-Year Plan Adjustment
+                charge_class:
+                  - DISTRIBUTION
+                as_fetched: 0.00086
+                before_tax: 0.00086
+                in_tariff: 0.00086
+              multi_year_plan_adjustment_2:
+                rate_name: Multi-Year Plan Adjustment
+                charge_class:
+                  - DISTRIBUTION
+                as_fetched: 0.0
+                before_tax: 0.0
+                in_tariff: 0.0
+      - period: 21
+        months:
+          - 11
+        days: weekdays
+        hours:
+          - 6
+          - 7
+          - 8
+          - 17
+          - 18
+          - 19
+          - 20
+        tiers:
+          - rate: 0.141211
+            components:
+              transmission_rate_adjustment_winter_on_peak:
+                rate_name: Transmission Rate Adjustment - Winter On-Peak
+                rate_group: Transmission Rate Adjustment
+                charge_class:
+                  - TRANSMISSION
+                as_fetched: 0.05773
+                revenue_tax: 0.02
+                before_tax: 0.0565754
+                in_tariff: 0.0565754
+              delivery_service_charge_winter_on_peak:
+                rate_name: Delivery Service Charge - Winter On-Peak
+                rate_group: Delivery Service Charge
+                charge_class:
+                  - DISTRIBUTION
+                as_fetched: 0.08874
+                revenue_tax: 0.02
+                before_tax: 0.0869652
+                in_tariff: 0.0869652
+              empower_md_charge:
+                rate_name: EmPOWER Md. Charge
+                charge_class:
+                  - DISTRIBUTION
+                as_fetched: 0.0131
+                before_tax: 0.0131
+                in_tariff: 0.0131
+              energy_cost_adjustment:
+                rate_name: Energy Cost Adjustment
+                charge_class:
+                  - DISTRIBUTION
+                as_fetched: -0.0105
+                before_tax: -0.0105
+                in_tariff: -0.0105
+              administrative_cost_adjustment:
+                rate_name: Administrative Cost Adjustment
+                charge_class:
+                  - DISTRIBUTION
+                as_fetched: -0.00108
+                before_tax: -0.00108
+                in_tariff: -0.00108
+              envir_srchg:
+                rate_name: Envir Srchg
+                rate_group: Miscellaneous Taxes and Surcharges
+                charge_class:
+                  - DISTRIBUTION
+                as_fetched: 0.00015
+                before_tax: 0.00015
+                in_tariff: 0.00015
+              monthly_rate_adjustment:
+                rate_name: Monthly Rate Adjustment
+                charge_class:
+                  - DISTRIBUTION
+                as_fetched: -0.00486
+                before_tax: -0.00486
+                in_tariff: -0.00486
+              electric_reliability_initiative_surcharge:
+                rate_name: Electric Reliability Initiative Surcharge
+                charge_class:
+                  - DISTRIBUTION
+                as_fetched: 0.0
+                before_tax: 0.0
+                in_tariff: 0.0
+              delivery_service_charge_offset_winter_on_peak:
+                rate_name: Delivery Service Charge Offset - Winter On-Peak
+                rate_group: Base Distribution Revenue Offset
+                charge_class:
+                  - DISTRIBUTION
+                as_fetched: 0.0
+                before_tax: 0.0
+                in_tariff: 0.0
+              multi_year_plan_adjustment:
+                rate_name: Multi-Year Plan Adjustment
+                charge_class:
+                  - DISTRIBUTION
+                as_fetched: 0.00086
+                before_tax: 0.00086
+                in_tariff: 0.00086
+              multi_year_plan_adjustment_2:
+                rate_name: Multi-Year Plan Adjustment
+                charge_class:
+                  - DISTRIBUTION
+                as_fetched: 0.0
+                before_tax: 0.0
+                in_tariff: 0.0
+      - period: 22
+        months:
+          - 12
+        tiers:
+          - rate: 0.05221
+            components:
+              transmission_rate_adjustment_winter_off_peak:
+                rate_name: Transmission Rate Adjustment - Winter Off-Peak
+                rate_group: Transmission Rate Adjustment
+                charge_class:
+                  - TRANSMISSION
+                as_fetched: 0.01163
+                revenue_tax: 0.02
+                before_tax: 0.0113974
+                in_tariff: 0.0113974
+              delivery_service_charge_winter_off_peak:
+                rate_name: Delivery Service Charge - Winter Off-Peak
+                rate_group: Delivery Service Charge
+                charge_class:
+                  - DISTRIBUTION
+                as_fetched: 0.03736
+                revenue_tax: 0.02
+                before_tax: 0.0366128
+                in_tariff: 0.0366128
+              empower_md_charge:
+                rate_name: EmPOWER Md. Charge
+                charge_class:
+                  - DISTRIBUTION
+                as_fetched: 0.0131
+                before_tax: 0.0131
+                in_tariff: 0.0131
+              energy_cost_adjustment:
+                rate_name: Energy Cost Adjustment
+                charge_class:
+                  - DISTRIBUTION
+                as_fetched: -0.0105
+                before_tax: -0.0105
+                in_tariff: -0.0105
+              administrative_cost_adjustment:
+                rate_name: Administrative Cost Adjustment
+                charge_class:
+                  - DISTRIBUTION
+                as_fetched: -0.00108
+                before_tax: -0.00108
+                in_tariff: -0.00108
+              envir_srchg:
+                rate_name: Envir Srchg
+                rate_group: Miscellaneous Taxes and Surcharges
+                charge_class:
+                  - DISTRIBUTION
+                as_fetched: 0.00015
+                before_tax: 0.00015
+                in_tariff: 0.00015
+              monthly_rate_adjustment:
+                rate_name: Monthly Rate Adjustment
+                charge_class:
+                  - DISTRIBUTION
+                as_fetched: 0.00167
+                before_tax: 0.00167
+                in_tariff: 0.00167
+              electric_reliability_initiative_surcharge:
+                rate_name: Electric Reliability Initiative Surcharge
+                charge_class:
+                  - DISTRIBUTION
+                as_fetched: 0.0
+                before_tax: 0.0
+                in_tariff: 0.0
+              delivery_service_charge_offset_winter_off_peak:
+                rate_name: Delivery Service Charge Offset - Winter Off-Peak
+                rate_group: Base Distribution Revenue Offset
+                charge_class:
+                  - DISTRIBUTION
+                as_fetched: 0.0
+                before_tax: 0.0
+                in_tariff: 0.0
+              multi_year_plan_adjustment:
+                rate_name: Multi-Year Plan Adjustment
+                charge_class:
+                  - DISTRIBUTION
+                as_fetched: 0.00086
+                before_tax: 0.00086
+                in_tariff: 0.00086
+              multi_year_plan_adjustment_2:
+                rate_name: Multi-Year Plan Adjustment
+                charge_class:
+                  - DISTRIBUTION
+                as_fetched: 0.0
+                before_tax: 0.0
+                in_tariff: 0.0
+      - period: 23
+        months:
+          - 12
+        days: weekdays
+        hours:
+          - 6
+          - 7
+          - 8
+          - 17
+          - 18
+          - 19
+          - 20
+        tiers:
+          - rate: 0.147741
+            components:
+              transmission_rate_adjustment_winter_on_peak:
+                rate_name: Transmission Rate Adjustment - Winter On-Peak
+                rate_group: Transmission Rate Adjustment
+                charge_class:
+                  - TRANSMISSION
+                as_fetched: 0.05773
+                revenue_tax: 0.02
+                before_tax: 0.0565754
+                in_tariff: 0.0565754
+              delivery_service_charge_winter_on_peak:
+                rate_name: Delivery Service Charge - Winter On-Peak
+                rate_group: Delivery Service Charge
+                charge_class:
+                  - DISTRIBUTION
+                as_fetched: 0.08874
+                revenue_tax: 0.02
+                before_tax: 0.0869652
+                in_tariff: 0.0869652
+              empower_md_charge:
+                rate_name: EmPOWER Md. Charge
+                charge_class:
+                  - DISTRIBUTION
+                as_fetched: 0.0131
+                before_tax: 0.0131
+                in_tariff: 0.0131
+              energy_cost_adjustment:
+                rate_name: Energy Cost Adjustment
+                charge_class:
+                  - DISTRIBUTION
+                as_fetched: -0.0105
+                before_tax: -0.0105
+                in_tariff: -0.0105
+              administrative_cost_adjustment:
+                rate_name: Administrative Cost Adjustment
+                charge_class:
+                  - DISTRIBUTION
+                as_fetched: -0.00108
+                before_tax: -0.00108
+                in_tariff: -0.00108
+              envir_srchg:
+                rate_name: Envir Srchg
+                rate_group: Miscellaneous Taxes and Surcharges
+                charge_class:
+                  - DISTRIBUTION
+                as_fetched: 0.00015
+                before_tax: 0.00015
+                in_tariff: 0.00015
+              monthly_rate_adjustment:
+                rate_name: Monthly Rate Adjustment
+                charge_class:
+                  - DISTRIBUTION
+                as_fetched: 0.00167
+                before_tax: 0.00167
+                in_tariff: 0.00167
+              electric_reliability_initiative_surcharge:
+                rate_name: Electric Reliability Initiative Surcharge
+                charge_class:
+                  - DISTRIBUTION
+                as_fetched: 0.0
+                before_tax: 0.0
+                in_tariff: 0.0
+              delivery_service_charge_offset_winter_on_peak:
+                rate_name: Delivery Service Charge Offset - Winter On-Peak
+                rate_group: Base Distribution Revenue Offset
+                charge_class:
+                  - DISTRIBUTION
+                as_fetched: 0.0
+                before_tax: 0.0
+                in_tariff: 0.0
+              multi_year_plan_adjustment:
+                rate_name: Multi-Year Plan Adjustment
+                charge_class:
+                  - DISTRIBUTION
+                as_fetched: 0.00086
+                before_tax: 0.00086
+                in_tariff: 0.00086
+              multi_year_plan_adjustment_2:
+                rate_name: Multi-Year Plan Adjustment
+                charge_class:
+                  - DISTRIBUTION
+                as_fetched: 0.0
+                before_tax: 0.0
+                in_tariff: 0.0
+  bge_rd_default_supply.json:
+    fixedchargefirstmeter:
+      value: 10.12
+      components:
+        delivery_service_customer_charge:
+          rate_name: Delivery Service Customer Charge
+          charge_class:
+            - DISTRIBUTION
+            - NON_BYPASSABLE
+          as_fetched: 10.0
+          revenue_tax: 0.02
+          before_tax: 9.8
+          in_tariff: 9.8
+        universal_service_charge:
+          rate_name: Universal Service Charge
+          rate_group: Miscellaneous Taxes and Surcharges
+          charge_class:
+            - DISTRIBUTION
+            - NON_BYPASSABLE
+          as_fetched: 0.32
+          before_tax: 0.32
+          in_tariff: 0.32
+        customer_charge_offset:
+          rate_name: Customer Charge Offset
+          rate_group: Base Distribution Revenue Offset
+          charge_class:
+            - DISTRIBUTION
+            - NON_BYPASSABLE
+          as_fetched: 0.0
+          before_tax: 0.0
+          in_tariff: 0.0
+    energyratestructure:
+      - period: 0
+        months:
+          - 1
+        tiers:
+          - rate: 0.152142
+            components:
+              generation_charge_winter_off_peak:
+                rate_name: Generation Charge - Winter Off-Peak
+                rate_group: Generation Charge
+                charge_class:
+                  - SUPPLY
+                  - CONTRACTED
+                as_fetched: 0.08687
+                before_tax: 0.08687
+                in_tariff: 0.08687
+              transmission_rate_adjustment_winter_off_peak:
+                rate_name: Transmission Rate Adjustment - Winter Off-Peak
+                rate_group: Transmission Rate Adjustment
+                charge_class:
+                  - TRANSMISSION
+                as_fetched: 0.01206
+                revenue_tax: 0.02
+                before_tax: 0.0118188
+                in_tariff: 0.0118188
+              delivery_service_charge_winter_off_peak:
+                rate_name: Delivery Service Charge - Winter Off-Peak
+                rate_group: Delivery Service Charge
+                charge_class:
+                  - DISTRIBUTION
+                as_fetched: 0.03736
+                revenue_tax: 0.02
+                before_tax: 0.0366128
+                in_tariff: 0.0366128
+              empower_md_charge:
+                rate_name: EmPOWER Md. Charge
+                charge_class:
+                  - DISTRIBUTION
+                as_fetched: 0.0131
+                before_tax: 0.0131
+                in_tariff: 0.0131
+              energy_cost_adjustment:
+                rate_name: Energy Cost Adjustment
+                charge_class:
+                  - DISTRIBUTION
+                as_fetched: 0.00088
+                before_tax: 0.00088
+                in_tariff: 0.00088
+              administrative_cost_adjustment:
+                rate_name: Administrative Cost Adjustment
+                charge_class:
+                  - DISTRIBUTION
+                as_fetched: -0.00096
+                before_tax: -0.00096
+                in_tariff: -0.00096
+              envir_srchg:
+                rate_name: Envir Srchg
+                rate_group: Miscellaneous Taxes and Surcharges
+                charge_class:
+                  - DISTRIBUTION
+                as_fetched: 0.00015
+                before_tax: 0.00015
+                in_tariff: 0.00015
+              monthly_rate_adjustment:
+                rate_name: Monthly Rate Adjustment
+                charge_class:
+                  - DISTRIBUTION
+                as_fetched: 0.00367
+                before_tax: 0.00367
+                in_tariff: 0.00367
+              electric_reliability_initiative_surcharge:
+                rate_name: Electric Reliability Initiative Surcharge
+                charge_class:
+                  - DISTRIBUTION
+                as_fetched: 0.0
+                before_tax: 0.0
+                in_tariff: 0.0
+              delivery_service_charge_offset_winter_off_peak:
+                rate_name: Delivery Service Charge Offset - Winter Off-Peak
+                rate_group: Base Distribution Revenue Offset
+                charge_class:
+                  - DISTRIBUTION
+                as_fetched: 0.0
+                before_tax: 0.0
+                in_tariff: 0.0
+              multi_year_plan_adjustment:
+                rate_name: Multi-Year Plan Adjustment
+                charge_class:
+                  - DISTRIBUTION
+                as_fetched: 0.0
+                before_tax: 0.0
+                in_tariff: 0.0
+      - period: 1
+        months:
+          - 1
+        days: weekdays
+        hours:
+          - 6
+          - 7
+          - 8
+          - 17
+          - 18
+          - 19
+          - 20
+        tiers:
+          - rate: 0.352134
+            components:
+              generation_charge_winter_on_peak:
+                rate_name: Generation Charge - Winter On-Peak
+                rate_group: Generation Charge
+                charge_class:
+                  - SUPPLY
+                  - CONTRACTED
+                as_fetched: 0.18947
+                before_tax: 0.18947
+                in_tariff: 0.18947
+              transmission_rate_adjustment_winter_on_peak:
+                rate_name: Transmission Rate Adjustment - Winter On-Peak
+                rate_group: Transmission Rate Adjustment
+                charge_class:
+                  - TRANSMISSION
+                as_fetched: 0.06006
+                revenue_tax: 0.02
+                before_tax: 0.0588588
+                in_tariff: 0.0588588
+              delivery_service_charge_winter_on_peak:
+                rate_name: Delivery Service Charge - Winter On-Peak
+                rate_group: Delivery Service Charge
+                charge_class:
+                  - DISTRIBUTION
+                as_fetched: 0.08874
+                revenue_tax: 0.02
+                before_tax: 0.0869652
+                in_tariff: 0.0869652
+              empower_md_charge:
+                rate_name: EmPOWER Md. Charge
+                charge_class:
+                  - DISTRIBUTION
+                as_fetched: 0.0131
+                before_tax: 0.0131
+                in_tariff: 0.0131
+              energy_cost_adjustment:
+                rate_name: Energy Cost Adjustment
+                charge_class:
+                  - DISTRIBUTION
+                as_fetched: 0.00088
+                before_tax: 0.00088
+                in_tariff: 0.00088
+              administrative_cost_adjustment:
+                rate_name: Administrative Cost Adjustment
+                charge_class:
+                  - DISTRIBUTION
+                as_fetched: -0.00096
+                before_tax: -0.00096
+                in_tariff: -0.00096
+              envir_srchg:
+                rate_name: Envir Srchg
+                rate_group: Miscellaneous Taxes and Surcharges
+                charge_class:
+                  - DISTRIBUTION
+                as_fetched: 0.00015
+                before_tax: 0.00015
+                in_tariff: 0.00015
+              monthly_rate_adjustment:
+                rate_name: Monthly Rate Adjustment
+                charge_class:
+                  - DISTRIBUTION
+                as_fetched: 0.00367
+                before_tax: 0.00367
+                in_tariff: 0.00367
+              electric_reliability_initiative_surcharge:
+                rate_name: Electric Reliability Initiative Surcharge
+                charge_class:
+                  - DISTRIBUTION
+                as_fetched: 0.0
+                before_tax: 0.0
+                in_tariff: 0.0
+              delivery_service_charge_offset_winter_on_peak:
+                rate_name: Delivery Service Charge Offset - Winter On-Peak
+                rate_group: Base Distribution Revenue Offset
+                charge_class:
+                  - DISTRIBUTION
+                as_fetched: 0.0
+                before_tax: 0.0
+                in_tariff: 0.0
+              multi_year_plan_adjustment:
+                rate_name: Multi-Year Plan Adjustment
+                charge_class:
+                  - DISTRIBUTION
+                as_fetched: 0.0
+                before_tax: 0.0
+                in_tariff: 0.0
+      - period: 2
+        months:
+          - 2
+        tiers:
+          - rate: 0.147302
+            components:
+              generation_charge_winter_off_peak:
+                rate_name: Generation Charge - Winter Off-Peak
+                rate_group: Generation Charge
+                charge_class:
+                  - SUPPLY
+                  - CONTRACTED
+                as_fetched: 0.08731
+                before_tax: 0.08731
+                in_tariff: 0.08731
+              transmission_rate_adjustment_winter_off_peak:
+                rate_name: Transmission Rate Adjustment - Winter Off-Peak
+                rate_group: Transmission Rate Adjustment
+                charge_class:
+                  - TRANSMISSION
+                as_fetched: 0.01206
+                revenue_tax: 0.02
+                before_tax: 0.0118188
+                in_tariff: 0.0118188
+              delivery_service_charge_winter_off_peak:
+                rate_name: Delivery Service Charge - Winter Off-Peak
+                rate_group: Delivery Service Charge
+                charge_class:
+                  - DISTRIBUTION
+                as_fetched: 0.03736
+                revenue_tax: 0.02
+                before_tax: 0.0366128
+                in_tariff: 0.0366128
+              empower_md_charge:
+                rate_name: EmPOWER Md. Charge
+                charge_class:
+                  - DISTRIBUTION
+                as_fetched: 0.0131
+                before_tax: 0.0131
+                in_tariff: 0.0131
+              energy_cost_adjustment:
+                rate_name: Energy Cost Adjustment
+                charge_class:
+                  - DISTRIBUTION
+                as_fetched: -0.00049
+                before_tax: -0.00049
+                in_tariff: -0.00049
+              administrative_cost_adjustment:
+                rate_name: Administrative Cost Adjustment
+                charge_class:
+                  - DISTRIBUTION
+                as_fetched: -0.00111
+                before_tax: -0.00111
+                in_tariff: -0.00111
+              envir_srchg:
+                rate_name: Envir Srchg
+                rate_group: Miscellaneous Taxes and Surcharges
+                charge_class:
+                  - DISTRIBUTION
+                as_fetched: 0.00015
+                before_tax: 0.00015
+                in_tariff: 0.00015
+              monthly_rate_adjustment:
+                rate_name: Monthly Rate Adjustment
+                charge_class:
+                  - DISTRIBUTION
+                as_fetched: -0.00095
+                before_tax: -0.00095
+                in_tariff: -0.00095
+              electric_reliability_initiative_surcharge:
+                rate_name: Electric Reliability Initiative Surcharge
+                charge_class:
+                  - DISTRIBUTION
+                as_fetched: 0.0
+                before_tax: 0.0
+                in_tariff: 0.0
+              delivery_service_charge_offset_winter_off_peak:
+                rate_name: Delivery Service Charge Offset - Winter Off-Peak
+                rate_group: Base Distribution Revenue Offset
+                charge_class:
+                  - DISTRIBUTION
+                as_fetched: 0.0
+                before_tax: 0.0
+                in_tariff: 0.0
+              multi_year_plan_adjustment:
+                rate_name: Multi-Year Plan Adjustment
+                charge_class:
+                  - DISTRIBUTION
+                as_fetched: 0.00086
+                before_tax: 0.00086
+                in_tariff: 0.00086
+              multi_year_plan_adjustment_2:
+                rate_name: Multi-Year Plan Adjustment
+                charge_class:
+                  - DISTRIBUTION
+                as_fetched: 0.0
+                before_tax: 0.0
+                in_tariff: 0.0
+      - period: 3
+        months:
+          - 2
+        days: weekdays
+        hours:
+          - 6
+          - 7
+          - 8
+          - 17
+          - 18
+          - 19
+          - 20
+        tiers:
+          - rate: 0.347294
+            components:
+              generation_charge_winter_on_peak:
+                rate_name: Generation Charge - Winter On-Peak
+                rate_group: Generation Charge
+                charge_class:
+                  - SUPPLY
+                  - CONTRACTED
+                as_fetched: 0.18991
+                before_tax: 0.18991
+                in_tariff: 0.18991
+              transmission_rate_adjustment_winter_on_peak:
+                rate_name: Transmission Rate Adjustment - Winter On-Peak
+                rate_group: Transmission Rate Adjustment
+                charge_class:
+                  - TRANSMISSION
+                as_fetched: 0.06006
+                revenue_tax: 0.02
+                before_tax: 0.0588588
+                in_tariff: 0.0588588
+              delivery_service_charge_winter_on_peak:
+                rate_name: Delivery Service Charge - Winter On-Peak
+                rate_group: Delivery Service Charge
+                charge_class:
+                  - DISTRIBUTION
+                as_fetched: 0.08874
+                revenue_tax: 0.02
+                before_tax: 0.0869652
+                in_tariff: 0.0869652
+              empower_md_charge:
+                rate_name: EmPOWER Md. Charge
+                charge_class:
+                  - DISTRIBUTION
+                as_fetched: 0.0131
+                before_tax: 0.0131
+                in_tariff: 0.0131
+              energy_cost_adjustment:
+                rate_name: Energy Cost Adjustment
+                charge_class:
+                  - DISTRIBUTION
+                as_fetched: -0.00049
+                before_tax: -0.00049
+                in_tariff: -0.00049
+              administrative_cost_adjustment:
+                rate_name: Administrative Cost Adjustment
+                charge_class:
+                  - DISTRIBUTION
+                as_fetched: -0.00111
+                before_tax: -0.00111
+                in_tariff: -0.00111
+              envir_srchg:
+                rate_name: Envir Srchg
+                rate_group: Miscellaneous Taxes and Surcharges
+                charge_class:
+                  - DISTRIBUTION
+                as_fetched: 0.00015
+                before_tax: 0.00015
+                in_tariff: 0.00015
+              monthly_rate_adjustment:
+                rate_name: Monthly Rate Adjustment
+                charge_class:
+                  - DISTRIBUTION
+                as_fetched: -0.00095
+                before_tax: -0.00095
+                in_tariff: -0.00095
+              electric_reliability_initiative_surcharge:
+                rate_name: Electric Reliability Initiative Surcharge
+                charge_class:
+                  - DISTRIBUTION
+                as_fetched: 0.0
+                before_tax: 0.0
+                in_tariff: 0.0
+              delivery_service_charge_offset_winter_on_peak:
+                rate_name: Delivery Service Charge Offset - Winter On-Peak
+                rate_group: Base Distribution Revenue Offset
+                charge_class:
+                  - DISTRIBUTION
+                as_fetched: 0.0
+                before_tax: 0.0
+                in_tariff: 0.0
+              multi_year_plan_adjustment:
+                rate_name: Multi-Year Plan Adjustment
+                charge_class:
+                  - DISTRIBUTION
+                as_fetched: 0.00086
+                before_tax: 0.00086
+                in_tariff: 0.00086
+              multi_year_plan_adjustment_2:
+                rate_name: Multi-Year Plan Adjustment
+                charge_class:
+                  - DISTRIBUTION
+                as_fetched: 0.0
+                before_tax: 0.0
+                in_tariff: 0.0
+      - period: 4
+        months:
+          - 3
+        tiers:
+          - rate: 0.163142
+            components:
+              generation_charge_winter_off_peak:
+                rate_name: Generation Charge - Winter Off-Peak
+                rate_group: Generation Charge
+                charge_class:
+                  - SUPPLY
+                  - CONTRACTED
+                as_fetched: 0.10409
+                before_tax: 0.10409
+                in_tariff: 0.10409
+              transmission_rate_adjustment_winter_off_peak:
+                rate_name: Transmission Rate Adjustment - Winter Off-Peak
+                rate_group: Transmission Rate Adjustment
+                charge_class:
+                  - TRANSMISSION
+                as_fetched: 0.01206
+                revenue_tax: 0.02
+                before_tax: 0.0118188
+                in_tariff: 0.0118188
+              delivery_service_charge_winter_off_peak:
+                rate_name: Delivery Service Charge - Winter Off-Peak
+                rate_group: Delivery Service Charge
+                charge_class:
+                  - DISTRIBUTION
+                as_fetched: 0.03736
+                revenue_tax: 0.02
+                before_tax: 0.0366128
+                in_tariff: 0.0366128
+              empower_md_charge:
+                rate_name: EmPOWER Md. Charge
+                charge_class:
+                  - DISTRIBUTION
+                as_fetched: 0.0131
+                before_tax: 0.0131
+                in_tariff: 0.0131
+              energy_cost_adjustment:
+                rate_name: Energy Cost Adjustment
+                charge_class:
+                  - DISTRIBUTION
+                as_fetched: -0.00049
+                before_tax: -0.00049
+                in_tariff: -0.00049
+              administrative_cost_adjustment:
+                rate_name: Administrative Cost Adjustment
+                charge_class:
+                  - DISTRIBUTION
+                as_fetched: -0.00111
+                before_tax: -0.00111
+                in_tariff: -0.00111
+              envir_srchg:
+                rate_name: Envir Srchg
+                rate_group: Miscellaneous Taxes and Surcharges
+                charge_class:
+                  - DISTRIBUTION
+                as_fetched: 0.00015
+                before_tax: 0.00015
+                in_tariff: 0.00015
+              monthly_rate_adjustment:
+                rate_name: Monthly Rate Adjustment
+                charge_class:
+                  - DISTRIBUTION
+                as_fetched: -0.00189
+                before_tax: -0.00189
+                in_tariff: -0.00189
+              electric_reliability_initiative_surcharge:
+                rate_name: Electric Reliability Initiative Surcharge
+                charge_class:
+                  - DISTRIBUTION
+                as_fetched: 0.0
+                before_tax: 0.0
+                in_tariff: 0.0
+              delivery_service_charge_offset_winter_off_peak:
+                rate_name: Delivery Service Charge Offset - Winter Off-Peak
+                rate_group: Base Distribution Revenue Offset
+                charge_class:
+                  - DISTRIBUTION
+                as_fetched: 0.0
+                before_tax: 0.0
+                in_tariff: 0.0
+              multi_year_plan_adjustment:
+                rate_name: Multi-Year Plan Adjustment
+                charge_class:
+                  - DISTRIBUTION
+                as_fetched: 0.00086
+                before_tax: 0.00086
+                in_tariff: 0.00086
+              multi_year_plan_adjustment_2:
+                rate_name: Multi-Year Plan Adjustment
+                charge_class:
+                  - DISTRIBUTION
+                as_fetched: 0.0
+                before_tax: 0.0
+                in_tariff: 0.0
+      - period: 5
+        months:
+          - 3
+        days: weekdays
+        hours:
+          - 6
+          - 7
+          - 8
+          - 17
+          - 18
+          - 19
+          - 20
+        tiers:
+          - rate: 0.433104
+            components:
+              generation_charge_winter_on_peak:
+                rate_name: Generation Charge - Winter On-Peak
+                rate_group: Generation Charge
+                charge_class:
+                  - SUPPLY
+                  - CONTRACTED
+                as_fetched: 0.27666
+                before_tax: 0.27666
+                in_tariff: 0.27666
+              transmission_rate_adjustment_winter_on_peak:
+                rate_name: Transmission Rate Adjustment - Winter On-Peak
+                rate_group: Transmission Rate Adjustment
+                charge_class:
+                  - TRANSMISSION
+                as_fetched: 0.06006
+                revenue_tax: 0.02
+                before_tax: 0.0588588
+                in_tariff: 0.0588588
+              delivery_service_charge_winter_on_peak:
+                rate_name: Delivery Service Charge - Winter On-Peak
+                rate_group: Delivery Service Charge
+                charge_class:
+                  - DISTRIBUTION
+                as_fetched: 0.08874
+                revenue_tax: 0.02
+                before_tax: 0.0869652
+                in_tariff: 0.0869652
+              empower_md_charge:
+                rate_name: EmPOWER Md. Charge
+                charge_class:
+                  - DISTRIBUTION
+                as_fetched: 0.0131
+                before_tax: 0.0131
+                in_tariff: 0.0131
+              energy_cost_adjustment:
+                rate_name: Energy Cost Adjustment
+                charge_class:
+                  - DISTRIBUTION
+                as_fetched: -0.00049
+                before_tax: -0.00049
+                in_tariff: -0.00049
+              administrative_cost_adjustment:
+                rate_name: Administrative Cost Adjustment
+                charge_class:
+                  - DISTRIBUTION
+                as_fetched: -0.00111
+                before_tax: -0.00111
+                in_tariff: -0.00111
+              envir_srchg:
+                rate_name: Envir Srchg
+                rate_group: Miscellaneous Taxes and Surcharges
+                charge_class:
+                  - DISTRIBUTION
+                as_fetched: 0.00015
+                before_tax: 0.00015
+                in_tariff: 0.00015
+              monthly_rate_adjustment:
+                rate_name: Monthly Rate Adjustment
+                charge_class:
+                  - DISTRIBUTION
+                as_fetched: -0.00189
+                before_tax: -0.00189
+                in_tariff: -0.00189
+              electric_reliability_initiative_surcharge:
+                rate_name: Electric Reliability Initiative Surcharge
+                charge_class:
+                  - DISTRIBUTION
+                as_fetched: 0.0
+                before_tax: 0.0
+                in_tariff: 0.0
+              delivery_service_charge_offset_winter_on_peak:
+                rate_name: Delivery Service Charge Offset - Winter On-Peak
+                rate_group: Base Distribution Revenue Offset
+                charge_class:
+                  - DISTRIBUTION
+                as_fetched: 0.0
+                before_tax: 0.0
+                in_tariff: 0.0
+              multi_year_plan_adjustment:
+                rate_name: Multi-Year Plan Adjustment
+                charge_class:
+                  - DISTRIBUTION
+                as_fetched: 0.00086
+                before_tax: 0.00086
+                in_tariff: 0.00086
+              multi_year_plan_adjustment_2:
+                rate_name: Multi-Year Plan Adjustment
+                charge_class:
+                  - DISTRIBUTION
+                as_fetched: 0.0
+                before_tax: 0.0
+                in_tariff: 0.0
+      - period: 6
+        months:
+          - 4
+        tiers:
+          - rate: 0.161702
+            components:
+              generation_charge_winter_off_peak:
+                rate_name: Generation Charge - Winter Off-Peak
+                rate_group: Generation Charge
+                charge_class:
+                  - SUPPLY
+                  - CONTRACTED
+                as_fetched: 0.10409
+                before_tax: 0.10409
+                in_tariff: 0.10409
+              transmission_rate_adjustment_winter_off_peak:
+                rate_name: Transmission Rate Adjustment - Winter Off-Peak
+                rate_group: Transmission Rate Adjustment
+                charge_class:
+                  - TRANSMISSION
+                as_fetched: 0.01206
+                revenue_tax: 0.02
+                before_tax: 0.0118188
+                in_tariff: 0.0118188
+              delivery_service_charge_winter_off_peak:
+                rate_name: Delivery Service Charge - Winter Off-Peak
+                rate_group: Delivery Service Charge
+                charge_class:
+                  - DISTRIBUTION
+                as_fetched: 0.03736
+                revenue_tax: 0.02
+                before_tax: 0.0366128
+                in_tariff: 0.0366128
+              empower_md_charge:
+                rate_name: EmPOWER Md. Charge
+                charge_class:
+                  - DISTRIBUTION
+                as_fetched: 0.0131
+                before_tax: 0.0131
+                in_tariff: 0.0131
+              energy_cost_adjustment:
+                rate_name: Energy Cost Adjustment
+                charge_class:
+                  - DISTRIBUTION
+                as_fetched: -0.00049
+                before_tax: -0.00049
+                in_tariff: -0.00049
+              administrative_cost_adjustment:
+                rate_name: Administrative Cost Adjustment
+                charge_class:
+                  - DISTRIBUTION
+                as_fetched: -0.00111
+                before_tax: -0.00111
+                in_tariff: -0.00111
+              envir_srchg:
+                rate_name: Envir Srchg
+                rate_group: Miscellaneous Taxes and Surcharges
+                charge_class:
+                  - DISTRIBUTION
+                as_fetched: 0.00015
+                before_tax: 0.00015
+                in_tariff: 0.00015
+              monthly_rate_adjustment:
+                rate_name: Monthly Rate Adjustment
+                charge_class:
+                  - DISTRIBUTION
+                as_fetched: -0.00333
+                before_tax: -0.00333
+                in_tariff: -0.00333
+              electric_reliability_initiative_surcharge:
+                rate_name: Electric Reliability Initiative Surcharge
+                charge_class:
+                  - DISTRIBUTION
+                as_fetched: 0.0
+                before_tax: 0.0
+                in_tariff: 0.0
+              delivery_service_charge_offset_winter_off_peak:
+                rate_name: Delivery Service Charge Offset - Winter Off-Peak
+                rate_group: Base Distribution Revenue Offset
+                charge_class:
+                  - DISTRIBUTION
+                as_fetched: 0.0
+                before_tax: 0.0
+                in_tariff: 0.0
+              multi_year_plan_adjustment:
+                rate_name: Multi-Year Plan Adjustment
+                charge_class:
+                  - DISTRIBUTION
+                as_fetched: 0.00086
+                before_tax: 0.00086
+                in_tariff: 0.00086
+              multi_year_plan_adjustment_2:
+                rate_name: Multi-Year Plan Adjustment
+                charge_class:
+                  - DISTRIBUTION
+                as_fetched: 0.0
+                before_tax: 0.0
+                in_tariff: 0.0
+      - period: 7
+        months:
+          - 4
+        days: weekdays
+        hours:
+          - 6
+          - 7
+          - 8
+          - 17
+          - 18
+          - 19
+          - 20
+        tiers:
+          - rate: 0.431664
+            components:
+              generation_charge_winter_on_peak:
+                rate_name: Generation Charge - Winter On-Peak
+                rate_group: Generation Charge
+                charge_class:
+                  - SUPPLY
+                  - CONTRACTED
+                as_fetched: 0.27666
+                before_tax: 0.27666
+                in_tariff: 0.27666
+              transmission_rate_adjustment_winter_on_peak:
+                rate_name: Transmission Rate Adjustment - Winter On-Peak
+                rate_group: Transmission Rate Adjustment
+                charge_class:
+                  - TRANSMISSION
+                as_fetched: 0.06006
+                revenue_tax: 0.02
+                before_tax: 0.0588588
+                in_tariff: 0.0588588
+              delivery_service_charge_winter_on_peak:
+                rate_name: Delivery Service Charge - Winter On-Peak
+                rate_group: Delivery Service Charge
+                charge_class:
+                  - DISTRIBUTION
+                as_fetched: 0.08874
+                revenue_tax: 0.02
+                before_tax: 0.0869652
+                in_tariff: 0.0869652
+              empower_md_charge:
+                rate_name: EmPOWER Md. Charge
+                charge_class:
+                  - DISTRIBUTION
+                as_fetched: 0.0131
+                before_tax: 0.0131
+                in_tariff: 0.0131
+              energy_cost_adjustment:
+                rate_name: Energy Cost Adjustment
+                charge_class:
+                  - DISTRIBUTION
+                as_fetched: -0.00049
+                before_tax: -0.00049
+                in_tariff: -0.00049
+              administrative_cost_adjustment:
+                rate_name: Administrative Cost Adjustment
+                charge_class:
+                  - DISTRIBUTION
+                as_fetched: -0.00111
+                before_tax: -0.00111
+                in_tariff: -0.00111
+              envir_srchg:
+                rate_name: Envir Srchg
+                rate_group: Miscellaneous Taxes and Surcharges
+                charge_class:
+                  - DISTRIBUTION
+                as_fetched: 0.00015
+                before_tax: 0.00015
+                in_tariff: 0.00015
+              monthly_rate_adjustment:
+                rate_name: Monthly Rate Adjustment
+                charge_class:
+                  - DISTRIBUTION
+                as_fetched: -0.00333
+                before_tax: -0.00333
+                in_tariff: -0.00333
+              electric_reliability_initiative_surcharge:
+                rate_name: Electric Reliability Initiative Surcharge
+                charge_class:
+                  - DISTRIBUTION
+                as_fetched: 0.0
+                before_tax: 0.0
+                in_tariff: 0.0
+              delivery_service_charge_offset_winter_on_peak:
+                rate_name: Delivery Service Charge Offset - Winter On-Peak
+                rate_group: Base Distribution Revenue Offset
+                charge_class:
+                  - DISTRIBUTION
+                as_fetched: 0.0
+                before_tax: 0.0
+                in_tariff: 0.0
+              multi_year_plan_adjustment:
+                rate_name: Multi-Year Plan Adjustment
+                charge_class:
+                  - DISTRIBUTION
+                as_fetched: 0.00086
+                before_tax: 0.00086
+                in_tariff: 0.00086
+              multi_year_plan_adjustment_2:
+                rate_name: Multi-Year Plan Adjustment
+                charge_class:
+                  - DISTRIBUTION
+                as_fetched: 0.0
+                before_tax: 0.0
+                in_tariff: 0.0
+      - period: 8
+        months:
+          - 5
+        tiers:
+          - rate: 0.169852
+            components:
+              generation_charge_winter_off_peak:
+                rate_name: Generation Charge - Winter Off-Peak
+                rate_group: Generation Charge
+                charge_class:
+                  - SUPPLY
+                  - CONTRACTED
+                as_fetched: 0.10409
+                before_tax: 0.10409
+                in_tariff: 0.10409
+              transmission_rate_adjustment_winter_off_peak:
+                rate_name: Transmission Rate Adjustment - Winter Off-Peak
+                rate_group: Transmission Rate Adjustment
+                charge_class:
+                  - TRANSMISSION
+                as_fetched: 0.01206
+                revenue_tax: 0.02
+                before_tax: 0.0118188
+                in_tariff: 0.0118188
+              delivery_service_charge_winter_off_peak:
+                rate_name: Delivery Service Charge - Winter Off-Peak
+                rate_group: Delivery Service Charge
+                charge_class:
+                  - DISTRIBUTION
+                as_fetched: 0.03736
+                revenue_tax: 0.02
+                before_tax: 0.0366128
+                in_tariff: 0.0366128
+              empower_md_charge:
+                rate_name: EmPOWER Md. Charge
+                charge_class:
+                  - DISTRIBUTION
+                as_fetched: 0.0131
+                before_tax: 0.0131
+                in_tariff: 0.0131
+              energy_cost_adjustment:
+                rate_name: Energy Cost Adjustment
+                charge_class:
+                  - DISTRIBUTION
+                as_fetched: -0.00049
+                before_tax: -0.00049
+                in_tariff: -0.00049
+              administrative_cost_adjustment:
+                rate_name: Administrative Cost Adjustment
+                charge_class:
+                  - DISTRIBUTION
+                as_fetched: -0.00111
+                before_tax: -0.00111
+                in_tariff: -0.00111
+              envir_srchg:
+                rate_name: Envir Srchg
+                rate_group: Miscellaneous Taxes and Surcharges
+                charge_class:
+                  - DISTRIBUTION
+                as_fetched: 0.00015
+                before_tax: 0.00015
+                in_tariff: 0.00015
+              monthly_rate_adjustment:
+                rate_name: Monthly Rate Adjustment
+                charge_class:
+                  - DISTRIBUTION
+                as_fetched: 0.00482
+                before_tax: 0.00482
+                in_tariff: 0.00482
+              electric_reliability_initiative_surcharge:
+                rate_name: Electric Reliability Initiative Surcharge
+                charge_class:
+                  - DISTRIBUTION
+                as_fetched: 0.0
+                before_tax: 0.0
+                in_tariff: 0.0
+              delivery_service_charge_offset_winter_off_peak:
+                rate_name: Delivery Service Charge Offset - Winter Off-Peak
+                rate_group: Base Distribution Revenue Offset
+                charge_class:
+                  - DISTRIBUTION
+                as_fetched: 0.0
+                before_tax: 0.0
+                in_tariff: 0.0
+              multi_year_plan_adjustment:
+                rate_name: Multi-Year Plan Adjustment
+                charge_class:
+                  - DISTRIBUTION
+                as_fetched: 0.00086
+                before_tax: 0.00086
+                in_tariff: 0.00086
+              multi_year_plan_adjustment_2:
+                rate_name: Multi-Year Plan Adjustment
+                charge_class:
+                  - DISTRIBUTION
+                as_fetched: 0.0
+                before_tax: 0.0
+                in_tariff: 0.0
+      - period: 9
+        months:
+          - 5
+        days: weekdays
+        hours:
+          - 6
+          - 7
+          - 8
+          - 17
+          - 18
+          - 19
+          - 20
+        tiers:
+          - rate: 0.439814
+            components:
+              generation_charge_winter_on_peak:
+                rate_name: Generation Charge - Winter On-Peak
+                rate_group: Generation Charge
+                charge_class:
+                  - SUPPLY
+                  - CONTRACTED
+                as_fetched: 0.27666
+                before_tax: 0.27666
+                in_tariff: 0.27666
+              transmission_rate_adjustment_winter_on_peak:
+                rate_name: Transmission Rate Adjustment - Winter On-Peak
+                rate_group: Transmission Rate Adjustment
+                charge_class:
+                  - TRANSMISSION
+                as_fetched: 0.06006
+                revenue_tax: 0.02
+                before_tax: 0.0588588
+                in_tariff: 0.0588588
+              delivery_service_charge_winter_on_peak:
+                rate_name: Delivery Service Charge - Winter On-Peak
+                rate_group: Delivery Service Charge
+                charge_class:
+                  - DISTRIBUTION
+                as_fetched: 0.08874
+                revenue_tax: 0.02
+                before_tax: 0.0869652
+                in_tariff: 0.0869652
+              empower_md_charge:
+                rate_name: EmPOWER Md. Charge
+                charge_class:
+                  - DISTRIBUTION
+                as_fetched: 0.0131
+                before_tax: 0.0131
+                in_tariff: 0.0131
+              energy_cost_adjustment:
+                rate_name: Energy Cost Adjustment
+                charge_class:
+                  - DISTRIBUTION
+                as_fetched: -0.00049
+                before_tax: -0.00049
+                in_tariff: -0.00049
+              administrative_cost_adjustment:
+                rate_name: Administrative Cost Adjustment
+                charge_class:
+                  - DISTRIBUTION
+                as_fetched: -0.00111
+                before_tax: -0.00111
+                in_tariff: -0.00111
+              envir_srchg:
+                rate_name: Envir Srchg
+                rate_group: Miscellaneous Taxes and Surcharges
+                charge_class:
+                  - DISTRIBUTION
+                as_fetched: 0.00015
+                before_tax: 0.00015
+                in_tariff: 0.00015
+              monthly_rate_adjustment:
+                rate_name: Monthly Rate Adjustment
+                charge_class:
+                  - DISTRIBUTION
+                as_fetched: 0.00482
+                before_tax: 0.00482
+                in_tariff: 0.00482
+              electric_reliability_initiative_surcharge:
+                rate_name: Electric Reliability Initiative Surcharge
+                charge_class:
+                  - DISTRIBUTION
+                as_fetched: 0.0
+                before_tax: 0.0
+                in_tariff: 0.0
+              delivery_service_charge_offset_winter_on_peak:
+                rate_name: Delivery Service Charge Offset - Winter On-Peak
+                rate_group: Base Distribution Revenue Offset
+                charge_class:
+                  - DISTRIBUTION
+                as_fetched: 0.0
+                before_tax: 0.0
+                in_tariff: 0.0
+              multi_year_plan_adjustment:
+                rate_name: Multi-Year Plan Adjustment
+                charge_class:
+                  - DISTRIBUTION
+                as_fetched: 0.00086
+                before_tax: 0.00086
+                in_tariff: 0.00086
+              multi_year_plan_adjustment_2:
+                rate_name: Multi-Year Plan Adjustment
+                charge_class:
+                  - DISTRIBUTION
+                as_fetched: 0.0
+                before_tax: 0.0
+                in_tariff: 0.0
+      - period: 10
+        months:
+          - 6
+        tiers:
+          - rate: 0.15163
+            components:
+              generation_charge_summer_off_peak:
+                rate_name: Generation Charge - Summer Off-Peak
+                rate_group: Generation Charge
+                charge_class:
+                  - SUPPLY
+                  - CONTRACTED
+                as_fetched: 0.09213
+                before_tax: 0.09213
+                in_tariff: 0.09213
+              transmission_rate_adjustment_summer_off_peak:
+                rate_name: Transmission Rate Adjustment - Summer Off-Peak
+                rate_group: Transmission Rate Adjustment
+                charge_class:
+                  - TRANSMISSION
+                as_fetched: 0.01114
+                revenue_tax: 0.02
+                before_tax: 0.0109172
+                in_tariff: 0.0109172
+              delivery_service_charge_summer_off_peak:
+                rate_name: Delivery Service Charge - Summer Off-Peak
+                rate_group: Delivery Service Charge
+                charge_class:
+                  - DISTRIBUTION
+                as_fetched: 0.03736
+                revenue_tax: 0.02
+                before_tax: 0.0366128
+                in_tariff: 0.0366128
+              empower_md_charge:
+                rate_name: EmPOWER Md. Charge
+                charge_class:
+                  - DISTRIBUTION
+                as_fetched: 0.0131
+                before_tax: 0.0131
+                in_tariff: 0.0131
+              energy_cost_adjustment:
+                rate_name: Energy Cost Adjustment
+                charge_class:
+                  - DISTRIBUTION
+                as_fetched: -0.00138
+                before_tax: -0.00138
+                in_tariff: -0.00138
+              administrative_cost_adjustment:
+                rate_name: Administrative Cost Adjustment
+                charge_class:
+                  - DISTRIBUTION
+                as_fetched: -0.00107
+                before_tax: -0.00107
+                in_tariff: -0.00107
+              envir_srchg:
+                rate_name: Envir Srchg
+                rate_group: Miscellaneous Taxes and Surcharges
+                charge_class:
+                  - DISTRIBUTION
+                as_fetched: 0.00015
+                before_tax: 0.00015
+                in_tariff: 0.00015
+              monthly_rate_adjustment:
+                rate_name: Monthly Rate Adjustment
+                charge_class:
+                  - DISTRIBUTION
+                as_fetched: 0.00031
+                before_tax: 0.00031
+                in_tariff: 0.00031
+              electric_reliability_initiative_surcharge:
+                rate_name: Electric Reliability Initiative Surcharge
+                charge_class:
+                  - DISTRIBUTION
+                as_fetched: 0.0
+                before_tax: 0.0
+                in_tariff: 0.0
+              delivery_service_charge_offset_summer_off_peak:
+                rate_name: Delivery Service Charge Offset - Summer Off-Peak
+                rate_group: Base Distribution Revenue Offset
+                charge_class:
+                  - DISTRIBUTION
+                as_fetched: 0.0
+                before_tax: 0.0
+                in_tariff: 0.0
+              multi_year_plan_adjustment:
+                rate_name: Multi-Year Plan Adjustment
+                charge_class:
+                  - DISTRIBUTION
+                as_fetched: 0.00086
+                before_tax: 0.00086
+                in_tariff: 0.00086
+              multi_year_plan_adjustment_2:
+                rate_name: Multi-Year Plan Adjustment
+                charge_class:
+                  - DISTRIBUTION
+                as_fetched: 0.0
+                before_tax: 0.0
+                in_tariff: 0.0
+      - period: 11
+        months:
+          - 6
+        days: weekdays
+        hours:
+          - 15
+          - 16
+          - 17
+          - 18
+          - 19
+        tiers:
+          - rate: 0.425142
+            components:
+              generation_charge_summer_on_peak:
+                rate_name: Generation Charge - Summer On-Peak
+                rate_group: Generation Charge
+                charge_class:
+                  - SUPPLY
+                  - CONTRACTED
+                as_fetched: 0.2599
+                before_tax: 0.2599
+                in_tariff: 0.2599
+              transmission_rate_adjustment_summer_on_peak:
+                rate_name: Transmission Rate Adjustment - Summer On-Peak
+                rate_group: Transmission Rate Adjustment
+                charge_class:
+                  - TRANSMISSION
+                as_fetched: 0.06766
+                revenue_tax: 0.02
+                before_tax: 0.0663068
+                in_tariff: 0.0663068
+              delivery_service_charge_summer_on_peak:
+                rate_name: Delivery Service Charge - Summer On-Peak
+                rate_group: Delivery Service Charge
+                charge_class:
+                  - DISTRIBUTION
+                as_fetched: 0.08874
+                revenue_tax: 0.02
+                before_tax: 0.0869652
+                in_tariff: 0.0869652
+              empower_md_charge:
+                rate_name: EmPOWER Md. Charge
+                charge_class:
+                  - DISTRIBUTION
+                as_fetched: 0.0131
+                before_tax: 0.0131
+                in_tariff: 0.0131
+              energy_cost_adjustment:
+                rate_name: Energy Cost Adjustment
+                charge_class:
+                  - DISTRIBUTION
+                as_fetched: -0.00138
+                before_tax: -0.00138
+                in_tariff: -0.00138
+              administrative_cost_adjustment:
+                rate_name: Administrative Cost Adjustment
+                charge_class:
+                  - DISTRIBUTION
+                as_fetched: -0.00107
+                before_tax: -0.00107
+                in_tariff: -0.00107
+              envir_srchg:
+                rate_name: Envir Srchg
+                rate_group: Miscellaneous Taxes and Surcharges
+                charge_class:
+                  - DISTRIBUTION
+                as_fetched: 0.00015
+                before_tax: 0.00015
+                in_tariff: 0.00015
+              monthly_rate_adjustment:
+                rate_name: Monthly Rate Adjustment
+                charge_class:
+                  - DISTRIBUTION
+                as_fetched: 0.00031
+                before_tax: 0.00031
+                in_tariff: 0.00031
+              electric_reliability_initiative_surcharge:
+                rate_name: Electric Reliability Initiative Surcharge
+                charge_class:
+                  - DISTRIBUTION
+                as_fetched: 0.0
+                before_tax: 0.0
+                in_tariff: 0.0
+              delivery_service_charge_offset_summer_on_peak:
+                rate_name: Delivery Service Charge Offset - Summer On-Peak
+                rate_group: Base Distribution Revenue Offset
+                charge_class:
+                  - DISTRIBUTION
+                as_fetched: 0.0
+                before_tax: 0.0
+                in_tariff: 0.0
+              multi_year_plan_adjustment:
+                rate_name: Multi-Year Plan Adjustment
+                charge_class:
+                  - DISTRIBUTION
+                as_fetched: 0.00086
+                before_tax: 0.00086
+                in_tariff: 0.00086
+              multi_year_plan_adjustment_2:
+                rate_name: Multi-Year Plan Adjustment
+                charge_class:
+                  - DISTRIBUTION
+                as_fetched: 0.0
+                before_tax: 0.0
+                in_tariff: 0.0
+      - period: 12
+        months:
+          - 7
+        tiers:
+          - rate: 0.15342
+            components:
+              generation_charge_summer_off_peak:
+                rate_name: Generation Charge - Summer Off-Peak
+                rate_group: Generation Charge
+                charge_class:
+                  - SUPPLY
+                  - CONTRACTED
+                as_fetched: 0.09213
+                before_tax: 0.09213
+                in_tariff: 0.09213
+              transmission_rate_adjustment_summer_off_peak:
+                rate_name: Transmission Rate Adjustment - Summer Off-Peak
+                rate_group: Transmission Rate Adjustment
+                charge_class:
+                  - TRANSMISSION
+                as_fetched: 0.01114
+                revenue_tax: 0.02
+                before_tax: 0.0109172
+                in_tariff: 0.0109172
+              delivery_service_charge_summer_off_peak:
+                rate_name: Delivery Service Charge - Summer Off-Peak
+                rate_group: Delivery Service Charge
+                charge_class:
+                  - DISTRIBUTION
+                as_fetched: 0.03736
+                revenue_tax: 0.02
+                before_tax: 0.0366128
+                in_tariff: 0.0366128
+              empower_md_charge:
+                rate_name: EmPOWER Md. Charge
+                charge_class:
+                  - DISTRIBUTION
+                as_fetched: 0.0131
+                before_tax: 0.0131
+                in_tariff: 0.0131
+              energy_cost_adjustment:
+                rate_name: Energy Cost Adjustment
+                charge_class:
+                  - DISTRIBUTION
+                as_fetched: -0.00138
+                before_tax: -0.00138
+                in_tariff: -0.00138
+              administrative_cost_adjustment:
+                rate_name: Administrative Cost Adjustment
+                charge_class:
+                  - DISTRIBUTION
+                as_fetched: -0.00107
+                before_tax: -0.00107
+                in_tariff: -0.00107
+              envir_srchg:
+                rate_name: Envir Srchg
+                rate_group: Miscellaneous Taxes and Surcharges
+                charge_class:
+                  - DISTRIBUTION
+                as_fetched: 0.00015
+                before_tax: 0.00015
+                in_tariff: 0.00015
+              monthly_rate_adjustment:
+                rate_name: Monthly Rate Adjustment
+                charge_class:
+                  - DISTRIBUTION
+                as_fetched: 0.0021
+                before_tax: 0.0021
+                in_tariff: 0.0021
+              electric_reliability_initiative_surcharge:
+                rate_name: Electric Reliability Initiative Surcharge
+                charge_class:
+                  - DISTRIBUTION
+                as_fetched: 0.0
+                before_tax: 0.0
+                in_tariff: 0.0
+              delivery_service_charge_offset_summer_off_peak:
+                rate_name: Delivery Service Charge Offset - Summer Off-Peak
+                rate_group: Base Distribution Revenue Offset
+                charge_class:
+                  - DISTRIBUTION
+                as_fetched: 0.0
+                before_tax: 0.0
+                in_tariff: 0.0
+              multi_year_plan_adjustment:
+                rate_name: Multi-Year Plan Adjustment
+                charge_class:
+                  - DISTRIBUTION
+                as_fetched: 0.00086
+                before_tax: 0.00086
+                in_tariff: 0.00086
+              multi_year_plan_adjustment_2:
+                rate_name: Multi-Year Plan Adjustment
+                charge_class:
+                  - DISTRIBUTION
+                as_fetched: 0.0
+                before_tax: 0.0
+                in_tariff: 0.0
+      - period: 13
+        months:
+          - 7
+        days: weekdays
+        hours:
+          - 15
+          - 16
+          - 17
+          - 18
+          - 19
+        tiers:
+          - rate: 0.426932
+            components:
+              generation_charge_summer_on_peak:
+                rate_name: Generation Charge - Summer On-Peak
+                rate_group: Generation Charge
+                charge_class:
+                  - SUPPLY
+                  - CONTRACTED
+                as_fetched: 0.2599
+                before_tax: 0.2599
+                in_tariff: 0.2599
+              transmission_rate_adjustment_summer_on_peak:
+                rate_name: Transmission Rate Adjustment - Summer On-Peak
+                rate_group: Transmission Rate Adjustment
+                charge_class:
+                  - TRANSMISSION
+                as_fetched: 0.06766
+                revenue_tax: 0.02
+                before_tax: 0.0663068
+                in_tariff: 0.0663068
+              delivery_service_charge_summer_on_peak:
+                rate_name: Delivery Service Charge - Summer On-Peak
+                rate_group: Delivery Service Charge
+                charge_class:
+                  - DISTRIBUTION
+                as_fetched: 0.08874
+                revenue_tax: 0.02
+                before_tax: 0.0869652
+                in_tariff: 0.0869652
+              empower_md_charge:
+                rate_name: EmPOWER Md. Charge
+                charge_class:
+                  - DISTRIBUTION
+                as_fetched: 0.0131
+                before_tax: 0.0131
+                in_tariff: 0.0131
+              energy_cost_adjustment:
+                rate_name: Energy Cost Adjustment
+                charge_class:
+                  - DISTRIBUTION
+                as_fetched: -0.00138
+                before_tax: -0.00138
+                in_tariff: -0.00138
+              administrative_cost_adjustment:
+                rate_name: Administrative Cost Adjustment
+                charge_class:
+                  - DISTRIBUTION
+                as_fetched: -0.00107
+                before_tax: -0.00107
+                in_tariff: -0.00107
+              envir_srchg:
+                rate_name: Envir Srchg
+                rate_group: Miscellaneous Taxes and Surcharges
+                charge_class:
+                  - DISTRIBUTION
+                as_fetched: 0.00015
+                before_tax: 0.00015
+                in_tariff: 0.00015
+              monthly_rate_adjustment:
+                rate_name: Monthly Rate Adjustment
+                charge_class:
+                  - DISTRIBUTION
+                as_fetched: 0.0021
+                before_tax: 0.0021
+                in_tariff: 0.0021
+              electric_reliability_initiative_surcharge:
+                rate_name: Electric Reliability Initiative Surcharge
+                charge_class:
+                  - DISTRIBUTION
+                as_fetched: 0.0
+                before_tax: 0.0
+                in_tariff: 0.0
+              delivery_service_charge_offset_summer_on_peak:
+                rate_name: Delivery Service Charge Offset - Summer On-Peak
+                rate_group: Base Distribution Revenue Offset
+                charge_class:
+                  - DISTRIBUTION
+                as_fetched: 0.0
+                before_tax: 0.0
+                in_tariff: 0.0
+              multi_year_plan_adjustment:
+                rate_name: Multi-Year Plan Adjustment
+                charge_class:
+                  - DISTRIBUTION
+                as_fetched: 0.00086
+                before_tax: 0.00086
+                in_tariff: 0.00086
+              multi_year_plan_adjustment_2:
+                rate_name: Multi-Year Plan Adjustment
+                charge_class:
+                  - DISTRIBUTION
+                as_fetched: 0.0
+                before_tax: 0.0
+                in_tariff: 0.0
+      - period: 14
+        months:
+          - 8
+        tiers:
+          - rate: 0.15127
+            components:
+              generation_charge_summer_off_peak:
+                rate_name: Generation Charge - Summer Off-Peak
+                rate_group: Generation Charge
+                charge_class:
+                  - SUPPLY
+                  - CONTRACTED
+                as_fetched: 0.09213
+                before_tax: 0.09213
+                in_tariff: 0.09213
+              transmission_rate_adjustment_summer_off_peak:
+                rate_name: Transmission Rate Adjustment - Summer Off-Peak
+                rate_group: Transmission Rate Adjustment
+                charge_class:
+                  - TRANSMISSION
+                as_fetched: 0.01114
+                revenue_tax: 0.02
+                before_tax: 0.0109172
+                in_tariff: 0.0109172
+              delivery_service_charge_summer_off_peak:
+                rate_name: Delivery Service Charge - Summer Off-Peak
+                rate_group: Delivery Service Charge
+                charge_class:
+                  - DISTRIBUTION
+                as_fetched: 0.03736
+                revenue_tax: 0.02
+                before_tax: 0.0366128
+                in_tariff: 0.0366128
+              empower_md_charge:
+                rate_name: EmPOWER Md. Charge
+                charge_class:
+                  - DISTRIBUTION
+                as_fetched: 0.0131
+                before_tax: 0.0131
+                in_tariff: 0.0131
+              energy_cost_adjustment:
+                rate_name: Energy Cost Adjustment
+                charge_class:
+                  - DISTRIBUTION
+                as_fetched: -0.00138
+                before_tax: -0.00138
+                in_tariff: -0.00138
+              administrative_cost_adjustment:
+                rate_name: Administrative Cost Adjustment
+                charge_class:
+                  - DISTRIBUTION
+                as_fetched: -0.00107
+                before_tax: -0.00107
+                in_tariff: -0.00107
+              envir_srchg:
+                rate_name: Envir Srchg
+                rate_group: Miscellaneous Taxes and Surcharges
+                charge_class:
+                  - DISTRIBUTION
+                as_fetched: 0.00015
+                before_tax: 0.00015
+                in_tariff: 0.00015
+              monthly_rate_adjustment:
+                rate_name: Monthly Rate Adjustment
+                charge_class:
+                  - DISTRIBUTION
+                as_fetched: -5.0e-05
+                before_tax: -5.0e-05
+                in_tariff: -5.0e-05
+              electric_reliability_initiative_surcharge:
+                rate_name: Electric Reliability Initiative Surcharge
+                charge_class:
+                  - DISTRIBUTION
+                as_fetched: 0.0
+                before_tax: 0.0
+                in_tariff: 0.0
+              delivery_service_charge_offset_summer_off_peak:
+                rate_name: Delivery Service Charge Offset - Summer Off-Peak
+                rate_group: Base Distribution Revenue Offset
+                charge_class:
+                  - DISTRIBUTION
+                as_fetched: 0.0
+                before_tax: 0.0
+                in_tariff: 0.0
+              multi_year_plan_adjustment:
+                rate_name: Multi-Year Plan Adjustment
+                charge_class:
+                  - DISTRIBUTION
+                as_fetched: 0.00086
+                before_tax: 0.00086
+                in_tariff: 0.00086
+              multi_year_plan_adjustment_2:
+                rate_name: Multi-Year Plan Adjustment
+                charge_class:
+                  - DISTRIBUTION
+                as_fetched: 0.0
+                before_tax: 0.0
+                in_tariff: 0.0
+      - period: 15
+        months:
+          - 8
+        days: weekdays
+        hours:
+          - 15
+          - 16
+          - 17
+          - 18
+          - 19
+        tiers:
+          - rate: 0.424782
+            components:
+              generation_charge_summer_on_peak:
+                rate_name: Generation Charge - Summer On-Peak
+                rate_group: Generation Charge
+                charge_class:
+                  - SUPPLY
+                  - CONTRACTED
+                as_fetched: 0.2599
+                before_tax: 0.2599
+                in_tariff: 0.2599
+              transmission_rate_adjustment_summer_on_peak:
+                rate_name: Transmission Rate Adjustment - Summer On-Peak
+                rate_group: Transmission Rate Adjustment
+                charge_class:
+                  - TRANSMISSION
+                as_fetched: 0.06766
+                revenue_tax: 0.02
+                before_tax: 0.0663068
+                in_tariff: 0.0663068
+              delivery_service_charge_summer_on_peak:
+                rate_name: Delivery Service Charge - Summer On-Peak
+                rate_group: Delivery Service Charge
+                charge_class:
+                  - DISTRIBUTION
+                as_fetched: 0.08874
+                revenue_tax: 0.02
+                before_tax: 0.0869652
+                in_tariff: 0.0869652
+              empower_md_charge:
+                rate_name: EmPOWER Md. Charge
+                charge_class:
+                  - DISTRIBUTION
+                as_fetched: 0.0131
+                before_tax: 0.0131
+                in_tariff: 0.0131
+              energy_cost_adjustment:
+                rate_name: Energy Cost Adjustment
+                charge_class:
+                  - DISTRIBUTION
+                as_fetched: -0.00138
+                before_tax: -0.00138
+                in_tariff: -0.00138
+              administrative_cost_adjustment:
+                rate_name: Administrative Cost Adjustment
+                charge_class:
+                  - DISTRIBUTION
+                as_fetched: -0.00107
+                before_tax: -0.00107
+                in_tariff: -0.00107
+              envir_srchg:
+                rate_name: Envir Srchg
+                rate_group: Miscellaneous Taxes and Surcharges
+                charge_class:
+                  - DISTRIBUTION
+                as_fetched: 0.00015
+                before_tax: 0.00015
+                in_tariff: 0.00015
+              monthly_rate_adjustment:
+                rate_name: Monthly Rate Adjustment
+                charge_class:
+                  - DISTRIBUTION
+                as_fetched: -5.0e-05
+                before_tax: -5.0e-05
+                in_tariff: -5.0e-05
+              electric_reliability_initiative_surcharge:
+                rate_name: Electric Reliability Initiative Surcharge
+                charge_class:
+                  - DISTRIBUTION
+                as_fetched: 0.0
+                before_tax: 0.0
+                in_tariff: 0.0
+              delivery_service_charge_offset_summer_on_peak:
+                rate_name: Delivery Service Charge Offset - Summer On-Peak
+                rate_group: Base Distribution Revenue Offset
+                charge_class:
+                  - DISTRIBUTION
+                as_fetched: 0.0
+                before_tax: 0.0
+                in_tariff: 0.0
+              multi_year_plan_adjustment:
+                rate_name: Multi-Year Plan Adjustment
+                charge_class:
+                  - DISTRIBUTION
+                as_fetched: 0.00086
+                before_tax: 0.00086
+                in_tariff: 0.00086
+              multi_year_plan_adjustment_2:
+                rate_name: Multi-Year Plan Adjustment
+                charge_class:
+                  - DISTRIBUTION
+                as_fetched: 0.0
+                before_tax: 0.0
+                in_tariff: 0.0
+      - period: 16
+        months:
+          - 9
+        tiers:
+          - rate: 0.1498
+            components:
+              generation_charge_summer_off_peak:
+                rate_name: Generation Charge - Summer Off-Peak
+                rate_group: Generation Charge
+                charge_class:
+                  - SUPPLY
+                  - CONTRACTED
+                as_fetched: 0.09213
+                before_tax: 0.09213
+                in_tariff: 0.09213
+              transmission_rate_adjustment_summer_off_peak:
+                rate_name: Transmission Rate Adjustment - Summer Off-Peak
+                rate_group: Transmission Rate Adjustment
+                charge_class:
+                  - TRANSMISSION
+                as_fetched: 0.01114
+                revenue_tax: 0.02
+                before_tax: 0.0109172
+                in_tariff: 0.0109172
+              delivery_service_charge_summer_off_peak:
+                rate_name: Delivery Service Charge - Summer Off-Peak
+                rate_group: Delivery Service Charge
+                charge_class:
+                  - DISTRIBUTION
+                as_fetched: 0.03736
+                revenue_tax: 0.02
+                before_tax: 0.0366128
+                in_tariff: 0.0366128
+              empower_md_charge:
+                rate_name: EmPOWER Md. Charge
+                charge_class:
+                  - DISTRIBUTION
+                as_fetched: 0.0131
+                before_tax: 0.0131
+                in_tariff: 0.0131
+              energy_cost_adjustment:
+                rate_name: Energy Cost Adjustment
+                charge_class:
+                  - DISTRIBUTION
+                as_fetched: -0.00138
+                before_tax: -0.00138
+                in_tariff: -0.00138
+              administrative_cost_adjustment:
+                rate_name: Administrative Cost Adjustment
+                charge_class:
+                  - DISTRIBUTION
+                as_fetched: -0.00107
+                before_tax: -0.00107
+                in_tariff: -0.00107
+              envir_srchg:
+                rate_name: Envir Srchg
+                rate_group: Miscellaneous Taxes and Surcharges
+                charge_class:
+                  - DISTRIBUTION
+                as_fetched: 0.00015
+                before_tax: 0.00015
+                in_tariff: 0.00015
+              monthly_rate_adjustment:
+                rate_name: Monthly Rate Adjustment
+                charge_class:
+                  - DISTRIBUTION
+                as_fetched: -0.00152
+                before_tax: -0.00152
+                in_tariff: -0.00152
+              electric_reliability_initiative_surcharge:
+                rate_name: Electric Reliability Initiative Surcharge
+                charge_class:
+                  - DISTRIBUTION
+                as_fetched: 0.0
+                before_tax: 0.0
+                in_tariff: 0.0
+              delivery_service_charge_offset_summer_off_peak:
+                rate_name: Delivery Service Charge Offset - Summer Off-Peak
+                rate_group: Base Distribution Revenue Offset
+                charge_class:
+                  - DISTRIBUTION
+                as_fetched: 0.0
+                before_tax: 0.0
+                in_tariff: 0.0
+              multi_year_plan_adjustment:
+                rate_name: Multi-Year Plan Adjustment
+                charge_class:
+                  - DISTRIBUTION
+                as_fetched: 0.00086
+                before_tax: 0.00086
+                in_tariff: 0.00086
+              multi_year_plan_adjustment_2:
+                rate_name: Multi-Year Plan Adjustment
+                charge_class:
+                  - DISTRIBUTION
+                as_fetched: 0.0
+                before_tax: 0.0
+                in_tariff: 0.0
+      - period: 17
+        months:
+          - 9
+        days: weekdays
+        hours:
+          - 15
+          - 16
+          - 17
+          - 18
+          - 19
+        tiers:
+          - rate: 0.423312
+            components:
+              generation_charge_summer_on_peak:
+                rate_name: Generation Charge - Summer On-Peak
+                rate_group: Generation Charge
+                charge_class:
+                  - SUPPLY
+                  - CONTRACTED
+                as_fetched: 0.2599
+                before_tax: 0.2599
+                in_tariff: 0.2599
+              transmission_rate_adjustment_summer_on_peak:
+                rate_name: Transmission Rate Adjustment - Summer On-Peak
+                rate_group: Transmission Rate Adjustment
+                charge_class:
+                  - TRANSMISSION
+                as_fetched: 0.06766
+                revenue_tax: 0.02
+                before_tax: 0.0663068
+                in_tariff: 0.0663068
+              delivery_service_charge_summer_on_peak:
+                rate_name: Delivery Service Charge - Summer On-Peak
+                rate_group: Delivery Service Charge
+                charge_class:
+                  - DISTRIBUTION
+                as_fetched: 0.08874
+                revenue_tax: 0.02
+                before_tax: 0.0869652
+                in_tariff: 0.0869652
+              empower_md_charge:
+                rate_name: EmPOWER Md. Charge
+                charge_class:
+                  - DISTRIBUTION
+                as_fetched: 0.0131
+                before_tax: 0.0131
+                in_tariff: 0.0131
+              energy_cost_adjustment:
+                rate_name: Energy Cost Adjustment
+                charge_class:
+                  - DISTRIBUTION
+                as_fetched: -0.00138
+                before_tax: -0.00138
+                in_tariff: -0.00138
+              administrative_cost_adjustment:
+                rate_name: Administrative Cost Adjustment
+                charge_class:
+                  - DISTRIBUTION
+                as_fetched: -0.00107
+                before_tax: -0.00107
+                in_tariff: -0.00107
+              envir_srchg:
+                rate_name: Envir Srchg
+                rate_group: Miscellaneous Taxes and Surcharges
+                charge_class:
+                  - DISTRIBUTION
+                as_fetched: 0.00015
+                before_tax: 0.00015
+                in_tariff: 0.00015
+              monthly_rate_adjustment:
+                rate_name: Monthly Rate Adjustment
+                charge_class:
+                  - DISTRIBUTION
+                as_fetched: -0.00152
+                before_tax: -0.00152
+                in_tariff: -0.00152
+              electric_reliability_initiative_surcharge:
+                rate_name: Electric Reliability Initiative Surcharge
+                charge_class:
+                  - DISTRIBUTION
+                as_fetched: 0.0
+                before_tax: 0.0
+                in_tariff: 0.0
+              delivery_service_charge_offset_summer_on_peak:
+                rate_name: Delivery Service Charge Offset - Summer On-Peak
+                rate_group: Base Distribution Revenue Offset
+                charge_class:
+                  - DISTRIBUTION
+                as_fetched: 0.0
+                before_tax: 0.0
+                in_tariff: 0.0
+              multi_year_plan_adjustment:
+                rate_name: Multi-Year Plan Adjustment
+                charge_class:
+                  - DISTRIBUTION
+                as_fetched: 0.00086
+                before_tax: 0.00086
+                in_tariff: 0.00086
+              multi_year_plan_adjustment_2:
+                rate_name: Multi-Year Plan Adjustment
+                charge_class:
+                  - DISTRIBUTION
+                as_fetched: 0.0
+                before_tax: 0.0
+                in_tariff: 0.0
+      - period: 18
+        months:
+          - 10
+        tiers:
+          - rate: 0.15114
+            components:
+              generation_charge_winter_off_peak:
+                rate_name: Generation Charge - Winter Off-Peak
+                rate_group: Generation Charge
+                charge_class:
+                  - SUPPLY
+                  - CONTRACTED
+                as_fetched: 0.10233
+                before_tax: 0.10233
+                in_tariff: 0.10233
+              transmission_rate_adjustment_winter_off_peak:
+                rate_name: Transmission Rate Adjustment - Winter Off-Peak
+                rate_group: Transmission Rate Adjustment
+                charge_class:
+                  - TRANSMISSION
+                as_fetched: 0.01163
+                revenue_tax: 0.02
+                before_tax: 0.0113974
+                in_tariff: 0.0113974
+              delivery_service_charge_winter_off_peak:
+                rate_name: Delivery Service Charge - Winter Off-Peak
+                rate_group: Delivery Service Charge
+                charge_class:
+                  - DISTRIBUTION
+                as_fetched: 0.03736
+                revenue_tax: 0.02
+                before_tax: 0.0366128
+                in_tariff: 0.0366128
+              empower_md_charge:
+                rate_name: EmPOWER Md. Charge
+                charge_class:
+                  - DISTRIBUTION
+                as_fetched: 0.0131
+                before_tax: 0.0131
+                in_tariff: 0.0131
+              energy_cost_adjustment:
+                rate_name: Energy Cost Adjustment
+                charge_class:
+                  - DISTRIBUTION
+                as_fetched: -0.0105
+                before_tax: -0.0105
+                in_tariff: -0.0105
+              administrative_cost_adjustment:
+                rate_name: Administrative Cost Adjustment
+                charge_class:
+                  - DISTRIBUTION
+                as_fetched: -0.00108
+                before_tax: -0.00108
+                in_tariff: -0.00108
+              envir_srchg:
+                rate_name: Envir Srchg
+                rate_group: Miscellaneous Taxes and Surcharges
+                charge_class:
+                  - DISTRIBUTION
+                as_fetched: 0.00015
+                before_tax: 0.00015
+                in_tariff: 0.00015
+              monthly_rate_adjustment:
+                rate_name: Monthly Rate Adjustment
+                charge_class:
+                  - DISTRIBUTION
+                as_fetched: -0.00173
+                before_tax: -0.00173
+                in_tariff: -0.00173
+              electric_reliability_initiative_surcharge:
+                rate_name: Electric Reliability Initiative Surcharge
+                charge_class:
+                  - DISTRIBUTION
+                as_fetched: 0.0
+                before_tax: 0.0
+                in_tariff: 0.0
+              delivery_service_charge_offset_winter_off_peak:
+                rate_name: Delivery Service Charge Offset - Winter Off-Peak
+                rate_group: Base Distribution Revenue Offset
+                charge_class:
+                  - DISTRIBUTION
+                as_fetched: 0.0
+                before_tax: 0.0
+                in_tariff: 0.0
+              multi_year_plan_adjustment:
+                rate_name: Multi-Year Plan Adjustment
+                charge_class:
+                  - DISTRIBUTION
+                as_fetched: 0.00086
+                before_tax: 0.00086
+                in_tariff: 0.00086
+              multi_year_plan_adjustment_2:
+                rate_name: Multi-Year Plan Adjustment
+                charge_class:
+                  - DISTRIBUTION
+                as_fetched: 0.0
+                before_tax: 0.0
+                in_tariff: 0.0
+      - period: 19
+        months:
+          - 10
+        days: weekdays
+        hours:
+          - 6
+          - 7
+          - 8
+          - 17
+          - 18
+          - 19
+          - 20
+        tiers:
+          - rate: 0.363951
+            components:
+              generation_charge_winter_on_peak:
+                rate_name: Generation Charge - Winter On-Peak
+                rate_group: Generation Charge
+                charge_class:
+                  - SUPPLY
+                  - CONTRACTED
+                as_fetched: 0.21961
+                before_tax: 0.21961
+                in_tariff: 0.21961
+              transmission_rate_adjustment_winter_on_peak:
+                rate_name: Transmission Rate Adjustment - Winter On-Peak
+                rate_group: Transmission Rate Adjustment
+                charge_class:
+                  - TRANSMISSION
+                as_fetched: 0.05773
+                revenue_tax: 0.02
+                before_tax: 0.0565754
+                in_tariff: 0.0565754
+              delivery_service_charge_winter_on_peak:
+                rate_name: Delivery Service Charge - Winter On-Peak
+                rate_group: Delivery Service Charge
+                charge_class:
+                  - DISTRIBUTION
+                as_fetched: 0.08874
+                revenue_tax: 0.02
+                before_tax: 0.0869652
+                in_tariff: 0.0869652
+              empower_md_charge:
+                rate_name: EmPOWER Md. Charge
+                charge_class:
+                  - DISTRIBUTION
+                as_fetched: 0.0131
+                before_tax: 0.0131
+                in_tariff: 0.0131
+              energy_cost_adjustment:
+                rate_name: Energy Cost Adjustment
+                charge_class:
+                  - DISTRIBUTION
+                as_fetched: -0.0105
+                before_tax: -0.0105
+                in_tariff: -0.0105
+              administrative_cost_adjustment:
+                rate_name: Administrative Cost Adjustment
+                charge_class:
+                  - DISTRIBUTION
+                as_fetched: -0.00108
+                before_tax: -0.00108
+                in_tariff: -0.00108
+              envir_srchg:
+                rate_name: Envir Srchg
+                rate_group: Miscellaneous Taxes and Surcharges
+                charge_class:
+                  - DISTRIBUTION
+                as_fetched: 0.00015
+                before_tax: 0.00015
+                in_tariff: 0.00015
+              monthly_rate_adjustment:
+                rate_name: Monthly Rate Adjustment
+                charge_class:
+                  - DISTRIBUTION
+                as_fetched: -0.00173
+                before_tax: -0.00173
+                in_tariff: -0.00173
+              electric_reliability_initiative_surcharge:
+                rate_name: Electric Reliability Initiative Surcharge
+                charge_class:
+                  - DISTRIBUTION
+                as_fetched: 0.0
+                before_tax: 0.0
+                in_tariff: 0.0
+              delivery_service_charge_offset_winter_on_peak:
+                rate_name: Delivery Service Charge Offset - Winter On-Peak
+                rate_group: Base Distribution Revenue Offset
+                charge_class:
+                  - DISTRIBUTION
+                as_fetched: 0.0
+                before_tax: 0.0
+                in_tariff: 0.0
+              multi_year_plan_adjustment:
+                rate_name: Multi-Year Plan Adjustment
+                charge_class:
+                  - DISTRIBUTION
+                as_fetched: 0.00086
+                before_tax: 0.00086
+                in_tariff: 0.00086
+              multi_year_plan_adjustment_2:
+                rate_name: Multi-Year Plan Adjustment
+                charge_class:
+                  - DISTRIBUTION
+                as_fetched: 0.0
+                before_tax: 0.0
+                in_tariff: 0.0
+      - period: 20
+        months:
+          - 11
+        tiers:
+          - rate: 0.14801
+            components:
+              generation_charge_winter_off_peak:
+                rate_name: Generation Charge - Winter Off-Peak
+                rate_group: Generation Charge
+                charge_class:
+                  - SUPPLY
+                  - CONTRACTED
+                as_fetched: 0.10233
+                before_tax: 0.10233
+                in_tariff: 0.10233
+              transmission_rate_adjustment_winter_off_peak:
+                rate_name: Transmission Rate Adjustment - Winter Off-Peak
+                rate_group: Transmission Rate Adjustment
+                charge_class:
+                  - TRANSMISSION
+                as_fetched: 0.01163
+                revenue_tax: 0.02
+                before_tax: 0.0113974
+                in_tariff: 0.0113974
+              delivery_service_charge_winter_off_peak:
+                rate_name: Delivery Service Charge - Winter Off-Peak
+                rate_group: Delivery Service Charge
+                charge_class:
+                  - DISTRIBUTION
+                as_fetched: 0.03736
+                revenue_tax: 0.02
+                before_tax: 0.0366128
+                in_tariff: 0.0366128
+              empower_md_charge:
+                rate_name: EmPOWER Md. Charge
+                charge_class:
+                  - DISTRIBUTION
+                as_fetched: 0.0131
+                before_tax: 0.0131
+                in_tariff: 0.0131
+              energy_cost_adjustment:
+                rate_name: Energy Cost Adjustment
+                charge_class:
+                  - DISTRIBUTION
+                as_fetched: -0.0105
+                before_tax: -0.0105
+                in_tariff: -0.0105
+              administrative_cost_adjustment:
+                rate_name: Administrative Cost Adjustment
+                charge_class:
+                  - DISTRIBUTION
+                as_fetched: -0.00108
+                before_tax: -0.00108
+                in_tariff: -0.00108
+              envir_srchg:
+                rate_name: Envir Srchg
+                rate_group: Miscellaneous Taxes and Surcharges
+                charge_class:
+                  - DISTRIBUTION
+                as_fetched: 0.00015
+                before_tax: 0.00015
+                in_tariff: 0.00015
+              monthly_rate_adjustment:
+                rate_name: Monthly Rate Adjustment
+                charge_class:
+                  - DISTRIBUTION
+                as_fetched: -0.00486
+                before_tax: -0.00486
+                in_tariff: -0.00486
+              electric_reliability_initiative_surcharge:
+                rate_name: Electric Reliability Initiative Surcharge
+                charge_class:
+                  - DISTRIBUTION
+                as_fetched: 0.0
+                before_tax: 0.0
+                in_tariff: 0.0
+              delivery_service_charge_offset_winter_off_peak:
+                rate_name: Delivery Service Charge Offset - Winter Off-Peak
+                rate_group: Base Distribution Revenue Offset
+                charge_class:
+                  - DISTRIBUTION
+                as_fetched: 0.0
+                before_tax: 0.0
+                in_tariff: 0.0
+              multi_year_plan_adjustment:
+                rate_name: Multi-Year Plan Adjustment
+                charge_class:
+                  - DISTRIBUTION
+                as_fetched: 0.00086
+                before_tax: 0.00086
+                in_tariff: 0.00086
+              multi_year_plan_adjustment_2:
+                rate_name: Multi-Year Plan Adjustment
+                charge_class:
+                  - DISTRIBUTION
+                as_fetched: 0.0
+                before_tax: 0.0
+                in_tariff: 0.0
+      - period: 21
+        months:
+          - 11
+        days: weekdays
+        hours:
+          - 6
+          - 7
+          - 8
+          - 17
+          - 18
+          - 19
+          - 20
+        tiers:
+          - rate: 0.360821
+            components:
+              generation_charge_winter_on_peak:
+                rate_name: Generation Charge - Winter On-Peak
+                rate_group: Generation Charge
+                charge_class:
+                  - SUPPLY
+                  - CONTRACTED
+                as_fetched: 0.21961
+                before_tax: 0.21961
+                in_tariff: 0.21961
+              transmission_rate_adjustment_winter_on_peak:
+                rate_name: Transmission Rate Adjustment - Winter On-Peak
+                rate_group: Transmission Rate Adjustment
+                charge_class:
+                  - TRANSMISSION
+                as_fetched: 0.05773
+                revenue_tax: 0.02
+                before_tax: 0.0565754
+                in_tariff: 0.0565754
+              delivery_service_charge_winter_on_peak:
+                rate_name: Delivery Service Charge - Winter On-Peak
+                rate_group: Delivery Service Charge
+                charge_class:
+                  - DISTRIBUTION
+                as_fetched: 0.08874
+                revenue_tax: 0.02
+                before_tax: 0.0869652
+                in_tariff: 0.0869652
+              empower_md_charge:
+                rate_name: EmPOWER Md. Charge
+                charge_class:
+                  - DISTRIBUTION
+                as_fetched: 0.0131
+                before_tax: 0.0131
+                in_tariff: 0.0131
+              energy_cost_adjustment:
+                rate_name: Energy Cost Adjustment
+                charge_class:
+                  - DISTRIBUTION
+                as_fetched: -0.0105
+                before_tax: -0.0105
+                in_tariff: -0.0105
+              administrative_cost_adjustment:
+                rate_name: Administrative Cost Adjustment
+                charge_class:
+                  - DISTRIBUTION
+                as_fetched: -0.00108
+                before_tax: -0.00108
+                in_tariff: -0.00108
+              envir_srchg:
+                rate_name: Envir Srchg
+                rate_group: Miscellaneous Taxes and Surcharges
+                charge_class:
+                  - DISTRIBUTION
+                as_fetched: 0.00015
+                before_tax: 0.00015
+                in_tariff: 0.00015
+              monthly_rate_adjustment:
+                rate_name: Monthly Rate Adjustment
+                charge_class:
+                  - DISTRIBUTION
+                as_fetched: -0.00486
+                before_tax: -0.00486
+                in_tariff: -0.00486
+              electric_reliability_initiative_surcharge:
+                rate_name: Electric Reliability Initiative Surcharge
+                charge_class:
+                  - DISTRIBUTION
+                as_fetched: 0.0
+                before_tax: 0.0
+                in_tariff: 0.0
+              delivery_service_charge_offset_winter_on_peak:
+                rate_name: Delivery Service Charge Offset - Winter On-Peak
+                rate_group: Base Distribution Revenue Offset
+                charge_class:
+                  - DISTRIBUTION
+                as_fetched: 0.0
+                before_tax: 0.0
+                in_tariff: 0.0
+              multi_year_plan_adjustment:
+                rate_name: Multi-Year Plan Adjustment
+                charge_class:
+                  - DISTRIBUTION
+                as_fetched: 0.00086
+                before_tax: 0.00086
+                in_tariff: 0.00086
+              multi_year_plan_adjustment_2:
+                rate_name: Multi-Year Plan Adjustment
+                charge_class:
+                  - DISTRIBUTION
+                as_fetched: 0.0
+                before_tax: 0.0
+                in_tariff: 0.0
+      - period: 22
+        months:
+          - 12
+        tiers:
+          - rate: 0.15454
+            components:
+              generation_charge_winter_off_peak:
+                rate_name: Generation Charge - Winter Off-Peak
+                rate_group: Generation Charge
+                charge_class:
+                  - SUPPLY
+                  - CONTRACTED
+                as_fetched: 0.10233
+                before_tax: 0.10233
+                in_tariff: 0.10233
+              transmission_rate_adjustment_winter_off_peak:
+                rate_name: Transmission Rate Adjustment - Winter Off-Peak
+                rate_group: Transmission Rate Adjustment
+                charge_class:
+                  - TRANSMISSION
+                as_fetched: 0.01163
+                revenue_tax: 0.02
+                before_tax: 0.0113974
+                in_tariff: 0.0113974
+              delivery_service_charge_winter_off_peak:
+                rate_name: Delivery Service Charge - Winter Off-Peak
+                rate_group: Delivery Service Charge
+                charge_class:
+                  - DISTRIBUTION
+                as_fetched: 0.03736
+                revenue_tax: 0.02
+                before_tax: 0.0366128
+                in_tariff: 0.0366128
+              empower_md_charge:
+                rate_name: EmPOWER Md. Charge
+                charge_class:
+                  - DISTRIBUTION
+                as_fetched: 0.0131
+                before_tax: 0.0131
+                in_tariff: 0.0131
+              energy_cost_adjustment:
+                rate_name: Energy Cost Adjustment
+                charge_class:
+                  - DISTRIBUTION
+                as_fetched: -0.0105
+                before_tax: -0.0105
+                in_tariff: -0.0105
+              administrative_cost_adjustment:
+                rate_name: Administrative Cost Adjustment
+                charge_class:
+                  - DISTRIBUTION
+                as_fetched: -0.00108
+                before_tax: -0.00108
+                in_tariff: -0.00108
+              envir_srchg:
+                rate_name: Envir Srchg
+                rate_group: Miscellaneous Taxes and Surcharges
+                charge_class:
+                  - DISTRIBUTION
+                as_fetched: 0.00015
+                before_tax: 0.00015
+                in_tariff: 0.00015
+              monthly_rate_adjustment:
+                rate_name: Monthly Rate Adjustment
+                charge_class:
+                  - DISTRIBUTION
+                as_fetched: 0.00167
+                before_tax: 0.00167
+                in_tariff: 0.00167
+              electric_reliability_initiative_surcharge:
+                rate_name: Electric Reliability Initiative Surcharge
+                charge_class:
+                  - DISTRIBUTION
+                as_fetched: 0.0
+                before_tax: 0.0
+                in_tariff: 0.0
+              delivery_service_charge_offset_winter_off_peak:
+                rate_name: Delivery Service Charge Offset - Winter Off-Peak
+                rate_group: Base Distribution Revenue Offset
+                charge_class:
+                  - DISTRIBUTION
+                as_fetched: 0.0
+                before_tax: 0.0
+                in_tariff: 0.0
+              multi_year_plan_adjustment:
+                rate_name: Multi-Year Plan Adjustment
+                charge_class:
+                  - DISTRIBUTION
+                as_fetched: 0.00086
+                before_tax: 0.00086
+                in_tariff: 0.00086
+              multi_year_plan_adjustment_2:
+                rate_name: Multi-Year Plan Adjustment
+                charge_class:
+                  - DISTRIBUTION
+                as_fetched: 0.0
+                before_tax: 0.0
+                in_tariff: 0.0
+      - period: 23
+        months:
+          - 12
+        days: weekdays
+        hours:
+          - 6
+          - 7
+          - 8
+          - 17
+          - 18
+          - 19
+          - 20
+        tiers:
+          - rate: 0.367351
+            components:
+              generation_charge_winter_on_peak:
+                rate_name: Generation Charge - Winter On-Peak
+                rate_group: Generation Charge
+                charge_class:
+                  - SUPPLY
+                  - CONTRACTED
+                as_fetched: 0.21961
+                before_tax: 0.21961
+                in_tariff: 0.21961
+              transmission_rate_adjustment_winter_on_peak:
+                rate_name: Transmission Rate Adjustment - Winter On-Peak
+                rate_group: Transmission Rate Adjustment
+                charge_class:
+                  - TRANSMISSION
+                as_fetched: 0.05773
+                revenue_tax: 0.02
+                before_tax: 0.0565754
+                in_tariff: 0.0565754
+              delivery_service_charge_winter_on_peak:
+                rate_name: Delivery Service Charge - Winter On-Peak
+                rate_group: Delivery Service Charge
+                charge_class:
+                  - DISTRIBUTION
+                as_fetched: 0.08874
+                revenue_tax: 0.02
+                before_tax: 0.0869652
+                in_tariff: 0.0869652
+              empower_md_charge:
+                rate_name: EmPOWER Md. Charge
+                charge_class:
+                  - DISTRIBUTION
+                as_fetched: 0.0131
+                before_tax: 0.0131
+                in_tariff: 0.0131
+              energy_cost_adjustment:
+                rate_name: Energy Cost Adjustment
+                charge_class:
+                  - DISTRIBUTION
+                as_fetched: -0.0105
+                before_tax: -0.0105
+                in_tariff: -0.0105
+              administrative_cost_adjustment:
+                rate_name: Administrative Cost Adjustment
+                charge_class:
+                  - DISTRIBUTION
+                as_fetched: -0.00108
+                before_tax: -0.00108
+                in_tariff: -0.00108
+              envir_srchg:
+                rate_name: Envir Srchg
+                rate_group: Miscellaneous Taxes and Surcharges
+                charge_class:
+                  - DISTRIBUTION
+                as_fetched: 0.00015
+                before_tax: 0.00015
+                in_tariff: 0.00015
+              monthly_rate_adjustment:
+                rate_name: Monthly Rate Adjustment
+                charge_class:
+                  - DISTRIBUTION
+                as_fetched: 0.00167
+                before_tax: 0.00167
+                in_tariff: 0.00167
+              electric_reliability_initiative_surcharge:
+                rate_name: Electric Reliability Initiative Surcharge
+                charge_class:
+                  - DISTRIBUTION
+                as_fetched: 0.0
+                before_tax: 0.0
+                in_tariff: 0.0
+              delivery_service_charge_offset_winter_on_peak:
+                rate_name: Delivery Service Charge Offset - Winter On-Peak
+                rate_group: Base Distribution Revenue Offset
+                charge_class:
+                  - DISTRIBUTION
+                as_fetched: 0.0
+                before_tax: 0.0
+                in_tariff: 0.0
+              multi_year_plan_adjustment:
+                rate_name: Multi-Year Plan Adjustment
+                charge_class:
+                  - DISTRIBUTION
+                as_fetched: 0.00086
+                before_tax: 0.00086
+                in_tariff: 0.00086
+              multi_year_plan_adjustment_2:
+                rate_name: Multi-Year Plan Adjustment
+                charge_class:
+                  - DISTRIBUTION
+                as_fetched: 0.0
+                before_tax: 0.0
+                in_tariff: 0.0

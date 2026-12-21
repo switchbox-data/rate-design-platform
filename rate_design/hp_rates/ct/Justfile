@@ -282,5 +282,5 @@ create-zero-supply-mc-data utility_arg year_arg *extra_args:
 # =============================================================================
 
 # just -f ct/Justfile fetch-gas-tariffs
-fetch-gas-tariffs:
+fetch-gas-tariffs: && validate-tax-removal
     uv run python {{ path_repo }}/utils/data_prep/tariffs/gas/fetch_gas_tariffs_rateacuity.py "{{ path_rateacuity_yaml }}" "{{ path_tariffs_gas }}"
