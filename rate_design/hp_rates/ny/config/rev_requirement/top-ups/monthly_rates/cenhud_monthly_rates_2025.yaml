@@ -2,6 +2,31 @@ utility: cenhud
 master_tariff_id: 85880
 start_month: 2025-01
 end_month: 2025-12
+rate_corrections:
+  - charge: system_benefits_charge
+    month: 2025-01
+    arcadia_rate: 0.0074658065
+    rate: 0.00764
+  - charge: system_benefits_charge
+    month: 2025-02
+    arcadia_rate: 0.00746
+    rate: 0.00764
+  - charge: system_benefits_charge
+    month: 2025-03
+    arcadia_rate: 0.00746
+    rate: 0.00764
+  - charge: system_benefits_charge
+    month: 2025-04
+    arcadia_rate: 0.00746
+    rate: 0.00764
+  - charge: system_benefits_charge
+    month: 2025-05
+    arcadia_rate: 0.00746
+    rate: 0.00764
+  - charge: system_benefits_charge
+    month: 2025-06
+    arcadia_rate: 0.00746
+    rate: 0.00764
 add_to_drr:
   rate_structure: flat
   charges:
@@ -23,12 +48,12 @@ add_to_drr:
     system_benefits_charge:
       charge_unit: $/kWh
       monthly_rates:
-        2025-01: 0.0074658065
-        2025-02: 0.00746
-        2025-03: 0.00746
-        2025-04: 0.00746
-        2025-05: 0.00746
-        2025-06: 0.00746
+        2025-01: 0.00764
+        2025-02: 0.00764
+        2025-03: 0.00764
+        2025-04: 0.00764
+        2025-05: 0.00764
+        2025-06: 0.00764
         2025-07: 0.00228
         2025-08: 0.00228
         2025-09: 0.00228
@@ -41,18 +66,18 @@ add_to_srr:
     merchant_function_charge:
       charge_unit: $/kWh
       monthly_rates:
-        2025-01: 0.00043
-        2025-02: 0.00043
-        2025-03: 0.00043
-        2025-04: 0.00043
-        2025-05: 0.00043
-        2025-06: 0.00043
-        2025-07: 0.0002
-        2025-08: 0.0002
-        2025-09: 0.0002
-        2025-10: 0.0002
-        2025-11: 0.0002
-        2025-12: 0.0002
+        2025-01: 0.00336
+        2025-02: 0.00336
+        2025-03: 0.00336
+        2025-04: 0.00336
+        2025-05: 0.00336
+        2025-06: 0.00336
+        2025-07: 0.00313
+        2025-08: 0.00313
+        2025-09: 0.00444
+        2025-10: 0.00444
+        2025-11: 0.00444
+        2025-12: 0.00444
     supply_commodity_bundled:
       charge_unit: $/kWh
       monthly_rates:

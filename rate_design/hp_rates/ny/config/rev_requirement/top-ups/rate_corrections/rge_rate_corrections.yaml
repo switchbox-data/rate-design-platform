@@ -1,0 +1,255 @@
+# Corrections to Arcadia's monthly rates for RG&E, Service Classification No. 1.
+#
+# Arcadia gives January 2025 the Rate Year 1 energy charge (0.06170 $/kWh),
+# which ended on April 30, 2024. Rate Year 2 ran from May 1, 2024 to April 30,
+# 2025, and Arcadia has its rate (0.07167) for February to April 2025. The entry
+# replaces Arcadia's January rate with the Rate Year 2 rate the order prints.
+#
+# New York's base rates are before tax as filed, so the rate here is the
+# order's figure ($/kWh). arcadia_rate is the rate Arcadia gave when the
+# correction was written: the fetch stops if Arcadia now returns something
+# else, so a fix on Arcadia's side is noticed.
+#
+# Arcadia also gives RG&E's System Benefits Charge as 0.000187 $/kWh in every
+# month of 2025. That is one of its three parts (IEDR). From July 1, 2025 the
+# charge was 0.006547 $/kWh: Clean Energy Fund 0.006289, IEDR 0.000187 and RRES
+# 0.000071 (Staff Exhibit SERP-11, Schedule 1, which dates its SBC rates
+# 07/01/2025). NYSEG's file, from the same source, holds the sum of the three.
+#
+# For January to June 2025 the sum is RG&E's SBC Statement No. 37 (effective
+# January 1, 2025): Clean Energy Fund 0.005681, IEDR 0.000187 and RRES 0.000071,
+# 0.005939 $/kWh. Staff Exhibit SERP-11 uses the same figure on street lighting bills.
+#
+# The same figures are checked on every run by just validate-tax-removal
+# (config/taxes/source_values.yaml, "RG&E SC 1 energy charge, rate year 2").
+utility: rge
+corrections:
+  - charge: core_delivery_rate
+    month: "2025-01"
+    arcadia_rate: 0.0617
+    rate_segments:
+      - from: "2025-01-01"
+        rate: 0.07167
+    reason: >-
+      The SC 1 energy charge was 0.07167 $/kWh for the whole of Rate Year 2, May 1, 2024 to April 30, 2025. Arcadia gives January 2025 the Rate Year 1 rate, 0.06170, and the Rate Year 2 rate from February.
+    sources:
+      - document: Order Adopting Joint Proposal, Cases 22-E-0317, 22-G-0318, 22-E-0319 and 22-G-0320, issued October 12, 2023
+        sheet: Appendix CC, Schedule A-2, page 1 of 13 (a scanned image)
+        shows: >-
+          P.S.C. No. 19 - Electric, Service Classification No. 1, Residential Service, Energy Charge, all kWh per kWh: Current Rates $0.05308, Rate Year 1 $0.06170, Rate Year 2 $0.07167, Rate Year 3 $0.08316.
+        source_url: https://documents.dps.ny.gov/public/Common/ViewDoc.aspx?DocRefId=%7B40F4BB8B-0000-CE4D-9643-F6D598126F91%7D
+      - document: NYSEG and RG&E compliance letter, Cases 22-E-0317 et al., March 29, 2024
+        sheet: page 1
+        shows: >-
+          Ordering Clause No. 5 of the Order directs the Companies to file further tariff changes as necessary to effectuate the rates for Rate Year 2 beginning May 1, 2024.
+        source_url: https://documents.dps.ny.gov/public/Common/ViewDoc.aspx?DocRefId=%7B20ED8B8E-0000-C326-95B7-B60F21E965CE%7D
+  - charge: system_benefits_charge
+    month: "2025-01"
+    arcadia_rate: 0.000187
+    rate_segments:
+      - from: "2025-01-01"
+        rate: 0.005939
+    reason: >-
+      RG&E's SBC Statement No. 37, in force January 1 to June 30, 2025, sets the SBC for SC 1 at 0.005939 $/kWh: Clean Energy Fund 0.005681, CES Tier 2 0.000000, IEDR 0.000187 and energy storage 0.000071. Arcadia gives only the IEDR part, 0.000187.
+    sources:
+      - document: Rochester Gas and Electric, P.S.C. No. 19 - Electricity, System Benefits Charge Statement, Statement No. 37
+        sheet: page 1
+        shows: >-
+          Initial effective date January 1, 2025, Service Classification Nos. 1, 2, 3, 4, 6, 7, 8, 9, 10, 11, 14: System Benefits Charge (Clean Energy Fund) $0.005681, CES Tier 2 Maintenance and Backstop Charges $0.000000, Integrated Energy Data Resource (IEDR) $0.000187, Retail and Residential Energy Storage Program Surcharge $0.000071 per kWh. Cancelled by Statement No. 38 effective 07/01/2025.
+        citekey: rge_SystemBenefitsCharge_2025
+        short_url: https://pub.switch.box/rge_SystemBenefitsCharge_2025
+        source_url: https://ets.dps.ny.gov/ets_web/search/showPDF.cfm?%2E%3E%29S2%3DJ9JSBW%27%5D%2AS%2B%20%3CP%20%0A
+      - document: Cases 25-E-0375 et al., Staff Exhibit SERP-11 (Staff Electric Rates Panel)
+        sheet: Schedule 3, page 1 of 6, P.S.C. No. 18, Service Classification No. 1 (street lighting), Current Rate
+        shows: >-
+          SBC Charge 1330 kWh $0.0059390 $7.90. The page gives no date for the rate.
+        source_url: https://documents.dps.ny.gov/public/MatterManagement/CaseMaster.aspx?MatterCaseNo=25-E-0375
+  - charge: system_benefits_charge
+    month: "2025-02"
+    arcadia_rate: 0.000187
+    rate_segments:
+      - from: "2025-02-01"
+        rate: 0.005939
+    reason: >-
+      RG&E's SBC Statement No. 37, in force January 1 to June 30, 2025, sets the SBC for SC 1 at 0.005939 $/kWh: Clean Energy Fund 0.005681, CES Tier 2 0.000000, IEDR 0.000187 and energy storage 0.000071. Arcadia gives only the IEDR part, 0.000187.
+    sources:
+      - document: Rochester Gas and Electric, P.S.C. No. 19 - Electricity, System Benefits Charge Statement, Statement No. 37
+        sheet: page 1
+        shows: >-
+          Initial effective date January 1, 2025, Service Classification Nos. 1, 2, 3, 4, 6, 7, 8, 9, 10, 11, 14: System Benefits Charge (Clean Energy Fund) $0.005681, CES Tier 2 Maintenance and Backstop Charges $0.000000, Integrated Energy Data Resource (IEDR) $0.000187, Retail and Residential Energy Storage Program Surcharge $0.000071 per kWh. Cancelled by Statement No. 38 effective 07/01/2025.
+        citekey: rge_SystemBenefitsCharge_2025
+        short_url: https://pub.switch.box/rge_SystemBenefitsCharge_2025
+        source_url: https://ets.dps.ny.gov/ets_web/search/showPDF.cfm?%2E%3E%29S2%3DJ9JSBW%27%5D%2AS%2B%20%3CP%20%0A
+      - document: Cases 25-E-0375 et al., Staff Exhibit SERP-11 (Staff Electric Rates Panel)
+        sheet: Schedule 3, page 1 of 6, P.S.C. No. 18, Service Classification No. 1 (street lighting), Current Rate
+        shows: >-
+          SBC Charge 1330 kWh $0.0059390 $7.90. The page gives no date for the rate.
+        source_url: https://documents.dps.ny.gov/public/MatterManagement/CaseMaster.aspx?MatterCaseNo=25-E-0375
+  - charge: system_benefits_charge
+    month: "2025-03"
+    arcadia_rate: 0.000187
+    rate_segments:
+      - from: "2025-03-01"
+        rate: 0.005939
+    reason: >-
+      RG&E's SBC Statement No. 37, in force January 1 to June 30, 2025, sets the SBC for SC 1 at 0.005939 $/kWh: Clean Energy Fund 0.005681, CES Tier 2 0.000000, IEDR 0.000187 and energy storage 0.000071. Arcadia gives only the IEDR part, 0.000187.
+    sources:
+      - document: Rochester Gas and Electric, P.S.C. No. 19 - Electricity, System Benefits Charge Statement, Statement No. 37
+        sheet: page 1
+        shows: >-
+          Initial effective date January 1, 2025, Service Classification Nos. 1, 2, 3, 4, 6, 7, 8, 9, 10, 11, 14: System Benefits Charge (Clean Energy Fund) $0.005681, CES Tier 2 Maintenance and Backstop Charges $0.000000, Integrated Energy Data Resource (IEDR) $0.000187, Retail and Residential Energy Storage Program Surcharge $0.000071 per kWh. Cancelled by Statement No. 38 effective 07/01/2025.
+        citekey: rge_SystemBenefitsCharge_2025
+        short_url: https://pub.switch.box/rge_SystemBenefitsCharge_2025
+        source_url: https://ets.dps.ny.gov/ets_web/search/showPDF.cfm?%2E%3E%29S2%3DJ9JSBW%27%5D%2AS%2B%20%3CP%20%0A
+      - document: Cases 25-E-0375 et al., Staff Exhibit SERP-11 (Staff Electric Rates Panel)
+        sheet: Schedule 3, page 1 of 6, P.S.C. No. 18, Service Classification No. 1 (street lighting), Current Rate
+        shows: >-
+          SBC Charge 1330 kWh $0.0059390 $7.90. The page gives no date for the rate.
+        source_url: https://documents.dps.ny.gov/public/MatterManagement/CaseMaster.aspx?MatterCaseNo=25-E-0375
+  - charge: system_benefits_charge
+    month: "2025-04"
+    arcadia_rate: 0.000187
+    rate_segments:
+      - from: "2025-04-01"
+        rate: 0.005939
+    reason: >-
+      RG&E's SBC Statement No. 37, in force January 1 to June 30, 2025, sets the SBC for SC 1 at 0.005939 $/kWh: Clean Energy Fund 0.005681, CES Tier 2 0.000000, IEDR 0.000187 and energy storage 0.000071. Arcadia gives only the IEDR part, 0.000187.
+    sources:
+      - document: Rochester Gas and Electric, P.S.C. No. 19 - Electricity, System Benefits Charge Statement, Statement No. 37
+        sheet: page 1
+        shows: >-
+          Initial effective date January 1, 2025, Service Classification Nos. 1, 2, 3, 4, 6, 7, 8, 9, 10, 11, 14: System Benefits Charge (Clean Energy Fund) $0.005681, CES Tier 2 Maintenance and Backstop Charges $0.000000, Integrated Energy Data Resource (IEDR) $0.000187, Retail and Residential Energy Storage Program Surcharge $0.000071 per kWh. Cancelled by Statement No. 38 effective 07/01/2025.
+        citekey: rge_SystemBenefitsCharge_2025
+        short_url: https://pub.switch.box/rge_SystemBenefitsCharge_2025
+        source_url: https://ets.dps.ny.gov/ets_web/search/showPDF.cfm?%2E%3E%29S2%3DJ9JSBW%27%5D%2AS%2B%20%3CP%20%0A
+      - document: Cases 25-E-0375 et al., Staff Exhibit SERP-11 (Staff Electric Rates Panel)
+        sheet: Schedule 3, page 1 of 6, P.S.C. No. 18, Service Classification No. 1 (street lighting), Current Rate
+        shows: >-
+          SBC Charge 1330 kWh $0.0059390 $7.90. The page gives no date for the rate.
+        source_url: https://documents.dps.ny.gov/public/MatterManagement/CaseMaster.aspx?MatterCaseNo=25-E-0375
+  - charge: system_benefits_charge
+    month: "2025-05"
+    arcadia_rate: 0.000187
+    rate_segments:
+      - from: "2025-05-01"
+        rate: 0.005939
+    reason: >-
+      RG&E's SBC Statement No. 37, in force January 1 to June 30, 2025, sets the SBC for SC 1 at 0.005939 $/kWh: Clean Energy Fund 0.005681, CES Tier 2 0.000000, IEDR 0.000187 and energy storage 0.000071. Arcadia gives only the IEDR part, 0.000187.
+    sources:
+      - document: Rochester Gas and Electric, P.S.C. No. 19 - Electricity, System Benefits Charge Statement, Statement No. 37
+        sheet: page 1
+        shows: >-
+          Initial effective date January 1, 2025, Service Classification Nos. 1, 2, 3, 4, 6, 7, 8, 9, 10, 11, 14: System Benefits Charge (Clean Energy Fund) $0.005681, CES Tier 2 Maintenance and Backstop Charges $0.000000, Integrated Energy Data Resource (IEDR) $0.000187, Retail and Residential Energy Storage Program Surcharge $0.000071 per kWh. Cancelled by Statement No. 38 effective 07/01/2025.
+        citekey: rge_SystemBenefitsCharge_2025
+        short_url: https://pub.switch.box/rge_SystemBenefitsCharge_2025
+        source_url: https://ets.dps.ny.gov/ets_web/search/showPDF.cfm?%2E%3E%29S2%3DJ9JSBW%27%5D%2AS%2B%20%3CP%20%0A
+      - document: Cases 25-E-0375 et al., Staff Exhibit SERP-11 (Staff Electric Rates Panel)
+        sheet: Schedule 3, page 1 of 6, P.S.C. No. 18, Service Classification No. 1 (street lighting), Current Rate
+        shows: >-
+          SBC Charge 1330 kWh $0.0059390 $7.90. The page gives no date for the rate.
+        source_url: https://documents.dps.ny.gov/public/MatterManagement/CaseMaster.aspx?MatterCaseNo=25-E-0375
+  - charge: system_benefits_charge
+    month: "2025-06"
+    arcadia_rate: 0.000187
+    rate_segments:
+      - from: "2025-06-01"
+        rate: 0.005939
+    reason: >-
+      RG&E's SBC Statement No. 37, in force January 1 to June 30, 2025, sets the SBC for SC 1 at 0.005939 $/kWh: Clean Energy Fund 0.005681, CES Tier 2 0.000000, IEDR 0.000187 and energy storage 0.000071. Arcadia gives only the IEDR part, 0.000187.
+    sources:
+      - document: Rochester Gas and Electric, P.S.C. No. 19 - Electricity, System Benefits Charge Statement, Statement No. 37
+        sheet: page 1
+        shows: >-
+          Initial effective date January 1, 2025, Service Classification Nos. 1, 2, 3, 4, 6, 7, 8, 9, 10, 11, 14: System Benefits Charge (Clean Energy Fund) $0.005681, CES Tier 2 Maintenance and Backstop Charges $0.000000, Integrated Energy Data Resource (IEDR) $0.000187, Retail and Residential Energy Storage Program Surcharge $0.000071 per kWh. Cancelled by Statement No. 38 effective 07/01/2025.
+        citekey: rge_SystemBenefitsCharge_2025
+        short_url: https://pub.switch.box/rge_SystemBenefitsCharge_2025
+        source_url: https://ets.dps.ny.gov/ets_web/search/showPDF.cfm?%2E%3E%29S2%3DJ9JSBW%27%5D%2AS%2B%20%3CP%20%0A
+      - document: Cases 25-E-0375 et al., Staff Exhibit SERP-11 (Staff Electric Rates Panel)
+        sheet: Schedule 3, page 1 of 6, P.S.C. No. 18, Service Classification No. 1 (street lighting), Current Rate
+        shows: >-
+          SBC Charge 1330 kWh $0.0059390 $7.90. The page gives no date for the rate.
+        source_url: https://documents.dps.ny.gov/public/MatterManagement/CaseMaster.aspx?MatterCaseNo=25-E-0375
+  - charge: system_benefits_charge
+    month: "2025-07"
+    arcadia_rate: 0.000187
+    rate_segments:
+      - from: "2025-07-01"
+        rate: 0.006547
+    reason: >-
+      RG&E's System Benefits Charge from July 1, 2025 is the sum of its three parts, 0.006289 + 0.000187 + 0.000071 = 0.006547 $/kWh. Arcadia gives only the IEDR part, 0.000187.
+    sources:
+      - document: Cases 25-E-0375 et al., Staff Exhibit SERP-11 (Staff Electric Rates Panel)
+        sheet: Schedule 1, page 1 of 13, P.S.C. No. 19, SC 1 Residential, Current column
+        shows: >-
+          SBC Charge Components: CEF per kWh $0.006289, IEDR per kWh $0.000187, RRES per kWh $0.000071. Note 1: Current and Proposed rates based on 07/01/2025 for SBC.
+        source_url: https://documents.dps.ny.gov/public/MatterManagement/CaseMaster.aspx?MatterCaseNo=25-E-0375
+  - charge: system_benefits_charge
+    month: "2025-08"
+    arcadia_rate: 0.000187
+    rate_segments:
+      - from: "2025-08-01"
+        rate: 0.006547
+    reason: >-
+      RG&E's System Benefits Charge from July 1, 2025 is the sum of its three parts, 0.006289 + 0.000187 + 0.000071 = 0.006547 $/kWh. Arcadia gives only the IEDR part, 0.000187.
+    sources:
+      - document: Cases 25-E-0375 et al., Staff Exhibit SERP-11 (Staff Electric Rates Panel)
+        sheet: Schedule 1, page 1 of 13, P.S.C. No. 19, SC 1 Residential, Current column
+        shows: >-
+          SBC Charge Components: CEF per kWh $0.006289, IEDR per kWh $0.000187, RRES per kWh $0.000071. Note 1: Current and Proposed rates based on 07/01/2025 for SBC.
+        source_url: https://documents.dps.ny.gov/public/MatterManagement/CaseMaster.aspx?MatterCaseNo=25-E-0375
+  - charge: system_benefits_charge
+    month: "2025-09"
+    arcadia_rate: 0.000187
+    rate_segments:
+      - from: "2025-09-01"
+        rate: 0.006547
+    reason: >-
+      RG&E's System Benefits Charge from July 1, 2025 is the sum of its three parts, 0.006289 + 0.000187 + 0.000071 = 0.006547 $/kWh. Arcadia gives only the IEDR part, 0.000187.
+    sources:
+      - document: Cases 25-E-0375 et al., Staff Exhibit SERP-11 (Staff Electric Rates Panel)
+        sheet: Schedule 1, page 1 of 13, P.S.C. No. 19, SC 1 Residential, Current column
+        shows: >-
+          SBC Charge Components: CEF per kWh $0.006289, IEDR per kWh $0.000187, RRES per kWh $0.000071. Note 1: Current and Proposed rates based on 07/01/2025 for SBC.
+        source_url: https://documents.dps.ny.gov/public/MatterManagement/CaseMaster.aspx?MatterCaseNo=25-E-0375
+  - charge: system_benefits_charge
+    month: "2025-10"
+    arcadia_rate: 0.000187
+    rate_segments:
+      - from: "2025-10-01"
+        rate: 0.006547
+    reason: >-
+      RG&E's System Benefits Charge from July 1, 2025 is the sum of its three parts, 0.006289 + 0.000187 + 0.000071 = 0.006547 $/kWh. Arcadia gives only the IEDR part, 0.000187.
+    sources:
+      - document: Cases 25-E-0375 et al., Staff Exhibit SERP-11 (Staff Electric Rates Panel)
+        sheet: Schedule 1, page 1 of 13, P.S.C. No. 19, SC 1 Residential, Current column
+        shows: >-
+          SBC Charge Components: CEF per kWh $0.006289, IEDR per kWh $0.000187, RRES per kWh $0.000071. Note 1: Current and Proposed rates based on 07/01/2025 for SBC.
+        source_url: https://documents.dps.ny.gov/public/MatterManagement/CaseMaster.aspx?MatterCaseNo=25-E-0375
+  - charge: system_benefits_charge
+    month: "2025-11"
+    arcadia_rate: 0.000187
+    rate_segments:
+      - from: "2025-11-01"
+        rate: 0.006547
+    reason: >-
+      RG&E's System Benefits Charge from July 1, 2025 is the sum of its three parts, 0.006289 + 0.000187 + 0.000071 = 0.006547 $/kWh. Arcadia gives only the IEDR part, 0.000187.
+    sources:
+      - document: Cases 25-E-0375 et al., Staff Exhibit SERP-11 (Staff Electric Rates Panel)
+        sheet: Schedule 1, page 1 of 13, P.S.C. No. 19, SC 1 Residential, Current column
+        shows: >-
+          SBC Charge Components: CEF per kWh $0.006289, IEDR per kWh $0.000187, RRES per kWh $0.000071. Note 1: Current and Proposed rates based on 07/01/2025 for SBC.
+        source_url: https://documents.dps.ny.gov/public/MatterManagement/CaseMaster.aspx?MatterCaseNo=25-E-0375
+  - charge: system_benefits_charge
+    month: "2025-12"
+    arcadia_rate: 0.000187
+    rate_segments:
+      - from: "2025-12-01"
+        rate: 0.006547
+    reason: >-
+      RG&E's System Benefits Charge from July 1, 2025 is the sum of its three parts, 0.006289 + 0.000187 + 0.000071 = 0.006547 $/kWh. Arcadia gives only the IEDR part, 0.000187.
+    sources:
+      - document: Cases 25-E-0375 et al., Staff Exhibit SERP-11 (Staff Electric Rates Panel)
+        sheet: Schedule 1, page 1 of 13, P.S.C. No. 19, SC 1 Residential, Current column
+        shows: >-
+          SBC Charge Components: CEF per kWh $0.006289, IEDR per kWh $0.000187, RRES per kWh $0.000071. Note 1: Current and Proposed rates based on 07/01/2025 for SBC.
+        source_url: https://documents.dps.ny.gov/public/MatterManagement/CaseMaster.aspx?MatterCaseNo=25-E-0375

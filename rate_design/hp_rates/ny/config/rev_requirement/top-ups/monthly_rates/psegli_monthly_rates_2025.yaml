@@ -2,6 +2,12 @@ utility: psegli
 master_tariff_id: 3439408
 start_month: 2025-01
 end_month: 2025-12
+rate_corrections:
+  - charge: supply_commodity_bundled
+    period: winter_on_peak
+    month: 2025-01
+    arcadia_rate: 0.241457
+    rate: 0.260945
 add_to_drr:
   rate_structure: flat
   charges:
@@ -105,7 +111,7 @@ add_to_srr:
           2025-11: 0.106077
           2025-12: 0.104187
         winter_on_peak:
-          2025-01: 0.241457
+          2025-01: 0.260945
           2025-02: 0.25324
           2025-03: 0.273771
           2025-04: 0.256225

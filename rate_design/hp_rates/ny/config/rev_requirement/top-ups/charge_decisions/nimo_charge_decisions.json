@@ -526,9 +526,10 @@
     "season": null,
     "time_of_use": null,
     "source": "rider_resolved",
-    "decision": "add_to_srr",
+    "decision": "exclude_trueup",
     "master_charge": "Merchant Function Charge",
-    "master_type": "Merchant function"
+    "master_type": "Merchant function",
+    "_exclude_reason": "Arcadia gives this entry the full Electricity Supply Reconciliation Mechanism rate (same VRK), not 0.326% of it; the ESRM is a supply cost true-up"
   },
   "19819743": {
     "rate_name": "Working Capital on Purchased Power Costs Factor - ESRM",
