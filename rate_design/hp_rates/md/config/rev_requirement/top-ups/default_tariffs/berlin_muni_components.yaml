@@ -1,0 +1,142 @@
+# The Arcadia rates behind each value of this tariff's URDB files.
+# Written by fetch_electric_tariffs_genability.py; do not edit by hand.
+# See utils/data_prep/tariffs/electric/tariff_components.py for the fields.
+tariff_key: berlin_muni
+master_tariff_id: 3316554
+effective_date: '2025-01-01'
+year: 2025
+tariffs:
+  berlin_muni_default.json:
+    fixedchargefirstmeter:
+      value: 4.6
+      components:
+        customer_charge:
+          rate_name: Customer Charge
+          charge_class: []
+          as_fetched: 4.6
+          before_tax: 4.6
+          in_tariff: 4.6
+    energyratestructure:
+      - period: 0
+        months:
+          - 1
+          - 2
+          - 3
+          - 4
+          - 5
+          - 6
+          - 7
+          - 8
+          - 9
+          - 10
+          - 11
+          - 12
+        tiers:
+          - rate: 0.09892
+            max: 500.0
+            components:
+              energy_charge:
+                rate_name: Energy Charge
+                charge_class: []
+                as_fetched: 0.09892
+                before_tax: 0.09892
+                in_tariff: 0.09892
+              power_cost_adjustment:
+                rate_name: Power Cost Adjustment
+                charge_class: []
+                as_fetched: 0.0
+                before_tax: 0.0
+                in_tariff: 0.0
+              conservation_cost_recovery:
+                rate_name: Conservation Cost Recovery
+                charge_class: []
+                as_fetched: 0.0
+                before_tax: 0.0
+                in_tariff: 0.0
+          - rate: 0.08465
+            components:
+              energy_charge:
+                rate_name: Energy Charge
+                charge_class: []
+                as_fetched: 0.08465
+                before_tax: 0.08465
+                in_tariff: 0.08465
+              power_cost_adjustment:
+                rate_name: Power Cost Adjustment
+                charge_class: []
+                as_fetched: 0.0
+                before_tax: 0.0
+                in_tariff: 0.0
+              conservation_cost_recovery:
+                rate_name: Conservation Cost Recovery
+                charge_class: []
+                as_fetched: 0.0
+                before_tax: 0.0
+                in_tariff: 0.0
+  berlin_muni_default_supply.json:
+    fixedchargefirstmeter:
+      value: 4.6
+      components:
+        customer_charge:
+          rate_name: Customer Charge
+          charge_class: []
+          as_fetched: 4.6
+          before_tax: 4.6
+          in_tariff: 4.6
+    energyratestructure:
+      - period: 0
+        months:
+          - 1
+          - 2
+          - 3
+          - 4
+          - 5
+          - 6
+          - 7
+          - 8
+          - 9
+          - 10
+          - 11
+          - 12
+        tiers:
+          - rate: 0.09892
+            max: 500.0
+            components:
+              energy_charge:
+                rate_name: Energy Charge
+                charge_class: []
+                as_fetched: 0.09892
+                before_tax: 0.09892
+                in_tariff: 0.09892
+              power_cost_adjustment:
+                rate_name: Power Cost Adjustment
+                charge_class: []
+                as_fetched: 0.0
+                before_tax: 0.0
+                in_tariff: 0.0
+              conservation_cost_recovery:
+                rate_name: Conservation Cost Recovery
+                charge_class: []
+                as_fetched: 0.0
+                before_tax: 0.0
+                in_tariff: 0.0
+          - rate: 0.08465
+            components:
+              energy_charge:
+                rate_name: Energy Charge
+                charge_class: []
+                as_fetched: 0.08465
+                before_tax: 0.08465
+                in_tariff: 0.08465
+              power_cost_adjustment:
+                rate_name: Power Cost Adjustment
+                charge_class: []
+                as_fetched: 0.0
+                before_tax: 0.0
+                in_tariff: 0.0
+              conservation_cost_recovery:
+                rate_name: Conservation Cost Recovery
+                charge_class: []
+                as_fetched: 0.0
+                before_tax: 0.0
+                in_tariff: 0.0

@@ -612,6 +612,7 @@
         "tariffBookRateName": "Minimum",
         "transactionType": "BUY"
       }
-    ]
+    ],
+    "hasRateWhenBilledRates": false
   }
 ]

@@ -1,0 +1,2472 @@
+# The Arcadia rates behind each value of this tariff's URDB files.
+# Written by fetch_electric_tariffs_genability.py; do not edit by hand.
+# See utils/data_prep/tariffs/electric/tariff_components.py for the fields.
+tariff_key: dpl
+master_tariff_id: 3153958
+effective_date: '2025-01-01'
+year: 2025
+tariffs:
+  dpl_default.json:
+    fixedchargefirstmeter:
+      value: 9.66956989
+      components:
+        customer_charge:
+          rate_name: Customer Charge
+          rate_group: Delivery Service Charges
+          charge_class:
+            - DISTRIBUTION
+            - NON_BYPASSABLE
+          as_fetched: 9.43
+          before_tax: 9.43
+          in_tariff: 9.43
+        universal_service_program_charge:
+          rate_name: Universal Service Program Charge
+          rate_group: Delivery Service Charges
+          charge_class:
+            - DISTRIBUTION
+            - NON_BYPASSABLE
+          as_fetched: 0.32
+          before_tax: 0.32
+          in_tariff: 0.32
+        rggi_rate_credit:
+          rate_name: RGGI Rate Credit
+          rate_group: Delivery Service Charges
+          charge_class:
+            - DISTRIBUTION
+            - NON_BYPASSABLE
+          as_fetched: -0.16
+          before_tax: -0.16
+          in_tariff: -0.0804301075
+          months:
+            - 1
+            - 2
+            - 3
+            - 4
+            - 5
+            - 6
+            - 7
+    energyratestructure:
+      - period: 0
+        months:
+          - 1
+        tiers:
+          - rate: 0.10734
+            components:
+              distribution_charge_winter:
+                rate_name: Distribution Charge - Winter
+                rate_group: Delivery Service Charges
+                charge_class:
+                  - DISTRIBUTION
+                as_fetched: 0.071482
+                before_tax: 0.071482
+                in_tariff: 0.071482
+              administrative_credit:
+                rate_name: Administrative Credit
+                rate_group: Delivery Service Charges
+                charge_class:
+                  - DISTRIBUTION
+                as_fetched: -0.001201
+                before_tax: -0.001201
+                in_tariff: -0.001201
+              environmental_surcharge:
+                rate_name: Environmental Surcharge
+                rate_group: Delivery Service Charges
+                charge_class:
+                  - DISTRIBUTION
+                as_fetched: 0.00015
+                before_tax: 0.00015
+                in_tariff: 0.00015
+              bill_stabilization_adjustment:
+                rate_name: Bill Stabilization Adjustment
+                rate_group: Delivery Service Charges
+                charge_class:
+                  - DISTRIBUTION
+                as_fetched: 0.00784
+                before_tax: 0.00784
+                in_tariff: 0.00784
+              empower_md_charge:
+                rate_name: EmPower MD Charge
+                rate_group: Delivery Service Charges
+                charge_class:
+                  - DISTRIBUTION
+                as_fetched: 0.012649
+                before_tax: 0.012649
+                in_tariff: 0.012649
+              demand_resource_surcharge:
+                rate_name: Demand Resource Surcharge
+                rate_group: Delivery Service Charges
+                charge_class:
+                  - DISTRIBUTION
+                as_fetched: 0.0
+                revenue_tax: 0.02
+                before_tax: 0.0
+                in_tariff: 0.0
+              grid_resiliency_charge:
+                rate_name: Grid Resiliency Charge
+                rate_group: Delivery Service Charges
+                charge_class:
+                  - DISTRIBUTION
+                as_fetched: 0.0
+                before_tax: 0.0
+                in_tariff: 0.0
+              multi_year_plan_adjustment:
+                rate_name: Multi-Year Plan Adjustment
+                rate_group: Delivery Service Charges
+                charge_class:
+                  - DISTRIBUTION
+                as_fetched: -0.002647
+                before_tax: -0.002647
+                in_tariff: -0.002647
+              transmission_rate:
+                rate_name: Transmission Rate
+                rate_group: Standard Offer Service
+                charge_class:
+                  - TRANSMISSION
+                  - CONTRACTED
+                as_fetched: 0.019456
+                revenue_tax: 0.02
+                before_tax: 0.01906688
+                in_tariff: 0.01906688
+      - period: 1
+        months:
+          - 2
+        tiers:
+          - rate: 0.100382
+            components:
+              distribution_charge_winter:
+                rate_name: Distribution Charge - Winter
+                rate_group: Delivery Service Charges
+                charge_class:
+                  - DISTRIBUTION
+                as_fetched: 0.071482
+                before_tax: 0.071482
+                in_tariff: 0.071482
+              administrative_credit:
+                rate_name: Administrative Credit
+                rate_group: Delivery Service Charges
+                charge_class:
+                  - DISTRIBUTION
+                as_fetched: -0.001198
+                before_tax: -0.001198
+                in_tariff: -0.001198
+              environmental_surcharge:
+                rate_name: Environmental Surcharge
+                rate_group: Delivery Service Charges
+                charge_class:
+                  - DISTRIBUTION
+                as_fetched: 0.00015
+                before_tax: 0.00015
+                in_tariff: 0.00015
+              bill_stabilization_adjustment:
+                rate_name: Bill Stabilization Adjustment
+                rate_group: Delivery Service Charges
+                charge_class:
+                  - DISTRIBUTION
+                as_fetched: 0.000879
+                before_tax: 0.000879
+                in_tariff: 0.000879
+              empower_md_charge:
+                rate_name: EmPower MD Charge
+                rate_group: Delivery Service Charges
+                charge_class:
+                  - DISTRIBUTION
+                as_fetched: 0.012649
+                before_tax: 0.012649
+                in_tariff: 0.012649
+              demand_resource_surcharge:
+                rate_name: Demand Resource Surcharge
+                rate_group: Delivery Service Charges
+                charge_class:
+                  - DISTRIBUTION
+                as_fetched: 0.0
+                revenue_tax: 0.02
+                before_tax: 0.0
+                in_tariff: 0.0
+              grid_resiliency_charge:
+                rate_name: Grid Resiliency Charge
+                rate_group: Delivery Service Charges
+                charge_class:
+                  - DISTRIBUTION
+                as_fetched: 0.0
+                before_tax: 0.0
+                in_tariff: 0.0
+              multi_year_plan_adjustment:
+                rate_name: Multi-Year Plan Adjustment
+                rate_group: Delivery Service Charges
+                charge_class:
+                  - DISTRIBUTION
+                as_fetched: -0.002647
+                before_tax: -0.002647
+                in_tariff: -0.002647
+              transmission_rate:
+                rate_name: Transmission Rate
+                rate_group: Standard Offer Service
+                charge_class:
+                  - TRANSMISSION
+                  - CONTRACTED
+                as_fetched: 0.019456
+                revenue_tax: 0.02
+                before_tax: 0.01906688
+                in_tariff: 0.01906688
+      - period: 2
+        months:
+          - 3
+        tiers:
+          - rate: 0.095071
+            components:
+              distribution_charge_winter:
+                rate_name: Distribution Charge - Winter
+                rate_group: Delivery Service Charges
+                charge_class:
+                  - DISTRIBUTION
+                as_fetched: 0.071482
+                before_tax: 0.071482
+                in_tariff: 0.071482
+              administrative_credit:
+                rate_name: Administrative Credit
+                rate_group: Delivery Service Charges
+                charge_class:
+                  - DISTRIBUTION
+                as_fetched: -0.001198
+                before_tax: -0.001198
+                in_tariff: -0.001198
+              environmental_surcharge:
+                rate_name: Environmental Surcharge
+                rate_group: Delivery Service Charges
+                charge_class:
+                  - DISTRIBUTION
+                as_fetched: 0.00015
+                before_tax: 0.00015
+                in_tariff: 0.00015
+              bill_stabilization_adjustment:
+                rate_name: Bill Stabilization Adjustment
+                rate_group: Delivery Service Charges
+                charge_class:
+                  - DISTRIBUTION
+                as_fetched: -0.004432
+                before_tax: -0.004432
+                in_tariff: -0.004432
+              empower_md_charge:
+                rate_name: EmPower MD Charge
+                rate_group: Delivery Service Charges
+                charge_class:
+                  - DISTRIBUTION
+                as_fetched: 0.012649
+                before_tax: 0.012649
+                in_tariff: 0.012649
+              demand_resource_surcharge:
+                rate_name: Demand Resource Surcharge
+                rate_group: Delivery Service Charges
+                charge_class:
+                  - DISTRIBUTION
+                as_fetched: 0.0
+                revenue_tax: 0.02
+                before_tax: 0.0
+                in_tariff: 0.0
+              grid_resiliency_charge:
+                rate_name: Grid Resiliency Charge
+                rate_group: Delivery Service Charges
+                charge_class:
+                  - DISTRIBUTION
+                as_fetched: 0.0
+                before_tax: 0.0
+                in_tariff: 0.0
+              multi_year_plan_adjustment:
+                rate_name: Multi-Year Plan Adjustment
+                rate_group: Delivery Service Charges
+                charge_class:
+                  - DISTRIBUTION
+                as_fetched: -0.002647
+                before_tax: -0.002647
+                in_tariff: -0.002647
+              transmission_rate:
+                rate_name: Transmission Rate
+                rate_group: Standard Offer Service
+                charge_class:
+                  - TRANSMISSION
+                  - CONTRACTED
+                as_fetched: 0.019456
+                revenue_tax: 0.02
+                before_tax: 0.01906688
+                in_tariff: 0.01906688
+      - period: 3
+        months:
+          - 4
+        tiers:
+          - rate: 0.091267
+            components:
+              distribution_charge_winter:
+                rate_name: Distribution Charge - Winter
+                rate_group: Delivery Service Charges
+                charge_class:
+                  - DISTRIBUTION
+                as_fetched: 0.071482
+                before_tax: 0.071482
+                in_tariff: 0.071482
+              administrative_credit:
+                rate_name: Administrative Credit
+                rate_group: Delivery Service Charges
+                charge_class:
+                  - DISTRIBUTION
+                as_fetched: -0.001198
+                before_tax: -0.001198
+                in_tariff: -0.001198
+              environmental_surcharge:
+                rate_name: Environmental Surcharge
+                rate_group: Delivery Service Charges
+                charge_class:
+                  - DISTRIBUTION
+                as_fetched: 0.00015
+                before_tax: 0.00015
+                in_tariff: 0.00015
+              bill_stabilization_adjustment:
+                rate_name: Bill Stabilization Adjustment
+                rate_group: Delivery Service Charges
+                charge_class:
+                  - DISTRIBUTION
+                as_fetched: -0.008236
+                before_tax: -0.008236
+                in_tariff: -0.008236
+              empower_md_charge:
+                rate_name: EmPower MD Charge
+                rate_group: Delivery Service Charges
+                charge_class:
+                  - DISTRIBUTION
+                as_fetched: 0.012649
+                before_tax: 0.012649
+                in_tariff: 0.012649
+              demand_resource_surcharge:
+                rate_name: Demand Resource Surcharge
+                rate_group: Delivery Service Charges
+                charge_class:
+                  - DISTRIBUTION
+                as_fetched: 0.0
+                revenue_tax: 0.02
+                before_tax: 0.0
+                in_tariff: 0.0
+              grid_resiliency_charge:
+                rate_name: Grid Resiliency Charge
+                rate_group: Delivery Service Charges
+                charge_class:
+                  - DISTRIBUTION
+                as_fetched: 0.0
+                before_tax: 0.0
+                in_tariff: 0.0
+              multi_year_plan_adjustment:
+                rate_name: Multi-Year Plan Adjustment
+                rate_group: Delivery Service Charges
+                charge_class:
+                  - DISTRIBUTION
+                as_fetched: -0.002647
+                before_tax: -0.002647
+                in_tariff: -0.002647
+              transmission_rate:
+                rate_name: Transmission Rate
+                rate_group: Standard Offer Service
+                charge_class:
+                  - TRANSMISSION
+                  - CONTRACTED
+                as_fetched: 0.019456
+                revenue_tax: 0.02
+                before_tax: 0.01906688
+                in_tariff: 0.01906688
+      - period: 4
+        months:
+          - 5
+        tiers:
+          - rate: 0.098961
+            components:
+              distribution_charge_winter:
+                rate_name: Distribution Charge - Winter
+                rate_group: Delivery Service Charges
+                charge_class:
+                  - DISTRIBUTION
+                as_fetched: 0.071482
+                before_tax: 0.071482
+                in_tariff: 0.071482
+              administrative_credit:
+                rate_name: Administrative Credit
+                rate_group: Delivery Service Charges
+                charge_class:
+                  - DISTRIBUTION
+                as_fetched: -0.001198
+                before_tax: -0.001198
+                in_tariff: -0.001198
+              environmental_surcharge:
+                rate_name: Environmental Surcharge
+                rate_group: Delivery Service Charges
+                charge_class:
+                  - DISTRIBUTION
+                as_fetched: 0.00015
+                before_tax: 0.00015
+                in_tariff: 0.00015
+              bill_stabilization_adjustment:
+                rate_name: Bill Stabilization Adjustment
+                rate_group: Delivery Service Charges
+                charge_class:
+                  - DISTRIBUTION
+                as_fetched: -0.000542
+                before_tax: -0.000542
+                in_tariff: -0.000542
+              empower_md_charge:
+                rate_name: EmPower MD Charge
+                rate_group: Delivery Service Charges
+                charge_class:
+                  - DISTRIBUTION
+                as_fetched: 0.012649
+                before_tax: 0.012649
+                in_tariff: 0.012649
+              demand_resource_surcharge:
+                rate_name: Demand Resource Surcharge
+                rate_group: Delivery Service Charges
+                charge_class:
+                  - DISTRIBUTION
+                as_fetched: 0.0
+                revenue_tax: 0.02
+                before_tax: 0.0
+                in_tariff: 0.0
+              grid_resiliency_charge:
+                rate_name: Grid Resiliency Charge
+                rate_group: Delivery Service Charges
+                charge_class:
+                  - DISTRIBUTION
+                as_fetched: 0.0
+                before_tax: 0.0
+                in_tariff: 0.0
+              multi_year_plan_adjustment:
+                rate_name: Multi-Year Plan Adjustment
+                rate_group: Delivery Service Charges
+                charge_class:
+                  - DISTRIBUTION
+                as_fetched: -0.002647
+                before_tax: -0.002647
+                in_tariff: -0.002647
+              transmission_rate:
+                rate_name: Transmission Rate
+                rate_group: Standard Offer Service
+                charge_class:
+                  - TRANSMISSION
+                  - CONTRACTED
+                as_fetched: 0.019456
+                revenue_tax: 0.02
+                before_tax: 0.01906688
+                in_tariff: 0.01906688
+      - period: 5
+        months:
+          - 6
+        tiers:
+          - rate: 0.107747
+            components:
+              distribution_charge_summer:
+                rate_name: Distribution Charge - Summer
+                rate_group: Delivery Service Charges
+                charge_class:
+                  - DISTRIBUTION
+                as_fetched: 0.071482
+                before_tax: 0.071482
+                in_tariff: 0.071482
+              administrative_credit:
+                rate_name: Administrative Credit
+                rate_group: Delivery Service Charges
+                charge_class:
+                  - DISTRIBUTION
+                as_fetched: -0.001282
+                before_tax: -0.001282
+                in_tariff: -0.001282
+              environmental_surcharge:
+                rate_name: Environmental Surcharge
+                rate_group: Delivery Service Charges
+                charge_class:
+                  - DISTRIBUTION
+                as_fetched: 0.00015
+                before_tax: 0.00015
+                in_tariff: 0.00015
+              bill_stabilization_adjustment:
+                rate_name: Bill Stabilization Adjustment
+                rate_group: Delivery Service Charges
+                charge_class:
+                  - DISTRIBUTION
+                as_fetched: 0.008328
+                before_tax: 0.008328
+                in_tariff: 0.008328
+              empower_md_charge:
+                rate_name: EmPower MD Charge
+                rate_group: Delivery Service Charges
+                charge_class:
+                  - DISTRIBUTION
+                as_fetched: 0.012649
+                before_tax: 0.012649
+                in_tariff: 0.012649
+              demand_resource_surcharge:
+                rate_name: Demand Resource Surcharge
+                rate_group: Delivery Service Charges
+                charge_class:
+                  - DISTRIBUTION
+                as_fetched: 0.0
+                revenue_tax: 0.02
+                before_tax: 0.0
+                in_tariff: 0.0
+              grid_resiliency_charge:
+                rate_name: Grid Resiliency Charge
+                rate_group: Delivery Service Charges
+                charge_class:
+                  - DISTRIBUTION
+                as_fetched: 0.0
+                before_tax: 0.0
+                in_tariff: 0.0
+              multi_year_plan_adjustment:
+                rate_name: Multi-Year Plan Adjustment
+                rate_group: Delivery Service Charges
+                charge_class:
+                  - DISTRIBUTION
+                as_fetched: -0.002647
+                before_tax: -0.002647
+                in_tariff: -0.002647
+              transmission_rate:
+                rate_name: Transmission Rate
+                rate_group: Standard Offer Service
+                charge_class:
+                  - TRANSMISSION
+                  - CONTRACTED
+                as_fetched: 0.019456
+                revenue_tax: 0.02
+                before_tax: 0.01906688
+                in_tariff: 0.01906688
+      - period: 6
+        months:
+          - 7
+        days: weekdays
+        tiers:
+          - rate: 0.102693
+            components:
+              distribution_charge_summer:
+                rate_name: Distribution Charge - Summer
+                rate_group: Delivery Service Charges
+                charge_class:
+                  - DISTRIBUTION
+                as_fetched: 0.071482
+                before_tax: 0.071482
+                in_tariff: 0.071482
+              administrative_credit:
+                rate_name: Administrative Credit
+                rate_group: Delivery Service Charges
+                charge_class:
+                  - DISTRIBUTION
+                as_fetched: -0.001282
+                before_tax: -0.001282
+                in_tariff: -0.001282
+              environmental_surcharge:
+                rate_name: Environmental Surcharge
+                rate_group: Delivery Service Charges
+                charge_class:
+                  - DISTRIBUTION
+                as_fetched: 0.00015
+                before_tax: 0.00015
+                in_tariff: 6.5217e-06
+                share: 0.0434782609
+              bill_stabilization_adjustment:
+                rate_name: Bill Stabilization Adjustment
+                rate_group: Delivery Service Charges
+                charge_class:
+                  - DISTRIBUTION
+                as_fetched: 0.000986
+                before_tax: 0.000986
+                in_tariff: 0.000986
+              empower_md_charge:
+                rate_name: EmPower MD Charge
+                rate_group: Delivery Service Charges
+                charge_class:
+                  - DISTRIBUTION
+                as_fetched: 0.012649
+                before_tax: 0.012649
+                in_tariff: 0.012649
+              demand_resource_surcharge:
+                rate_name: Demand Resource Surcharge
+                rate_group: Delivery Service Charges
+                charge_class:
+                  - DISTRIBUTION
+                as_fetched: 0.0
+                revenue_tax: 0.02
+                before_tax: 0.0
+                in_tariff: 0.0
+              grid_resiliency_charge:
+                rate_name: Grid Resiliency Charge
+                rate_group: Delivery Service Charges
+                charge_class:
+                  - DISTRIBUTION
+                as_fetched: 0.0
+                before_tax: 0.0
+                in_tariff: 0.0
+              multi_year_plan_adjustment:
+                rate_name: Multi-Year Plan Adjustment
+                rate_group: Delivery Service Charges
+                charge_class:
+                  - DISTRIBUTION
+                as_fetched: -0.002647
+                before_tax: -0.002647
+                in_tariff: -0.000115087
+                share: 0.0434782609
+              transmission_rate:
+                rate_name: Transmission Rate
+                rate_group: Standard Offer Service
+                charge_class:
+                  - TRANSMISSION
+                  - CONTRACTED
+                as_fetched: 0.019456
+                revenue_tax: 0.02
+                before_tax: 0.01906688
+                in_tariff: 0.01906688
+              environmental_surcharge_2:
+                rate_name: Environmental Surcharge
+                rate_group: Delivery Service Charges
+                charge_class:
+                  - DISTRIBUTION
+                as_fetched: 0.000151
+                before_tax: 0.000151
+                in_tariff: 0.0001444348
+                share: 0.9565217391
+              multi_year_plan_adjustment_2:
+                rate_name: Multi-Year Plan Adjustment
+                rate_group: Delivery Service Charges
+                charge_class:
+                  - DISTRIBUTION
+                as_fetched: -0.000256
+                before_tax: -0.000256
+                in_tariff: -0.0002448696
+                share: 0.9565217391
+      - period: 7
+        months:
+          - 8
+        tiers:
+          - rate: 0.107527
+            components:
+              distribution_charge_summer:
+                rate_name: Distribution Charge - Summer
+                rate_group: Delivery Service Charges
+                charge_class:
+                  - DISTRIBUTION
+                as_fetched: 0.071482
+                before_tax: 0.071482
+                in_tariff: 0.071482
+              administrative_credit:
+                rate_name: Administrative Credit
+                rate_group: Delivery Service Charges
+                charge_class:
+                  - DISTRIBUTION
+                as_fetched: -0.001282
+                before_tax: -0.001282
+                in_tariff: -0.001282
+              environmental_surcharge:
+                rate_name: Environmental Surcharge
+                rate_group: Delivery Service Charges
+                charge_class:
+                  - DISTRIBUTION
+                as_fetched: 0.000151
+                before_tax: 0.000151
+                in_tariff: 0.000151
+              bill_stabilization_adjustment:
+                rate_name: Bill Stabilization Adjustment
+                rate_group: Delivery Service Charges
+                charge_class:
+                  - DISTRIBUTION
+                as_fetched: 0.005716
+                before_tax: 0.005716
+                in_tariff: 0.005716
+              empower_md_charge:
+                rate_name: EmPower MD Charge
+                rate_group: Delivery Service Charges
+                charge_class:
+                  - DISTRIBUTION
+                as_fetched: 0.012649
+                before_tax: 0.012649
+                in_tariff: 0.012649
+              demand_resource_surcharge:
+                rate_name: Demand Resource Surcharge
+                rate_group: Delivery Service Charges
+                charge_class:
+                  - DISTRIBUTION
+                as_fetched: 0.0
+                revenue_tax: 0.02
+                before_tax: 0.0
+                in_tariff: 0.0
+              grid_resiliency_charge:
+                rate_name: Grid Resiliency Charge
+                rate_group: Delivery Service Charges
+                charge_class:
+                  - DISTRIBUTION
+                as_fetched: 0.0
+                before_tax: 0.0
+                in_tariff: 0.0
+              multi_year_plan_adjustment:
+                rate_name: Multi-Year Plan Adjustment
+                rate_group: Delivery Service Charges
+                charge_class:
+                  - DISTRIBUTION
+                as_fetched: -0.000256
+                before_tax: -0.000256
+                in_tariff: -0.000256
+              transmission_rate:
+                rate_name: Transmission Rate
+                rate_group: Standard Offer Service
+                charge_class:
+                  - TRANSMISSION
+                  - CONTRACTED
+                as_fetched: 0.019456
+                revenue_tax: 0.02
+                before_tax: 0.01906688
+                in_tariff: 0.01906688
+      - period: 8
+        months:
+          - 9
+        tiers:
+          - rate: 0.094927
+            components:
+              distribution_charge_summer:
+                rate_name: Distribution Charge - Summer
+                rate_group: Delivery Service Charges
+                charge_class:
+                  - DISTRIBUTION
+                as_fetched: 0.071482
+                before_tax: 0.071482
+                in_tariff: 0.071482
+              administrative_credit:
+                rate_name: Administrative Credit
+                rate_group: Delivery Service Charges
+                charge_class:
+                  - DISTRIBUTION
+                as_fetched: -0.001282
+                before_tax: -0.001282
+                in_tariff: -0.001282
+              environmental_surcharge:
+                rate_name: Environmental Surcharge
+                rate_group: Delivery Service Charges
+                charge_class:
+                  - DISTRIBUTION
+                as_fetched: 0.000151
+                before_tax: 0.000151
+                in_tariff: 0.000151
+              bill_stabilization_adjustment:
+                rate_name: Bill Stabilization Adjustment
+                rate_group: Delivery Service Charges
+                charge_class:
+                  - DISTRIBUTION
+                as_fetched: -0.008102
+                before_tax: -0.008102
+                in_tariff: -0.008102
+              empower_md_charge:
+                rate_name: EmPower MD Charge
+                rate_group: Delivery Service Charges
+                charge_class:
+                  - DISTRIBUTION
+                as_fetched: 0.012649
+                before_tax: 0.012649
+                in_tariff: 0.012649
+              demand_resource_surcharge:
+                rate_name: Demand Resource Surcharge
+                rate_group: Delivery Service Charges
+                charge_class:
+                  - DISTRIBUTION
+                as_fetched: 0.0
+                revenue_tax: 0.02
+                before_tax: 0.0
+                in_tariff: 0.0
+              grid_resiliency_charge:
+                rate_name: Grid Resiliency Charge
+                rate_group: Delivery Service Charges
+                charge_class:
+                  - DISTRIBUTION
+                as_fetched: 0.0
+                before_tax: 0.0
+                in_tariff: 0.0
+              multi_year_plan_adjustment:
+                rate_name: Multi-Year Plan Adjustment
+                rate_group: Delivery Service Charges
+                charge_class:
+                  - DISTRIBUTION
+                as_fetched: -0.000256
+                before_tax: -0.000256
+                in_tariff: -0.000256
+              transmission_rate:
+                rate_name: Transmission Rate
+                rate_group: Standard Offer Service
+                charge_class:
+                  - TRANSMISSION
+                  - CONTRACTED
+                as_fetched: 0.020699
+                revenue_tax: 0.02
+                before_tax: 0.02028502
+                in_tariff: 0.02028502
+      - period: 9
+        months:
+          - 10
+        tiers:
+          - rate: 0.10557
+            components:
+              distribution_charge_winter:
+                rate_name: Distribution Charge - Winter
+                rate_group: Delivery Service Charges
+                charge_class:
+                  - DISTRIBUTION
+                as_fetched: 0.071482
+                before_tax: 0.071482
+                in_tariff: 0.071482
+              administrative_credit:
+                rate_name: Administrative Credit
+                rate_group: Delivery Service Charges
+                charge_class:
+                  - DISTRIBUTION
+                as_fetched: -0.001321
+                before_tax: -0.001321
+                in_tariff: -0.001321
+              environmental_surcharge:
+                rate_name: Environmental Surcharge
+                rate_group: Delivery Service Charges
+                charge_class:
+                  - DISTRIBUTION
+                as_fetched: 0.000151
+                before_tax: 0.000151
+                in_tariff: 0.000151
+              bill_stabilization_adjustment:
+                rate_name: Bill Stabilization Adjustment
+                rate_group: Delivery Service Charges
+                charge_class:
+                  - DISTRIBUTION
+                as_fetched: 0.00258
+                before_tax: 0.00258
+                in_tariff: 0.00258
+              empower_md_charge:
+                rate_name: EmPower MD Charge
+                rate_group: Delivery Service Charges
+                charge_class:
+                  - DISTRIBUTION
+                as_fetched: 0.012649
+                before_tax: 0.012649
+                in_tariff: 0.012649
+              demand_resource_surcharge:
+                rate_name: Demand Resource Surcharge
+                rate_group: Delivery Service Charges
+                charge_class:
+                  - DISTRIBUTION
+                as_fetched: 0.0
+                revenue_tax: 0.02
+                before_tax: 0.0
+                in_tariff: 0.0
+              grid_resiliency_charge:
+                rate_name: Grid Resiliency Charge
+                rate_group: Delivery Service Charges
+                charge_class:
+                  - DISTRIBUTION
+                as_fetched: 0.0
+                before_tax: 0.0
+                in_tariff: 0.0
+              multi_year_plan_adjustment:
+                rate_name: Multi-Year Plan Adjustment
+                rate_group: Delivery Service Charges
+                charge_class:
+                  - DISTRIBUTION
+                as_fetched: -0.000256
+                before_tax: -0.000256
+                in_tariff: -0.000256
+              transmission_rate:
+                rate_name: Transmission Rate
+                rate_group: Standard Offer Service
+                charge_class:
+                  - TRANSMISSION
+                  - CONTRACTED
+                as_fetched: 0.020699
+                revenue_tax: 0.02
+                before_tax: 0.02028502
+                in_tariff: 0.02028502
+      - period: 10
+        months:
+          - 11
+        tiers:
+          - rate: 0.111312
+            components:
+              distribution_charge_winter:
+                rate_name: Distribution Charge - Winter
+                rate_group: Delivery Service Charges
+                charge_class:
+                  - DISTRIBUTION
+                as_fetched: 0.071482
+                before_tax: 0.071482
+                in_tariff: 0.071482
+              administrative_credit:
+                rate_name: Administrative Credit
+                rate_group: Delivery Service Charges
+                charge_class:
+                  - DISTRIBUTION
+                as_fetched: -0.001321
+                before_tax: -0.001321
+                in_tariff: -0.001321
+              environmental_surcharge:
+                rate_name: Environmental Surcharge
+                rate_group: Delivery Service Charges
+                charge_class:
+                  - DISTRIBUTION
+                as_fetched: 0.000151
+                before_tax: 0.000151
+                in_tariff: 0.000151
+              bill_stabilization_adjustment:
+                rate_name: Bill Stabilization Adjustment
+                rate_group: Delivery Service Charges
+                charge_class:
+                  - DISTRIBUTION
+                as_fetched: 0.008322
+                before_tax: 0.008322
+                in_tariff: 0.008322
+              empower_md_charge:
+                rate_name: EmPower MD Charge
+                rate_group: Delivery Service Charges
+                charge_class:
+                  - DISTRIBUTION
+                as_fetched: 0.012649
+                before_tax: 0.012649
+                in_tariff: 0.012649
+              demand_resource_surcharge:
+                rate_name: Demand Resource Surcharge
+                rate_group: Delivery Service Charges
+                charge_class:
+                  - DISTRIBUTION
+                as_fetched: 0.0
+                revenue_tax: 0.02
+                before_tax: 0.0
+                in_tariff: 0.0
+              grid_resiliency_charge:
+                rate_name: Grid Resiliency Charge
+                rate_group: Delivery Service Charges
+                charge_class:
+                  - DISTRIBUTION
+                as_fetched: 0.0
+                before_tax: 0.0
+                in_tariff: 0.0
+              multi_year_plan_adjustment:
+                rate_name: Multi-Year Plan Adjustment
+                rate_group: Delivery Service Charges
+                charge_class:
+                  - DISTRIBUTION
+                as_fetched: -0.000256
+                before_tax: -0.000256
+                in_tariff: -0.000256
+              transmission_rate:
+                rate_name: Transmission Rate
+                rate_group: Standard Offer Service
+                charge_class:
+                  - TRANSMISSION
+                  - CONTRACTED
+                as_fetched: 0.020699
+                revenue_tax: 0.02
+                before_tax: 0.02028502
+                in_tariff: 0.02028502
+      - period: 11
+        months:
+          - 12
+        tiers:
+          - rate: 0.105008
+            components:
+              distribution_charge_winter:
+                rate_name: Distribution Charge - Winter
+                rate_group: Delivery Service Charges
+                charge_class:
+                  - DISTRIBUTION
+                as_fetched: 0.071482
+                before_tax: 0.071482
+                in_tariff: 0.071482
+              administrative_credit:
+                rate_name: Administrative Credit
+                rate_group: Delivery Service Charges
+                charge_class:
+                  - DISTRIBUTION
+                as_fetched: -0.001321
+                before_tax: -0.001321
+                in_tariff: -0.001321
+              environmental_surcharge:
+                rate_name: Environmental Surcharge
+                rate_group: Delivery Service Charges
+                charge_class:
+                  - DISTRIBUTION
+                as_fetched: 0.000151
+                before_tax: 0.000151
+                in_tariff: 0.000151
+              bill_stabilization_adjustment:
+                rate_name: Bill Stabilization Adjustment
+                rate_group: Delivery Service Charges
+                charge_class:
+                  - DISTRIBUTION
+                as_fetched: 0.002018
+                before_tax: 0.002018
+                in_tariff: 0.002018
+              empower_md_charge:
+                rate_name: EmPower MD Charge
+                rate_group: Delivery Service Charges
+                charge_class:
+                  - DISTRIBUTION
+                as_fetched: 0.012649
+                before_tax: 0.012649
+                in_tariff: 0.012649
+              demand_resource_surcharge:
+                rate_name: Demand Resource Surcharge
+                rate_group: Delivery Service Charges
+                charge_class:
+                  - DISTRIBUTION
+                as_fetched: 0.0
+                revenue_tax: 0.02
+                before_tax: 0.0
+                in_tariff: 0.0
+              grid_resiliency_charge:
+                rate_name: Grid Resiliency Charge
+                rate_group: Delivery Service Charges
+                charge_class:
+                  - DISTRIBUTION
+                as_fetched: 0.0
+                before_tax: 0.0
+                in_tariff: 0.0
+              multi_year_plan_adjustment:
+                rate_name: Multi-Year Plan Adjustment
+                rate_group: Delivery Service Charges
+                charge_class:
+                  - DISTRIBUTION
+                as_fetched: -0.000256
+                before_tax: -0.000256
+                in_tariff: -0.000256
+              transmission_rate:
+                rate_name: Transmission Rate
+                rate_group: Standard Offer Service
+                charge_class:
+                  - TRANSMISSION
+                  - CONTRACTED
+                as_fetched: 0.020699
+                revenue_tax: 0.02
+                before_tax: 0.02028502
+                in_tariff: 0.02028502
+      - period: 12
+        months:
+          - 7
+        days: weekends
+        tiers:
+          - rate: 0.102797
+            components:
+              distribution_charge_summer:
+                rate_name: Distribution Charge - Summer
+                rate_group: Delivery Service Charges
+                charge_class:
+                  - DISTRIBUTION
+                as_fetched: 0.071482
+                before_tax: 0.071482
+                in_tariff: 0.071482
+              administrative_credit:
+                rate_name: Administrative Credit
+                rate_group: Delivery Service Charges
+                charge_class:
+                  - DISTRIBUTION
+                as_fetched: -0.001282
+                before_tax: -0.001282
+                in_tariff: -0.001282
+              environmental_surcharge:
+                rate_name: Environmental Surcharge
+                rate_group: Delivery Service Charges
+                charge_class:
+                  - DISTRIBUTION
+                as_fetched: 0.000151
+                before_tax: 0.000151
+                in_tariff: 0.000151
+              bill_stabilization_adjustment:
+                rate_name: Bill Stabilization Adjustment
+                rate_group: Delivery Service Charges
+                charge_class:
+                  - DISTRIBUTION
+                as_fetched: 0.000986
+                before_tax: 0.000986
+                in_tariff: 0.000986
+              empower_md_charge:
+                rate_name: EmPower MD Charge
+                rate_group: Delivery Service Charges
+                charge_class:
+                  - DISTRIBUTION
+                as_fetched: 0.012649
+                before_tax: 0.012649
+                in_tariff: 0.012649
+              demand_resource_surcharge:
+                rate_name: Demand Resource Surcharge
+                rate_group: Delivery Service Charges
+                charge_class:
+                  - DISTRIBUTION
+                as_fetched: 0.0
+                revenue_tax: 0.02
+                before_tax: 0.0
+                in_tariff: 0.0
+              grid_resiliency_charge:
+                rate_name: Grid Resiliency Charge
+                rate_group: Delivery Service Charges
+                charge_class:
+                  - DISTRIBUTION
+                as_fetched: 0.0
+                before_tax: 0.0
+                in_tariff: 0.0
+              multi_year_plan_adjustment:
+                rate_name: Multi-Year Plan Adjustment
+                rate_group: Delivery Service Charges
+                charge_class:
+                  - DISTRIBUTION
+                as_fetched: -0.000256
+                before_tax: -0.000256
+                in_tariff: -0.000256
+              transmission_rate:
+                rate_name: Transmission Rate
+                rate_group: Standard Offer Service
+                charge_class:
+                  - TRANSMISSION
+                  - CONTRACTED
+                as_fetched: 0.019456
+                revenue_tax: 0.02
+                before_tax: 0.01906688
+                in_tariff: 0.01906688
+  dpl_default_supply.json:
+    fixedchargefirstmeter:
+      value: 9.66956989
+      components:
+        customer_charge:
+          rate_name: Customer Charge
+          rate_group: Delivery Service Charges
+          charge_class:
+            - DISTRIBUTION
+            - NON_BYPASSABLE
+          as_fetched: 9.43
+          before_tax: 9.43
+          in_tariff: 9.43
+        universal_service_program_charge:
+          rate_name: Universal Service Program Charge
+          rate_group: Delivery Service Charges
+          charge_class:
+            - DISTRIBUTION
+            - NON_BYPASSABLE
+          as_fetched: 0.32
+          before_tax: 0.32
+          in_tariff: 0.32
+        rggi_rate_credit:
+          rate_name: RGGI Rate Credit
+          rate_group: Delivery Service Charges
+          charge_class:
+            - DISTRIBUTION
+            - NON_BYPASSABLE
+          as_fetched: -0.16
+          before_tax: -0.16
+          in_tariff: -0.0804301075
+          months:
+            - 1
+            - 2
+            - 3
+            - 4
+            - 5
+            - 6
+            - 7
+    energyratestructure:
+      - period: 0
+        months:
+          - 1
+        tiers:
+          - rate: 0.212394
+            components:
+              distribution_charge_winter:
+                rate_name: Distribution Charge - Winter
+                rate_group: Delivery Service Charges
+                charge_class:
+                  - DISTRIBUTION
+                as_fetched: 0.071482
+                before_tax: 0.071482
+                in_tariff: 0.071482
+              administrative_credit:
+                rate_name: Administrative Credit
+                rate_group: Delivery Service Charges
+                charge_class:
+                  - DISTRIBUTION
+                as_fetched: -0.001201
+                before_tax: -0.001201
+                in_tariff: -0.001201
+              environmental_surcharge:
+                rate_name: Environmental Surcharge
+                rate_group: Delivery Service Charges
+                charge_class:
+                  - DISTRIBUTION
+                as_fetched: 0.00015
+                before_tax: 0.00015
+                in_tariff: 0.00015
+              bill_stabilization_adjustment:
+                rate_name: Bill Stabilization Adjustment
+                rate_group: Delivery Service Charges
+                charge_class:
+                  - DISTRIBUTION
+                as_fetched: 0.00784
+                before_tax: 0.00784
+                in_tariff: 0.00784
+              empower_md_charge:
+                rate_name: EmPower MD Charge
+                rate_group: Delivery Service Charges
+                charge_class:
+                  - DISTRIBUTION
+                as_fetched: 0.012649
+                before_tax: 0.012649
+                in_tariff: 0.012649
+              demand_resource_surcharge:
+                rate_name: Demand Resource Surcharge
+                rate_group: Delivery Service Charges
+                charge_class:
+                  - DISTRIBUTION
+                as_fetched: 0.0
+                revenue_tax: 0.02
+                before_tax: 0.0
+                in_tariff: 0.0
+              grid_resiliency_charge:
+                rate_name: Grid Resiliency Charge
+                rate_group: Delivery Service Charges
+                charge_class:
+                  - DISTRIBUTION
+                as_fetched: 0.0
+                before_tax: 0.0
+                in_tariff: 0.0
+              multi_year_plan_adjustment:
+                rate_name: Multi-Year Plan Adjustment
+                rate_group: Delivery Service Charges
+                charge_class:
+                  - DISTRIBUTION
+                as_fetched: -0.002647
+                before_tax: -0.002647
+                in_tariff: -0.002647
+              transmission_rate:
+                rate_name: Transmission Rate
+                rate_group: Standard Offer Service
+                charge_class:
+                  - TRANSMISSION
+                  - CONTRACTED
+                as_fetched: 0.019456
+                revenue_tax: 0.02
+                before_tax: 0.01906688
+                in_tariff: 0.01906688
+              supply_capacity_energy_and_ancillary_rate:
+                rate_name: Supply Capacity, Energy and Ancillary Rate
+                rate_group: Standard Offer Service
+                charge_class:
+                  - SUPPLY
+                  - CONTRACTED
+                as_fetched: 0.099608
+                before_tax: 0.099608
+                in_tariff: 0.099608
+              procurement_cost_adjustment:
+                rate_name: Procurement Cost Adjustment
+                rate_group: Standard Offer Service
+                charge_class:
+                  - SUPPLY
+                  - CONTRACTED
+                as_fetched: 0.0054462
+                before_tax: 0.0054462
+                in_tariff: 0.0054462
+      - period: 1
+        months:
+          - 2
+        tiers:
+          - rate: 0.205992
+            components:
+              distribution_charge_winter:
+                rate_name: Distribution Charge - Winter
+                rate_group: Delivery Service Charges
+                charge_class:
+                  - DISTRIBUTION
+                as_fetched: 0.071482
+                before_tax: 0.071482
+                in_tariff: 0.071482
+              administrative_credit:
+                rate_name: Administrative Credit
+                rate_group: Delivery Service Charges
+                charge_class:
+                  - DISTRIBUTION
+                as_fetched: -0.001198
+                before_tax: -0.001198
+                in_tariff: -0.001198
+              environmental_surcharge:
+                rate_name: Environmental Surcharge
+                rate_group: Delivery Service Charges
+                charge_class:
+                  - DISTRIBUTION
+                as_fetched: 0.00015
+                before_tax: 0.00015
+                in_tariff: 0.00015
+              bill_stabilization_adjustment:
+                rate_name: Bill Stabilization Adjustment
+                rate_group: Delivery Service Charges
+                charge_class:
+                  - DISTRIBUTION
+                as_fetched: 0.000879
+                before_tax: 0.000879
+                in_tariff: 0.000879
+              empower_md_charge:
+                rate_name: EmPower MD Charge
+                rate_group: Delivery Service Charges
+                charge_class:
+                  - DISTRIBUTION
+                as_fetched: 0.012649
+                before_tax: 0.012649
+                in_tariff: 0.012649
+              demand_resource_surcharge:
+                rate_name: Demand Resource Surcharge
+                rate_group: Delivery Service Charges
+                charge_class:
+                  - DISTRIBUTION
+                as_fetched: 0.0
+                revenue_tax: 0.02
+                before_tax: 0.0
+                in_tariff: 0.0
+              grid_resiliency_charge:
+                rate_name: Grid Resiliency Charge
+                rate_group: Delivery Service Charges
+                charge_class:
+                  - DISTRIBUTION
+                as_fetched: 0.0
+                before_tax: 0.0
+                in_tariff: 0.0
+              multi_year_plan_adjustment:
+                rate_name: Multi-Year Plan Adjustment
+                rate_group: Delivery Service Charges
+                charge_class:
+                  - DISTRIBUTION
+                as_fetched: -0.002647
+                before_tax: -0.002647
+                in_tariff: -0.002647
+              transmission_rate:
+                rate_name: Transmission Rate
+                rate_group: Standard Offer Service
+                charge_class:
+                  - TRANSMISSION
+                  - CONTRACTED
+                as_fetched: 0.019456
+                revenue_tax: 0.02
+                before_tax: 0.01906688
+                in_tariff: 0.01906688
+              supply_capacity_energy_and_ancillary_rate:
+                rate_name: Supply Capacity, Energy and Ancillary Rate
+                rate_group: Standard Offer Service
+                charge_class:
+                  - SUPPLY
+                  - CONTRACTED
+                as_fetched: 0.100569
+                before_tax: 0.100569
+                in_tariff: 0.100569
+              procurement_cost_adjustment:
+                rate_name: Procurement Cost Adjustment
+                rate_group: Standard Offer Service
+                charge_class:
+                  - SUPPLY
+                  - CONTRACTED
+                as_fetched: 0.0050416
+                before_tax: 0.0050416
+                in_tariff: 0.0050416
+      - period: 2
+        months:
+          - 3
+        tiers:
+          - rate: 0.200303
+            components:
+              distribution_charge_winter:
+                rate_name: Distribution Charge - Winter
+                rate_group: Delivery Service Charges
+                charge_class:
+                  - DISTRIBUTION
+                as_fetched: 0.071482
+                before_tax: 0.071482
+                in_tariff: 0.071482
+              administrative_credit:
+                rate_name: Administrative Credit
+                rate_group: Delivery Service Charges
+                charge_class:
+                  - DISTRIBUTION
+                as_fetched: -0.001198
+                before_tax: -0.001198
+                in_tariff: -0.001198
+              environmental_surcharge:
+                rate_name: Environmental Surcharge
+                rate_group: Delivery Service Charges
+                charge_class:
+                  - DISTRIBUTION
+                as_fetched: 0.00015
+                before_tax: 0.00015
+                in_tariff: 0.00015
+              bill_stabilization_adjustment:
+                rate_name: Bill Stabilization Adjustment
+                rate_group: Delivery Service Charges
+                charge_class:
+                  - DISTRIBUTION
+                as_fetched: -0.004432
+                before_tax: -0.004432
+                in_tariff: -0.004432
+              empower_md_charge:
+                rate_name: EmPower MD Charge
+                rate_group: Delivery Service Charges
+                charge_class:
+                  - DISTRIBUTION
+                as_fetched: 0.012649
+                before_tax: 0.012649
+                in_tariff: 0.012649
+              demand_resource_surcharge:
+                rate_name: Demand Resource Surcharge
+                rate_group: Delivery Service Charges
+                charge_class:
+                  - DISTRIBUTION
+                as_fetched: 0.0
+                revenue_tax: 0.02
+                before_tax: 0.0
+                in_tariff: 0.0
+              grid_resiliency_charge:
+                rate_name: Grid Resiliency Charge
+                rate_group: Delivery Service Charges
+                charge_class:
+                  - DISTRIBUTION
+                as_fetched: 0.0
+                before_tax: 0.0
+                in_tariff: 0.0
+              multi_year_plan_adjustment:
+                rate_name: Multi-Year Plan Adjustment
+                rate_group: Delivery Service Charges
+                charge_class:
+                  - DISTRIBUTION
+                as_fetched: -0.002647
+                before_tax: -0.002647
+                in_tariff: -0.002647
+              transmission_rate:
+                rate_name: Transmission Rate
+                rate_group: Standard Offer Service
+                charge_class:
+                  - TRANSMISSION
+                  - CONTRACTED
+                as_fetched: 0.019456
+                revenue_tax: 0.02
+                before_tax: 0.01906688
+                in_tariff: 0.01906688
+              supply_capacity_energy_and_ancillary_rate:
+                rate_name: Supply Capacity, Energy and Ancillary Rate
+                rate_group: Standard Offer Service
+                charge_class:
+                  - SUPPLY
+                  - CONTRACTED
+                as_fetched: 0.100569
+                before_tax: 0.100569
+                in_tariff: 0.100569
+              procurement_cost_adjustment:
+                rate_name: Procurement Cost Adjustment
+                rate_group: Standard Offer Service
+                charge_class:
+                  - SUPPLY
+                  - CONTRACTED
+                as_fetched: 0.0046636
+                before_tax: 0.0046636
+                in_tariff: 0.0046636
+      - period: 3
+        months:
+          - 4
+        tiers:
+          - rate: 0.196375
+            components:
+              distribution_charge_winter:
+                rate_name: Distribution Charge - Winter
+                rate_group: Delivery Service Charges
+                charge_class:
+                  - DISTRIBUTION
+                as_fetched: 0.071482
+                before_tax: 0.071482
+                in_tariff: 0.071482
+              administrative_credit:
+                rate_name: Administrative Credit
+                rate_group: Delivery Service Charges
+                charge_class:
+                  - DISTRIBUTION
+                as_fetched: -0.001198
+                before_tax: -0.001198
+                in_tariff: -0.001198
+              environmental_surcharge:
+                rate_name: Environmental Surcharge
+                rate_group: Delivery Service Charges
+                charge_class:
+                  - DISTRIBUTION
+                as_fetched: 0.00015
+                before_tax: 0.00015
+                in_tariff: 0.00015
+              bill_stabilization_adjustment:
+                rate_name: Bill Stabilization Adjustment
+                rate_group: Delivery Service Charges
+                charge_class:
+                  - DISTRIBUTION
+                as_fetched: -0.008236
+                before_tax: -0.008236
+                in_tariff: -0.008236
+              empower_md_charge:
+                rate_name: EmPower MD Charge
+                rate_group: Delivery Service Charges
+                charge_class:
+                  - DISTRIBUTION
+                as_fetched: 0.012649
+                before_tax: 0.012649
+                in_tariff: 0.012649
+              demand_resource_surcharge:
+                rate_name: Demand Resource Surcharge
+                rate_group: Delivery Service Charges
+                charge_class:
+                  - DISTRIBUTION
+                as_fetched: 0.0
+                revenue_tax: 0.02
+                before_tax: 0.0
+                in_tariff: 0.0
+              grid_resiliency_charge:
+                rate_name: Grid Resiliency Charge
+                rate_group: Delivery Service Charges
+                charge_class:
+                  - DISTRIBUTION
+                as_fetched: 0.0
+                before_tax: 0.0
+                in_tariff: 0.0
+              multi_year_plan_adjustment:
+                rate_name: Multi-Year Plan Adjustment
+                rate_group: Delivery Service Charges
+                charge_class:
+                  - DISTRIBUTION
+                as_fetched: -0.002647
+                before_tax: -0.002647
+                in_tariff: -0.002647
+              transmission_rate:
+                rate_name: Transmission Rate
+                rate_group: Standard Offer Service
+                charge_class:
+                  - TRANSMISSION
+                  - CONTRACTED
+                as_fetched: 0.019456
+                revenue_tax: 0.02
+                before_tax: 0.01906688
+                in_tariff: 0.01906688
+              supply_capacity_energy_and_ancillary_rate:
+                rate_name: Supply Capacity, Energy and Ancillary Rate
+                rate_group: Standard Offer Service
+                charge_class:
+                  - SUPPLY
+                  - CONTRACTED
+                as_fetched: 0.100569
+                before_tax: 0.100569
+                in_tariff: 0.100569
+              procurement_cost_adjustment:
+                rate_name: Procurement Cost Adjustment
+                rate_group: Standard Offer Service
+                charge_class:
+                  - SUPPLY
+                  - CONTRACTED
+                as_fetched: 0.0045395
+                before_tax: 0.0045395
+                in_tariff: 0.0045395
+      - period: 4
+        months:
+          - 5
+        tiers:
+          - rate: 0.203046
+            components:
+              distribution_charge_winter:
+                rate_name: Distribution Charge - Winter
+                rate_group: Delivery Service Charges
+                charge_class:
+                  - DISTRIBUTION
+                as_fetched: 0.071482
+                before_tax: 0.071482
+                in_tariff: 0.071482
+              administrative_credit:
+                rate_name: Administrative Credit
+                rate_group: Delivery Service Charges
+                charge_class:
+                  - DISTRIBUTION
+                as_fetched: -0.001198
+                before_tax: -0.001198
+                in_tariff: -0.001198
+              environmental_surcharge:
+                rate_name: Environmental Surcharge
+                rate_group: Delivery Service Charges
+                charge_class:
+                  - DISTRIBUTION
+                as_fetched: 0.00015
+                before_tax: 0.00015
+                in_tariff: 0.00015
+              bill_stabilization_adjustment:
+                rate_name: Bill Stabilization Adjustment
+                rate_group: Delivery Service Charges
+                charge_class:
+                  - DISTRIBUTION
+                as_fetched: -0.000542
+                before_tax: -0.000542
+                in_tariff: -0.000542
+              empower_md_charge:
+                rate_name: EmPower MD Charge
+                rate_group: Delivery Service Charges
+                charge_class:
+                  - DISTRIBUTION
+                as_fetched: 0.012649
+                before_tax: 0.012649
+                in_tariff: 0.012649
+              demand_resource_surcharge:
+                rate_name: Demand Resource Surcharge
+                rate_group: Delivery Service Charges
+                charge_class:
+                  - DISTRIBUTION
+                as_fetched: 0.0
+                revenue_tax: 0.02
+                before_tax: 0.0
+                in_tariff: 0.0
+              grid_resiliency_charge:
+                rate_name: Grid Resiliency Charge
+                rate_group: Delivery Service Charges
+                charge_class:
+                  - DISTRIBUTION
+                as_fetched: 0.0
+                before_tax: 0.0
+                in_tariff: 0.0
+              multi_year_plan_adjustment:
+                rate_name: Multi-Year Plan Adjustment
+                rate_group: Delivery Service Charges
+                charge_class:
+                  - DISTRIBUTION
+                as_fetched: -0.002647
+                before_tax: -0.002647
+                in_tariff: -0.002647
+              transmission_rate:
+                rate_name: Transmission Rate
+                rate_group: Standard Offer Service
+                charge_class:
+                  - TRANSMISSION
+                  - CONTRACTED
+                as_fetched: 0.019456
+                revenue_tax: 0.02
+                before_tax: 0.01906688
+                in_tariff: 0.01906688
+              supply_capacity_energy_and_ancillary_rate:
+                rate_name: Supply Capacity, Energy and Ancillary Rate
+                rate_group: Standard Offer Service
+                charge_class:
+                  - SUPPLY
+                  - CONTRACTED
+                as_fetched: 0.100569
+                before_tax: 0.100569
+                in_tariff: 0.100569
+              procurement_cost_adjustment:
+                rate_name: Procurement Cost Adjustment
+                rate_group: Standard Offer Service
+                charge_class:
+                  - SUPPLY
+                  - CONTRACTED
+                as_fetched: 0.0035164
+                before_tax: 0.0035164
+                in_tariff: 0.0035164
+      - period: 5
+        months:
+          - 6
+        tiers:
+          - rate: 0.211598
+            components:
+              distribution_charge_summer:
+                rate_name: Distribution Charge - Summer
+                rate_group: Delivery Service Charges
+                charge_class:
+                  - DISTRIBUTION
+                as_fetched: 0.071482
+                before_tax: 0.071482
+                in_tariff: 0.071482
+              administrative_credit:
+                rate_name: Administrative Credit
+                rate_group: Delivery Service Charges
+                charge_class:
+                  - DISTRIBUTION
+                as_fetched: -0.001282
+                before_tax: -0.001282
+                in_tariff: -0.001282
+              environmental_surcharge:
+                rate_name: Environmental Surcharge
+                rate_group: Delivery Service Charges
+                charge_class:
+                  - DISTRIBUTION
+                as_fetched: 0.00015
+                before_tax: 0.00015
+                in_tariff: 0.00015
+              bill_stabilization_adjustment:
+                rate_name: Bill Stabilization Adjustment
+                rate_group: Delivery Service Charges
+                charge_class:
+                  - DISTRIBUTION
+                as_fetched: 0.008328
+                before_tax: 0.008328
+                in_tariff: 0.008328
+              empower_md_charge:
+                rate_name: EmPower MD Charge
+                rate_group: Delivery Service Charges
+                charge_class:
+                  - DISTRIBUTION
+                as_fetched: 0.012649
+                before_tax: 0.012649
+                in_tariff: 0.012649
+              demand_resource_surcharge:
+                rate_name: Demand Resource Surcharge
+                rate_group: Delivery Service Charges
+                charge_class:
+                  - DISTRIBUTION
+                as_fetched: 0.0
+                revenue_tax: 0.02
+                before_tax: 0.0
+                in_tariff: 0.0
+              grid_resiliency_charge:
+                rate_name: Grid Resiliency Charge
+                rate_group: Delivery Service Charges
+                charge_class:
+                  - DISTRIBUTION
+                as_fetched: 0.0
+                before_tax: 0.0
+                in_tariff: 0.0
+              multi_year_plan_adjustment:
+                rate_name: Multi-Year Plan Adjustment
+                rate_group: Delivery Service Charges
+                charge_class:
+                  - DISTRIBUTION
+                as_fetched: -0.002647
+                before_tax: -0.002647
+                in_tariff: -0.002647
+              transmission_rate:
+                rate_name: Transmission Rate
+                rate_group: Standard Offer Service
+                charge_class:
+                  - TRANSMISSION
+                  - CONTRACTED
+                as_fetched: 0.019456
+                revenue_tax: 0.02
+                before_tax: 0.01906688
+                in_tariff: 0.01906688
+              supply_capacity_energy_and_ancillary_rate:
+                rate_name: Supply Capacity, Energy and Ancillary Rate
+                rate_group: Standard Offer Service
+                charge_class:
+                  - SUPPLY
+                  - CONTRACTED
+                as_fetched: 0.099324
+                before_tax: 0.099324
+                in_tariff: 0.099324
+              procurement_cost_adjustment:
+                rate_name: Procurement Cost Adjustment
+                rate_group: Standard Offer Service
+                charge_class:
+                  - SUPPLY
+                  - CONTRACTED
+                as_fetched: 0.004527
+                before_tax: 0.004527
+                in_tariff: 0.004527
+      - period: 6
+        months:
+          - 7
+        days: weekdays
+        tiers:
+          - rate: 0.207551
+            components:
+              distribution_charge_summer:
+                rate_name: Distribution Charge - Summer
+                rate_group: Delivery Service Charges
+                charge_class:
+                  - DISTRIBUTION
+                as_fetched: 0.071482
+                before_tax: 0.071482
+                in_tariff: 0.071482
+              administrative_credit:
+                rate_name: Administrative Credit
+                rate_group: Delivery Service Charges
+                charge_class:
+                  - DISTRIBUTION
+                as_fetched: -0.001282
+                before_tax: -0.001282
+                in_tariff: -0.001282
+              environmental_surcharge:
+                rate_name: Environmental Surcharge
+                rate_group: Delivery Service Charges
+                charge_class:
+                  - DISTRIBUTION
+                as_fetched: 0.00015
+                before_tax: 0.00015
+                in_tariff: 6.5217e-06
+                share: 0.0434782609
+              bill_stabilization_adjustment:
+                rate_name: Bill Stabilization Adjustment
+                rate_group: Delivery Service Charges
+                charge_class:
+                  - DISTRIBUTION
+                as_fetched: 0.000986
+                before_tax: 0.000986
+                in_tariff: 0.000986
+              empower_md_charge:
+                rate_name: EmPower MD Charge
+                rate_group: Delivery Service Charges
+                charge_class:
+                  - DISTRIBUTION
+                as_fetched: 0.012649
+                before_tax: 0.012649
+                in_tariff: 0.012649
+              demand_resource_surcharge:
+                rate_name: Demand Resource Surcharge
+                rate_group: Delivery Service Charges
+                charge_class:
+                  - DISTRIBUTION
+                as_fetched: 0.0
+                revenue_tax: 0.02
+                before_tax: 0.0
+                in_tariff: 0.0
+              grid_resiliency_charge:
+                rate_name: Grid Resiliency Charge
+                rate_group: Delivery Service Charges
+                charge_class:
+                  - DISTRIBUTION
+                as_fetched: 0.0
+                before_tax: 0.0
+                in_tariff: 0.0
+              multi_year_plan_adjustment:
+                rate_name: Multi-Year Plan Adjustment
+                rate_group: Delivery Service Charges
+                charge_class:
+                  - DISTRIBUTION
+                as_fetched: -0.002647
+                before_tax: -0.002647
+                in_tariff: -0.000115087
+                share: 0.0434782609
+              transmission_rate:
+                rate_name: Transmission Rate
+                rate_group: Standard Offer Service
+                charge_class:
+                  - TRANSMISSION
+                  - CONTRACTED
+                as_fetched: 0.019456
+                revenue_tax: 0.02
+                before_tax: 0.01906688
+                in_tariff: 0.01906688
+              supply_capacity_energy_and_ancillary_rate:
+                rate_name: Supply Capacity, Energy and Ancillary Rate
+                rate_group: Standard Offer Service
+                charge_class:
+                  - SUPPLY
+                  - CONTRACTED
+                as_fetched: 0.099324
+                before_tax: 0.099324
+                in_tariff: 0.099324
+              procurement_cost_adjustment:
+                rate_name: Procurement Cost Adjustment
+                rate_group: Standard Offer Service
+                charge_class:
+                  - SUPPLY
+                  - CONTRACTED
+                as_fetched: 0.0055343
+                before_tax: 0.0055343
+                in_tariff: 0.0055343
+              environmental_surcharge_2:
+                rate_name: Environmental Surcharge
+                rate_group: Delivery Service Charges
+                charge_class:
+                  - DISTRIBUTION
+                as_fetched: 0.000151
+                before_tax: 0.000151
+                in_tariff: 0.0001444348
+                share: 0.9565217391
+              multi_year_plan_adjustment_2:
+                rate_name: Multi-Year Plan Adjustment
+                rate_group: Delivery Service Charges
+                charge_class:
+                  - DISTRIBUTION
+                as_fetched: -0.000256
+                before_tax: -0.000256
+                in_tariff: -0.0002448696
+                share: 0.9565217391
+      - period: 7
+        months:
+          - 8
+        tiers:
+          - rate: 0.214405
+            components:
+              distribution_charge_summer:
+                rate_name: Distribution Charge - Summer
+                rate_group: Delivery Service Charges
+                charge_class:
+                  - DISTRIBUTION
+                as_fetched: 0.071482
+                before_tax: 0.071482
+                in_tariff: 0.071482
+              administrative_credit:
+                rate_name: Administrative Credit
+                rate_group: Delivery Service Charges
+                charge_class:
+                  - DISTRIBUTION
+                as_fetched: -0.001282
+                before_tax: -0.001282
+                in_tariff: -0.001282
+              environmental_surcharge:
+                rate_name: Environmental Surcharge
+                rate_group: Delivery Service Charges
+                charge_class:
+                  - DISTRIBUTION
+                as_fetched: 0.000151
+                before_tax: 0.000151
+                in_tariff: 0.000151
+              bill_stabilization_adjustment:
+                rate_name: Bill Stabilization Adjustment
+                rate_group: Delivery Service Charges
+                charge_class:
+                  - DISTRIBUTION
+                as_fetched: 0.005716
+                before_tax: 0.005716
+                in_tariff: 0.005716
+              empower_md_charge:
+                rate_name: EmPower MD Charge
+                rate_group: Delivery Service Charges
+                charge_class:
+                  - DISTRIBUTION
+                as_fetched: 0.012649
+                before_tax: 0.012649
+                in_tariff: 0.012649
+              demand_resource_surcharge:
+                rate_name: Demand Resource Surcharge
+                rate_group: Delivery Service Charges
+                charge_class:
+                  - DISTRIBUTION
+                as_fetched: 0.0
+                revenue_tax: 0.02
+                before_tax: 0.0
+                in_tariff: 0.0
+              grid_resiliency_charge:
+                rate_name: Grid Resiliency Charge
+                rate_group: Delivery Service Charges
+                charge_class:
+                  - DISTRIBUTION
+                as_fetched: 0.0
+                before_tax: 0.0
+                in_tariff: 0.0
+              multi_year_plan_adjustment:
+                rate_name: Multi-Year Plan Adjustment
+                rate_group: Delivery Service Charges
+                charge_class:
+                  - DISTRIBUTION
+                as_fetched: -0.000256
+                before_tax: -0.000256
+                in_tariff: -0.000256
+              transmission_rate:
+                rate_name: Transmission Rate
+                rate_group: Standard Offer Service
+                charge_class:
+                  - TRANSMISSION
+                  - CONTRACTED
+                as_fetched: 0.019456
+                revenue_tax: 0.02
+                before_tax: 0.01906688
+                in_tariff: 0.01906688
+              supply_capacity_energy_and_ancillary_rate:
+                rate_name: Supply Capacity, Energy and Ancillary Rate
+                rate_group: Standard Offer Service
+                charge_class:
+                  - SUPPLY
+                  - CONTRACTED
+                as_fetched: 0.099324
+                before_tax: 0.099324
+                in_tariff: 0.099324
+              procurement_cost_adjustment:
+                rate_name: Procurement Cost Adjustment
+                rate_group: Standard Offer Service
+                charge_class:
+                  - SUPPLY
+                  - CONTRACTED
+                as_fetched: 0.0075546
+                before_tax: 0.0075546
+                in_tariff: 0.0075546
+      - period: 8
+        months:
+          - 9
+        tiers:
+          - rate: 0.202703
+            components:
+              distribution_charge_summer:
+                rate_name: Distribution Charge - Summer
+                rate_group: Delivery Service Charges
+                charge_class:
+                  - DISTRIBUTION
+                as_fetched: 0.071482
+                before_tax: 0.071482
+                in_tariff: 0.071482
+              administrative_credit:
+                rate_name: Administrative Credit
+                rate_group: Delivery Service Charges
+                charge_class:
+                  - DISTRIBUTION
+                as_fetched: -0.001282
+                before_tax: -0.001282
+                in_tariff: -0.001282
+              environmental_surcharge:
+                rate_name: Environmental Surcharge
+                rate_group: Delivery Service Charges
+                charge_class:
+                  - DISTRIBUTION
+                as_fetched: 0.000151
+                before_tax: 0.000151
+                in_tariff: 0.000151
+              bill_stabilization_adjustment:
+                rate_name: Bill Stabilization Adjustment
+                rate_group: Delivery Service Charges
+                charge_class:
+                  - DISTRIBUTION
+                as_fetched: -0.008102
+                before_tax: -0.008102
+                in_tariff: -0.008102
+              empower_md_charge:
+                rate_name: EmPower MD Charge
+                rate_group: Delivery Service Charges
+                charge_class:
+                  - DISTRIBUTION
+                as_fetched: 0.012649
+                before_tax: 0.012649
+                in_tariff: 0.012649
+              demand_resource_surcharge:
+                rate_name: Demand Resource Surcharge
+                rate_group: Delivery Service Charges
+                charge_class:
+                  - DISTRIBUTION
+                as_fetched: 0.0
+                revenue_tax: 0.02
+                before_tax: 0.0
+                in_tariff: 0.0
+              grid_resiliency_charge:
+                rate_name: Grid Resiliency Charge
+                rate_group: Delivery Service Charges
+                charge_class:
+                  - DISTRIBUTION
+                as_fetched: 0.0
+                before_tax: 0.0
+                in_tariff: 0.0
+              multi_year_plan_adjustment:
+                rate_name: Multi-Year Plan Adjustment
+                rate_group: Delivery Service Charges
+                charge_class:
+                  - DISTRIBUTION
+                as_fetched: -0.000256
+                before_tax: -0.000256
+                in_tariff: -0.000256
+              transmission_rate:
+                rate_name: Transmission Rate
+                rate_group: Standard Offer Service
+                charge_class:
+                  - TRANSMISSION
+                  - CONTRACTED
+                as_fetched: 0.020699
+                revenue_tax: 0.02
+                before_tax: 0.02028502
+                in_tariff: 0.02028502
+              supply_capacity_energy_and_ancillary_rate:
+                rate_name: Supply Capacity, Energy and Ancillary Rate
+                rate_group: Standard Offer Service
+                charge_class:
+                  - SUPPLY
+                  - CONTRACTED
+                as_fetched: 0.099324
+                before_tax: 0.099324
+                in_tariff: 0.099324
+              procurement_cost_adjustment:
+                rate_name: Procurement Cost Adjustment
+                rate_group: Standard Offer Service
+                charge_class:
+                  - SUPPLY
+                  - CONTRACTED
+                as_fetched: 0.0084515
+                before_tax: 0.0084515
+                in_tariff: 0.0084515
+      - period: 9
+        months:
+          - 10
+        tiers:
+          - rate: 0.214203
+            components:
+              distribution_charge_winter:
+                rate_name: Distribution Charge - Winter
+                rate_group: Delivery Service Charges
+                charge_class:
+                  - DISTRIBUTION
+                as_fetched: 0.071482
+                before_tax: 0.071482
+                in_tariff: 0.071482
+              administrative_credit:
+                rate_name: Administrative Credit
+                rate_group: Delivery Service Charges
+                charge_class:
+                  - DISTRIBUTION
+                as_fetched: -0.001321
+                before_tax: -0.001321
+                in_tariff: -0.001321
+              environmental_surcharge:
+                rate_name: Environmental Surcharge
+                rate_group: Delivery Service Charges
+                charge_class:
+                  - DISTRIBUTION
+                as_fetched: 0.000151
+                before_tax: 0.000151
+                in_tariff: 0.000151
+              bill_stabilization_adjustment:
+                rate_name: Bill Stabilization Adjustment
+                rate_group: Delivery Service Charges
+                charge_class:
+                  - DISTRIBUTION
+                as_fetched: 0.00258
+                before_tax: 0.00258
+                in_tariff: 0.00258
+              empower_md_charge:
+                rate_name: EmPower MD Charge
+                rate_group: Delivery Service Charges
+                charge_class:
+                  - DISTRIBUTION
+                as_fetched: 0.012649
+                before_tax: 0.012649
+                in_tariff: 0.012649
+              demand_resource_surcharge:
+                rate_name: Demand Resource Surcharge
+                rate_group: Delivery Service Charges
+                charge_class:
+                  - DISTRIBUTION
+                as_fetched: 0.0
+                revenue_tax: 0.02
+                before_tax: 0.0
+                in_tariff: 0.0
+              grid_resiliency_charge:
+                rate_name: Grid Resiliency Charge
+                rate_group: Delivery Service Charges
+                charge_class:
+                  - DISTRIBUTION
+                as_fetched: 0.0
+                before_tax: 0.0
+                in_tariff: 0.0
+              multi_year_plan_adjustment:
+                rate_name: Multi-Year Plan Adjustment
+                rate_group: Delivery Service Charges
+                charge_class:
+                  - DISTRIBUTION
+                as_fetched: -0.000256
+                before_tax: -0.000256
+                in_tariff: -0.000256
+              transmission_rate:
+                rate_name: Transmission Rate
+                rate_group: Standard Offer Service
+                charge_class:
+                  - TRANSMISSION
+                  - CONTRACTED
+                as_fetched: 0.020699
+                revenue_tax: 0.02
+                before_tax: 0.02028502
+                in_tariff: 0.02028502
+              supply_capacity_energy_and_ancillary_rate:
+                rate_name: Supply Capacity, Energy and Ancillary Rate
+                rate_group: Standard Offer Service
+                charge_class:
+                  - SUPPLY
+                  - CONTRACTED
+                as_fetched: 0.100174
+                before_tax: 0.100174
+                in_tariff: 0.100174
+              procurement_cost_adjustment:
+                rate_name: Procurement Cost Adjustment
+                rate_group: Standard Offer Service
+                charge_class:
+                  - SUPPLY
+                  - CONTRACTED
+                as_fetched: 0.0084593
+                before_tax: 0.0084593
+                in_tariff: 0.0084593
+      - period: 10
+        months:
+          - 11
+        tiers:
+          - rate: 0.220346
+            components:
+              distribution_charge_winter:
+                rate_name: Distribution Charge - Winter
+                rate_group: Delivery Service Charges
+                charge_class:
+                  - DISTRIBUTION
+                as_fetched: 0.071482
+                before_tax: 0.071482
+                in_tariff: 0.071482
+              administrative_credit:
+                rate_name: Administrative Credit
+                rate_group: Delivery Service Charges
+                charge_class:
+                  - DISTRIBUTION
+                as_fetched: -0.001321
+                before_tax: -0.001321
+                in_tariff: -0.001321
+              environmental_surcharge:
+                rate_name: Environmental Surcharge
+                rate_group: Delivery Service Charges
+                charge_class:
+                  - DISTRIBUTION
+                as_fetched: 0.000151
+                before_tax: 0.000151
+                in_tariff: 0.000151
+              bill_stabilization_adjustment:
+                rate_name: Bill Stabilization Adjustment
+                rate_group: Delivery Service Charges
+                charge_class:
+                  - DISTRIBUTION
+                as_fetched: 0.008322
+                before_tax: 0.008322
+                in_tariff: 0.008322
+              empower_md_charge:
+                rate_name: EmPower MD Charge
+                rate_group: Delivery Service Charges
+                charge_class:
+                  - DISTRIBUTION
+                as_fetched: 0.012649
+                before_tax: 0.012649
+                in_tariff: 0.012649
+              demand_resource_surcharge:
+                rate_name: Demand Resource Surcharge
+                rate_group: Delivery Service Charges
+                charge_class:
+                  - DISTRIBUTION
+                as_fetched: 0.0
+                revenue_tax: 0.02
+                before_tax: 0.0
+                in_tariff: 0.0
+              grid_resiliency_charge:
+                rate_name: Grid Resiliency Charge
+                rate_group: Delivery Service Charges
+                charge_class:
+                  - DISTRIBUTION
+                as_fetched: 0.0
+                before_tax: 0.0
+                in_tariff: 0.0
+              multi_year_plan_adjustment:
+                rate_name: Multi-Year Plan Adjustment
+                rate_group: Delivery Service Charges
+                charge_class:
+                  - DISTRIBUTION
+                as_fetched: -0.000256
+                before_tax: -0.000256
+                in_tariff: -0.000256
+              transmission_rate:
+                rate_name: Transmission Rate
+                rate_group: Standard Offer Service
+                charge_class:
+                  - TRANSMISSION
+                  - CONTRACTED
+                as_fetched: 0.020699
+                revenue_tax: 0.02
+                before_tax: 0.02028502
+                in_tariff: 0.02028502
+              supply_capacity_energy_and_ancillary_rate:
+                rate_name: Supply Capacity, Energy and Ancillary Rate
+                rate_group: Standard Offer Service
+                charge_class:
+                  - SUPPLY
+                  - CONTRACTED
+                as_fetched: 0.100174
+                before_tax: 0.100174
+                in_tariff: 0.100174
+              procurement_cost_adjustment:
+                rate_name: Procurement Cost Adjustment
+                rate_group: Standard Offer Service
+                charge_class:
+                  - SUPPLY
+                  - CONTRACTED
+                as_fetched: 0.0088602
+                before_tax: 0.0088602
+                in_tariff: 0.0088602
+      - period: 11
+        months:
+          - 12
+        tiers:
+          - rate: 0.214848
+            components:
+              distribution_charge_winter:
+                rate_name: Distribution Charge - Winter
+                rate_group: Delivery Service Charges
+                charge_class:
+                  - DISTRIBUTION
+                as_fetched: 0.071482
+                before_tax: 0.071482
+                in_tariff: 0.071482
+              administrative_credit:
+                rate_name: Administrative Credit
+                rate_group: Delivery Service Charges
+                charge_class:
+                  - DISTRIBUTION
+                as_fetched: -0.001321
+                before_tax: -0.001321
+                in_tariff: -0.001321
+              environmental_surcharge:
+                rate_name: Environmental Surcharge
+                rate_group: Delivery Service Charges
+                charge_class:
+                  - DISTRIBUTION
+                as_fetched: 0.000151
+                before_tax: 0.000151
+                in_tariff: 0.000151
+              bill_stabilization_adjustment:
+                rate_name: Bill Stabilization Adjustment
+                rate_group: Delivery Service Charges
+                charge_class:
+                  - DISTRIBUTION
+                as_fetched: 0.002018
+                before_tax: 0.002018
+                in_tariff: 0.002018
+              empower_md_charge:
+                rate_name: EmPower MD Charge
+                rate_group: Delivery Service Charges
+                charge_class:
+                  - DISTRIBUTION
+                as_fetched: 0.012649
+                before_tax: 0.012649
+                in_tariff: 0.012649
+              demand_resource_surcharge:
+                rate_name: Demand Resource Surcharge
+                rate_group: Delivery Service Charges
+                charge_class:
+                  - DISTRIBUTION
+                as_fetched: 0.0
+                revenue_tax: 0.02
+                before_tax: 0.0
+                in_tariff: 0.0
+              grid_resiliency_charge:
+                rate_name: Grid Resiliency Charge
+                rate_group: Delivery Service Charges
+                charge_class:
+                  - DISTRIBUTION
+                as_fetched: 0.0
+                before_tax: 0.0
+                in_tariff: 0.0
+              multi_year_plan_adjustment:
+                rate_name: Multi-Year Plan Adjustment
+                rate_group: Delivery Service Charges
+                charge_class:
+                  - DISTRIBUTION
+                as_fetched: -0.000256
+                before_tax: -0.000256
+                in_tariff: -0.000256
+              transmission_rate:
+                rate_name: Transmission Rate
+                rate_group: Standard Offer Service
+                charge_class:
+                  - TRANSMISSION
+                  - CONTRACTED
+                as_fetched: 0.020699
+                revenue_tax: 0.02
+                before_tax: 0.02028502
+                in_tariff: 0.02028502
+              supply_capacity_energy_and_ancillary_rate:
+                rate_name: Supply Capacity, Energy and Ancillary Rate
+                rate_group: Standard Offer Service
+                charge_class:
+                  - SUPPLY
+                  - CONTRACTED
+                as_fetched: 0.100174
+                before_tax: 0.100174
+                in_tariff: 0.100174
+              procurement_cost_adjustment:
+                rate_name: Procurement Cost Adjustment
+                rate_group: Standard Offer Service
+                charge_class:
+                  - SUPPLY
+                  - CONTRACTED
+                as_fetched: 0.009666
+                before_tax: 0.009666
+                in_tariff: 0.009666
+      - period: 12
+        months:
+          - 7
+        days: weekends
+        tiers:
+          - rate: 0.207655
+            components:
+              distribution_charge_summer:
+                rate_name: Distribution Charge - Summer
+                rate_group: Delivery Service Charges
+                charge_class:
+                  - DISTRIBUTION
+                as_fetched: 0.071482
+                before_tax: 0.071482
+                in_tariff: 0.071482
+              administrative_credit:
+                rate_name: Administrative Credit
+                rate_group: Delivery Service Charges
+                charge_class:
+                  - DISTRIBUTION
+                as_fetched: -0.001282
+                before_tax: -0.001282
+                in_tariff: -0.001282
+              environmental_surcharge:
+                rate_name: Environmental Surcharge
+                rate_group: Delivery Service Charges
+                charge_class:
+                  - DISTRIBUTION
+                as_fetched: 0.000151
+                before_tax: 0.000151
+                in_tariff: 0.000151
+              bill_stabilization_adjustment:
+                rate_name: Bill Stabilization Adjustment
+                rate_group: Delivery Service Charges
+                charge_class:
+                  - DISTRIBUTION
+                as_fetched: 0.000986
+                before_tax: 0.000986
+                in_tariff: 0.000986
+              empower_md_charge:
+                rate_name: EmPower MD Charge
+                rate_group: Delivery Service Charges
+                charge_class:
+                  - DISTRIBUTION
+                as_fetched: 0.012649
+                before_tax: 0.012649
+                in_tariff: 0.012649
+              demand_resource_surcharge:
+                rate_name: Demand Resource Surcharge
+                rate_group: Delivery Service Charges
+                charge_class:
+                  - DISTRIBUTION
+                as_fetched: 0.0
+                revenue_tax: 0.02
+                before_tax: 0.0
+                in_tariff: 0.0
+              grid_resiliency_charge:
+                rate_name: Grid Resiliency Charge
+                rate_group: Delivery Service Charges
+                charge_class:
+                  - DISTRIBUTION
+                as_fetched: 0.0
+                before_tax: 0.0
+                in_tariff: 0.0
+              multi_year_plan_adjustment:
+                rate_name: Multi-Year Plan Adjustment
+                rate_group: Delivery Service Charges
+                charge_class:
+                  - DISTRIBUTION
+                as_fetched: -0.000256
+                before_tax: -0.000256
+                in_tariff: -0.000256
+              transmission_rate:
+                rate_name: Transmission Rate
+                rate_group: Standard Offer Service
+                charge_class:
+                  - TRANSMISSION
+                  - CONTRACTED
+                as_fetched: 0.019456
+                revenue_tax: 0.02
+                before_tax: 0.01906688
+                in_tariff: 0.01906688
+              supply_capacity_energy_and_ancillary_rate:
+                rate_name: Supply Capacity, Energy and Ancillary Rate
+                rate_group: Standard Offer Service
+                charge_class:
+                  - SUPPLY
+                  - CONTRACTED
+                as_fetched: 0.099324
+                before_tax: 0.099324
+                in_tariff: 0.099324
+              procurement_cost_adjustment:
+                rate_name: Procurement Cost Adjustment
+                rate_group: Standard Offer Service
+                charge_class:
+                  - SUPPLY
+                  - CONTRACTED
+                as_fetched: 0.0055343
+                before_tax: 0.0055343
+                in_tariff: 0.0055343

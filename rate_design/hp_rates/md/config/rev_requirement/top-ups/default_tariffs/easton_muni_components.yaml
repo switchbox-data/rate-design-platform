@@ -1,0 +1,680 @@
+# The Arcadia rates behind each value of this tariff's URDB files.
+# Written by fetch_electric_tariffs_genability.py; do not edit by hand.
+# See utils/data_prep/tariffs/electric/tariff_components.py for the fields.
+tariff_key: easton_muni
+master_tariff_id: 3240933
+effective_date: '2025-01-01'
+year: 2025
+tariffs:
+  easton_muni_default.json:
+    fixedchargefirstmeter:
+      value: 7.57
+      components:
+        customer_charge:
+          rate_name: Customer Charge
+          charge_class: []
+          as_fetched: 7.25
+          before_tax: 7.25
+          in_tariff: 7.25
+        universal_service_program:
+          rate_name: Universal Service Program
+          rate_group: Distribution Charges
+          charge_class: []
+          as_fetched: 0.32
+          before_tax: 0.32
+          in_tariff: 0.32
+    energyratestructure:
+      - period: 0
+        months:
+          - 1
+        tiers:
+          - rate: 0.13891
+            components:
+              distribution_charge:
+                rate_name: Distribution Charge
+                charge_class: []
+                as_fetched: 0.0718
+                before_tax: 0.0718
+                in_tariff: 0.0718
+              environmental_surcharge:
+                rate_name: Environmental Surcharge
+                rate_group: Distribution Charges
+                charge_class: []
+                as_fetched: 0.00015
+                before_tax: 0.00015
+                in_tariff: 0.00015
+              energy_charge:
+                rate_name: Energy Charge
+                charge_class: []
+                arcadia_rate: 0.07418
+                as_fetched: 0.06696
+                before_tax: 0.06696
+                in_tariff: 0.06696
+      - period: 1
+        months:
+          - 2
+        tiers:
+          - rate: 0.14613
+            components:
+              distribution_charge:
+                rate_name: Distribution Charge
+                charge_class: []
+                as_fetched: 0.0718
+                before_tax: 0.0718
+                in_tariff: 0.0718
+              environmental_surcharge:
+                rate_name: Environmental Surcharge
+                rate_group: Distribution Charges
+                charge_class: []
+                as_fetched: 0.00015
+                before_tax: 0.00015
+                in_tariff: 0.00015
+              energy_charge:
+                rate_name: Energy Charge
+                charge_class: []
+                arcadia_rate: 0.07512
+                as_fetched: 0.07418
+                before_tax: 0.07418
+                in_tariff: 0.07418
+      - period: 2
+        months:
+          - 3
+        tiers:
+          - rate: 0.14707
+            components:
+              distribution_charge:
+                rate_name: Distribution Charge
+                charge_class: []
+                as_fetched: 0.0718
+                before_tax: 0.0718
+                in_tariff: 0.0718
+              environmental_surcharge:
+                rate_name: Environmental Surcharge
+                rate_group: Distribution Charges
+                charge_class: []
+                as_fetched: 0.00015
+                before_tax: 0.00015
+                in_tariff: 0.00015
+              energy_charge:
+                rate_name: Energy Charge
+                charge_class: []
+                arcadia_rate: 0.08224
+                as_fetched: 0.07512
+                before_tax: 0.07512
+                in_tariff: 0.07512
+      - period: 3
+        months:
+          - 4
+        tiers:
+          - rate: 0.15419
+            components:
+              distribution_charge:
+                rate_name: Distribution Charge
+                charge_class: []
+                as_fetched: 0.0718
+                before_tax: 0.0718
+                in_tariff: 0.0718
+              environmental_surcharge:
+                rate_name: Environmental Surcharge
+                rate_group: Distribution Charges
+                charge_class: []
+                as_fetched: 0.00015
+                before_tax: 0.00015
+                in_tariff: 0.00015
+              energy_charge:
+                rate_name: Energy Charge
+                charge_class: []
+                arcadia_rate: 0.07846
+                as_fetched: 0.08224
+                before_tax: 0.08224
+                in_tariff: 0.08224
+      - period: 4
+        months:
+          - 5
+        tiers:
+          - rate: 0.15041
+            components:
+              distribution_charge:
+                rate_name: Distribution Charge
+                charge_class: []
+                as_fetched: 0.0718
+                before_tax: 0.0718
+                in_tariff: 0.0718
+              environmental_surcharge:
+                rate_name: Environmental Surcharge
+                rate_group: Distribution Charges
+                charge_class: []
+                as_fetched: 0.00015
+                before_tax: 0.00015
+                in_tariff: 0.00015
+              energy_charge:
+                rate_name: Energy Charge
+                charge_class: []
+                arcadia_rate: 0.07615
+                as_fetched: 0.07846
+                before_tax: 0.07846
+                in_tariff: 0.07846
+      - period: 5
+        months:
+          - 6
+        tiers:
+          - rate: 0.1481
+            components:
+              distribution_charge:
+                rate_name: Distribution Charge
+                charge_class: []
+                as_fetched: 0.0718
+                before_tax: 0.0718
+                in_tariff: 0.0718
+              environmental_surcharge:
+                rate_name: Environmental Surcharge
+                rate_group: Distribution Charges
+                charge_class: []
+                as_fetched: 0.00015
+                before_tax: 0.00015
+                in_tariff: 0.00015
+              energy_charge:
+                rate_name: Energy Charge
+                charge_class: []
+                arcadia_rate: 0.07002
+                as_fetched: 0.07615
+                before_tax: 0.07615
+                in_tariff: 0.07615
+      - period: 6
+        months:
+          - 7
+        tiers:
+          - rate: 0.141982
+            components:
+              distribution_charge:
+                rate_name: Distribution Charge
+                charge_class: []
+                as_fetched: 0.0718
+                before_tax: 0.0718
+                in_tariff: 0.0718
+              environmental_surcharge:
+                rate_name: Environmental Surcharge
+                rate_group: Distribution Charges
+                charge_class: []
+                arcadia_rate: 0.00015
+                as_fetched: 0.000162
+                before_tax: 0.000162
+                in_tariff: 0.000162
+              energy_charge:
+                rate_name: Energy Charge
+                charge_class: []
+                arcadia_rate: 0.07384
+                as_fetched: 0.07002
+                before_tax: 0.07002
+                in_tariff: 0.07002
+      - period: 7
+        months:
+          - 8
+        tiers:
+          - rate: 0.145802
+            components:
+              distribution_charge:
+                rate_name: Distribution Charge
+                charge_class: []
+                as_fetched: 0.0718
+                before_tax: 0.0718
+                in_tariff: 0.0718
+              environmental_surcharge:
+                rate_name: Environmental Surcharge
+                rate_group: Distribution Charges
+                charge_class: []
+                arcadia_rate: 0.00015
+                as_fetched: 0.000162
+                before_tax: 0.000162
+                in_tariff: 0.000162
+              energy_charge:
+                rate_name: Energy Charge
+                charge_class: []
+                arcadia_rate: 0.07469
+                as_fetched: 0.07384
+                before_tax: 0.07384
+                in_tariff: 0.07384
+      - period: 8
+        months:
+          - 9
+        tiers:
+          - rate: 0.146652
+            components:
+              distribution_charge:
+                rate_name: Distribution Charge
+                charge_class: []
+                as_fetched: 0.0718
+                before_tax: 0.0718
+                in_tariff: 0.0718
+              environmental_surcharge:
+                rate_name: Environmental Surcharge
+                rate_group: Distribution Charges
+                charge_class: []
+                arcadia_rate: 0.00015
+                as_fetched: 0.000162
+                before_tax: 0.000162
+                in_tariff: 0.000162
+              energy_charge:
+                rate_name: Energy Charge
+                charge_class: []
+                arcadia_rate: 0.07216
+                as_fetched: 0.07469
+                before_tax: 0.07469
+                in_tariff: 0.07469
+      - period: 9
+        months:
+          - 10
+        tiers:
+          - rate: 0.144122
+            components:
+              distribution_charge:
+                rate_name: Distribution Charge
+                charge_class: []
+                as_fetched: 0.0718
+                before_tax: 0.0718
+                in_tariff: 0.0718
+              environmental_surcharge:
+                rate_name: Environmental Surcharge
+                rate_group: Distribution Charges
+                charge_class: []
+                arcadia_rate: 0.00015
+                as_fetched: 0.000162
+                before_tax: 0.000162
+                in_tariff: 0.000162
+              energy_charge:
+                rate_name: Energy Charge
+                charge_class: []
+                arcadia_rate: 0.06891
+                as_fetched: 0.07216
+                before_tax: 0.07216
+                in_tariff: 0.07216
+      - period: 10
+        months:
+          - 11
+        tiers:
+          - rate: 0.140872
+            components:
+              distribution_charge:
+                rate_name: Distribution Charge
+                charge_class: []
+                as_fetched: 0.0718
+                before_tax: 0.0718
+                in_tariff: 0.0718
+              environmental_surcharge:
+                rate_name: Environmental Surcharge
+                rate_group: Distribution Charges
+                charge_class: []
+                arcadia_rate: 0.00015
+                as_fetched: 0.000162
+                before_tax: 0.000162
+                in_tariff: 0.000162
+              energy_charge:
+                rate_name: Energy Charge
+                charge_class: []
+                arcadia_rate: 0.07177
+                as_fetched: 0.06891
+                before_tax: 0.06891
+                in_tariff: 0.06891
+      - period: 11
+        months:
+          - 12
+        tiers:
+          - rate: 0.143732
+            components:
+              distribution_charge:
+                rate_name: Distribution Charge
+                charge_class: []
+                as_fetched: 0.0718
+                before_tax: 0.0718
+                in_tariff: 0.0718
+              environmental_surcharge:
+                rate_name: Environmental Surcharge
+                rate_group: Distribution Charges
+                charge_class: []
+                arcadia_rate: 0.00015
+                as_fetched: 0.000162
+                before_tax: 0.000162
+                in_tariff: 0.000162
+              energy_charge:
+                rate_name: Energy Charge
+                charge_class: []
+                arcadia_rate: 0.08837
+                as_fetched: 0.07177
+                before_tax: 0.07177
+                in_tariff: 0.07177
+  easton_muni_default_supply.json:
+    fixedchargefirstmeter:
+      value: 7.57
+      components:
+        customer_charge:
+          rate_name: Customer Charge
+          charge_class: []
+          as_fetched: 7.25
+          before_tax: 7.25
+          in_tariff: 7.25
+        universal_service_program:
+          rate_name: Universal Service Program
+          rate_group: Distribution Charges
+          charge_class: []
+          as_fetched: 0.32
+          before_tax: 0.32
+          in_tariff: 0.32
+    energyratestructure:
+      - period: 0
+        months:
+          - 1
+        tiers:
+          - rate: 0.13891
+            components:
+              distribution_charge:
+                rate_name: Distribution Charge
+                charge_class: []
+                as_fetched: 0.0718
+                before_tax: 0.0718
+                in_tariff: 0.0718
+              environmental_surcharge:
+                rate_name: Environmental Surcharge
+                rate_group: Distribution Charges
+                charge_class: []
+                as_fetched: 0.00015
+                before_tax: 0.00015
+                in_tariff: 0.00015
+              energy_charge:
+                rate_name: Energy Charge
+                charge_class: []
+                arcadia_rate: 0.07418
+                as_fetched: 0.06696
+                before_tax: 0.06696
+                in_tariff: 0.06696
+      - period: 1
+        months:
+          - 2
+        tiers:
+          - rate: 0.14613
+            components:
+              distribution_charge:
+                rate_name: Distribution Charge
+                charge_class: []
+                as_fetched: 0.0718
+                before_tax: 0.0718
+                in_tariff: 0.0718
+              environmental_surcharge:
+                rate_name: Environmental Surcharge
+                rate_group: Distribution Charges
+                charge_class: []
+                as_fetched: 0.00015
+                before_tax: 0.00015
+                in_tariff: 0.00015
+              energy_charge:
+                rate_name: Energy Charge
+                charge_class: []
+                arcadia_rate: 0.07512
+                as_fetched: 0.07418
+                before_tax: 0.07418
+                in_tariff: 0.07418
+      - period: 2
+        months:
+          - 3
+        tiers:
+          - rate: 0.14707
+            components:
+              distribution_charge:
+                rate_name: Distribution Charge
+                charge_class: []
+                as_fetched: 0.0718
+                before_tax: 0.0718
+                in_tariff: 0.0718
+              environmental_surcharge:
+                rate_name: Environmental Surcharge
+                rate_group: Distribution Charges
+                charge_class: []
+                as_fetched: 0.00015
+                before_tax: 0.00015
+                in_tariff: 0.00015
+              energy_charge:
+                rate_name: Energy Charge
+                charge_class: []
+                arcadia_rate: 0.08224
+                as_fetched: 0.07512
+                before_tax: 0.07512
+                in_tariff: 0.07512
+      - period: 3
+        months:
+          - 4
+        tiers:
+          - rate: 0.15419
+            components:
+              distribution_charge:
+                rate_name: Distribution Charge
+                charge_class: []
+                as_fetched: 0.0718
+                before_tax: 0.0718
+                in_tariff: 0.0718
+              environmental_surcharge:
+                rate_name: Environmental Surcharge
+                rate_group: Distribution Charges
+                charge_class: []
+                as_fetched: 0.00015
+                before_tax: 0.00015
+                in_tariff: 0.00015
+              energy_charge:
+                rate_name: Energy Charge
+                charge_class: []
+                arcadia_rate: 0.07846
+                as_fetched: 0.08224
+                before_tax: 0.08224
+                in_tariff: 0.08224
+      - period: 4
+        months:
+          - 5
+        tiers:
+          - rate: 0.15041
+            components:
+              distribution_charge:
+                rate_name: Distribution Charge
+                charge_class: []
+                as_fetched: 0.0718
+                before_tax: 0.0718
+                in_tariff: 0.0718
+              environmental_surcharge:
+                rate_name: Environmental Surcharge
+                rate_group: Distribution Charges
+                charge_class: []
+                as_fetched: 0.00015
+                before_tax: 0.00015
+                in_tariff: 0.00015
+              energy_charge:
+                rate_name: Energy Charge
+                charge_class: []
+                arcadia_rate: 0.07615
+                as_fetched: 0.07846
+                before_tax: 0.07846
+                in_tariff: 0.07846
+      - period: 5
+        months:
+          - 6
+        tiers:
+          - rate: 0.1481
+            components:
+              distribution_charge:
+                rate_name: Distribution Charge
+                charge_class: []
+                as_fetched: 0.0718
+                before_tax: 0.0718
+                in_tariff: 0.0718
+              environmental_surcharge:
+                rate_name: Environmental Surcharge
+                rate_group: Distribution Charges
+                charge_class: []
+                as_fetched: 0.00015
+                before_tax: 0.00015
+                in_tariff: 0.00015
+              energy_charge:
+                rate_name: Energy Charge
+                charge_class: []
+                arcadia_rate: 0.07002
+                as_fetched: 0.07615
+                before_tax: 0.07615
+                in_tariff: 0.07615
+      - period: 6
+        months:
+          - 7
+        tiers:
+          - rate: 0.141982
+            components:
+              distribution_charge:
+                rate_name: Distribution Charge
+                charge_class: []
+                as_fetched: 0.0718
+                before_tax: 0.0718
+                in_tariff: 0.0718
+              environmental_surcharge:
+                rate_name: Environmental Surcharge
+                rate_group: Distribution Charges
+                charge_class: []
+                arcadia_rate: 0.00015
+                as_fetched: 0.000162
+                before_tax: 0.000162
+                in_tariff: 0.000162
+              energy_charge:
+                rate_name: Energy Charge
+                charge_class: []
+                arcadia_rate: 0.07384
+                as_fetched: 0.07002
+                before_tax: 0.07002
+                in_tariff: 0.07002
+      - period: 7
+        months:
+          - 8
+        tiers:
+          - rate: 0.145802
+            components:
+              distribution_charge:
+                rate_name: Distribution Charge
+                charge_class: []
+                as_fetched: 0.0718
+                before_tax: 0.0718
+                in_tariff: 0.0718
+              environmental_surcharge:
+                rate_name: Environmental Surcharge
+                rate_group: Distribution Charges
+                charge_class: []
+                arcadia_rate: 0.00015
+                as_fetched: 0.000162
+                before_tax: 0.000162
+                in_tariff: 0.000162
+              energy_charge:
+                rate_name: Energy Charge
+                charge_class: []
+                arcadia_rate: 0.07469
+                as_fetched: 0.07384
+                before_tax: 0.07384
+                in_tariff: 0.07384
+      - period: 8
+        months:
+          - 9
+        tiers:
+          - rate: 0.146652
+            components:
+              distribution_charge:
+                rate_name: Distribution Charge
+                charge_class: []
+                as_fetched: 0.0718
+                before_tax: 0.0718
+                in_tariff: 0.0718
+              environmental_surcharge:
+                rate_name: Environmental Surcharge
+                rate_group: Distribution Charges
+                charge_class: []
+                arcadia_rate: 0.00015
+                as_fetched: 0.000162
+                before_tax: 0.000162
+                in_tariff: 0.000162
+              energy_charge:
+                rate_name: Energy Charge
+                charge_class: []
+                arcadia_rate: 0.07216
+                as_fetched: 0.07469
+                before_tax: 0.07469
+                in_tariff: 0.07469
+      - period: 9
+        months:
+          - 10
+        tiers:
+          - rate: 0.144122
+            components:
+              distribution_charge:
+                rate_name: Distribution Charge
+                charge_class: []
+                as_fetched: 0.0718
+                before_tax: 0.0718
+                in_tariff: 0.0718
+              environmental_surcharge:
+                rate_name: Environmental Surcharge
+                rate_group: Distribution Charges
+                charge_class: []
+                arcadia_rate: 0.00015
+                as_fetched: 0.000162
+                before_tax: 0.000162
+                in_tariff: 0.000162
+              energy_charge:
+                rate_name: Energy Charge
+                charge_class: []
+                arcadia_rate: 0.06891
+                as_fetched: 0.07216
+                before_tax: 0.07216
+                in_tariff: 0.07216
+      - period: 10
+        months:
+          - 11
+        tiers:
+          - rate: 0.140872
+            components:
+              distribution_charge:
+                rate_name: Distribution Charge
+                charge_class: []
+                as_fetched: 0.0718
+                before_tax: 0.0718
+                in_tariff: 0.0718
+              environmental_surcharge:
+                rate_name: Environmental Surcharge
+                rate_group: Distribution Charges
+                charge_class: []
+                arcadia_rate: 0.00015
+                as_fetched: 0.000162
+                before_tax: 0.000162
+                in_tariff: 0.000162
+              energy_charge:
+                rate_name: Energy Charge
+                charge_class: []
+                arcadia_rate: 0.07177
+                as_fetched: 0.06891
+                before_tax: 0.06891
+                in_tariff: 0.06891
+      - period: 11
+        months:
+          - 12
+        tiers:
+          - rate: 0.143732
+            components:
+              distribution_charge:
+                rate_name: Distribution Charge
+                charge_class: []
+                as_fetched: 0.0718
+                before_tax: 0.0718
+                in_tariff: 0.0718
+              environmental_surcharge:
+                rate_name: Environmental Surcharge
+                rate_group: Distribution Charges
+                charge_class: []
+                arcadia_rate: 0.00015
+                as_fetched: 0.000162
+                before_tax: 0.000162
+                in_tariff: 0.000162
+              energy_charge:
+                rate_name: Energy Charge
+                charge_class: []
+                arcadia_rate: 0.08837
+                as_fetched: 0.07177
+                before_tax: 0.07177
+                in_tariff: 0.07177

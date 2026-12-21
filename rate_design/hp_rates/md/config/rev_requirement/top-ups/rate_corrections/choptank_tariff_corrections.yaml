@@ -1,0 +1,48 @@
+# Corrections to Arcadia's rates for Choptank Electric Cooperative, Rate
+# Schedule R (Residential Service), read by fetch_electric_tariffs_genability.py
+# when it builds choptank_default.json and choptank_default_supply.json.
+#
+# Arcadia holds the Power Cost Adjustment at $0.01500 per kWh from August 1,
+# 2024 with no end. Choptank's rates page gives $0.01500 "effective with
+# August 1, 2024 billings", $0.02449 "effective with May 1, 2025 billings" and
+# $0.02994 "effective with May 1, 2026 billings" (all rates except General
+# Service-Irrigation, which has its own lower figure on the same page). So
+# Arcadia is right until April 30, 2025 and too low after.
+#
+# The Power Cost Adjustment has no tax inside it: the Maryland franchise tax is
+# a line of its own on a Choptank bill (tariff page 79) and is left out of the
+# tariff files. arcadia_rate is the rate Arcadia gave when the correction was
+# written: the fetch stops if Arcadia now returns something else, so a fix on
+# Arcadia's side is noticed.
+#
+# The same figures are checked on every run by just validate-tax-removal
+# (config/taxes/source_values.yaml, "Choptank Power Cost Adjustment").
+tariff_key: choptank
+corrections:
+  - rate_name: Power Cost Adjustment
+    from: "2025-05-01"
+    to: "2026-05-01"
+    arcadia_rate: 0.015
+    rate: 0.02449
+    reason: >-
+      Choptank's Power Cost Adjustment is $0.02449 per kWh effective with May 1, 2025 billings. Arcadia still gives the August 1, 2024 figure, $0.01500.
+    sources:
+      - document: Choptank Electric Cooperative, Rates page, "Power Cost Adjustment (PCA)", as archived on May 22, 2025
+        shows: >-
+          "Effective with May 1, 2025 billings, Choptank Electric Cooperative's Power Cost Adjustment (PCA) is a charge of $0.02449/kWh." The copy archived on April 16, 2026 still shows this figure.
+        source_url: https://web.archive.org/web/20250522160940/https://choptankelectric.coop/rates
+      - document: Choptank Electric Cooperative, Rates page, "Power Cost Adjustment (PCA)", as archived on April 6, 2025
+        shows: >-
+          "Effective with August 1, 2024 billings, Choptank Electric Cooperative's Power Cost Adjustment (PCA) is a charge of $0.01500/kWh." This is the figure Arcadia holds, and it was in force until April 30, 2025.
+        source_url: https://web.archive.org/web/20250406005310/https://choptankelectric.coop/rates
+  - rate_name: Power Cost Adjustment
+    from: "2026-05-01"
+    arcadia_rate: 0.015
+    rate: 0.02994
+    reason: >-
+      Choptank's Power Cost Adjustment is $0.02994 per kWh effective with May 1, 2026 billings. Arcadia still gives the August 1, 2024 figure, $0.01500.
+    sources:
+      - document: Choptank Electric Cooperative, Rates page, "Power Cost Adjustment (PCA)", as archived on June 8, 2026
+        shows: >-
+          "All rates excluding General Service-Irrigation: Effective with May 1, 2026 billings, Choptank Electric Cooperative's Power Cost Adjustment (PCA) is a charge of $0.02994/kWh."
+        source_url: https://web.archive.org/web/20260608111324/https://choptankelectric.coop/rates
