@@ -1,5 +1,4 @@
-# Placeholder. NJ has no pipeline YAML yet: PSE&G's marginal costs and revenue
-# requirement are not done. These two runs hold only what
+# Placeholder. These two runs hold only what
 # `just s nj create-electric-tariff-maps` reads to write the PSE&G electric
 # tariff maps, so they cannot be passed to a CAIRO run.
 #

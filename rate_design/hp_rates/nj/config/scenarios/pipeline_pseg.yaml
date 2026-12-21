@@ -1,0 +1,60 @@
+# NJ heat pump rates, PSE&G, calendar 2025. First quartet: PSE&G's posted
+# residential tariff billed as is, before (upgrade 00) and after (upgrade 02) a
+# heat pump retrofit, delivery and supply. Issue #683.
+#
+# Dummy inputs, pending the real data:
+# - Revenue requirement: large number, so CAIRO runs in default mode. Real RR: #682.
+# - dist_and_sub_tx, bulk_tx: zero-filled 8760s. Real 8760s: PRI-545, PRI-544.
+# - supply_energy, supply_capacity: zero-filled 8760s (no NJ supply MC yet).
+# Bills do not depend on these inputs; BAT figures do, so they are not
+# meaningful until the real inputs replace the dummies.
+state: nj
+utility: pseg
+year: 2025
+output_base: /data.sb/switchbox/cairo/outputs/hp_rates
+solar_pv_compensation: net_metering
+process_workers: 8
+max_concurrent_cairo_runs: 2
+# true overlaps each stage's delivery + supply runs (each gets half the workers);
+# only enable with headroom for two concurrent CAIRO processes
+concurrent_variants: false
+# sample_size: 200  # optional, limits buildings for smoke testing
+
+resstock:
+  base: /ebs/data/nrel/resstock/res_2024_amy2018_2_sb
+  upgrade_precalc: "00"
+  upgrade_calibrated: "02"
+marginal_costs:
+  # Each key must match the latest entry in the manifest.yaml beside the file;
+  # preflight stops on a mismatch. When a real 8760 is written as data.parquet,
+  # point the path at it and set its key.
+  dist_and_sub_tx:
+    path: s3://data.sb/switchbox/marginal_costs/nj/dist_and_sub_tx/utility=pseg/year=2025/zero.parquet
+    key: zero
+  bulk_tx:
+    path: s3://data.sb/switchbox/marginal_costs/nj/bulk_tx/utility=pseg/year=2025/zero.parquet
+    key: zero
+  supply_energy:
+    path: s3://data.sb/switchbox/marginal_costs/nj/supply/energy/utility=pseg/year=2025/zero.parquet
+    key: zero
+  supply_capacity:
+    path: s3://data.sb/switchbox/marginal_costs/nj/supply/capacity/utility=pseg/year=2025/zero.parquet
+    key: zero
+    # supply_ancillary omitted
+revenue_requirement:
+  # The loader requires all four keys; only single_rate_uncalibrated is used.
+  single_rate: rev_requirement/pseg_large_number_cy2025.yaml
+  single_rate_calibrated: rev_requirement/pseg_large_number_cy2025.yaml
+  single_rate_uncalibrated: rev_requirement/pseg_large_number_cy2025.yaml
+  multi_rate_calibrated: rev_requirement/pseg_large_number_cy2025.yaml
+scenarios:
+  default_uncalibrated:
+    # Posted calendar-2025 PSE&G residential tariff billed as is
+    # (CAIRO default mode + large-number RR).
+    quartet: single_rate_uncalibrated
+    tariff_base: default
+# The one stage every other run's bills are compared against, joined onto the
+# master tables as baseline_elec_* columns by post-processing.
+bill_change_baseline:
+  scenario: default_uncalibrated
+  stage: precalc
