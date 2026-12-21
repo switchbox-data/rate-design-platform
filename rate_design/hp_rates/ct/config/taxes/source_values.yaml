@@ -1,0 +1,1645 @@
+# Figures read from filed documents, with the taxes inside each one.
+#
+# The platform holds every rate and revenue requirement before tax
+# (context/methods/data_prep/tariffs/with_tax_values.md). Each entry here is a
+# figure a filed document prints, the taxes that are inside that figure, and
+# where the platform holds the before-tax value. utils/validations/validate_tax_removal.py
+# (just validate-tax-removal) puts the taxes back into the before-tax value and
+# stops if the result is not the filed figure.
+#
+# Each entry. Every field is required except citekey and short_url:
+#   name            what the figure is
+#   as_filed        the figure as the document prints it, in quotes so its decimals
+#                   are kept ("10.00"). A list when the document prints it in parts
+#                   (one per rate schedule); the parts are added up.
+#                   When the parts are taxed differently (a charge with a tax
+#                   inside it plus a surcharge with none, held as one value),
+#                   each part is a mapping with figure and its own taxes_inside,
+#                   and the entry's taxes_inside is []. The tax inside each
+#                   part is then put back as an amount.
+#   document        the filing, exhibit and page it was read from
+#   taxes_inside    the taxes inside the filed figure; [] when it is already before tax.
+#                   Each has: tax (what it is, with its row in tax_inventory.md),
+#                   how ("sales": filed = before tax x (1 + rate); "revenue":
+#                   filed = before tax / (1 - rate)) and rate (0.02 for 2%).
+#   platform_value  where the before-tax value is held: file (under this state's
+#                   config/) and key (the keys down to the number). A list when
+#                   it is held in more than one place.
+#   citekey         optional: the document's key in the Switchbox source library,
+#                   when the document is in it; a list when the value is worked
+#                   out from two documents
+#   short_url       optional: https://pub.switch.box/<citekey>, the library's public
+#                   copy (a list, in the same order, beside a list of keys). A
+#                   document in the library with no public copy yet has a
+#                   citekey and no short_url.
+#
+# An entry with taxes_inside: [] still does work: it stops the platform value
+# from drifting away from the document.
+#
+# Every figure below is from PURA Docket 26-05-10, Exhibit CLP-RATES-2
+# (residential extract: context/sources/exhibit_clp_rates_2_residential.md).
+# Why current rates hold the tax at 6.8%: context/decisions/2026_ct_hp_rates/rates/ct_taxes_left_out.md.
+source_values:
+  - name: Eversource residential distribution revenue at current rates, test year, Rates 1, 5 and 7
+    as_filed: ["614065520.87", "99778890.00", "572553.87"]
+    document: >-
+      Exh 2.4, Distribution functional category, current normalized revenue, test year: Rate 1 $614,065.52 thousand, Rate 5 $99,778.89 thousand, Rate 7 $572,553.87.
+    citekey: clp_Docket260510Exhibit_2026g
+    short_url: https://pub.switch.box/clp_Docket260510Exhibit_2026g
+    taxes_inside:
+      - tax: Connecticut gross earnings tax, 6.8% of residential distribution revenue (tax_inventory.md row 1)
+        how: revenue
+        rate: 0.068
+    platform_value:
+      file: rev_requirement/ct_eversource_rate_case_test_year.yaml
+      key: [delivery_revenue_requirement_from_rate_case]
+  - name: Eversource Rate 1 distribution revenue at current rates, test year
+    as_filed: "614065520.87"
+    document: Exh 2.4, Rate 1, test year ending 2025, Distribution functional category, current normalized revenue.
+    citekey: clp_Docket260510Exhibit_2026g
+    short_url: https://pub.switch.box/clp_Docket260510Exhibit_2026g
+    taxes_inside:
+      - tax: Connecticut gross earnings tax, 6.8% of residential distribution revenue (tax_inventory.md row 1)
+        how: revenue
+        rate: 0.068
+    platform_value:
+      file: rev_requirement/ct_eversource_rate1_rate_case_test_year.yaml
+      key: [delivery_revenue_requirement_from_rate_case]
+  - name: Eversource Rate 5 distribution revenue at current rates, test year
+    as_filed: "99778890.00"
+    document: >-
+      Exh 2.4, Rate 5, Distribution functional category: customer charge $38,495.86 thousand plus distribution $61,283.03 thousand.
+    citekey: clp_Docket260510Exhibit_2026g
+    short_url: https://pub.switch.box/clp_Docket260510Exhibit_2026g
+    taxes_inside:
+      - tax: Connecticut gross earnings tax, 6.8% of residential distribution revenue (tax_inventory.md row 1)
+        how: revenue
+        rate: 0.068
+    platform_value:
+      file: rev_requirement/ct_eversource_elecheat_rate_case_test_year.yaml
+      key: [delivery_revenue_requirement_from_rate_case]
+  - name: Eversource Rate 7 distribution revenue at current rates, test year
+    as_filed: "572553.87"
+    document: >-
+      Exh 2.10 p. 1 test-year determinants priced at Exh 2.4 Rate 7 current rates: customer charge $84,421.27 plus distribution $488,132.60.
+    citekey: clp_Docket260510Exhibit_2026g
+    short_url: https://pub.switch.box/clp_Docket260510Exhibit_2026g
+    taxes_inside:
+      - tax: Connecticut gross earnings tax, 6.8% of residential distribution revenue (tax_inventory.md row 1)
+        how: revenue
+        rate: 0.068
+    platform_value:
+      file: rev_requirement/ct_eversource_tou_rate_case_test_year.yaml
+      key: [delivery_revenue_requirement_from_rate_case]
+  - name: Eversource residential distribution revenue at proposed rates, rate year 1, Rates 1, 5 and 7
+    as_filed: ["1139699000", "189480130", "1121840"]
+    document: >-
+      Exh 2.4, Proposed column, which is before the gross earnings tax adjustment: Rate 1 $1,139,699.00 thousand, Rate 5 $189,480.13 thousand, Rate 7 $1,121.84 thousand.
+    citekey: clp_Docket260510Exhibit_2026g
+    short_url: https://pub.switch.box/clp_Docket260510Exhibit_2026g
+    taxes_inside: []
+    platform_value:
+      file: rev_requirement/ct_eversource_rate_case_rate_year_1.yaml
+      key: [delivery_revenue_requirement_from_rate_case]
+  - name: Eversource Rate 5 customer charge, current
+    as_filed: "23.75"
+    document: Exh 2.4, Rate 5, current customer charge, $23.75 a month.
+    citekey: clp_Docket260510Exhibit_2026g
+    short_url: https://pub.switch.box/clp_Docket260510Exhibit_2026g
+    taxes_inside:
+      - tax: Connecticut gross earnings tax, 6.8% of residential distribution revenue (tax_inventory.md row 1)
+        how: revenue
+        rate: 0.068
+    platform_value:
+      file: rev_requirement/top-ups/monthly_rates/ct_eversource_elecheat_monthly_rates_2025.yaml
+      key: [already_in_drr, charges, customer_charge, monthly_rates, "2025-01"]
+  - name: Eversource Rate 5 distribution charge, current
+    as_filed: "0.03847"
+    document: Exh 2.4, Rate 5, current distribution charge, $0.03847 per kWh.
+    citekey: clp_Docket260510Exhibit_2026g
+    short_url: https://pub.switch.box/clp_Docket260510Exhibit_2026g
+    taxes_inside:
+      - tax: Connecticut gross earnings tax, 6.8% of residential distribution revenue (tax_inventory.md row 1)
+        how: revenue
+        rate: 0.068
+    platform_value:
+      file: rev_requirement/top-ups/monthly_rates/ct_eversource_elecheat_monthly_rates_2025.yaml
+      key: [already_in_drr, charges, core_delivery_rate, monthly_rates, "2025-01"]
+  - name: Eversource Rate 7 customer charge, current
+    as_filed: "9.62"
+    document: Exh 2.4, Rate 7, current customer charge, $9.62 a month.
+    citekey: clp_Docket260510Exhibit_2026g
+    short_url: https://pub.switch.box/clp_Docket260510Exhibit_2026g
+    taxes_inside:
+      - tax: Connecticut gross earnings tax, 6.8% of residential distribution revenue (tax_inventory.md row 1)
+        how: revenue
+        rate: 0.068
+    platform_value:
+      file: rev_requirement/top-ups/monthly_rates/ct_eversource_tou_monthly_rates_2025.yaml
+      key: [already_in_drr, charges, customer_charge, monthly_rates, "2025-01"]
+  - name: Eversource Rate 7 distribution charge, current
+    as_filed: "0.05513"
+    document: Exh 2.4, Rate 7, current distribution charge, $0.05513 per kWh on peak and off peak.
+    citekey: clp_Docket260510Exhibit_2026g
+    short_url: https://pub.switch.box/clp_Docket260510Exhibit_2026g
+    taxes_inside:
+      - tax: Connecticut gross earnings tax, 6.8% of residential distribution revenue (tax_inventory.md row 1)
+        how: revenue
+        rate: 0.068
+    platform_value:
+      file: rev_requirement/top-ups/monthly_rates/ct_eversource_tou_monthly_rates_2025.yaml
+      key: [already_in_drr, charges, core_delivery_rate, monthly_rates, "2025-01"]
+  - name: Eversource Rate 1 customer charge, proposed, with the gross earnings tax
+    as_filed: "12.36"
+    document: Exh 2.4, Rate 1, rate year, "Proposed + GET" column (Proposed 11.52, GET adjustment 0.84).
+    citekey: clp_Docket260510Exhibit_2026g
+    short_url: https://pub.switch.box/clp_Docket260510Exhibit_2026g
+    taxes_inside:
+      - tax: Connecticut gross earnings tax, 6.8% of residential distribution revenue (tax_inventory.md row 1)
+        how: revenue
+        rate: 0.068
+    platform_value:
+      file: rev_requirement/top-ups/monthly_rates/ct_eversource_rate1_proposed_monthly_rates_ry1.yaml
+      key: [already_in_drr, charges, customer_charge, monthly_rates, "2025-01"]
+  - name: Eversource Rate 1 distribution charge, proposed, with the gross earnings tax
+    as_filed: "0.12196"
+    document: Exh 2.4, Rate 1, rate year, "Proposed + GET" column (Proposed 0.11367, GET adjustment 0.00829).
+    citekey: clp_Docket260510Exhibit_2026g
+    short_url: https://pub.switch.box/clp_Docket260510Exhibit_2026g
+    taxes_inside:
+      - tax: Connecticut gross earnings tax, 6.8% of residential distribution revenue (tax_inventory.md row 1)
+        how: revenue
+        rate: 0.068
+    platform_value:
+      file: rev_requirement/top-ups/monthly_rates/ct_eversource_rate1_proposed_monthly_rates_ry1.yaml
+      key: [already_in_drr, charges, core_delivery_rate, monthly_rates, "2025-01"]
+  - name: "Eversource Rate 1 customer charge, current"
+    as_filed: "9.62"
+    document: >-
+      Exh 2.4, Rate 1, Current Rate column, customer charge, $9.62 a month (PDF p. 46).
+    citekey: clp_Docket260510Exhibit_2026g
+    short_url: https://pub.switch.box/clp_Docket260510Exhibit_2026g
+    taxes_inside:
+      - tax: Connecticut gross earnings tax, 6.8% of residential distribution revenue (tax_inventory.md row 1)
+        how: revenue
+        rate: 0.068
+    platform_value:
+      file: rev_requirement/top-ups/monthly_rates/ct_eversource_monthly_rates_2025.yaml
+      key: [already_in_drr, charges, customer_charge, monthly_rates, "2025-01"]
+  - name: "Eversource Rate 1 distribution charge, current"
+    as_filed: "0.05844"
+    document: >-
+      Exh 2.4, Rate 1, Current Rate column, distribution, $0.05844 per kWh (PDF p. 46).
+    citekey: clp_Docket260510Exhibit_2026g
+    short_url: https://pub.switch.box/clp_Docket260510Exhibit_2026g
+    taxes_inside:
+      - tax: Connecticut gross earnings tax, 6.8% of residential distribution revenue (tax_inventory.md row 1)
+        how: revenue
+        rate: 0.068
+    platform_value:
+      file: rev_requirement/top-ups/monthly_rates/ct_eversource_monthly_rates_2025.yaml
+      key: [already_in_drr, charges, core_delivery_rate, monthly_rates, "2025-01"]
+  - name: "Eversource Rate 6 customer charge, proposed, with the gross earnings tax"
+    as_filed: "30.95"
+    document: >-
+      PURA Docket 26-05-10, Exhibit CLP-RATES-6, line 11, Rate 6 Customer Charge, $30.95 a customer-month; the exhibit gives only the figure with the gross earnings tax.
+    citekey: clp_Docket260510Exhibit_2026i
+    short_url: https://pub.switch.box/clp_Docket260510Exhibit_2026i
+    taxes_inside:
+      - tax: Connecticut gross earnings tax, 6.8% of residential distribution revenue (tax_inventory.md row 1)
+        how: revenue
+        rate: 0.068
+    platform_value:
+      file: rev_requirement/top-ups/monthly_rates/ct_eversource_rate6_monthly_rates_2025.yaml
+      key: [already_in_drr, charges, customer_charge, monthly_rates, "2025-01"]
+  - name: "Eversource Rate 6 block 1 energy charge, proposed, with the gross earnings tax"
+    as_filed: "0.09431"
+    document: >-
+      PURA Docket 26-05-10, Exhibit CLP-RATES-6, line 24, Rate 6 Block 1 Energy Charge, $0.09431 per kWh; the exhibit gives only the figure with the gross earnings tax.
+    citekey: clp_Docket260510Exhibit_2026i
+    short_url: https://pub.switch.box/clp_Docket260510Exhibit_2026i
+    taxes_inside:
+      - tax: Connecticut gross earnings tax, 6.8% of residential distribution revenue (tax_inventory.md row 1)
+        how: revenue
+        rate: 0.068
+    platform_value:
+      file: rev_requirement/top-ups/monthly_rates/ct_eversource_rate6_monthly_rates_2025.yaml
+      key: [already_in_drr, charges, core_delivery_rate, monthly_rates, "2025-01"]
+  - name: "Eversource Rate 1 Transmission, proposed rate year 1"
+    as_filed: "0.05050"
+    document: >-
+      Docket No. 26-05-10, Exhibit CLP-RATES-2.4 (Schedule E-2.4), Test Year Ending 2025 Workpapers, page 2 of 75 (PDF p. 46), Rate 1 - Residential Electric Service, Proposed Rate column: Transmission 0.05050 per kWh, the same as the Current Rate column.
+    citekey: clp_Docket260510Exhibit_2026g
+    short_url: https://pub.switch.box/clp_Docket260510Exhibit_2026g
+    taxes_inside: []
+    platform_value:
+      - file: rev_requirement/top-ups/monthly_rates/ct_eversource_rate1_proposed_monthly_rates_ry1.yaml
+        key: [add_to_drr, charges, transmission_charge, monthly_rates, "2025-01"]
+      - file: rev_requirement/top-ups/monthly_rates/ct_eversource_rate1_proposed_monthly_rates_ry1.yaml
+        key: [add_to_drr, charges, transmission_charge, monthly_rates, "2025-12"]
+  - name: "Eversource Rate 1 Competitive Transition Assessment, proposed rate year 1"
+    as_filed: "0.00496"
+    document: >-
+      Docket No. 26-05-10, Exhibit CLP-RATES-2.4 (Schedule E-2.4), Test Year Ending 2025 Workpapers, page 2 of 75 (PDF p. 46), Rate 1 - Residential Electric Service, Proposed Rate column: Competitive Transition Assessment 0.00496 per kWh, the same as the Current Rate column.
+    citekey: clp_Docket260510Exhibit_2026g
+    short_url: https://pub.switch.box/clp_Docket260510Exhibit_2026g
+    taxes_inside: []
+    platform_value:
+      - file: rev_requirement/top-ups/monthly_rates/ct_eversource_rate1_proposed_monthly_rates_ry1.yaml
+        key: [add_to_drr, charges, competitive_transition_assessment_cta, monthly_rates, "2025-01"]
+      - file: rev_requirement/top-ups/monthly_rates/ct_eversource_rate1_proposed_monthly_rates_ry1.yaml
+        key: [add_to_drr, charges, competitive_transition_assessment_cta, monthly_rates, "2025-12"]
+  - name: "Eversource Rate 1 Systems Benefits Charge, proposed rate year 1"
+    as_filed: "-0.00196"
+    document: >-
+      Docket No. 26-05-10, Exhibit CLP-RATES-2.4 (Schedule E-2.4), Test Year Ending 2025 Workpapers, page 2 of 75 (PDF p. 46), Rate 1 - Residential Electric Service, Proposed Rate column: Systems Benefits Charge (0.00196) per kWh, the same as the Current Rate column.
+    citekey: clp_Docket260510Exhibit_2026g
+    short_url: https://pub.switch.box/clp_Docket260510Exhibit_2026g
+    taxes_inside: []
+    platform_value:
+      - file: rev_requirement/top-ups/monthly_rates/ct_eversource_rate1_proposed_monthly_rates_ry1.yaml
+        key: [add_to_drr, charges, system_benefits_charge_sbc, monthly_rates, "2025-01"]
+      - file: rev_requirement/top-ups/monthly_rates/ct_eversource_rate1_proposed_monthly_rates_ry1.yaml
+        key: [add_to_drr, charges, system_benefits_charge_sbc, monthly_rates, "2025-12"]
+  - name: "Eversource Rate 1 Conservation Adjustment Mech., proposed rate year 1"
+    as_filed: "0.00600"
+    document: >-
+      Docket No. 26-05-10, Exhibit CLP-RATES-2.4 (Schedule E-2.4), Test Year Ending 2025 Workpapers, page 2 of 75 (PDF p. 46), Rate 1 - Residential Electric Service, Proposed Rate column: Conservation Adjustment Mech. 0.00600 per kWh, the same as the Current Rate column.
+    citekey: clp_Docket260510Exhibit_2026g
+    short_url: https://pub.switch.box/clp_Docket260510Exhibit_2026g
+    taxes_inside: []
+    platform_value:
+      - file: rev_requirement/top-ups/monthly_rates/ct_eversource_rate1_proposed_monthly_rates_ry1.yaml
+        key: [add_to_drr, charges, conservation_adjustment_mechanism_cam, monthly_rates, "2025-01"]
+      - file: rev_requirement/top-ups/monthly_rates/ct_eversource_rate1_proposed_monthly_rates_ry1.yaml
+        key: [add_to_drr, charges, conservation_adjustment_mechanism_cam, monthly_rates, "2025-12"]
+  - name: "Eversource Rate 1 Renewable Energy, proposed rate year 1"
+    as_filed: "0.00100"
+    document: >-
+      Docket No. 26-05-10, Exhibit CLP-RATES-2.4 (Schedule E-2.4), Test Year Ending 2025 Workpapers, page 2 of 75 (PDF p. 46), Rate 1 - Residential Electric Service, Proposed Rate column: Renewable Energy 0.00100 per kWh, the same as the Current Rate column.
+    citekey: clp_Docket260510Exhibit_2026g
+    short_url: https://pub.switch.box/clp_Docket260510Exhibit_2026g
+    taxes_inside: []
+    platform_value:
+      - file: rev_requirement/top-ups/monthly_rates/ct_eversource_rate1_proposed_monthly_rates_ry1.yaml
+        key: [add_to_drr, charges, renewable_energy_investment_clean_energy_fund, monthly_rates, "2025-01"]
+      - file: rev_requirement/top-ups/monthly_rates/ct_eversource_rate1_proposed_monthly_rates_ry1.yaml
+        key: [add_to_drr, charges, renewable_energy_investment_clean_energy_fund, monthly_rates, "2025-12"]
+  - name: "Eversource Rate 1 FMCC-Delivery, proposed rate year 1"
+    as_filed: "-0.01911"
+    document: >-
+      Docket No. 26-05-10, Exhibit CLP-RATES-2.4 (Schedule E-2.4), Test Year Ending 2025 Workpapers, page 2 of 75 (PDF p. 46), Rate 1 - Residential Electric Service, Proposed Rate column: FMCC-Delivery (0.01911) per kWh, the same as the Current Rate column.
+    citekey: clp_Docket260510Exhibit_2026g
+    short_url: https://pub.switch.box/clp_Docket260510Exhibit_2026g
+    taxes_inside: []
+    platform_value:
+      - file: rev_requirement/top-ups/monthly_rates/ct_eversource_rate1_proposed_monthly_rates_ry1.yaml
+        key: [add_to_drr, charges, non_bypassable_fmcc_delivery, monthly_rates, "2025-01"]
+      - file: rev_requirement/top-ups/monthly_rates/ct_eversource_rate1_proposed_monthly_rates_ry1.yaml
+        key: [add_to_drr, charges, non_bypassable_fmcc_delivery, monthly_rates, "2025-12"]
+  - name: "Eversource Rate 1 Conservation Adjustment Mechanism, 2025"
+    as_filed: "0.00600"
+    document: >-
+      Docket No. 26-05-10, Exhibit CLP-RATES-2.4 (Schedule E-2.4), Test Year Ending 2025 Workpapers, page 2 of 75 (PDF p. 46), Rate 1 - Residential Electric Service, Current Rate column: Conservation Adjustment Mech. 0.00600 per kWh.
+    citekey: clp_Docket260510Exhibit_2026g
+    short_url: https://pub.switch.box/clp_Docket260510Exhibit_2026g
+    taxes_inside: []
+    platform_value:
+      - file: rev_requirement/top-ups/monthly_rates/ct_eversource_monthly_rates_2025.yaml
+        key: [add_to_drr, charges, conservation_adjustment_mechanism_cam, monthly_rates, "2025-12"]
+  - name: "Eversource Rate 1 Renewable Energy charge, 2025"
+    as_filed: "0.00100"
+    document: >-
+      Docket No. 26-05-10, Exhibit CLP-RATES-2.4 (Schedule E-2.4), Test Year Ending 2025 Workpapers, page 2 of 75 (PDF p. 46), Rate 1 - Residential Electric Service, Current Rate column: Renewable Energy 0.00100 per kWh.
+    citekey: clp_Docket260510Exhibit_2026g
+    short_url: https://pub.switch.box/clp_Docket260510Exhibit_2026g
+    taxes_inside: []
+    platform_value:
+      - file: rev_requirement/top-ups/monthly_rates/ct_eversource_monthly_rates_2025.yaml
+        key: [add_to_drr, charges, renewable_energy_investment_clean_energy_fund, monthly_rates, "2025-12"]
+  - name: "Eversource Rate 1 transmission charge, May to December 2025"
+    as_filed: "0.04433"
+    document: >-
+      Docket No. 26-01-03, Eversource's filing of February 17, 2026, Attachment 1, Exhibit 4, Transmission Comparison, page 3 of 4 (PDF p. 23), Current Rate: Rates 1 and 7 combined, 4.433 cents per kWh.
+    citekey: clp_Docket260103Rates_2026a
+    short_url: https://pub.switch.box/clp_Docket260103Rates_2026a
+    taxes_inside: []
+    platform_value:
+      - file: rev_requirement/top-ups/monthly_rates/ct_eversource_monthly_rates_2025.yaml
+        key: [add_to_drr, charges, transmission_charge, monthly_rates, "2025-05"]
+      - file: rev_requirement/top-ups/monthly_rates/ct_eversource_monthly_rates_2025.yaml
+        key: [add_to_drr, charges, transmission_charge, monthly_rates, "2025-12"]
+  - name: "Eversource Rate 5 transmission charge, May to December 2025"
+    as_filed: "0.04302"
+    document: >-
+      Docket No. 26-01-03, Eversource's filing of February 17, 2026, Attachment 1, Exhibit 4, Transmission Comparison, page 3 of 4 (PDF p. 23), Current Rate: Rate 5, 4.302 cents per kWh.
+    citekey: clp_Docket260103Rates_2026a
+    short_url: https://pub.switch.box/clp_Docket260103Rates_2026a
+    taxes_inside: []
+    platform_value:
+      - file: rev_requirement/top-ups/monthly_rates/ct_eversource_elecheat_monthly_rates_2025.yaml
+        key: [add_to_drr, charges, transmission_charge, monthly_rates, "2025-05"]
+      - file: rev_requirement/top-ups/monthly_rates/ct_eversource_elecheat_monthly_rates_2025.yaml
+        key: [add_to_drr, charges, transmission_charge, monthly_rates, "2025-12"]
+  - name: "Eversource Rate 1 Electric System Improvements charge, January to April 2025"
+    as_filed: "0.01967"
+    document: >-
+      The Connecticut Light and Power Company dba Eversource Energy, Residential Electric Service Rate 1, effective January 1, 2025 by Motion Ruling No. 2 dated November 20, 2024, Docket No. 25-01-01, Monthly Rate: ELECTRIC SYSTEM IMPROVEMENTS: CHARGE PER kWh $0.01967. Copy of Eversource's website file kept by the Internet Archive on April 14, 2025: https://web.archive.org/web/20250414201315id_/https://www.eversource.com/content/docs/default-source/rates-tariffs/ct-electric/rate-1-ct.pdf?sfvrsn=399fd56f_16
+    citekey: clp_Rate1Residential_2025
+    short_url: https://pub.switch.box/clp_Rate1Residential_2025
+    taxes_inside:
+      - tax: Connecticut gross earnings tax, 6.8% of residential distribution revenue (tax_inventory.md row 1)
+        how: revenue
+        rate: 0.068
+    platform_value:
+      - file: rev_requirement/top-ups/monthly_rates/ct_eversource_monthly_rates_2025.yaml
+        key: [add_to_drr, charges, electric_system_improvements_esi, monthly_rates, "2025-01"]
+      - file: rev_requirement/top-ups/monthly_rates/ct_eversource_monthly_rates_2025.yaml
+        key: [add_to_drr, charges, electric_system_improvements_esi, monthly_rates, "2025-02"]
+      - file: rev_requirement/top-ups/monthly_rates/ct_eversource_monthly_rates_2025.yaml
+        key: [add_to_drr, charges, electric_system_improvements_esi, monthly_rates, "2025-03"]
+      - file: rev_requirement/top-ups/monthly_rates/ct_eversource_monthly_rates_2025.yaml
+        key: [add_to_drr, charges, electric_system_improvements_esi, monthly_rates, "2025-04"]
+  - name: "Eversource Rate 1 transmission charge, January to April 2025"
+    as_filed: "0.03401"
+    document: >-
+      The Connecticut Light and Power Company dba Eversource Energy, Residential Electric Service Rate 1, effective January 1, 2025 by Motion Ruling No. 2 dated November 20, 2024, Docket No. 25-01-01, Monthly Rate: TRANSMISSION SERVICE RATE: CHARGE PER kWh $0.03401. Copy of Eversource's website file kept by the Internet Archive on April 14, 2025: https://web.archive.org/web/20250414201315id_/https://www.eversource.com/content/docs/default-source/rates-tariffs/ct-electric/rate-1-ct.pdf?sfvrsn=399fd56f_16
+    citekey: clp_Rate1Residential_2025
+    short_url: https://pub.switch.box/clp_Rate1Residential_2025
+    taxes_inside: []
+    platform_value:
+      - file: rev_requirement/top-ups/monthly_rates/ct_eversource_monthly_rates_2025.yaml
+        key: [add_to_drr, charges, transmission_charge, monthly_rates, "2025-01"]
+      - file: rev_requirement/top-ups/monthly_rates/ct_eversource_monthly_rates_2025.yaml
+        key: [add_to_drr, charges, transmission_charge, monthly_rates, "2025-02"]
+      - file: rev_requirement/top-ups/monthly_rates/ct_eversource_monthly_rates_2025.yaml
+        key: [add_to_drr, charges, transmission_charge, monthly_rates, "2025-03"]
+      - file: rev_requirement/top-ups/monthly_rates/ct_eversource_monthly_rates_2025.yaml
+        key: [add_to_drr, charges, transmission_charge, monthly_rates, "2025-04"]
+  - name: "Eversource Rate 1 Competitive Transition Assessment, January to April 2025"
+    as_filed: "0.00038"
+    document: >-
+      The Connecticut Light and Power Company dba Eversource Energy, Residential Electric Service Rate 1, effective January 1, 2025 by Motion Ruling No. 2 dated November 20, 2024, Docket No. 25-01-01, Monthly Rate: COMPETITIVE TRANSITION ASSESSMENT: CHARGE PER kWh $0.00038. Copy of Eversource's website file kept by the Internet Archive on April 14, 2025: https://web.archive.org/web/20250414201315id_/https://www.eversource.com/content/docs/default-source/rates-tariffs/ct-electric/rate-1-ct.pdf?sfvrsn=399fd56f_16
+    citekey: clp_Rate1Residential_2025
+    short_url: https://pub.switch.box/clp_Rate1Residential_2025
+    taxes_inside: []
+    platform_value:
+      - file: rev_requirement/top-ups/monthly_rates/ct_eversource_monthly_rates_2025.yaml
+        key: [add_to_drr, charges, competitive_transition_assessment_cta, monthly_rates, "2025-01"]
+      - file: rev_requirement/top-ups/monthly_rates/ct_eversource_monthly_rates_2025.yaml
+        key: [add_to_drr, charges, competitive_transition_assessment_cta, monthly_rates, "2025-02"]
+      - file: rev_requirement/top-ups/monthly_rates/ct_eversource_monthly_rates_2025.yaml
+        key: [add_to_drr, charges, competitive_transition_assessment_cta, monthly_rates, "2025-03"]
+      - file: rev_requirement/top-ups/monthly_rates/ct_eversource_monthly_rates_2025.yaml
+        key: [add_to_drr, charges, competitive_transition_assessment_cta, monthly_rates, "2025-04"]
+  - name: "Eversource Rate 1 FMCC delivery charge, January to April 2025"
+    as_filed: "0.04791"
+    document: >-
+      The Connecticut Light and Power Company dba Eversource Energy, Residential Electric Service Rate 1, effective January 1, 2025 by Motion Ruling No. 2 dated November 20, 2024, Docket No. 25-01-01, Monthly Rate: FMCC DELIVERY CHARGE: CHARGE PER KWH $0.04791. Copy of Eversource's website file kept by the Internet Archive on April 14, 2025: https://web.archive.org/web/20250414201315id_/https://www.eversource.com/content/docs/default-source/rates-tariffs/ct-electric/rate-1-ct.pdf?sfvrsn=399fd56f_16
+    citekey: clp_Rate1Residential_2025
+    short_url: https://pub.switch.box/clp_Rate1Residential_2025
+    taxes_inside: []
+    platform_value:
+      - file: rev_requirement/top-ups/monthly_rates/ct_eversource_monthly_rates_2025.yaml
+        key: [add_to_drr, charges, non_bypassable_fmcc_nbfmcc, monthly_rates, "2025-01"]
+      - file: rev_requirement/top-ups/monthly_rates/ct_eversource_monthly_rates_2025.yaml
+        key: [add_to_drr, charges, non_bypassable_fmcc_nbfmcc, monthly_rates, "2025-02"]
+      - file: rev_requirement/top-ups/monthly_rates/ct_eversource_monthly_rates_2025.yaml
+        key: [add_to_drr, charges, non_bypassable_fmcc_nbfmcc, monthly_rates, "2025-03"]
+      - file: rev_requirement/top-ups/monthly_rates/ct_eversource_monthly_rates_2025.yaml
+        key: [add_to_drr, charges, non_bypassable_fmcc_nbfmcc, monthly_rates, "2025-04"]
+  - name: "Eversource Rate 1 standard service supply, January to April 2025"
+    as_filed: ["0.11290", "-0.00100"]
+    document: >-
+      The Connecticut Light and Power Company dba Eversource Energy, Residential Electric Service Rate 1, effective January 1, 2025 by Motion Ruling No. 2 dated November 20, 2024, Docket No. 25-01-01, Monthly Rate: GENERATION SERVICE PER kWh $0.11290, and FMCC GENERATION CHARGE: CHARGE PER KWH -$0.00100, which standard service customers pay together. Copy of Eversource's website file kept by the Internet Archive on April 14, 2025: https://web.archive.org/web/20250414201315id_/https://www.eversource.com/content/docs/default-source/rates-tariffs/ct-electric/rate-1-ct.pdf?sfvrsn=399fd56f_16
+    citekey: clp_Rate1Residential_2025
+    short_url: https://pub.switch.box/clp_Rate1Residential_2025
+    taxes_inside: []
+    platform_value:
+      - file: rev_requirement/top-ups/monthly_rates/ct_eversource_monthly_rates_2025.yaml
+        key: [add_to_srr, charges, supply_commodity_bundled, monthly_rates, "2025-01"]
+      - file: rev_requirement/top-ups/monthly_rates/ct_eversource_monthly_rates_2025.yaml
+        key: [add_to_srr, charges, supply_commodity_bundled, monthly_rates, "2025-02"]
+      - file: rev_requirement/top-ups/monthly_rates/ct_eversource_monthly_rates_2025.yaml
+        key: [add_to_srr, charges, supply_commodity_bundled, monthly_rates, "2025-03"]
+      - file: rev_requirement/top-ups/monthly_rates/ct_eversource_monthly_rates_2025.yaml
+        key: [add_to_srr, charges, supply_commodity_bundled, monthly_rates, "2025-04"]
+      - file: rev_requirement/top-ups/monthly_rates/ct_eversource_rate6_monthly_rates_2025.yaml
+        key: [add_to_srr, charges, supply_commodity_bundled, monthly_rates, "2025-01"]
+      - file: rev_requirement/top-ups/monthly_rates/ct_eversource_rate6_monthly_rates_2025.yaml
+        key: [add_to_srr, charges, supply_commodity_bundled, monthly_rates, "2025-02"]
+      - file: rev_requirement/top-ups/monthly_rates/ct_eversource_rate6_monthly_rates_2025.yaml
+        key: [add_to_srr, charges, supply_commodity_bundled, monthly_rates, "2025-03"]
+      - file: rev_requirement/top-ups/monthly_rates/ct_eversource_rate6_monthly_rates_2025.yaml
+        key: [add_to_srr, charges, supply_commodity_bundled, monthly_rates, "2025-04"]
+      - file: rev_requirement/top-ups/monthly_rates/ct_eversource_rate1_proposed_monthly_rates_ry1.yaml
+        key: [add_to_srr, charges, supply_commodity_bundled, monthly_rates, "2025-01"]
+      - file: rev_requirement/top-ups/monthly_rates/ct_eversource_rate1_proposed_monthly_rates_ry1.yaml
+        key: [add_to_srr, charges, supply_commodity_bundled, monthly_rates, "2025-02"]
+      - file: rev_requirement/top-ups/monthly_rates/ct_eversource_rate1_proposed_monthly_rates_ry1.yaml
+        key: [add_to_srr, charges, supply_commodity_bundled, monthly_rates, "2025-03"]
+      - file: rev_requirement/top-ups/monthly_rates/ct_eversource_rate1_proposed_monthly_rates_ry1.yaml
+        key: [add_to_srr, charges, supply_commodity_bundled, monthly_rates, "2025-04"]
+  - name: "Eversource Rate 5 Electric System Improvements charge, January to April 2025"
+    as_filed: "0.01664"
+    document: >-
+      The Connecticut Light and Power Company dba Eversource Energy, Residential Electric Heating Service Rate 5, effective January 1, 2025 by Motion Ruling No. 2 dated November 20, 2024, Docket No. 25-01-01, Monthly Rate: ELECTRIC SYSTEM IMPROVEMENTS: CHARGE PER kWh $0.01664. Copy of Eversource's website file kept by the Internet Archive on April 14, 2025: https://web.archive.org/web/20250414121017id_/https://www.eversource.com/content/docs/default-source/rates-tariffs/ct-electric/rate-5-ct.pdf?sfvrsn=aa041332_14
+    citekey: clp_Rate5Residential_2025
+    short_url: https://pub.switch.box/clp_Rate5Residential_2025
+    taxes_inside:
+      - tax: Connecticut gross earnings tax, 6.8% of residential distribution revenue (tax_inventory.md row 1)
+        how: revenue
+        rate: 0.068
+    platform_value:
+      - file: rev_requirement/top-ups/monthly_rates/ct_eversource_elecheat_monthly_rates_2025.yaml
+        key: [add_to_drr, charges, electric_system_improvements_esi, monthly_rates, "2025-01"]
+      - file: rev_requirement/top-ups/monthly_rates/ct_eversource_elecheat_monthly_rates_2025.yaml
+        key: [add_to_drr, charges, electric_system_improvements_esi, monthly_rates, "2025-02"]
+      - file: rev_requirement/top-ups/monthly_rates/ct_eversource_elecheat_monthly_rates_2025.yaml
+        key: [add_to_drr, charges, electric_system_improvements_esi, monthly_rates, "2025-03"]
+      - file: rev_requirement/top-ups/monthly_rates/ct_eversource_elecheat_monthly_rates_2025.yaml
+        key: [add_to_drr, charges, electric_system_improvements_esi, monthly_rates, "2025-04"]
+  - name: "Eversource Rate 5 transmission charge, January to April 2025"
+    as_filed: "0.03301"
+    document: >-
+      The Connecticut Light and Power Company dba Eversource Energy, Residential Electric Heating Service Rate 5, effective January 1, 2025 by Motion Ruling No. 2 dated November 20, 2024, Docket No. 25-01-01, Monthly Rate: TRANSMISSION SERVICE RATE: CHARGE PER kWh $0.03301. Copy of Eversource's website file kept by the Internet Archive on April 14, 2025: https://web.archive.org/web/20250414121017id_/https://www.eversource.com/content/docs/default-source/rates-tariffs/ct-electric/rate-5-ct.pdf?sfvrsn=aa041332_14
+    citekey: clp_Rate5Residential_2025
+    short_url: https://pub.switch.box/clp_Rate5Residential_2025
+    taxes_inside: []
+    platform_value:
+      - file: rev_requirement/top-ups/monthly_rates/ct_eversource_elecheat_monthly_rates_2025.yaml
+        key: [add_to_drr, charges, transmission_charge, monthly_rates, "2025-01"]
+      - file: rev_requirement/top-ups/monthly_rates/ct_eversource_elecheat_monthly_rates_2025.yaml
+        key: [add_to_drr, charges, transmission_charge, monthly_rates, "2025-02"]
+      - file: rev_requirement/top-ups/monthly_rates/ct_eversource_elecheat_monthly_rates_2025.yaml
+        key: [add_to_drr, charges, transmission_charge, monthly_rates, "2025-03"]
+      - file: rev_requirement/top-ups/monthly_rates/ct_eversource_elecheat_monthly_rates_2025.yaml
+        key: [add_to_drr, charges, transmission_charge, monthly_rates, "2025-04"]
+  - name: "Eversource Rate 5 Competitive Transition Assessment, January to April 2025"
+    as_filed: "0.00038"
+    document: >-
+      The Connecticut Light and Power Company dba Eversource Energy, Residential Electric Heating Service Rate 5, effective January 1, 2025 by Motion Ruling No. 2 dated November 20, 2024, Docket No. 25-01-01, Monthly Rate: COMPETITIVE TRANSITION ASSESSMENT: CHARGE PER kWh $0.00038. Copy of Eversource's website file kept by the Internet Archive on April 14, 2025: https://web.archive.org/web/20250414121017id_/https://www.eversource.com/content/docs/default-source/rates-tariffs/ct-electric/rate-5-ct.pdf?sfvrsn=aa041332_14
+    citekey: clp_Rate5Residential_2025
+    short_url: https://pub.switch.box/clp_Rate5Residential_2025
+    taxes_inside: []
+    platform_value:
+      - file: rev_requirement/top-ups/monthly_rates/ct_eversource_elecheat_monthly_rates_2025.yaml
+        key: [add_to_drr, charges, competitive_transition_assessment_cta, monthly_rates, "2025-01"]
+      - file: rev_requirement/top-ups/monthly_rates/ct_eversource_elecheat_monthly_rates_2025.yaml
+        key: [add_to_drr, charges, competitive_transition_assessment_cta, monthly_rates, "2025-02"]
+      - file: rev_requirement/top-ups/monthly_rates/ct_eversource_elecheat_monthly_rates_2025.yaml
+        key: [add_to_drr, charges, competitive_transition_assessment_cta, monthly_rates, "2025-03"]
+      - file: rev_requirement/top-ups/monthly_rates/ct_eversource_elecheat_monthly_rates_2025.yaml
+        key: [add_to_drr, charges, competitive_transition_assessment_cta, monthly_rates, "2025-04"]
+  - name: "Eversource Rate 5 FMCC delivery charge, January to April 2025"
+    as_filed: "0.04614"
+    document: >-
+      The Connecticut Light and Power Company dba Eversource Energy, Residential Electric Heating Service Rate 5, effective January 1, 2025 by Motion Ruling No. 2 dated November 20, 2024, Docket No. 25-01-01, Monthly Rate: FMCC DELIVERY CHARGE: CHARGE PER KWH $0.04614. Copy of Eversource's website file kept by the Internet Archive on April 14, 2025: https://web.archive.org/web/20250414121017id_/https://www.eversource.com/content/docs/default-source/rates-tariffs/ct-electric/rate-5-ct.pdf?sfvrsn=aa041332_14
+    citekey: clp_Rate5Residential_2025
+    short_url: https://pub.switch.box/clp_Rate5Residential_2025
+    taxes_inside: []
+    platform_value:
+      - file: rev_requirement/top-ups/monthly_rates/ct_eversource_elecheat_monthly_rates_2025.yaml
+        key: [add_to_drr, charges, non_bypassable_fmcc_nbfmcc, monthly_rates, "2025-01"]
+      - file: rev_requirement/top-ups/monthly_rates/ct_eversource_elecheat_monthly_rates_2025.yaml
+        key: [add_to_drr, charges, non_bypassable_fmcc_nbfmcc, monthly_rates, "2025-02"]
+      - file: rev_requirement/top-ups/monthly_rates/ct_eversource_elecheat_monthly_rates_2025.yaml
+        key: [add_to_drr, charges, non_bypassable_fmcc_nbfmcc, monthly_rates, "2025-03"]
+      - file: rev_requirement/top-ups/monthly_rates/ct_eversource_elecheat_monthly_rates_2025.yaml
+        key: [add_to_drr, charges, non_bypassable_fmcc_nbfmcc, monthly_rates, "2025-04"]
+  - name: "Eversource Rate 5 standard service supply, January to April 2025"
+    as_filed: ["0.11290", "-0.00100"]
+    document: >-
+      The Connecticut Light and Power Company dba Eversource Energy, Residential Electric Heating Service Rate 5, effective January 1, 2025 by Motion Ruling No. 2 dated November 20, 2024, Docket No. 25-01-01, Monthly Rate: GENERATION SERVICE PER kWh $0.11290, and FMCC GENERATION CHARGE: CHARGE PER KWH -$0.00100, which standard service customers pay together. Copy of Eversource's website file kept by the Internet Archive on April 14, 2025: https://web.archive.org/web/20250414121017id_/https://www.eversource.com/content/docs/default-source/rates-tariffs/ct-electric/rate-5-ct.pdf?sfvrsn=aa041332_14
+    citekey: clp_Rate5Residential_2025
+    short_url: https://pub.switch.box/clp_Rate5Residential_2025
+    taxes_inside: []
+    platform_value:
+      - file: rev_requirement/top-ups/monthly_rates/ct_eversource_elecheat_monthly_rates_2025.yaml
+        key: [add_to_srr, charges, supply_commodity_bundled, monthly_rates, "2025-01"]
+      - file: rev_requirement/top-ups/monthly_rates/ct_eversource_elecheat_monthly_rates_2025.yaml
+        key: [add_to_srr, charges, supply_commodity_bundled, monthly_rates, "2025-02"]
+      - file: rev_requirement/top-ups/monthly_rates/ct_eversource_elecheat_monthly_rates_2025.yaml
+        key: [add_to_srr, charges, supply_commodity_bundled, monthly_rates, "2025-03"]
+      - file: rev_requirement/top-ups/monthly_rates/ct_eversource_elecheat_monthly_rates_2025.yaml
+        key: [add_to_srr, charges, supply_commodity_bundled, monthly_rates, "2025-04"]
+  - name: "Eversource Rate 5 Conservation Adjustment Mechanism, January to April 2025"
+    as_filed: "0.00600"
+    document: >-
+      The Connecticut Light and Power Company dba Eversource Energy, Residential Electric Heating Service Rate 5, effective January 1, 2025 by Motion Ruling No. 2 dated November 20, 2024, Docket No. 25-01-01, Monthly Rate: CONSERVATION ADJUSTMENT MECHANISM: CHARGE PER kWh $0.00600. Copy of Eversource's website file kept by the Internet Archive on April 14, 2025: https://web.archive.org/web/20250414121017id_/https://www.eversource.com/content/docs/default-source/rates-tariffs/ct-electric/rate-5-ct.pdf?sfvrsn=aa041332_14
+    citekey: clp_Rate5Residential_2025
+    short_url: https://pub.switch.box/clp_Rate5Residential_2025
+    taxes_inside: []
+    platform_value:
+      - file: rev_requirement/top-ups/monthly_rates/ct_eversource_elecheat_monthly_rates_2025.yaml
+        key: [add_to_drr, charges, conservation_adjustment_mechanism_cam, monthly_rates, "2025-01"]
+      - file: rev_requirement/top-ups/monthly_rates/ct_eversource_elecheat_monthly_rates_2025.yaml
+        key: [add_to_drr, charges, conservation_adjustment_mechanism_cam, monthly_rates, "2025-02"]
+      - file: rev_requirement/top-ups/monthly_rates/ct_eversource_elecheat_monthly_rates_2025.yaml
+        key: [add_to_drr, charges, conservation_adjustment_mechanism_cam, monthly_rates, "2025-03"]
+      - file: rev_requirement/top-ups/monthly_rates/ct_eversource_elecheat_monthly_rates_2025.yaml
+        key: [add_to_drr, charges, conservation_adjustment_mechanism_cam, monthly_rates, "2025-04"]
+  - name: "Eversource Rate 5 Renewable Energy charge, January to April 2025"
+    as_filed: "0.00100"
+    document: >-
+      The Connecticut Light and Power Company dba Eversource Energy, Residential Electric Heating Service Rate 5, effective January 1, 2025 by Motion Ruling No. 2 dated November 20, 2024, Docket No. 25-01-01, Monthly Rate: RENEWABLE ENERGY: CHARGE PER kWh $0.00100. Copy of Eversource's website file kept by the Internet Archive on April 14, 2025: https://web.archive.org/web/20250414121017id_/https://www.eversource.com/content/docs/default-source/rates-tariffs/ct-electric/rate-5-ct.pdf?sfvrsn=aa041332_14
+    citekey: clp_Rate5Residential_2025
+    short_url: https://pub.switch.box/clp_Rate5Residential_2025
+    taxes_inside: []
+    platform_value:
+      - file: rev_requirement/top-ups/monthly_rates/ct_eversource_elecheat_monthly_rates_2025.yaml
+        key: [add_to_drr, charges, renewable_energy_investment_clean_energy_fund, monthly_rates, "2025-01"]
+      - file: rev_requirement/top-ups/monthly_rates/ct_eversource_elecheat_monthly_rates_2025.yaml
+        key: [add_to_drr, charges, renewable_energy_investment_clean_energy_fund, monthly_rates, "2025-02"]
+      - file: rev_requirement/top-ups/monthly_rates/ct_eversource_elecheat_monthly_rates_2025.yaml
+        key: [add_to_drr, charges, renewable_energy_investment_clean_energy_fund, monthly_rates, "2025-03"]
+      - file: rev_requirement/top-ups/monthly_rates/ct_eversource_elecheat_monthly_rates_2025.yaml
+        key: [add_to_drr, charges, renewable_energy_investment_clean_energy_fund, monthly_rates, "2025-04"]
+  - name: "Eversource Rate 1 Conservation Adjustment Mechanism, January to April 2025"
+    as_filed: "0.00600"
+    document: >-
+      The Connecticut Light and Power Company dba Eversource Energy, Residential Electric Service Rate 1, effective January 1, 2025 by Motion Ruling No. 2 dated November 20, 2024, Docket No. 25-01-01, Monthly Rate: CONSERVATION ADJUSTMENT MECHANISM: CHARGE PER kWh $0.00600. Copy of Eversource's website file kept by the Internet Archive on April 14, 2025: https://web.archive.org/web/20250414201315id_/https://www.eversource.com/content/docs/default-source/rates-tariffs/ct-electric/rate-1-ct.pdf?sfvrsn=399fd56f_16
+    citekey: clp_Rate1Residential_2025
+    short_url: https://pub.switch.box/clp_Rate1Residential_2025
+    taxes_inside: []
+    platform_value:
+      - file: rev_requirement/top-ups/monthly_rates/ct_eversource_monthly_rates_2025.yaml
+        key: [add_to_drr, charges, conservation_adjustment_mechanism_cam, monthly_rates, "2025-01"]
+      - file: rev_requirement/top-ups/monthly_rates/ct_eversource_monthly_rates_2025.yaml
+        key: [add_to_drr, charges, conservation_adjustment_mechanism_cam, monthly_rates, "2025-02"]
+      - file: rev_requirement/top-ups/monthly_rates/ct_eversource_monthly_rates_2025.yaml
+        key: [add_to_drr, charges, conservation_adjustment_mechanism_cam, monthly_rates, "2025-03"]
+      - file: rev_requirement/top-ups/monthly_rates/ct_eversource_monthly_rates_2025.yaml
+        key: [add_to_drr, charges, conservation_adjustment_mechanism_cam, monthly_rates, "2025-04"]
+  - name: "Eversource Rate 1 Renewable Energy charge, January to April 2025"
+    as_filed: "0.00100"
+    document: >-
+      The Connecticut Light and Power Company dba Eversource Energy, Residential Electric Service Rate 1, effective January 1, 2025 by Motion Ruling No. 2 dated November 20, 2024, Docket No. 25-01-01, Monthly Rate: RENEWABLE ENERGY: CHARGE PER kWh $0.00100. Copy of Eversource's website file kept by the Internet Archive on April 14, 2025: https://web.archive.org/web/20250414201315id_/https://www.eversource.com/content/docs/default-source/rates-tariffs/ct-electric/rate-1-ct.pdf?sfvrsn=399fd56f_16
+    citekey: clp_Rate1Residential_2025
+    short_url: https://pub.switch.box/clp_Rate1Residential_2025
+    taxes_inside: []
+    platform_value:
+      - file: rev_requirement/top-ups/monthly_rates/ct_eversource_monthly_rates_2025.yaml
+        key: [add_to_drr, charges, renewable_energy_investment_clean_energy_fund, monthly_rates, "2025-01"]
+      - file: rev_requirement/top-ups/monthly_rates/ct_eversource_monthly_rates_2025.yaml
+        key: [add_to_drr, charges, renewable_energy_investment_clean_energy_fund, monthly_rates, "2025-02"]
+      - file: rev_requirement/top-ups/monthly_rates/ct_eversource_monthly_rates_2025.yaml
+        key: [add_to_drr, charges, renewable_energy_investment_clean_energy_fund, monthly_rates, "2025-03"]
+      - file: rev_requirement/top-ups/monthly_rates/ct_eversource_monthly_rates_2025.yaml
+        key: [add_to_drr, charges, renewable_energy_investment_clean_energy_fund, monthly_rates, "2025-04"]
+  - name: "Eversource Rate 7 Electric System Improvements charge, January to April 2025"
+    as_filed: "0.01967"
+    document: >-
+      The Connecticut Light and Power Company dba Eversource Energy, Residential Time-of-Day Electric Service Rate 7, effective January 1, 2025 by Motion Ruling No. 2 dated November 20, 2024, Docket No. 25-01-01, Monthly Rate: ELECTRIC SYSTEM IMPROVEMENTS: CHARGE PER kWh $0.01967. Copy of Eversource's website file kept by the Internet Archive on April 14, 2025: https://web.archive.org/web/20250414121438id_/https://www.eversource.com/content/docs/default-source/rates-tariffs/ct-electric/rate-7-ct.pdf?sfvrsn=8b3bb93f_14
+    citekey: clp_Rate7Residential_2025
+    short_url: https://pub.switch.box/clp_Rate7Residential_2025
+    taxes_inside:
+      - tax: Connecticut gross earnings tax, 6.8% of residential distribution revenue (tax_inventory.md row 1)
+        how: revenue
+        rate: 0.068
+    platform_value:
+      - file: rev_requirement/top-ups/monthly_rates/ct_eversource_tou_monthly_rates_2025.yaml
+        key: [add_to_drr, charges, electric_system_improvements_esi, monthly_rates, "2025-01"]
+      - file: rev_requirement/top-ups/monthly_rates/ct_eversource_tou_monthly_rates_2025.yaml
+        key: [add_to_drr, charges, electric_system_improvements_esi, monthly_rates, "2025-02"]
+      - file: rev_requirement/top-ups/monthly_rates/ct_eversource_tou_monthly_rates_2025.yaml
+        key: [add_to_drr, charges, electric_system_improvements_esi, monthly_rates, "2025-03"]
+      - file: rev_requirement/top-ups/monthly_rates/ct_eversource_tou_monthly_rates_2025.yaml
+        key: [add_to_drr, charges, electric_system_improvements_esi, monthly_rates, "2025-04"]
+  - name: "Eversource Rate 7 on-peak transmission charge, January to April 2025"
+    as_filed: "0.07907"
+    document: >-
+      The Connecticut Light and Power Company dba Eversource Energy, Residential Time-of-Day Electric Service Rate 7, effective January 1, 2025 by Motion Ruling No. 2 dated November 20, 2024, Docket No. 25-01-01, Monthly Rate: TRANSMISSION SERVICE RATE: CHARGE PER kWh ON-PEAK $0.07907. Copy of Eversource's website file kept by the Internet Archive on April 14, 2025: https://web.archive.org/web/20250414121438id_/https://www.eversource.com/content/docs/default-source/rates-tariffs/ct-electric/rate-7-ct.pdf?sfvrsn=8b3bb93f_14
+    citekey: clp_Rate7Residential_2025
+    short_url: https://pub.switch.box/clp_Rate7Residential_2025
+    taxes_inside: []
+    platform_value:
+      - file: rev_requirement/top-ups/monthly_rates/ct_eversource_tou_monthly_rates_2025.yaml
+        key: [add_to_drr, charges, transmission_charge, monthly_rates, all_on_peak, "2025-01"]
+      - file: rev_requirement/top-ups/monthly_rates/ct_eversource_tou_monthly_rates_2025.yaml
+        key: [add_to_drr, charges, transmission_charge, monthly_rates, all_on_peak, "2025-02"]
+      - file: rev_requirement/top-ups/monthly_rates/ct_eversource_tou_monthly_rates_2025.yaml
+        key: [add_to_drr, charges, transmission_charge, monthly_rates, all_on_peak, "2025-03"]
+      - file: rev_requirement/top-ups/monthly_rates/ct_eversource_tou_monthly_rates_2025.yaml
+        key: [add_to_drr, charges, transmission_charge, monthly_rates, all_on_peak, "2025-04"]
+  - name: "Eversource Rate 7 off-peak transmission charge, January to April 2025"
+    as_filed: "0.01701"
+    document: >-
+      The Connecticut Light and Power Company dba Eversource Energy, Residential Time-of-Day Electric Service Rate 7, effective January 1, 2025 by Motion Ruling No. 2 dated November 20, 2024, Docket No. 25-01-01, Monthly Rate: TRANSMISSION SERVICE RATE: CHARGE PER KWH OFF-PEAK $0.01701. Copy of Eversource's website file kept by the Internet Archive on April 14, 2025: https://web.archive.org/web/20250414121438id_/https://www.eversource.com/content/docs/default-source/rates-tariffs/ct-electric/rate-7-ct.pdf?sfvrsn=8b3bb93f_14
+    citekey: clp_Rate7Residential_2025
+    short_url: https://pub.switch.box/clp_Rate7Residential_2025
+    taxes_inside: []
+    platform_value:
+      - file: rev_requirement/top-ups/monthly_rates/ct_eversource_tou_monthly_rates_2025.yaml
+        key: [add_to_drr, charges, transmission_charge, monthly_rates, all_off_peak, "2025-01"]
+      - file: rev_requirement/top-ups/monthly_rates/ct_eversource_tou_monthly_rates_2025.yaml
+        key: [add_to_drr, charges, transmission_charge, monthly_rates, all_off_peak, "2025-02"]
+      - file: rev_requirement/top-ups/monthly_rates/ct_eversource_tou_monthly_rates_2025.yaml
+        key: [add_to_drr, charges, transmission_charge, monthly_rates, all_off_peak, "2025-03"]
+      - file: rev_requirement/top-ups/monthly_rates/ct_eversource_tou_monthly_rates_2025.yaml
+        key: [add_to_drr, charges, transmission_charge, monthly_rates, all_off_peak, "2025-04"]
+  - name: "Eversource Rate 7 Competitive Transition Assessment, January to April 2025"
+    as_filed: "0.00038"
+    document: >-
+      The Connecticut Light and Power Company dba Eversource Energy, Residential Time-of-Day Electric Service Rate 7, effective January 1, 2025 by Motion Ruling No. 2 dated November 20, 2024, Docket No. 25-01-01, Monthly Rate: COMPETITIVE TRANSITION ASSESSMENT: CHARGE PER kWh $0.00038. Copy of Eversource's website file kept by the Internet Archive on April 14, 2025: https://web.archive.org/web/20250414121438id_/https://www.eversource.com/content/docs/default-source/rates-tariffs/ct-electric/rate-7-ct.pdf?sfvrsn=8b3bb93f_14 Arcadia gives a credit of this size for these months; rate_corrections/ct_eversource_tou_rate_corrections.yaml replaces it.
+    citekey: clp_Rate7Residential_2025
+    short_url: https://pub.switch.box/clp_Rate7Residential_2025
+    taxes_inside: []
+    platform_value:
+      - file: rev_requirement/top-ups/monthly_rates/ct_eversource_tou_monthly_rates_2025.yaml
+        key: [add_to_drr, charges, competitive_transition_assessment_cta, monthly_rates, "2025-01"]
+      - file: rev_requirement/top-ups/monthly_rates/ct_eversource_tou_monthly_rates_2025.yaml
+        key: [add_to_drr, charges, competitive_transition_assessment_cta, monthly_rates, "2025-02"]
+      - file: rev_requirement/top-ups/monthly_rates/ct_eversource_tou_monthly_rates_2025.yaml
+        key: [add_to_drr, charges, competitive_transition_assessment_cta, monthly_rates, "2025-03"]
+      - file: rev_requirement/top-ups/monthly_rates/ct_eversource_tou_monthly_rates_2025.yaml
+        key: [add_to_drr, charges, competitive_transition_assessment_cta, monthly_rates, "2025-04"]
+  - name: "Eversource Rate 7 Conservation Adjustment Mechanism, January to April 2025"
+    as_filed: "0.00600"
+    document: >-
+      The Connecticut Light and Power Company dba Eversource Energy, Residential Time-of-Day Electric Service Rate 7, effective January 1, 2025 by Motion Ruling No. 2 dated November 20, 2024, Docket No. 25-01-01, Monthly Rate: CONSERVATION ADJUSTMENT MECHANISM: CHARGE PER kWh $0.00600. Copy of Eversource's website file kept by the Internet Archive on April 14, 2025: https://web.archive.org/web/20250414121438id_/https://www.eversource.com/content/docs/default-source/rates-tariffs/ct-electric/rate-7-ct.pdf?sfvrsn=8b3bb93f_14
+    citekey: clp_Rate7Residential_2025
+    short_url: https://pub.switch.box/clp_Rate7Residential_2025
+    taxes_inside: []
+    platform_value:
+      - file: rev_requirement/top-ups/monthly_rates/ct_eversource_tou_monthly_rates_2025.yaml
+        key: [add_to_drr, charges, conservation_adjustment_mechanism_cam, monthly_rates, "2025-01"]
+      - file: rev_requirement/top-ups/monthly_rates/ct_eversource_tou_monthly_rates_2025.yaml
+        key: [add_to_drr, charges, conservation_adjustment_mechanism_cam, monthly_rates, "2025-02"]
+      - file: rev_requirement/top-ups/monthly_rates/ct_eversource_tou_monthly_rates_2025.yaml
+        key: [add_to_drr, charges, conservation_adjustment_mechanism_cam, monthly_rates, "2025-03"]
+      - file: rev_requirement/top-ups/monthly_rates/ct_eversource_tou_monthly_rates_2025.yaml
+        key: [add_to_drr, charges, conservation_adjustment_mechanism_cam, monthly_rates, "2025-04"]
+  - name: "Eversource Rate 7 Renewable Energy charge, January to April 2025"
+    as_filed: "0.00100"
+    document: >-
+      The Connecticut Light and Power Company dba Eversource Energy, Residential Time-of-Day Electric Service Rate 7, effective January 1, 2025 by Motion Ruling No. 2 dated November 20, 2024, Docket No. 25-01-01, Monthly Rate: RENEWABLE ENERGY: CHARGE PER kWh $0.00100. Copy of Eversource's website file kept by the Internet Archive on April 14, 2025: https://web.archive.org/web/20250414121438id_/https://www.eversource.com/content/docs/default-source/rates-tariffs/ct-electric/rate-7-ct.pdf?sfvrsn=8b3bb93f_14
+    citekey: clp_Rate7Residential_2025
+    short_url: https://pub.switch.box/clp_Rate7Residential_2025
+    taxes_inside: []
+    platform_value:
+      - file: rev_requirement/top-ups/monthly_rates/ct_eversource_tou_monthly_rates_2025.yaml
+        key: [add_to_drr, charges, renewable_energy_investment_clean_energy_fund, monthly_rates, "2025-01"]
+      - file: rev_requirement/top-ups/monthly_rates/ct_eversource_tou_monthly_rates_2025.yaml
+        key: [add_to_drr, charges, renewable_energy_investment_clean_energy_fund, monthly_rates, "2025-02"]
+      - file: rev_requirement/top-ups/monthly_rates/ct_eversource_tou_monthly_rates_2025.yaml
+        key: [add_to_drr, charges, renewable_energy_investment_clean_energy_fund, monthly_rates, "2025-03"]
+      - file: rev_requirement/top-ups/monthly_rates/ct_eversource_tou_monthly_rates_2025.yaml
+        key: [add_to_drr, charges, renewable_energy_investment_clean_energy_fund, monthly_rates, "2025-04"]
+  - name: "Eversource Rate 7 on-peak FMCC delivery charge, January to April 2025"
+    as_filed: "0.11139"
+    document: >-
+      The Connecticut Light and Power Company dba Eversource Energy, Residential Time-of-Day Electric Service Rate 7, effective January 1, 2025 by Motion Ruling No. 2 dated November 20, 2024, Docket No. 25-01-01, Monthly Rate: FMCC DELIVERY CHARGE: CHARGE PER kWh ON-PEAK $0.11139. Copy of Eversource's website file kept by the Internet Archive on April 14, 2025: https://web.archive.org/web/20250414121438id_/https://www.eversource.com/content/docs/default-source/rates-tariffs/ct-electric/rate-7-ct.pdf?sfvrsn=8b3bb93f_14
+    citekey: clp_Rate7Residential_2025
+    short_url: https://pub.switch.box/clp_Rate7Residential_2025
+    taxes_inside: []
+    platform_value:
+      - file: rev_requirement/top-ups/monthly_rates/ct_eversource_tou_monthly_rates_2025.yaml
+        key: [add_to_drr, charges, non_bypassable_fmcc_nbfmcc, monthly_rates, all_on_peak, "2025-01"]
+      - file: rev_requirement/top-ups/monthly_rates/ct_eversource_tou_monthly_rates_2025.yaml
+        key: [add_to_drr, charges, non_bypassable_fmcc_nbfmcc, monthly_rates, all_on_peak, "2025-02"]
+      - file: rev_requirement/top-ups/monthly_rates/ct_eversource_tou_monthly_rates_2025.yaml
+        key: [add_to_drr, charges, non_bypassable_fmcc_nbfmcc, monthly_rates, all_on_peak, "2025-03"]
+      - file: rev_requirement/top-ups/monthly_rates/ct_eversource_tou_monthly_rates_2025.yaml
+        key: [add_to_drr, charges, non_bypassable_fmcc_nbfmcc, monthly_rates, all_on_peak, "2025-04"]
+  - name: "Eversource Rate 7 off-peak FMCC delivery charge, January to April 2025"
+    as_filed: "0.02395"
+    document: >-
+      The Connecticut Light and Power Company dba Eversource Energy, Residential Time-of-Day Electric Service Rate 7, effective January 1, 2025 by Motion Ruling No. 2 dated November 20, 2024, Docket No. 25-01-01, Monthly Rate: FMCC DELIVERY CHARGE: CHARGE PER KWH OFF-PEAK $0.02395. Copy of Eversource's website file kept by the Internet Archive on April 14, 2025: https://web.archive.org/web/20250414121438id_/https://www.eversource.com/content/docs/default-source/rates-tariffs/ct-electric/rate-7-ct.pdf?sfvrsn=8b3bb93f_14
+    citekey: clp_Rate7Residential_2025
+    short_url: https://pub.switch.box/clp_Rate7Residential_2025
+    taxes_inside: []
+    platform_value:
+      - file: rev_requirement/top-ups/monthly_rates/ct_eversource_tou_monthly_rates_2025.yaml
+        key: [add_to_drr, charges, non_bypassable_fmcc_nbfmcc, monthly_rates, all_off_peak, "2025-01"]
+      - file: rev_requirement/top-ups/monthly_rates/ct_eversource_tou_monthly_rates_2025.yaml
+        key: [add_to_drr, charges, non_bypassable_fmcc_nbfmcc, monthly_rates, all_off_peak, "2025-02"]
+      - file: rev_requirement/top-ups/monthly_rates/ct_eversource_tou_monthly_rates_2025.yaml
+        key: [add_to_drr, charges, non_bypassable_fmcc_nbfmcc, monthly_rates, all_off_peak, "2025-03"]
+      - file: rev_requirement/top-ups/monthly_rates/ct_eversource_tou_monthly_rates_2025.yaml
+        key: [add_to_drr, charges, non_bypassable_fmcc_nbfmcc, monthly_rates, all_off_peak, "2025-04"]
+  - name: "Eversource Rate 7 on-peak standard service supply, January to April 2025"
+    as_filed: ["0.13908", "-0.00100"]
+    document: >-
+      The Connecticut Light and Power Company dba Eversource Energy, Residential Time-of-Day Electric Service Rate 7, effective January 1, 2025 by Motion Ruling No. 2 dated November 20, 2024, Docket No. 25-01-01, Monthly Rate: GENERATION SERVICE PER KWH ON PEAK $0.13908, and FMCC GENERATION CHARGE: CHARGE PER KWH -$0.00100. Copy of Eversource's website file kept by the Internet Archive on April 14, 2025: https://web.archive.org/web/20250414121438id_/https://www.eversource.com/content/docs/default-source/rates-tariffs/ct-electric/rate-7-ct.pdf?sfvrsn=8b3bb93f_14
+    citekey: clp_Rate7Residential_2025
+    short_url: https://pub.switch.box/clp_Rate7Residential_2025
+    taxes_inside: []
+    platform_value:
+      - file: rev_requirement/top-ups/monthly_rates/ct_eversource_tou_monthly_rates_2025.yaml
+        key: [add_to_srr, charges, supply_commodity_bundled, monthly_rates, all_on_peak, "2025-01"]
+      - file: rev_requirement/top-ups/monthly_rates/ct_eversource_tou_monthly_rates_2025.yaml
+        key: [add_to_srr, charges, supply_commodity_bundled, monthly_rates, all_on_peak, "2025-02"]
+      - file: rev_requirement/top-ups/monthly_rates/ct_eversource_tou_monthly_rates_2025.yaml
+        key: [add_to_srr, charges, supply_commodity_bundled, monthly_rates, all_on_peak, "2025-03"]
+      - file: rev_requirement/top-ups/monthly_rates/ct_eversource_tou_monthly_rates_2025.yaml
+        key: [add_to_srr, charges, supply_commodity_bundled, monthly_rates, all_on_peak, "2025-04"]
+  - name: "Eversource Rate 7 off-peak standard service supply, January to April 2025"
+    as_filed: ["0.10408", "-0.00100"]
+    document: >-
+      The Connecticut Light and Power Company dba Eversource Energy, Residential Time-of-Day Electric Service Rate 7, effective January 1, 2025 by Motion Ruling No. 2 dated November 20, 2024, Docket No. 25-01-01, Monthly Rate: GENERATION SERVICE PER KWH OFF PEAK $0.10408, and FMCC GENERATION CHARGE: CHARGE PER KWH -$0.00100. Copy of Eversource's website file kept by the Internet Archive on April 14, 2025: https://web.archive.org/web/20250414121438id_/https://www.eversource.com/content/docs/default-source/rates-tariffs/ct-electric/rate-7-ct.pdf?sfvrsn=8b3bb93f_14
+    citekey: clp_Rate7Residential_2025
+    short_url: https://pub.switch.box/clp_Rate7Residential_2025
+    taxes_inside: []
+    platform_value:
+      - file: rev_requirement/top-ups/monthly_rates/ct_eversource_tou_monthly_rates_2025.yaml
+        key: [add_to_srr, charges, supply_commodity_bundled, monthly_rates, all_off_peak, "2025-01"]
+      - file: rev_requirement/top-ups/monthly_rates/ct_eversource_tou_monthly_rates_2025.yaml
+        key: [add_to_srr, charges, supply_commodity_bundled, monthly_rates, all_off_peak, "2025-02"]
+      - file: rev_requirement/top-ups/monthly_rates/ct_eversource_tou_monthly_rates_2025.yaml
+        key: [add_to_srr, charges, supply_commodity_bundled, monthly_rates, all_off_peak, "2025-03"]
+      - file: rev_requirement/top-ups/monthly_rates/ct_eversource_tou_monthly_rates_2025.yaml
+        key: [add_to_srr, charges, supply_commodity_bundled, monthly_rates, all_off_peak, "2025-04"]
+  - name: "Eversource Rate 1 Electric System Improvements charge, May to December 2025"
+    as_filed: "0.01911"
+    document: >-
+      The Connecticut Light and Power Company dba Eversource Energy, Residential Electric Service Rate 1, effective September 1, 2025 by Motion Ruling No. 16 dated August 27, 2025, Docket No. 25-01-03 (superseding the sheet effective July 1, 2025), Monthly Rate: ELECTRIC SYSTEM IMPROVEMENTS: CHARGE PER kWh $0.01911. Copy of Eversource's website file kept by the Internet Archive on December 30, 2025: https://web.archive.org/web/20251230223001id_/https://www.eversource.com/docs/default-source/rates-tariffs/ct-electric/rate-1-ct.pdf?sfvrsn=399fd56f_19 This rider is set once a year, on May 1, in the rate adjustment docket (25-01-03), and Arcadia dates this rate from May 1, 2025; the sheets effective May 1 and July 1, 2025 were not found, so the months before September rest on that.
+    citekey: clp_Rate1Nonheating_2025
+    short_url: https://pub.switch.box/clp_Rate1Nonheating_2025
+    taxes_inside:
+      - tax: Connecticut gross earnings tax, 6.8% of residential distribution revenue (tax_inventory.md row 1)
+        how: revenue
+        rate: 0.068
+    platform_value:
+      - file: rev_requirement/top-ups/monthly_rates/ct_eversource_monthly_rates_2025.yaml
+        key: [add_to_drr, charges, electric_system_improvements_esi, monthly_rates, "2025-05"]
+      - file: rev_requirement/top-ups/monthly_rates/ct_eversource_monthly_rates_2025.yaml
+        key: [add_to_drr, charges, electric_system_improvements_esi, monthly_rates, "2025-06"]
+      - file: rev_requirement/top-ups/monthly_rates/ct_eversource_monthly_rates_2025.yaml
+        key: [add_to_drr, charges, electric_system_improvements_esi, monthly_rates, "2025-07"]
+      - file: rev_requirement/top-ups/monthly_rates/ct_eversource_monthly_rates_2025.yaml
+        key: [add_to_drr, charges, electric_system_improvements_esi, monthly_rates, "2025-08"]
+      - file: rev_requirement/top-ups/monthly_rates/ct_eversource_monthly_rates_2025.yaml
+        key: [add_to_drr, charges, electric_system_improvements_esi, monthly_rates, "2025-09"]
+      - file: rev_requirement/top-ups/monthly_rates/ct_eversource_monthly_rates_2025.yaml
+        key: [add_to_drr, charges, electric_system_improvements_esi, monthly_rates, "2025-10"]
+      - file: rev_requirement/top-ups/monthly_rates/ct_eversource_monthly_rates_2025.yaml
+        key: [add_to_drr, charges, electric_system_improvements_esi, monthly_rates, "2025-11"]
+      - file: rev_requirement/top-ups/monthly_rates/ct_eversource_monthly_rates_2025.yaml
+        key: [add_to_drr, charges, electric_system_improvements_esi, monthly_rates, "2025-12"]
+  - name: "Eversource Rate 1 Competitive Transition Assessment, May to December 2025"
+    as_filed: "-0.00029"
+    document: >-
+      The Connecticut Light and Power Company dba Eversource Energy, Residential Electric Service Rate 1, effective September 1, 2025 by Motion Ruling No. 16 dated August 27, 2025, Docket No. 25-01-03 (superseding the sheet effective July 1, 2025), Monthly Rate: COMPETITIVE TRANSITION ASSESSMENT: CHARGE PER kWh -$0.00029. Copy of Eversource's website file kept by the Internet Archive on December 30, 2025: https://web.archive.org/web/20251230223001id_/https://www.eversource.com/docs/default-source/rates-tariffs/ct-electric/rate-1-ct.pdf?sfvrsn=399fd56f_19 This rider is set once a year, on May 1, in the rate adjustment docket (25-01-03), and Arcadia dates this rate from May 1, 2025; the sheets effective May 1 and July 1, 2025 were not found, so the months before September rest on that.
+    citekey: clp_Rate1Nonheating_2025
+    short_url: https://pub.switch.box/clp_Rate1Nonheating_2025
+    taxes_inside: []
+    platform_value:
+      - file: rev_requirement/top-ups/monthly_rates/ct_eversource_monthly_rates_2025.yaml
+        key: [add_to_drr, charges, competitive_transition_assessment_cta, monthly_rates, "2025-05"]
+      - file: rev_requirement/top-ups/monthly_rates/ct_eversource_monthly_rates_2025.yaml
+        key: [add_to_drr, charges, competitive_transition_assessment_cta, monthly_rates, "2025-06"]
+      - file: rev_requirement/top-ups/monthly_rates/ct_eversource_monthly_rates_2025.yaml
+        key: [add_to_drr, charges, competitive_transition_assessment_cta, monthly_rates, "2025-07"]
+      - file: rev_requirement/top-ups/monthly_rates/ct_eversource_monthly_rates_2025.yaml
+        key: [add_to_drr, charges, competitive_transition_assessment_cta, monthly_rates, "2025-08"]
+      - file: rev_requirement/top-ups/monthly_rates/ct_eversource_monthly_rates_2025.yaml
+        key: [add_to_drr, charges, competitive_transition_assessment_cta, monthly_rates, "2025-09"]
+      - file: rev_requirement/top-ups/monthly_rates/ct_eversource_monthly_rates_2025.yaml
+        key: [add_to_drr, charges, competitive_transition_assessment_cta, monthly_rates, "2025-10"]
+      - file: rev_requirement/top-ups/monthly_rates/ct_eversource_monthly_rates_2025.yaml
+        key: [add_to_drr, charges, competitive_transition_assessment_cta, monthly_rates, "2025-11"]
+      - file: rev_requirement/top-ups/monthly_rates/ct_eversource_monthly_rates_2025.yaml
+        key: [add_to_drr, charges, competitive_transition_assessment_cta, monthly_rates, "2025-12"]
+  - name: "Eversource Rate 1 FMCC delivery charge, September to December 2025"
+    as_filed: "0.01871"
+    document: >-
+      The Connecticut Light and Power Company dba Eversource Energy, Residential Electric Service Rate 1, effective September 1, 2025 by Motion Ruling No. 16 dated August 27, 2025, Docket No. 25-01-03 (superseding the sheet effective July 1, 2025), Monthly Rate: FMCC DELIVERY CHARGE: CHARGE PER KWH $0.01871. Copy of Eversource's website file kept by the Internet Archive on December 30, 2025: https://web.archive.org/web/20251230223001id_/https://www.eversource.com/docs/default-source/rates-tariffs/ct-electric/rate-1-ct.pdf?sfvrsn=399fd56f_19
+    citekey: clp_Rate1Nonheating_2025
+    short_url: https://pub.switch.box/clp_Rate1Nonheating_2025
+    taxes_inside: []
+    platform_value:
+      - file: rev_requirement/top-ups/monthly_rates/ct_eversource_monthly_rates_2025.yaml
+        key: [add_to_drr, charges, non_bypassable_fmcc_nbfmcc, monthly_rates, "2025-09"]
+      - file: rev_requirement/top-ups/monthly_rates/ct_eversource_monthly_rates_2025.yaml
+        key: [add_to_drr, charges, non_bypassable_fmcc_nbfmcc, monthly_rates, "2025-10"]
+      - file: rev_requirement/top-ups/monthly_rates/ct_eversource_monthly_rates_2025.yaml
+        key: [add_to_drr, charges, non_bypassable_fmcc_nbfmcc, monthly_rates, "2025-11"]
+      - file: rev_requirement/top-ups/monthly_rates/ct_eversource_monthly_rates_2025.yaml
+        key: [add_to_drr, charges, non_bypassable_fmcc_nbfmcc, monthly_rates, "2025-12"]
+  - name: "Eversource Rate 1 standard service supply, September to December 2025"
+    as_filed: ["0.09878", "-0.00130"]
+    document: >-
+      The Connecticut Light and Power Company dba Eversource Energy, Residential Electric Service Rate 1, effective September 1, 2025 by Motion Ruling No. 16 dated August 27, 2025, Docket No. 25-01-03 (superseding the sheet effective July 1, 2025), Monthly Rate: GENERATION SERVICE PER kWh $0.09878, and FMCC GENERATION CHARGE: CHARGE PER KWH -$0.00130, which standard service customers pay together. Copy of Eversource's website file kept by the Internet Archive on December 30, 2025: https://web.archive.org/web/20251230223001id_/https://www.eversource.com/docs/default-source/rates-tariffs/ct-electric/rate-1-ct.pdf?sfvrsn=399fd56f_19
+    citekey: clp_Rate1Nonheating_2025
+    short_url: https://pub.switch.box/clp_Rate1Nonheating_2025
+    taxes_inside: []
+    platform_value:
+      - file: rev_requirement/top-ups/monthly_rates/ct_eversource_monthly_rates_2025.yaml
+        key: [add_to_srr, charges, supply_commodity_bundled, monthly_rates, "2025-09"]
+      - file: rev_requirement/top-ups/monthly_rates/ct_eversource_monthly_rates_2025.yaml
+        key: [add_to_srr, charges, supply_commodity_bundled, monthly_rates, "2025-10"]
+      - file: rev_requirement/top-ups/monthly_rates/ct_eversource_monthly_rates_2025.yaml
+        key: [add_to_srr, charges, supply_commodity_bundled, monthly_rates, "2025-11"]
+      - file: rev_requirement/top-ups/monthly_rates/ct_eversource_monthly_rates_2025.yaml
+        key: [add_to_srr, charges, supply_commodity_bundled, monthly_rates, "2025-12"]
+      - file: rev_requirement/top-ups/monthly_rates/ct_eversource_rate6_monthly_rates_2025.yaml
+        key: [add_to_srr, charges, supply_commodity_bundled, monthly_rates, "2025-09"]
+      - file: rev_requirement/top-ups/monthly_rates/ct_eversource_rate6_monthly_rates_2025.yaml
+        key: [add_to_srr, charges, supply_commodity_bundled, monthly_rates, "2025-10"]
+      - file: rev_requirement/top-ups/monthly_rates/ct_eversource_rate6_monthly_rates_2025.yaml
+        key: [add_to_srr, charges, supply_commodity_bundled, monthly_rates, "2025-11"]
+      - file: rev_requirement/top-ups/monthly_rates/ct_eversource_rate6_monthly_rates_2025.yaml
+        key: [add_to_srr, charges, supply_commodity_bundled, monthly_rates, "2025-12"]
+      - file: rev_requirement/top-ups/monthly_rates/ct_eversource_rate1_proposed_monthly_rates_ry1.yaml
+        key: [add_to_srr, charges, supply_commodity_bundled, monthly_rates, "2025-09"]
+      - file: rev_requirement/top-ups/monthly_rates/ct_eversource_rate1_proposed_monthly_rates_ry1.yaml
+        key: [add_to_srr, charges, supply_commodity_bundled, monthly_rates, "2025-10"]
+      - file: rev_requirement/top-ups/monthly_rates/ct_eversource_rate1_proposed_monthly_rates_ry1.yaml
+        key: [add_to_srr, charges, supply_commodity_bundled, monthly_rates, "2025-11"]
+      - file: rev_requirement/top-ups/monthly_rates/ct_eversource_rate1_proposed_monthly_rates_ry1.yaml
+        key: [add_to_srr, charges, supply_commodity_bundled, monthly_rates, "2025-12"]
+  - name: "Eversource Rate 5 Electric System Improvements charge, May to December 2025"
+    as_filed: "0.01616"
+    document: >-
+      Eversource, Summary of Connecticut Electric Rates, Last Updated: September 1, 2025, 005 (Rate 5 - Residential Electric Heating Service): Electric System Improvements Charge (per kWh): $0.01616. Copy of Eversource's website file kept by the Internet Archive on October 26, 2025: https://web.archive.org/web/20251026194529id_/https://www.eversource.com/docs/default-source/rates-tariffs/ct-electric/ct-electric-rates.pdf This rider is set once a year, on May 1, in the rate adjustment docket (25-01-03), and Arcadia dates this rate from May 1, 2025; the sheets effective May 1 and July 1, 2025 were not found, so the months before September rest on that.
+    citekey: clp_SummaryConnecticutElectric_2025
+    short_url: https://pub.switch.box/clp_SummaryConnecticutElectric_2025
+    taxes_inside:
+      - tax: Connecticut gross earnings tax, 6.8% of residential distribution revenue (tax_inventory.md row 1)
+        how: revenue
+        rate: 0.068
+    platform_value:
+      - file: rev_requirement/top-ups/monthly_rates/ct_eversource_elecheat_monthly_rates_2025.yaml
+        key: [add_to_drr, charges, electric_system_improvements_esi, monthly_rates, "2025-05"]
+      - file: rev_requirement/top-ups/monthly_rates/ct_eversource_elecheat_monthly_rates_2025.yaml
+        key: [add_to_drr, charges, electric_system_improvements_esi, monthly_rates, "2025-06"]
+      - file: rev_requirement/top-ups/monthly_rates/ct_eversource_elecheat_monthly_rates_2025.yaml
+        key: [add_to_drr, charges, electric_system_improvements_esi, monthly_rates, "2025-07"]
+      - file: rev_requirement/top-ups/monthly_rates/ct_eversource_elecheat_monthly_rates_2025.yaml
+        key: [add_to_drr, charges, electric_system_improvements_esi, monthly_rates, "2025-08"]
+      - file: rev_requirement/top-ups/monthly_rates/ct_eversource_elecheat_monthly_rates_2025.yaml
+        key: [add_to_drr, charges, electric_system_improvements_esi, monthly_rates, "2025-09"]
+      - file: rev_requirement/top-ups/monthly_rates/ct_eversource_elecheat_monthly_rates_2025.yaml
+        key: [add_to_drr, charges, electric_system_improvements_esi, monthly_rates, "2025-10"]
+      - file: rev_requirement/top-ups/monthly_rates/ct_eversource_elecheat_monthly_rates_2025.yaml
+        key: [add_to_drr, charges, electric_system_improvements_esi, monthly_rates, "2025-11"]
+      - file: rev_requirement/top-ups/monthly_rates/ct_eversource_elecheat_monthly_rates_2025.yaml
+        key: [add_to_drr, charges, electric_system_improvements_esi, monthly_rates, "2025-12"]
+  - name: "Eversource Rate 5 Competitive Transition Assessment, May to December 2025"
+    as_filed: "-0.00029"
+    document: >-
+      Eversource, Summary of Connecticut Electric Rates, Last Updated: September 1, 2025, 005 (Rate 5 - Residential Electric Heating Service): Competitive Transition Assessment Charge (per kWh): -$0.00029. Copy of Eversource's website file kept by the Internet Archive on October 26, 2025: https://web.archive.org/web/20251026194529id_/https://www.eversource.com/docs/default-source/rates-tariffs/ct-electric/ct-electric-rates.pdf This rider is set once a year, on May 1, in the rate adjustment docket (25-01-03), and Arcadia dates this rate from May 1, 2025; the sheets effective May 1 and July 1, 2025 were not found, so the months before September rest on that.
+    citekey: clp_SummaryConnecticutElectric_2025
+    short_url: https://pub.switch.box/clp_SummaryConnecticutElectric_2025
+    taxes_inside: []
+    platform_value:
+      - file: rev_requirement/top-ups/monthly_rates/ct_eversource_elecheat_monthly_rates_2025.yaml
+        key: [add_to_drr, charges, competitive_transition_assessment_cta, monthly_rates, "2025-05"]
+      - file: rev_requirement/top-ups/monthly_rates/ct_eversource_elecheat_monthly_rates_2025.yaml
+        key: [add_to_drr, charges, competitive_transition_assessment_cta, monthly_rates, "2025-06"]
+      - file: rev_requirement/top-ups/monthly_rates/ct_eversource_elecheat_monthly_rates_2025.yaml
+        key: [add_to_drr, charges, competitive_transition_assessment_cta, monthly_rates, "2025-07"]
+      - file: rev_requirement/top-ups/monthly_rates/ct_eversource_elecheat_monthly_rates_2025.yaml
+        key: [add_to_drr, charges, competitive_transition_assessment_cta, monthly_rates, "2025-08"]
+      - file: rev_requirement/top-ups/monthly_rates/ct_eversource_elecheat_monthly_rates_2025.yaml
+        key: [add_to_drr, charges, competitive_transition_assessment_cta, monthly_rates, "2025-09"]
+      - file: rev_requirement/top-ups/monthly_rates/ct_eversource_elecheat_monthly_rates_2025.yaml
+        key: [add_to_drr, charges, competitive_transition_assessment_cta, monthly_rates, "2025-10"]
+      - file: rev_requirement/top-ups/monthly_rates/ct_eversource_elecheat_monthly_rates_2025.yaml
+        key: [add_to_drr, charges, competitive_transition_assessment_cta, monthly_rates, "2025-11"]
+      - file: rev_requirement/top-ups/monthly_rates/ct_eversource_elecheat_monthly_rates_2025.yaml
+        key: [add_to_drr, charges, competitive_transition_assessment_cta, monthly_rates, "2025-12"]
+  - name: "Eversource Rate 5 FMCC delivery charge, September to December 2025"
+    as_filed: "0.01801"
+    document: >-
+      Eversource, Summary of Connecticut Electric Rates, Last Updated: September 1, 2025, 005 (Rate 5 - Residential Electric Heating Service): FMCC Delivery Charge (per kWh): $0.01801. Copy of Eversource's website file kept by the Internet Archive on October 26, 2025: https://web.archive.org/web/20251026194529id_/https://www.eversource.com/docs/default-source/rates-tariffs/ct-electric/ct-electric-rates.pdf
+    citekey: clp_SummaryConnecticutElectric_2025
+    short_url: https://pub.switch.box/clp_SummaryConnecticutElectric_2025
+    taxes_inside: []
+    platform_value:
+      - file: rev_requirement/top-ups/monthly_rates/ct_eversource_elecheat_monthly_rates_2025.yaml
+        key: [add_to_drr, charges, non_bypassable_fmcc_nbfmcc, monthly_rates, "2025-09"]
+      - file: rev_requirement/top-ups/monthly_rates/ct_eversource_elecheat_monthly_rates_2025.yaml
+        key: [add_to_drr, charges, non_bypassable_fmcc_nbfmcc, monthly_rates, "2025-10"]
+      - file: rev_requirement/top-ups/monthly_rates/ct_eversource_elecheat_monthly_rates_2025.yaml
+        key: [add_to_drr, charges, non_bypassable_fmcc_nbfmcc, monthly_rates, "2025-11"]
+      - file: rev_requirement/top-ups/monthly_rates/ct_eversource_elecheat_monthly_rates_2025.yaml
+        key: [add_to_drr, charges, non_bypassable_fmcc_nbfmcc, monthly_rates, "2025-12"]
+  - name: "Eversource Rate 7 Electric System Improvements charge, May to December 2025"
+    as_filed: "0.01911"
+    document: >-
+      Eversource, Summary of Connecticut Electric Rates, Last Updated: September 1, 2025, 007 (Rate 7 - Residential Time-of-Day Electric Service): Electric System Improvements Charge (per kWh): $0.01911. Copy of Eversource's website file kept by the Internet Archive on October 26, 2025: https://web.archive.org/web/20251026194529id_/https://www.eversource.com/docs/default-source/rates-tariffs/ct-electric/ct-electric-rates.pdf This rider is set once a year, on May 1, in the rate adjustment docket (25-01-03), and Arcadia dates this rate from May 1, 2025; the sheets effective May 1 and July 1, 2025 were not found, so the months before September rest on that.
+    citekey: clp_SummaryConnecticutElectric_2025
+    short_url: https://pub.switch.box/clp_SummaryConnecticutElectric_2025
+    taxes_inside:
+      - tax: Connecticut gross earnings tax, 6.8% of residential distribution revenue (tax_inventory.md row 1)
+        how: revenue
+        rate: 0.068
+    platform_value:
+      - file: rev_requirement/top-ups/monthly_rates/ct_eversource_tou_monthly_rates_2025.yaml
+        key: [add_to_drr, charges, electric_system_improvements_esi, monthly_rates, "2025-05"]
+      - file: rev_requirement/top-ups/monthly_rates/ct_eversource_tou_monthly_rates_2025.yaml
+        key: [add_to_drr, charges, electric_system_improvements_esi, monthly_rates, "2025-06"]
+      - file: rev_requirement/top-ups/monthly_rates/ct_eversource_tou_monthly_rates_2025.yaml
+        key: [add_to_drr, charges, electric_system_improvements_esi, monthly_rates, "2025-07"]
+      - file: rev_requirement/top-ups/monthly_rates/ct_eversource_tou_monthly_rates_2025.yaml
+        key: [add_to_drr, charges, electric_system_improvements_esi, monthly_rates, "2025-08"]
+      - file: rev_requirement/top-ups/monthly_rates/ct_eversource_tou_monthly_rates_2025.yaml
+        key: [add_to_drr, charges, electric_system_improvements_esi, monthly_rates, "2025-09"]
+      - file: rev_requirement/top-ups/monthly_rates/ct_eversource_tou_monthly_rates_2025.yaml
+        key: [add_to_drr, charges, electric_system_improvements_esi, monthly_rates, "2025-10"]
+      - file: rev_requirement/top-ups/monthly_rates/ct_eversource_tou_monthly_rates_2025.yaml
+        key: [add_to_drr, charges, electric_system_improvements_esi, monthly_rates, "2025-11"]
+      - file: rev_requirement/top-ups/monthly_rates/ct_eversource_tou_monthly_rates_2025.yaml
+        key: [add_to_drr, charges, electric_system_improvements_esi, monthly_rates, "2025-12"]
+  - name: "Eversource Rate 7 Competitive Transition Assessment, May to December 2025"
+    as_filed: "-0.00029"
+    document: >-
+      Eversource, Summary of Connecticut Electric Rates, Last Updated: September 1, 2025, 007 (Rate 7 - Residential Time-of-Day Electric Service): Competitive Transition Assessment Charge (per kWh): -$0.00029. Copy of Eversource's website file kept by the Internet Archive on October 26, 2025: https://web.archive.org/web/20251026194529id_/https://www.eversource.com/docs/default-source/rates-tariffs/ct-electric/ct-electric-rates.pdf This rider is set once a year, on May 1, in the rate adjustment docket (25-01-03), and Arcadia dates this rate from May 1, 2025; the sheets effective May 1 and July 1, 2025 were not found, so the months before September rest on that.
+    citekey: clp_SummaryConnecticutElectric_2025
+    short_url: https://pub.switch.box/clp_SummaryConnecticutElectric_2025
+    taxes_inside: []
+    platform_value:
+      - file: rev_requirement/top-ups/monthly_rates/ct_eversource_tou_monthly_rates_2025.yaml
+        key: [add_to_drr, charges, competitive_transition_assessment_cta, monthly_rates, "2025-05"]
+      - file: rev_requirement/top-ups/monthly_rates/ct_eversource_tou_monthly_rates_2025.yaml
+        key: [add_to_drr, charges, competitive_transition_assessment_cta, monthly_rates, "2025-06"]
+      - file: rev_requirement/top-ups/monthly_rates/ct_eversource_tou_monthly_rates_2025.yaml
+        key: [add_to_drr, charges, competitive_transition_assessment_cta, monthly_rates, "2025-07"]
+      - file: rev_requirement/top-ups/monthly_rates/ct_eversource_tou_monthly_rates_2025.yaml
+        key: [add_to_drr, charges, competitive_transition_assessment_cta, monthly_rates, "2025-08"]
+      - file: rev_requirement/top-ups/monthly_rates/ct_eversource_tou_monthly_rates_2025.yaml
+        key: [add_to_drr, charges, competitive_transition_assessment_cta, monthly_rates, "2025-09"]
+      - file: rev_requirement/top-ups/monthly_rates/ct_eversource_tou_monthly_rates_2025.yaml
+        key: [add_to_drr, charges, competitive_transition_assessment_cta, monthly_rates, "2025-10"]
+      - file: rev_requirement/top-ups/monthly_rates/ct_eversource_tou_monthly_rates_2025.yaml
+        key: [add_to_drr, charges, competitive_transition_assessment_cta, monthly_rates, "2025-11"]
+      - file: rev_requirement/top-ups/monthly_rates/ct_eversource_tou_monthly_rates_2025.yaml
+        key: [add_to_drr, charges, competitive_transition_assessment_cta, monthly_rates, "2025-12"]
+  - name: "Eversource Rate 7 on-peak transmission charge, May to December 2025"
+    as_filed: "0.10306"
+    document: >-
+      Eversource, Summary of Connecticut Electric Rates, Last Updated: September 1, 2025, 007 (Rate 7 - Residential Time-of-Day Electric Service): Transmission Charge, On-Peak (per kWh): $0.10306. Copy of Eversource's website file kept by the Internet Archive on October 26, 2025: https://web.archive.org/web/20251026194529id_/https://www.eversource.com/docs/default-source/rates-tariffs/ct-electric/ct-electric-rates.pdf This rider is set once a year, on May 1, in the rate adjustment docket (25-01-03), and Arcadia dates this rate from May 1, 2025; the sheets effective May 1 and July 1, 2025 were not found, so the months before September rest on that.
+    citekey: clp_SummaryConnecticutElectric_2025
+    short_url: https://pub.switch.box/clp_SummaryConnecticutElectric_2025
+    taxes_inside: []
+    platform_value:
+      - file: rev_requirement/top-ups/monthly_rates/ct_eversource_tou_monthly_rates_2025.yaml
+        key: [add_to_drr, charges, transmission_charge, monthly_rates, all_on_peak, "2025-05"]
+      - file: rev_requirement/top-ups/monthly_rates/ct_eversource_tou_monthly_rates_2025.yaml
+        key: [add_to_drr, charges, transmission_charge, monthly_rates, all_on_peak, "2025-06"]
+      - file: rev_requirement/top-ups/monthly_rates/ct_eversource_tou_monthly_rates_2025.yaml
+        key: [add_to_drr, charges, transmission_charge, monthly_rates, all_on_peak, "2025-07"]
+      - file: rev_requirement/top-ups/monthly_rates/ct_eversource_tou_monthly_rates_2025.yaml
+        key: [add_to_drr, charges, transmission_charge, monthly_rates, all_on_peak, "2025-08"]
+      - file: rev_requirement/top-ups/monthly_rates/ct_eversource_tou_monthly_rates_2025.yaml
+        key: [add_to_drr, charges, transmission_charge, monthly_rates, all_on_peak, "2025-09"]
+      - file: rev_requirement/top-ups/monthly_rates/ct_eversource_tou_monthly_rates_2025.yaml
+        key: [add_to_drr, charges, transmission_charge, monthly_rates, all_on_peak, "2025-10"]
+      - file: rev_requirement/top-ups/monthly_rates/ct_eversource_tou_monthly_rates_2025.yaml
+        key: [add_to_drr, charges, transmission_charge, monthly_rates, all_on_peak, "2025-11"]
+      - file: rev_requirement/top-ups/monthly_rates/ct_eversource_tou_monthly_rates_2025.yaml
+        key: [add_to_drr, charges, transmission_charge, monthly_rates, all_on_peak, "2025-12"]
+  - name: "Eversource Rate 7 off-peak transmission charge, May to December 2025"
+    as_filed: "0.02217"
+    document: >-
+      Eversource, Summary of Connecticut Electric Rates, Last Updated: September 1, 2025, 007 (Rate 7 - Residential Time-of-Day Electric Service): Transmission Charge, Off-Peak (per kWh): $0.02217. Copy of Eversource's website file kept by the Internet Archive on October 26, 2025: https://web.archive.org/web/20251026194529id_/https://www.eversource.com/docs/default-source/rates-tariffs/ct-electric/ct-electric-rates.pdf This rider is set once a year, on May 1, in the rate adjustment docket (25-01-03), and Arcadia dates this rate from May 1, 2025; the sheets effective May 1 and July 1, 2025 were not found, so the months before September rest on that.
+    citekey: clp_SummaryConnecticutElectric_2025
+    short_url: https://pub.switch.box/clp_SummaryConnecticutElectric_2025
+    taxes_inside: []
+    platform_value:
+      - file: rev_requirement/top-ups/monthly_rates/ct_eversource_tou_monthly_rates_2025.yaml
+        key: [add_to_drr, charges, transmission_charge, monthly_rates, all_off_peak, "2025-05"]
+      - file: rev_requirement/top-ups/monthly_rates/ct_eversource_tou_monthly_rates_2025.yaml
+        key: [add_to_drr, charges, transmission_charge, monthly_rates, all_off_peak, "2025-06"]
+      - file: rev_requirement/top-ups/monthly_rates/ct_eversource_tou_monthly_rates_2025.yaml
+        key: [add_to_drr, charges, transmission_charge, monthly_rates, all_off_peak, "2025-07"]
+      - file: rev_requirement/top-ups/monthly_rates/ct_eversource_tou_monthly_rates_2025.yaml
+        key: [add_to_drr, charges, transmission_charge, monthly_rates, all_off_peak, "2025-08"]
+      - file: rev_requirement/top-ups/monthly_rates/ct_eversource_tou_monthly_rates_2025.yaml
+        key: [add_to_drr, charges, transmission_charge, monthly_rates, all_off_peak, "2025-09"]
+      - file: rev_requirement/top-ups/monthly_rates/ct_eversource_tou_monthly_rates_2025.yaml
+        key: [add_to_drr, charges, transmission_charge, monthly_rates, all_off_peak, "2025-10"]
+      - file: rev_requirement/top-ups/monthly_rates/ct_eversource_tou_monthly_rates_2025.yaml
+        key: [add_to_drr, charges, transmission_charge, monthly_rates, all_off_peak, "2025-11"]
+      - file: rev_requirement/top-ups/monthly_rates/ct_eversource_tou_monthly_rates_2025.yaml
+        key: [add_to_drr, charges, transmission_charge, monthly_rates, all_off_peak, "2025-12"]
+  - name: "Eversource Rate 7 on-peak FMCC delivery charge, September to December 2025"
+    as_filed: "0.04349"
+    document: >-
+      Eversource, Summary of Connecticut Electric Rates, Last Updated: September 1, 2025, 007 (Rate 7 - Residential Time-of-Day Electric Service): FMCC Delivery Charge, On-Peak (per kWh): $0.04349. Copy of Eversource's website file kept by the Internet Archive on October 26, 2025: https://web.archive.org/web/20251026194529id_/https://www.eversource.com/docs/default-source/rates-tariffs/ct-electric/ct-electric-rates.pdf
+    citekey: clp_SummaryConnecticutElectric_2025
+    short_url: https://pub.switch.box/clp_SummaryConnecticutElectric_2025
+    taxes_inside: []
+    platform_value:
+      - file: rev_requirement/top-ups/monthly_rates/ct_eversource_tou_monthly_rates_2025.yaml
+        key: [add_to_drr, charges, non_bypassable_fmcc_nbfmcc, monthly_rates, all_on_peak, "2025-09"]
+      - file: rev_requirement/top-ups/monthly_rates/ct_eversource_tou_monthly_rates_2025.yaml
+        key: [add_to_drr, charges, non_bypassable_fmcc_nbfmcc, monthly_rates, all_on_peak, "2025-10"]
+      - file: rev_requirement/top-ups/monthly_rates/ct_eversource_tou_monthly_rates_2025.yaml
+        key: [add_to_drr, charges, non_bypassable_fmcc_nbfmcc, monthly_rates, all_on_peak, "2025-11"]
+      - file: rev_requirement/top-ups/monthly_rates/ct_eversource_tou_monthly_rates_2025.yaml
+        key: [add_to_drr, charges, non_bypassable_fmcc_nbfmcc, monthly_rates, all_on_peak, "2025-12"]
+  - name: "Eversource Rate 7 off-peak FMCC delivery charge, September to December 2025"
+    as_filed: "0.00935"
+    document: >-
+      Eversource, Summary of Connecticut Electric Rates, Last Updated: September 1, 2025, 007 (Rate 7 - Residential Time-of-Day Electric Service): FMCC Delivery Charge, Off-Peak (per kWh): $0.00935. Copy of Eversource's website file kept by the Internet Archive on October 26, 2025: https://web.archive.org/web/20251026194529id_/https://www.eversource.com/docs/default-source/rates-tariffs/ct-electric/ct-electric-rates.pdf
+    citekey: clp_SummaryConnecticutElectric_2025
+    short_url: https://pub.switch.box/clp_SummaryConnecticutElectric_2025
+    taxes_inside: []
+    platform_value:
+      - file: rev_requirement/top-ups/monthly_rates/ct_eversource_tou_monthly_rates_2025.yaml
+        key: [add_to_drr, charges, non_bypassable_fmcc_nbfmcc, monthly_rates, all_off_peak, "2025-09"]
+      - file: rev_requirement/top-ups/monthly_rates/ct_eversource_tou_monthly_rates_2025.yaml
+        key: [add_to_drr, charges, non_bypassable_fmcc_nbfmcc, monthly_rates, all_off_peak, "2025-10"]
+      - file: rev_requirement/top-ups/monthly_rates/ct_eversource_tou_monthly_rates_2025.yaml
+        key: [add_to_drr, charges, non_bypassable_fmcc_nbfmcc, monthly_rates, all_off_peak, "2025-11"]
+      - file: rev_requirement/top-ups/monthly_rates/ct_eversource_tou_monthly_rates_2025.yaml
+        key: [add_to_drr, charges, non_bypassable_fmcc_nbfmcc, monthly_rates, all_off_peak, "2025-12"]
+  - name: "Eversource Rate 5 Conservation Adjustment Mechanism, May to December 2025"
+    as_filed: "0.00600"
+    document: >-
+      Docket No. 26-01-03, Eversource's filing of February 17, 2026, Attachment 1, Exhibit 3, Comparison of Current Rates vs Proposed Rates, page 2 of 18, Rate 5 - Residential Electric-Heat, Current Rate column: Conservation Adjustment Mechanism 0.00600 per kWh. The charge is the same all year.
+    citekey: clp_Docket260103Rates_2026a
+    short_url: https://pub.switch.box/clp_Docket260103Rates_2026a
+    taxes_inside: []
+    platform_value:
+      - file: rev_requirement/top-ups/monthly_rates/ct_eversource_elecheat_monthly_rates_2025.yaml
+        key: [add_to_drr, charges, conservation_adjustment_mechanism_cam, monthly_rates, "2025-05"]
+      - file: rev_requirement/top-ups/monthly_rates/ct_eversource_elecheat_monthly_rates_2025.yaml
+        key: [add_to_drr, charges, conservation_adjustment_mechanism_cam, monthly_rates, "2025-06"]
+      - file: rev_requirement/top-ups/monthly_rates/ct_eversource_elecheat_monthly_rates_2025.yaml
+        key: [add_to_drr, charges, conservation_adjustment_mechanism_cam, monthly_rates, "2025-07"]
+      - file: rev_requirement/top-ups/monthly_rates/ct_eversource_elecheat_monthly_rates_2025.yaml
+        key: [add_to_drr, charges, conservation_adjustment_mechanism_cam, monthly_rates, "2025-08"]
+      - file: rev_requirement/top-ups/monthly_rates/ct_eversource_elecheat_monthly_rates_2025.yaml
+        key: [add_to_drr, charges, conservation_adjustment_mechanism_cam, monthly_rates, "2025-09"]
+      - file: rev_requirement/top-ups/monthly_rates/ct_eversource_elecheat_monthly_rates_2025.yaml
+        key: [add_to_drr, charges, conservation_adjustment_mechanism_cam, monthly_rates, "2025-10"]
+      - file: rev_requirement/top-ups/monthly_rates/ct_eversource_elecheat_monthly_rates_2025.yaml
+        key: [add_to_drr, charges, conservation_adjustment_mechanism_cam, monthly_rates, "2025-11"]
+      - file: rev_requirement/top-ups/monthly_rates/ct_eversource_elecheat_monthly_rates_2025.yaml
+        key: [add_to_drr, charges, conservation_adjustment_mechanism_cam, monthly_rates, "2025-12"]
+  - name: "Eversource Rate 5 Renewable Energy charge, May to December 2025"
+    as_filed: "0.00100"
+    document: >-
+      Docket No. 26-01-03, Eversource's filing of February 17, 2026, Attachment 1, Exhibit 3, Comparison of Current Rates vs Proposed Rates, page 2 of 18, Rate 5 - Residential Electric-Heat, Current Rate column: Renewable Energy 0.00100 per kWh. The charge is the same all year.
+    citekey: clp_Docket260103Rates_2026a
+    short_url: https://pub.switch.box/clp_Docket260103Rates_2026a
+    taxes_inside: []
+    platform_value:
+      - file: rev_requirement/top-ups/monthly_rates/ct_eversource_elecheat_monthly_rates_2025.yaml
+        key: [add_to_drr, charges, renewable_energy_investment_clean_energy_fund, monthly_rates, "2025-05"]
+      - file: rev_requirement/top-ups/monthly_rates/ct_eversource_elecheat_monthly_rates_2025.yaml
+        key: [add_to_drr, charges, renewable_energy_investment_clean_energy_fund, monthly_rates, "2025-06"]
+      - file: rev_requirement/top-ups/monthly_rates/ct_eversource_elecheat_monthly_rates_2025.yaml
+        key: [add_to_drr, charges, renewable_energy_investment_clean_energy_fund, monthly_rates, "2025-07"]
+      - file: rev_requirement/top-ups/monthly_rates/ct_eversource_elecheat_monthly_rates_2025.yaml
+        key: [add_to_drr, charges, renewable_energy_investment_clean_energy_fund, monthly_rates, "2025-08"]
+      - file: rev_requirement/top-ups/monthly_rates/ct_eversource_elecheat_monthly_rates_2025.yaml
+        key: [add_to_drr, charges, renewable_energy_investment_clean_energy_fund, monthly_rates, "2025-09"]
+      - file: rev_requirement/top-ups/monthly_rates/ct_eversource_elecheat_monthly_rates_2025.yaml
+        key: [add_to_drr, charges, renewable_energy_investment_clean_energy_fund, monthly_rates, "2025-10"]
+      - file: rev_requirement/top-ups/monthly_rates/ct_eversource_elecheat_monthly_rates_2025.yaml
+        key: [add_to_drr, charges, renewable_energy_investment_clean_energy_fund, monthly_rates, "2025-11"]
+      - file: rev_requirement/top-ups/monthly_rates/ct_eversource_elecheat_monthly_rates_2025.yaml
+        key: [add_to_drr, charges, renewable_energy_investment_clean_energy_fund, monthly_rates, "2025-12"]
+  - name: "Eversource Rate 7 Conservation Adjustment Mechanism, May to December 2025"
+    as_filed: "0.00600"
+    document: >-
+      Docket No. 26-01-03, Eversource's filing of February 17, 2026, Attachment 1, Exhibit 3, Comparison of Current Rates vs Proposed Rates, page 3 of 18, Rate 7 - Residential Time-of-Day, Current Rate column: Conservation Adjustment Mechanism 0.00600 per kWh. The charge is the same all year.
+    citekey: clp_Docket260103Rates_2026a
+    short_url: https://pub.switch.box/clp_Docket260103Rates_2026a
+    taxes_inside: []
+    platform_value:
+      - file: rev_requirement/top-ups/monthly_rates/ct_eversource_tou_monthly_rates_2025.yaml
+        key: [add_to_drr, charges, conservation_adjustment_mechanism_cam, monthly_rates, "2025-05"]
+      - file: rev_requirement/top-ups/monthly_rates/ct_eversource_tou_monthly_rates_2025.yaml
+        key: [add_to_drr, charges, conservation_adjustment_mechanism_cam, monthly_rates, "2025-06"]
+      - file: rev_requirement/top-ups/monthly_rates/ct_eversource_tou_monthly_rates_2025.yaml
+        key: [add_to_drr, charges, conservation_adjustment_mechanism_cam, monthly_rates, "2025-07"]
+      - file: rev_requirement/top-ups/monthly_rates/ct_eversource_tou_monthly_rates_2025.yaml
+        key: [add_to_drr, charges, conservation_adjustment_mechanism_cam, monthly_rates, "2025-08"]
+      - file: rev_requirement/top-ups/monthly_rates/ct_eversource_tou_monthly_rates_2025.yaml
+        key: [add_to_drr, charges, conservation_adjustment_mechanism_cam, monthly_rates, "2025-09"]
+      - file: rev_requirement/top-ups/monthly_rates/ct_eversource_tou_monthly_rates_2025.yaml
+        key: [add_to_drr, charges, conservation_adjustment_mechanism_cam, monthly_rates, "2025-10"]
+      - file: rev_requirement/top-ups/monthly_rates/ct_eversource_tou_monthly_rates_2025.yaml
+        key: [add_to_drr, charges, conservation_adjustment_mechanism_cam, monthly_rates, "2025-11"]
+      - file: rev_requirement/top-ups/monthly_rates/ct_eversource_tou_monthly_rates_2025.yaml
+        key: [add_to_drr, charges, conservation_adjustment_mechanism_cam, monthly_rates, "2025-12"]
+  - name: "Eversource Rate 7 Renewable Energy charge, May to December 2025"
+    as_filed: "0.00100"
+    document: >-
+      Docket No. 26-01-03, Eversource's filing of February 17, 2026, Attachment 1, Exhibit 3, Comparison of Current Rates vs Proposed Rates, page 3 of 18, Rate 7 - Residential Time-of-Day, Current Rate column: Renewable Energy 0.00100 per kWh. The charge is the same all year.
+    citekey: clp_Docket260103Rates_2026a
+    short_url: https://pub.switch.box/clp_Docket260103Rates_2026a
+    taxes_inside: []
+    platform_value:
+      - file: rev_requirement/top-ups/monthly_rates/ct_eversource_tou_monthly_rates_2025.yaml
+        key: [add_to_drr, charges, renewable_energy_investment_clean_energy_fund, monthly_rates, "2025-05"]
+      - file: rev_requirement/top-ups/monthly_rates/ct_eversource_tou_monthly_rates_2025.yaml
+        key: [add_to_drr, charges, renewable_energy_investment_clean_energy_fund, monthly_rates, "2025-06"]
+      - file: rev_requirement/top-ups/monthly_rates/ct_eversource_tou_monthly_rates_2025.yaml
+        key: [add_to_drr, charges, renewable_energy_investment_clean_energy_fund, monthly_rates, "2025-07"]
+      - file: rev_requirement/top-ups/monthly_rates/ct_eversource_tou_monthly_rates_2025.yaml
+        key: [add_to_drr, charges, renewable_energy_investment_clean_energy_fund, monthly_rates, "2025-08"]
+      - file: rev_requirement/top-ups/monthly_rates/ct_eversource_tou_monthly_rates_2025.yaml
+        key: [add_to_drr, charges, renewable_energy_investment_clean_energy_fund, monthly_rates, "2025-09"]
+      - file: rev_requirement/top-ups/monthly_rates/ct_eversource_tou_monthly_rates_2025.yaml
+        key: [add_to_drr, charges, renewable_energy_investment_clean_energy_fund, monthly_rates, "2025-10"]
+      - file: rev_requirement/top-ups/monthly_rates/ct_eversource_tou_monthly_rates_2025.yaml
+        key: [add_to_drr, charges, renewable_energy_investment_clean_energy_fund, monthly_rates, "2025-11"]
+      - file: rev_requirement/top-ups/monthly_rates/ct_eversource_tou_monthly_rates_2025.yaml
+        key: [add_to_drr, charges, renewable_energy_investment_clean_energy_fund, monthly_rates, "2025-12"]
+  - name: "Eversource Rate 6 Electric System Improvements charge, proposed tariff"
+    as_filed: "0.00000"
+    document: >-
+      PURA Docket No. 26-05-10, Exhibit CLP-RATES-3, Schedule E-1.1 (Unmarked Copy of Proposed Tariffs), Rate 6 - Optional Residential Space Heating Service (PDF pp. 249-251), Monthly Rate: ELECTRIC SYSTEM IMPROVEMENTS: CHARGE PER kWh $0.00000.
+    citekey: clp_Docket260510Exhibit_2026h
+    short_url: https://pub.switch.box/clp_Docket260510Exhibit_2026h
+    taxes_inside: []
+    platform_value:
+      - file: rev_requirement/top-ups/monthly_rates/ct_eversource_rate6_monthly_rates_2025.yaml
+        key: [add_to_drr, charges, electric_system_improvements_esi, monthly_rates, "2025-01"]
+      - file: rev_requirement/top-ups/monthly_rates/ct_eversource_rate6_monthly_rates_2025.yaml
+        key: [add_to_drr, charges, electric_system_improvements_esi, monthly_rates, "2025-02"]
+      - file: rev_requirement/top-ups/monthly_rates/ct_eversource_rate6_monthly_rates_2025.yaml
+        key: [add_to_drr, charges, electric_system_improvements_esi, monthly_rates, "2025-03"]
+      - file: rev_requirement/top-ups/monthly_rates/ct_eversource_rate6_monthly_rates_2025.yaml
+        key: [add_to_drr, charges, electric_system_improvements_esi, monthly_rates, "2025-04"]
+      - file: rev_requirement/top-ups/monthly_rates/ct_eversource_rate6_monthly_rates_2025.yaml
+        key: [add_to_drr, charges, electric_system_improvements_esi, monthly_rates, "2025-05"]
+      - file: rev_requirement/top-ups/monthly_rates/ct_eversource_rate6_monthly_rates_2025.yaml
+        key: [add_to_drr, charges, electric_system_improvements_esi, monthly_rates, "2025-06"]
+      - file: rev_requirement/top-ups/monthly_rates/ct_eversource_rate6_monthly_rates_2025.yaml
+        key: [add_to_drr, charges, electric_system_improvements_esi, monthly_rates, "2025-07"]
+      - file: rev_requirement/top-ups/monthly_rates/ct_eversource_rate6_monthly_rates_2025.yaml
+        key: [add_to_drr, charges, electric_system_improvements_esi, monthly_rates, "2025-08"]
+      - file: rev_requirement/top-ups/monthly_rates/ct_eversource_rate6_monthly_rates_2025.yaml
+        key: [add_to_drr, charges, electric_system_improvements_esi, monthly_rates, "2025-09"]
+      - file: rev_requirement/top-ups/monthly_rates/ct_eversource_rate6_monthly_rates_2025.yaml
+        key: [add_to_drr, charges, electric_system_improvements_esi, monthly_rates, "2025-10"]
+      - file: rev_requirement/top-ups/monthly_rates/ct_eversource_rate6_monthly_rates_2025.yaml
+        key: [add_to_drr, charges, electric_system_improvements_esi, monthly_rates, "2025-11"]
+      - file: rev_requirement/top-ups/monthly_rates/ct_eversource_rate6_monthly_rates_2025.yaml
+        key: [add_to_drr, charges, electric_system_improvements_esi, monthly_rates, "2025-12"]
+  - name: "Eversource Rate 6 Revenue Decoupling Mechanism, proposed tariff"
+    as_filed: "0.00000"
+    document: >-
+      PURA Docket No. 26-05-10, Exhibit CLP-RATES-3, Schedule E-1.1 (Unmarked Copy of Proposed Tariffs), Rate 6 - Optional Residential Space Heating Service (PDF pp. 249-251), Monthly Rate: REVENUE DECOUPLING MECHANISM: CHARGE PER kWh $0.00000.
+    citekey: clp_Docket260510Exhibit_2026h
+    short_url: https://pub.switch.box/clp_Docket260510Exhibit_2026h
+    taxes_inside: []
+    platform_value:
+      - file: rev_requirement/top-ups/monthly_rates/ct_eversource_rate6_monthly_rates_2025.yaml
+        key: [add_to_drr, charges, revenue_decoupling_mechanism_rdm, monthly_rates, "2025-01"]
+      - file: rev_requirement/top-ups/monthly_rates/ct_eversource_rate6_monthly_rates_2025.yaml
+        key: [add_to_drr, charges, revenue_decoupling_mechanism_rdm, monthly_rates, "2025-02"]
+      - file: rev_requirement/top-ups/monthly_rates/ct_eversource_rate6_monthly_rates_2025.yaml
+        key: [add_to_drr, charges, revenue_decoupling_mechanism_rdm, monthly_rates, "2025-03"]
+      - file: rev_requirement/top-ups/monthly_rates/ct_eversource_rate6_monthly_rates_2025.yaml
+        key: [add_to_drr, charges, revenue_decoupling_mechanism_rdm, monthly_rates, "2025-04"]
+      - file: rev_requirement/top-ups/monthly_rates/ct_eversource_rate6_monthly_rates_2025.yaml
+        key: [add_to_drr, charges, revenue_decoupling_mechanism_rdm, monthly_rates, "2025-05"]
+      - file: rev_requirement/top-ups/monthly_rates/ct_eversource_rate6_monthly_rates_2025.yaml
+        key: [add_to_drr, charges, revenue_decoupling_mechanism_rdm, monthly_rates, "2025-06"]
+      - file: rev_requirement/top-ups/monthly_rates/ct_eversource_rate6_monthly_rates_2025.yaml
+        key: [add_to_drr, charges, revenue_decoupling_mechanism_rdm, monthly_rates, "2025-07"]
+      - file: rev_requirement/top-ups/monthly_rates/ct_eversource_rate6_monthly_rates_2025.yaml
+        key: [add_to_drr, charges, revenue_decoupling_mechanism_rdm, monthly_rates, "2025-08"]
+      - file: rev_requirement/top-ups/monthly_rates/ct_eversource_rate6_monthly_rates_2025.yaml
+        key: [add_to_drr, charges, revenue_decoupling_mechanism_rdm, monthly_rates, "2025-09"]
+      - file: rev_requirement/top-ups/monthly_rates/ct_eversource_rate6_monthly_rates_2025.yaml
+        key: [add_to_drr, charges, revenue_decoupling_mechanism_rdm, monthly_rates, "2025-10"]
+      - file: rev_requirement/top-ups/monthly_rates/ct_eversource_rate6_monthly_rates_2025.yaml
+        key: [add_to_drr, charges, revenue_decoupling_mechanism_rdm, monthly_rates, "2025-11"]
+      - file: rev_requirement/top-ups/monthly_rates/ct_eversource_rate6_monthly_rates_2025.yaml
+        key: [add_to_drr, charges, revenue_decoupling_mechanism_rdm, monthly_rates, "2025-12"]
+  - name: "Eversource Rate 6 transmission charge, proposed tariff"
+    as_filed: "0.05050"
+    document: >-
+      PURA Docket No. 26-05-10, Exhibit CLP-RATES-3, Schedule E-1.1 (Unmarked Copy of Proposed Tariffs), Rate 6 - Optional Residential Space Heating Service (PDF pp. 249-251), Monthly Rate: TRANSMISSION SERVICE RATE: CHARGE PER kWh $0.05050.
+    citekey: clp_Docket260510Exhibit_2026h
+    short_url: https://pub.switch.box/clp_Docket260510Exhibit_2026h
+    taxes_inside: []
+    platform_value:
+      - file: rev_requirement/top-ups/monthly_rates/ct_eversource_rate6_monthly_rates_2025.yaml
+        key: [add_to_drr, charges, transmission_charge, monthly_rates, "2025-01"]
+      - file: rev_requirement/top-ups/monthly_rates/ct_eversource_rate6_monthly_rates_2025.yaml
+        key: [add_to_drr, charges, transmission_charge, monthly_rates, "2025-02"]
+      - file: rev_requirement/top-ups/monthly_rates/ct_eversource_rate6_monthly_rates_2025.yaml
+        key: [add_to_drr, charges, transmission_charge, monthly_rates, "2025-03"]
+      - file: rev_requirement/top-ups/monthly_rates/ct_eversource_rate6_monthly_rates_2025.yaml
+        key: [add_to_drr, charges, transmission_charge, monthly_rates, "2025-04"]
+      - file: rev_requirement/top-ups/monthly_rates/ct_eversource_rate6_monthly_rates_2025.yaml
+        key: [add_to_drr, charges, transmission_charge, monthly_rates, "2025-05"]
+      - file: rev_requirement/top-ups/monthly_rates/ct_eversource_rate6_monthly_rates_2025.yaml
+        key: [add_to_drr, charges, transmission_charge, monthly_rates, "2025-06"]
+      - file: rev_requirement/top-ups/monthly_rates/ct_eversource_rate6_monthly_rates_2025.yaml
+        key: [add_to_drr, charges, transmission_charge, monthly_rates, "2025-07"]
+      - file: rev_requirement/top-ups/monthly_rates/ct_eversource_rate6_monthly_rates_2025.yaml
+        key: [add_to_drr, charges, transmission_charge, monthly_rates, "2025-08"]
+      - file: rev_requirement/top-ups/monthly_rates/ct_eversource_rate6_monthly_rates_2025.yaml
+        key: [add_to_drr, charges, transmission_charge, monthly_rates, "2025-09"]
+      - file: rev_requirement/top-ups/monthly_rates/ct_eversource_rate6_monthly_rates_2025.yaml
+        key: [add_to_drr, charges, transmission_charge, monthly_rates, "2025-10"]
+      - file: rev_requirement/top-ups/monthly_rates/ct_eversource_rate6_monthly_rates_2025.yaml
+        key: [add_to_drr, charges, transmission_charge, monthly_rates, "2025-11"]
+      - file: rev_requirement/top-ups/monthly_rates/ct_eversource_rate6_monthly_rates_2025.yaml
+        key: [add_to_drr, charges, transmission_charge, monthly_rates, "2025-12"]
+  - name: "Eversource Rate 6 Competitive Transition Assessment, proposed tariff"
+    as_filed: "0.00496"
+    document: >-
+      PURA Docket No. 26-05-10, Exhibit CLP-RATES-3, Schedule E-1.1 (Unmarked Copy of Proposed Tariffs), Rate 6 - Optional Residential Space Heating Service (PDF pp. 249-251), Monthly Rate: COMPETITIVE TRANSITION ASSESSMENT: CHARGE PER kWh $0.00496.
+    citekey: clp_Docket260510Exhibit_2026h
+    short_url: https://pub.switch.box/clp_Docket260510Exhibit_2026h
+    taxes_inside: []
+    platform_value:
+      - file: rev_requirement/top-ups/monthly_rates/ct_eversource_rate6_monthly_rates_2025.yaml
+        key: [add_to_drr, charges, competitive_transition_assessment_cta, monthly_rates, "2025-01"]
+      - file: rev_requirement/top-ups/monthly_rates/ct_eversource_rate6_monthly_rates_2025.yaml
+        key: [add_to_drr, charges, competitive_transition_assessment_cta, monthly_rates, "2025-02"]
+      - file: rev_requirement/top-ups/monthly_rates/ct_eversource_rate6_monthly_rates_2025.yaml
+        key: [add_to_drr, charges, competitive_transition_assessment_cta, monthly_rates, "2025-03"]
+      - file: rev_requirement/top-ups/monthly_rates/ct_eversource_rate6_monthly_rates_2025.yaml
+        key: [add_to_drr, charges, competitive_transition_assessment_cta, monthly_rates, "2025-04"]
+      - file: rev_requirement/top-ups/monthly_rates/ct_eversource_rate6_monthly_rates_2025.yaml
+        key: [add_to_drr, charges, competitive_transition_assessment_cta, monthly_rates, "2025-05"]
+      - file: rev_requirement/top-ups/monthly_rates/ct_eversource_rate6_monthly_rates_2025.yaml
+        key: [add_to_drr, charges, competitive_transition_assessment_cta, monthly_rates, "2025-06"]
+      - file: rev_requirement/top-ups/monthly_rates/ct_eversource_rate6_monthly_rates_2025.yaml
+        key: [add_to_drr, charges, competitive_transition_assessment_cta, monthly_rates, "2025-07"]
+      - file: rev_requirement/top-ups/monthly_rates/ct_eversource_rate6_monthly_rates_2025.yaml
+        key: [add_to_drr, charges, competitive_transition_assessment_cta, monthly_rates, "2025-08"]
+      - file: rev_requirement/top-ups/monthly_rates/ct_eversource_rate6_monthly_rates_2025.yaml
+        key: [add_to_drr, charges, competitive_transition_assessment_cta, monthly_rates, "2025-09"]
+      - file: rev_requirement/top-ups/monthly_rates/ct_eversource_rate6_monthly_rates_2025.yaml
+        key: [add_to_drr, charges, competitive_transition_assessment_cta, monthly_rates, "2025-10"]
+      - file: rev_requirement/top-ups/monthly_rates/ct_eversource_rate6_monthly_rates_2025.yaml
+        key: [add_to_drr, charges, competitive_transition_assessment_cta, monthly_rates, "2025-11"]
+      - file: rev_requirement/top-ups/monthly_rates/ct_eversource_rate6_monthly_rates_2025.yaml
+        key: [add_to_drr, charges, competitive_transition_assessment_cta, monthly_rates, "2025-12"]
+  - name: "Eversource Rate 6 Systems Benefits Charge, proposed tariff"
+    as_filed: "-0.00196"
+    document: >-
+      PURA Docket No. 26-05-10, Exhibit CLP-RATES-3, Schedule E-1.1 (Unmarked Copy of Proposed Tariffs), Rate 6 - Optional Residential Space Heating Service (PDF pp. 249-251), Monthly Rate: SYSTEMS BENEFITS CHARGE: CHARGE PER kWh -$0.00196.
+    citekey: clp_Docket260510Exhibit_2026h
+    short_url: https://pub.switch.box/clp_Docket260510Exhibit_2026h
+    taxes_inside: []
+    platform_value:
+      - file: rev_requirement/top-ups/monthly_rates/ct_eversource_rate6_monthly_rates_2025.yaml
+        key: [add_to_drr, charges, system_benefits_charge_sbc, monthly_rates, "2025-01"]
+      - file: rev_requirement/top-ups/monthly_rates/ct_eversource_rate6_monthly_rates_2025.yaml
+        key: [add_to_drr, charges, system_benefits_charge_sbc, monthly_rates, "2025-02"]
+      - file: rev_requirement/top-ups/monthly_rates/ct_eversource_rate6_monthly_rates_2025.yaml
+        key: [add_to_drr, charges, system_benefits_charge_sbc, monthly_rates, "2025-03"]
+      - file: rev_requirement/top-ups/monthly_rates/ct_eversource_rate6_monthly_rates_2025.yaml
+        key: [add_to_drr, charges, system_benefits_charge_sbc, monthly_rates, "2025-04"]
+      - file: rev_requirement/top-ups/monthly_rates/ct_eversource_rate6_monthly_rates_2025.yaml
+        key: [add_to_drr, charges, system_benefits_charge_sbc, monthly_rates, "2025-05"]
+      - file: rev_requirement/top-ups/monthly_rates/ct_eversource_rate6_monthly_rates_2025.yaml
+        key: [add_to_drr, charges, system_benefits_charge_sbc, monthly_rates, "2025-06"]
+      - file: rev_requirement/top-ups/monthly_rates/ct_eversource_rate6_monthly_rates_2025.yaml
+        key: [add_to_drr, charges, system_benefits_charge_sbc, monthly_rates, "2025-07"]
+      - file: rev_requirement/top-ups/monthly_rates/ct_eversource_rate6_monthly_rates_2025.yaml
+        key: [add_to_drr, charges, system_benefits_charge_sbc, monthly_rates, "2025-08"]
+      - file: rev_requirement/top-ups/monthly_rates/ct_eversource_rate6_monthly_rates_2025.yaml
+        key: [add_to_drr, charges, system_benefits_charge_sbc, monthly_rates, "2025-09"]
+      - file: rev_requirement/top-ups/monthly_rates/ct_eversource_rate6_monthly_rates_2025.yaml
+        key: [add_to_drr, charges, system_benefits_charge_sbc, monthly_rates, "2025-10"]
+      - file: rev_requirement/top-ups/monthly_rates/ct_eversource_rate6_monthly_rates_2025.yaml
+        key: [add_to_drr, charges, system_benefits_charge_sbc, monthly_rates, "2025-11"]
+      - file: rev_requirement/top-ups/monthly_rates/ct_eversource_rate6_monthly_rates_2025.yaml
+        key: [add_to_drr, charges, system_benefits_charge_sbc, monthly_rates, "2025-12"]
+  - name: "Eversource Rate 6 Conservation Adjustment Mechanism, proposed tariff"
+    as_filed: "0.00600"
+    document: >-
+      PURA Docket No. 26-05-10, Exhibit CLP-RATES-3, Schedule E-1.1 (Unmarked Copy of Proposed Tariffs), Rate 6 - Optional Residential Space Heating Service (PDF pp. 249-251), Monthly Rate: CONSERVATION ADJUSTMENT MECHANISM: CHARGE PER kWh $0.00600.
+    citekey: clp_Docket260510Exhibit_2026h
+    short_url: https://pub.switch.box/clp_Docket260510Exhibit_2026h
+    taxes_inside: []
+    platform_value:
+      - file: rev_requirement/top-ups/monthly_rates/ct_eversource_rate6_monthly_rates_2025.yaml
+        key: [add_to_drr, charges, conservation_adjustment_mechanism_cam, monthly_rates, "2025-01"]
+      - file: rev_requirement/top-ups/monthly_rates/ct_eversource_rate6_monthly_rates_2025.yaml
+        key: [add_to_drr, charges, conservation_adjustment_mechanism_cam, monthly_rates, "2025-02"]
+      - file: rev_requirement/top-ups/monthly_rates/ct_eversource_rate6_monthly_rates_2025.yaml
+        key: [add_to_drr, charges, conservation_adjustment_mechanism_cam, monthly_rates, "2025-03"]
+      - file: rev_requirement/top-ups/monthly_rates/ct_eversource_rate6_monthly_rates_2025.yaml
+        key: [add_to_drr, charges, conservation_adjustment_mechanism_cam, monthly_rates, "2025-04"]
+      - file: rev_requirement/top-ups/monthly_rates/ct_eversource_rate6_monthly_rates_2025.yaml
+        key: [add_to_drr, charges, conservation_adjustment_mechanism_cam, monthly_rates, "2025-05"]
+      - file: rev_requirement/top-ups/monthly_rates/ct_eversource_rate6_monthly_rates_2025.yaml
+        key: [add_to_drr, charges, conservation_adjustment_mechanism_cam, monthly_rates, "2025-06"]
+      - file: rev_requirement/top-ups/monthly_rates/ct_eversource_rate6_monthly_rates_2025.yaml
+        key: [add_to_drr, charges, conservation_adjustment_mechanism_cam, monthly_rates, "2025-07"]
+      - file: rev_requirement/top-ups/monthly_rates/ct_eversource_rate6_monthly_rates_2025.yaml
+        key: [add_to_drr, charges, conservation_adjustment_mechanism_cam, monthly_rates, "2025-08"]
+      - file: rev_requirement/top-ups/monthly_rates/ct_eversource_rate6_monthly_rates_2025.yaml
+        key: [add_to_drr, charges, conservation_adjustment_mechanism_cam, monthly_rates, "2025-09"]
+      - file: rev_requirement/top-ups/monthly_rates/ct_eversource_rate6_monthly_rates_2025.yaml
+        key: [add_to_drr, charges, conservation_adjustment_mechanism_cam, monthly_rates, "2025-10"]
+      - file: rev_requirement/top-ups/monthly_rates/ct_eversource_rate6_monthly_rates_2025.yaml
+        key: [add_to_drr, charges, conservation_adjustment_mechanism_cam, monthly_rates, "2025-11"]
+      - file: rev_requirement/top-ups/monthly_rates/ct_eversource_rate6_monthly_rates_2025.yaml
+        key: [add_to_drr, charges, conservation_adjustment_mechanism_cam, monthly_rates, "2025-12"]
+  - name: "Eversource Rate 6 Renewable Energy charge, proposed tariff"
+    as_filed: "0.00100"
+    document: >-
+      PURA Docket No. 26-05-10, Exhibit CLP-RATES-3, Schedule E-1.1 (Unmarked Copy of Proposed Tariffs), Rate 6 - Optional Residential Space Heating Service (PDF pp. 249-251), Monthly Rate: RENEWABLE ENERGY: CHARGE PER kWh $0.00100.
+    citekey: clp_Docket260510Exhibit_2026h
+    short_url: https://pub.switch.box/clp_Docket260510Exhibit_2026h
+    taxes_inside: []
+    platform_value:
+      - file: rev_requirement/top-ups/monthly_rates/ct_eversource_rate6_monthly_rates_2025.yaml
+        key: [add_to_drr, charges, renewable_energy_investment_clean_energy_fund, monthly_rates, "2025-01"]
+      - file: rev_requirement/top-ups/monthly_rates/ct_eversource_rate6_monthly_rates_2025.yaml
+        key: [add_to_drr, charges, renewable_energy_investment_clean_energy_fund, monthly_rates, "2025-02"]
+      - file: rev_requirement/top-ups/monthly_rates/ct_eversource_rate6_monthly_rates_2025.yaml
+        key: [add_to_drr, charges, renewable_energy_investment_clean_energy_fund, monthly_rates, "2025-03"]
+      - file: rev_requirement/top-ups/monthly_rates/ct_eversource_rate6_monthly_rates_2025.yaml
+        key: [add_to_drr, charges, renewable_energy_investment_clean_energy_fund, monthly_rates, "2025-04"]
+      - file: rev_requirement/top-ups/monthly_rates/ct_eversource_rate6_monthly_rates_2025.yaml
+        key: [add_to_drr, charges, renewable_energy_investment_clean_energy_fund, monthly_rates, "2025-05"]
+      - file: rev_requirement/top-ups/monthly_rates/ct_eversource_rate6_monthly_rates_2025.yaml
+        key: [add_to_drr, charges, renewable_energy_investment_clean_energy_fund, monthly_rates, "2025-06"]
+      - file: rev_requirement/top-ups/monthly_rates/ct_eversource_rate6_monthly_rates_2025.yaml
+        key: [add_to_drr, charges, renewable_energy_investment_clean_energy_fund, monthly_rates, "2025-07"]
+      - file: rev_requirement/top-ups/monthly_rates/ct_eversource_rate6_monthly_rates_2025.yaml
+        key: [add_to_drr, charges, renewable_energy_investment_clean_energy_fund, monthly_rates, "2025-08"]
+      - file: rev_requirement/top-ups/monthly_rates/ct_eversource_rate6_monthly_rates_2025.yaml
+        key: [add_to_drr, charges, renewable_energy_investment_clean_energy_fund, monthly_rates, "2025-09"]
+      - file: rev_requirement/top-ups/monthly_rates/ct_eversource_rate6_monthly_rates_2025.yaml
+        key: [add_to_drr, charges, renewable_energy_investment_clean_energy_fund, monthly_rates, "2025-10"]
+      - file: rev_requirement/top-ups/monthly_rates/ct_eversource_rate6_monthly_rates_2025.yaml
+        key: [add_to_drr, charges, renewable_energy_investment_clean_energy_fund, monthly_rates, "2025-11"]
+      - file: rev_requirement/top-ups/monthly_rates/ct_eversource_rate6_monthly_rates_2025.yaml
+        key: [add_to_drr, charges, renewable_energy_investment_clean_energy_fund, monthly_rates, "2025-12"]
+  - name: "Eversource Rate 6 FMCC delivery charge, proposed tariff"
+    as_filed: "-0.01911"
+    document: >-
+      PURA Docket No. 26-05-10, Exhibit CLP-RATES-3, Schedule E-1.1 (Unmarked Copy of Proposed Tariffs), Rate 6 - Optional Residential Space Heating Service (PDF pp. 249-251), Monthly Rate: FMCC DELIVERY CHARGE: CHARGE PER kWh -$0.01911.
+    citekey: clp_Docket260510Exhibit_2026h
+    short_url: https://pub.switch.box/clp_Docket260510Exhibit_2026h
+    taxes_inside: []
+    platform_value:
+      - file: rev_requirement/top-ups/monthly_rates/ct_eversource_rate6_monthly_rates_2025.yaml
+        key: [add_to_drr, charges, non_bypassable_fmcc_delivery, monthly_rates, "2025-01"]
+      - file: rev_requirement/top-ups/monthly_rates/ct_eversource_rate6_monthly_rates_2025.yaml
+        key: [add_to_drr, charges, non_bypassable_fmcc_delivery, monthly_rates, "2025-02"]
+      - file: rev_requirement/top-ups/monthly_rates/ct_eversource_rate6_monthly_rates_2025.yaml
+        key: [add_to_drr, charges, non_bypassable_fmcc_delivery, monthly_rates, "2025-03"]
+      - file: rev_requirement/top-ups/monthly_rates/ct_eversource_rate6_monthly_rates_2025.yaml
+        key: [add_to_drr, charges, non_bypassable_fmcc_delivery, monthly_rates, "2025-04"]
+      - file: rev_requirement/top-ups/monthly_rates/ct_eversource_rate6_monthly_rates_2025.yaml
+        key: [add_to_drr, charges, non_bypassable_fmcc_delivery, monthly_rates, "2025-05"]
+      - file: rev_requirement/top-ups/monthly_rates/ct_eversource_rate6_monthly_rates_2025.yaml
+        key: [add_to_drr, charges, non_bypassable_fmcc_delivery, monthly_rates, "2025-06"]
+      - file: rev_requirement/top-ups/monthly_rates/ct_eversource_rate6_monthly_rates_2025.yaml
+        key: [add_to_drr, charges, non_bypassable_fmcc_delivery, monthly_rates, "2025-07"]
+      - file: rev_requirement/top-ups/monthly_rates/ct_eversource_rate6_monthly_rates_2025.yaml
+        key: [add_to_drr, charges, non_bypassable_fmcc_delivery, monthly_rates, "2025-08"]
+      - file: rev_requirement/top-ups/monthly_rates/ct_eversource_rate6_monthly_rates_2025.yaml
+        key: [add_to_drr, charges, non_bypassable_fmcc_delivery, monthly_rates, "2025-09"]
+      - file: rev_requirement/top-ups/monthly_rates/ct_eversource_rate6_monthly_rates_2025.yaml
+        key: [add_to_drr, charges, non_bypassable_fmcc_delivery, monthly_rates, "2025-10"]
+      - file: rev_requirement/top-ups/monthly_rates/ct_eversource_rate6_monthly_rates_2025.yaml
+        key: [add_to_drr, charges, non_bypassable_fmcc_delivery, monthly_rates, "2025-11"]
+      - file: rev_requirement/top-ups/monthly_rates/ct_eversource_rate6_monthly_rates_2025.yaml
+        key: [add_to_drr, charges, non_bypassable_fmcc_delivery, monthly_rates, "2025-12"]
+  - name: "Eversource Rate 1 Electric System Improvements charge, proposed tariff"
+    as_filed: "0.00000"
+    document: >-
+      PURA Docket No. 26-05-10, Exhibit CLP-RATES-3, Schedule E-1.1 (Unmarked Copy of Proposed Tariffs), Rate 1 - Residential Electric Service (PDF pp. 243-245), Monthly Rate: ELECTRIC SYSTEM IMPROVEMENTS: CHARGE PER kWh $0.00000.
+    citekey: clp_Docket260510Exhibit_2026h
+    short_url: https://pub.switch.box/clp_Docket260510Exhibit_2026h
+    taxes_inside: []
+    platform_value:
+      - file: rev_requirement/top-ups/monthly_rates/ct_eversource_rate1_proposed_monthly_rates_ry1.yaml
+        key: [add_to_drr, charges, electric_system_improvements_esi, monthly_rates, "2025-01"]
+      - file: rev_requirement/top-ups/monthly_rates/ct_eversource_rate1_proposed_monthly_rates_ry1.yaml
+        key: [add_to_drr, charges, electric_system_improvements_esi, monthly_rates, "2025-02"]
+      - file: rev_requirement/top-ups/monthly_rates/ct_eversource_rate1_proposed_monthly_rates_ry1.yaml
+        key: [add_to_drr, charges, electric_system_improvements_esi, monthly_rates, "2025-03"]
+      - file: rev_requirement/top-ups/monthly_rates/ct_eversource_rate1_proposed_monthly_rates_ry1.yaml
+        key: [add_to_drr, charges, electric_system_improvements_esi, monthly_rates, "2025-04"]
+      - file: rev_requirement/top-ups/monthly_rates/ct_eversource_rate1_proposed_monthly_rates_ry1.yaml
+        key: [add_to_drr, charges, electric_system_improvements_esi, monthly_rates, "2025-05"]
+      - file: rev_requirement/top-ups/monthly_rates/ct_eversource_rate1_proposed_monthly_rates_ry1.yaml
+        key: [add_to_drr, charges, electric_system_improvements_esi, monthly_rates, "2025-06"]
+      - file: rev_requirement/top-ups/monthly_rates/ct_eversource_rate1_proposed_monthly_rates_ry1.yaml
+        key: [add_to_drr, charges, electric_system_improvements_esi, monthly_rates, "2025-07"]
+      - file: rev_requirement/top-ups/monthly_rates/ct_eversource_rate1_proposed_monthly_rates_ry1.yaml
+        key: [add_to_drr, charges, electric_system_improvements_esi, monthly_rates, "2025-08"]
+      - file: rev_requirement/top-ups/monthly_rates/ct_eversource_rate1_proposed_monthly_rates_ry1.yaml
+        key: [add_to_drr, charges, electric_system_improvements_esi, monthly_rates, "2025-09"]
+      - file: rev_requirement/top-ups/monthly_rates/ct_eversource_rate1_proposed_monthly_rates_ry1.yaml
+        key: [add_to_drr, charges, electric_system_improvements_esi, monthly_rates, "2025-10"]
+      - file: rev_requirement/top-ups/monthly_rates/ct_eversource_rate1_proposed_monthly_rates_ry1.yaml
+        key: [add_to_drr, charges, electric_system_improvements_esi, monthly_rates, "2025-11"]
+      - file: rev_requirement/top-ups/monthly_rates/ct_eversource_rate1_proposed_monthly_rates_ry1.yaml
+        key: [add_to_drr, charges, electric_system_improvements_esi, monthly_rates, "2025-12"]
+  - name: "Eversource Rate 1 Revenue Decoupling Mechanism, proposed tariff"
+    as_filed: "0.00000"
+    document: >-
+      PURA Docket No. 26-05-10, Exhibit CLP-RATES-3, Schedule E-1.1 (Unmarked Copy of Proposed Tariffs), Rate 1 - Residential Electric Service (PDF pp. 243-245), Monthly Rate: REVENUE DECOUPLING MECHANISM: CHARGE PER kWh $0.00000.
+    citekey: clp_Docket260510Exhibit_2026h
+    short_url: https://pub.switch.box/clp_Docket260510Exhibit_2026h
+    taxes_inside: []
+    platform_value:
+      - file: rev_requirement/top-ups/monthly_rates/ct_eversource_rate1_proposed_monthly_rates_ry1.yaml
+        key: [add_to_drr, charges, revenue_decoupling_mechanism_rdm, monthly_rates, "2025-01"]
+      - file: rev_requirement/top-ups/monthly_rates/ct_eversource_rate1_proposed_monthly_rates_ry1.yaml
+        key: [add_to_drr, charges, revenue_decoupling_mechanism_rdm, monthly_rates, "2025-02"]
+      - file: rev_requirement/top-ups/monthly_rates/ct_eversource_rate1_proposed_monthly_rates_ry1.yaml
+        key: [add_to_drr, charges, revenue_decoupling_mechanism_rdm, monthly_rates, "2025-03"]
+      - file: rev_requirement/top-ups/monthly_rates/ct_eversource_rate1_proposed_monthly_rates_ry1.yaml
+        key: [add_to_drr, charges, revenue_decoupling_mechanism_rdm, monthly_rates, "2025-04"]
+      - file: rev_requirement/top-ups/monthly_rates/ct_eversource_rate1_proposed_monthly_rates_ry1.yaml
+        key: [add_to_drr, charges, revenue_decoupling_mechanism_rdm, monthly_rates, "2025-05"]
+      - file: rev_requirement/top-ups/monthly_rates/ct_eversource_rate1_proposed_monthly_rates_ry1.yaml
+        key: [add_to_drr, charges, revenue_decoupling_mechanism_rdm, monthly_rates, "2025-06"]
+      - file: rev_requirement/top-ups/monthly_rates/ct_eversource_rate1_proposed_monthly_rates_ry1.yaml
+        key: [add_to_drr, charges, revenue_decoupling_mechanism_rdm, monthly_rates, "2025-07"]
+      - file: rev_requirement/top-ups/monthly_rates/ct_eversource_rate1_proposed_monthly_rates_ry1.yaml
+        key: [add_to_drr, charges, revenue_decoupling_mechanism_rdm, monthly_rates, "2025-08"]
+      - file: rev_requirement/top-ups/monthly_rates/ct_eversource_rate1_proposed_monthly_rates_ry1.yaml
+        key: [add_to_drr, charges, revenue_decoupling_mechanism_rdm, monthly_rates, "2025-09"]
+      - file: rev_requirement/top-ups/monthly_rates/ct_eversource_rate1_proposed_monthly_rates_ry1.yaml
+        key: [add_to_drr, charges, revenue_decoupling_mechanism_rdm, monthly_rates, "2025-10"]
+      - file: rev_requirement/top-ups/monthly_rates/ct_eversource_rate1_proposed_monthly_rates_ry1.yaml
+        key: [add_to_drr, charges, revenue_decoupling_mechanism_rdm, monthly_rates, "2025-11"]
+      - file: rev_requirement/top-ups/monthly_rates/ct_eversource_rate1_proposed_monthly_rates_ry1.yaml
+        key: [add_to_drr, charges, revenue_decoupling_mechanism_rdm, monthly_rates, "2025-12"]
+  - name: "Eversource Rate 1 FMCC delivery charge, May and June 2025"
+    as_filed: "0.02355"
+    document: >-
+      The Connecticut Light and Power Company dba Eversource Energy, Residential Electric Service Rate 1, Rate 1.05-01-25, effective May 1, 2025 by Motion Ruling No. 10 dated April 28, 2025, Docket No. 25-01-03, Monthly Rate: FMCC DELIVERY CHARGE (as per FMCC tariff) CHARGE PER KWH $0.02355.
+    citekey: clp_Rate1Residential_2025a
+    short_url: https://pub.switch.box/clp_Rate1Residential_2025a
+    taxes_inside: []
+    platform_value:
+      - file: rev_requirement/top-ups/monthly_rates/ct_eversource_monthly_rates_2025.yaml
+        key: [add_to_drr, charges, non_bypassable_fmcc_nbfmcc, monthly_rates, "2025-05"]
+      - file: rev_requirement/top-ups/monthly_rates/ct_eversource_monthly_rates_2025.yaml
+        key: [add_to_drr, charges, non_bypassable_fmcc_nbfmcc, monthly_rates, "2025-06"]
+  - name: "Eversource Rate 1 FMCC delivery charge, July and August 2025"
+    as_filed: "0.02355"
+    document: >-
+      The Connecticut Light and Power Company dba Eversource Energy, Residential Electric Service Rate 1, Rate 1.07-01-25, effective July 1, 2025 by Motion Ruling No. 7 dated May 20, 2025, Docket No. 25-01-01, Monthly Rate: FMCC DELIVERY CHARGE (as per FMCC tariff) CHARGE PER KWH $0.02355.
+    citekey: clp_Rate1Residential_2025b
+    short_url: https://pub.switch.box/clp_Rate1Residential_2025b
+    taxes_inside: []
+    platform_value:
+      - file: rev_requirement/top-ups/monthly_rates/ct_eversource_monthly_rates_2025.yaml
+        key: [add_to_drr, charges, non_bypassable_fmcc_nbfmcc, monthly_rates, "2025-07"]
+      - file: rev_requirement/top-ups/monthly_rates/ct_eversource_monthly_rates_2025.yaml
+        key: [add_to_drr, charges, non_bypassable_fmcc_nbfmcc, monthly_rates, "2025-08"]
+  - name: "Eversource Rate 5 FMCC delivery charge, May and June 2025"
+    as_filed: "0.02268"
+    document: >-
+      The Connecticut Light and Power Company dba Eversource Energy, Residential Electric Heating Service Rate 5, Rate 5.05-01-25, effective May 1, 2025 by Motion Ruling No. 10 dated April 28, 2025, Docket No. 25-01-03, Monthly Rate: FMCC DELIVERY CHARGE (as per FMCC tariff) CHARGE PER KWH $0.02268.
+    citekey: clp_Rate5Residential_2025a
+    short_url: https://pub.switch.box/clp_Rate5Residential_2025a
+    taxes_inside: []
+    platform_value:
+      - file: rev_requirement/top-ups/monthly_rates/ct_eversource_elecheat_monthly_rates_2025.yaml
+        key: [add_to_drr, charges, non_bypassable_fmcc_nbfmcc, monthly_rates, "2025-05"]
+      - file: rev_requirement/top-ups/monthly_rates/ct_eversource_elecheat_monthly_rates_2025.yaml
+        key: [add_to_drr, charges, non_bypassable_fmcc_nbfmcc, monthly_rates, "2025-06"]
+  - name: "Eversource Rate 5 FMCC delivery charge, July and August 2025"
+    as_filed: "0.02268"
+    document: >-
+      The Connecticut Light and Power Company dba Eversource Energy, Residential Electric Heating Service Rate 5, Rate 5.07-01-25, effective July 1, 2025 by Motion Ruling No. 7 dated May 20, 2025, Docket No. 25-01-01, Monthly Rate: FMCC DELIVERY CHARGE (as per FMCC tariff) CHARGE PER KWH $0.02268.
+    citekey: clp_Rate5Residential_2025b
+    short_url: https://pub.switch.box/clp_Rate5Residential_2025b
+    taxes_inside: []
+    platform_value:
+      - file: rev_requirement/top-ups/monthly_rates/ct_eversource_elecheat_monthly_rates_2025.yaml
+        key: [add_to_drr, charges, non_bypassable_fmcc_nbfmcc, monthly_rates, "2025-07"]
+      - file: rev_requirement/top-ups/monthly_rates/ct_eversource_elecheat_monthly_rates_2025.yaml
+        key: [add_to_drr, charges, non_bypassable_fmcc_nbfmcc, monthly_rates, "2025-08"]
+  - name: "Eversource Rate 7 on-peak FMCC delivery charge, May and June 2025"
+    as_filed: "0.05474"
+    document: >-
+      The Connecticut Light and Power Company dba Eversource Energy, Residential Time-of-Day Electric Service Rate 7, Rate 7.05-01-25, effective May 1, 2025 by Motion Ruling No. 10 dated April 28, 2025, Docket No. 25-01-03, Monthly Rate: FMCC DELIVERY CHARGE (as per FMCC tariff) CHARGE PER kWh ON-PEAK $0.05474.
+    citekey: clp_Rate7Residential_2025a
+    short_url: https://pub.switch.box/clp_Rate7Residential_2025a
+    taxes_inside: []
+    platform_value:
+      - file: rev_requirement/top-ups/monthly_rates/ct_eversource_tou_monthly_rates_2025.yaml
+        key: [add_to_drr, charges, non_bypassable_fmcc_nbfmcc, monthly_rates, all_on_peak, "2025-05"]
+      - file: rev_requirement/top-ups/monthly_rates/ct_eversource_tou_monthly_rates_2025.yaml
+        key: [add_to_drr, charges, non_bypassable_fmcc_nbfmcc, monthly_rates, all_on_peak, "2025-06"]
+  - name: "Eversource Rate 7 on-peak FMCC delivery charge, July and August 2025"
+    as_filed: "0.05474"
+    document: >-
+      The Connecticut Light and Power Company dba Eversource Energy, Residential Time-of-Day Electric Service Rate 7, Rate 7.07-01-25, effective July 1, 2025 by Motion Ruling No. 7 dated May 20, 2025, Docket No. 25-01-01, Monthly Rate: FMCC DELIVERY CHARGE (as per FMCC tariff) CHARGE PER kWh ON-PEAK $0.05474.
+    citekey: clp_Rate7Residential_2025b
+    short_url: https://pub.switch.box/clp_Rate7Residential_2025b
+    taxes_inside: []
+    platform_value:
+      - file: rev_requirement/top-ups/monthly_rates/ct_eversource_tou_monthly_rates_2025.yaml
+        key: [add_to_drr, charges, non_bypassable_fmcc_nbfmcc, monthly_rates, all_on_peak, "2025-07"]
+      - file: rev_requirement/top-ups/monthly_rates/ct_eversource_tou_monthly_rates_2025.yaml
+        key: [add_to_drr, charges, non_bypassable_fmcc_nbfmcc, monthly_rates, all_on_peak, "2025-08"]
+  - name: "Eversource Rate 7 off-peak FMCC delivery charge, May and June 2025"
+    as_filed: "0.01178"
+    document: >-
+      The Connecticut Light and Power Company dba Eversource Energy, Residential Time-of-Day Electric Service Rate 7, Rate 7.05-01-25, effective May 1, 2025 by Motion Ruling No. 10 dated April 28, 2025, Docket No. 25-01-03, Monthly Rate: FMCC DELIVERY CHARGE (as per FMCC tariff) CHARGE PER kWh OFF-PEAK $0.01178.
+    citekey: clp_Rate7Residential_2025a
+    short_url: https://pub.switch.box/clp_Rate7Residential_2025a
+    taxes_inside: []
+    platform_value:
+      - file: rev_requirement/top-ups/monthly_rates/ct_eversource_tou_monthly_rates_2025.yaml
+        key: [add_to_drr, charges, non_bypassable_fmcc_nbfmcc, monthly_rates, all_off_peak, "2025-05"]
+      - file: rev_requirement/top-ups/monthly_rates/ct_eversource_tou_monthly_rates_2025.yaml
+        key: [add_to_drr, charges, non_bypassable_fmcc_nbfmcc, monthly_rates, all_off_peak, "2025-06"]
+  - name: "Eversource Rate 7 off-peak FMCC delivery charge, July and August 2025"
+    as_filed: "0.01178"
+    document: >-
+      The Connecticut Light and Power Company dba Eversource Energy, Residential Time-of-Day Electric Service Rate 7, Rate 7.07-01-25, effective July 1, 2025 by Motion Ruling No. 7 dated May 20, 2025, Docket No. 25-01-01, Monthly Rate: FMCC DELIVERY CHARGE (as per FMCC tariff) CHARGE PER kWh OFF-PEAK $0.01178.
+    citekey: clp_Rate7Residential_2025b
+    short_url: https://pub.switch.box/clp_Rate7Residential_2025b
+    taxes_inside: []
+    platform_value:
+      - file: rev_requirement/top-ups/monthly_rates/ct_eversource_tou_monthly_rates_2025.yaml
+        key: [add_to_drr, charges, non_bypassable_fmcc_nbfmcc, monthly_rates, all_off_peak, "2025-07"]
+      - file: rev_requirement/top-ups/monthly_rates/ct_eversource_tou_monthly_rates_2025.yaml
+        key: [add_to_drr, charges, non_bypassable_fmcc_nbfmcc, monthly_rates, all_off_peak, "2025-08"]
+  - name: "Eversource Rate 7 on-peak standard service supply, May and June 2025"
+    as_filed: ["0.13908", "-0.00100"]
+    document: >-
+      The Connecticut Light and Power Company dba Eversource Energy, Residential Time-of-Day Electric Service Rate 7, Rate 7.05-01-25, effective May 1, 2025 by Motion Ruling No. 10 dated April 28, 2025, Docket No. 25-01-03, Monthly Rate: GENERATION SERVICE PER KWH ON PEAK $0.13908 (as per the Generation Services tariff) and FMCC GENERATION CHARGE CHARGE PER KWH -$0.00100 (not applicable to customers taking third-party service). The platform holds the sum.
+    citekey: clp_Rate7Residential_2025a
+    short_url: https://pub.switch.box/clp_Rate7Residential_2025a
+    taxes_inside: []
+    platform_value:
+      - file: rev_requirement/top-ups/monthly_rates/ct_eversource_tou_monthly_rates_2025.yaml
+        key: [add_to_srr, charges, supply_commodity_bundled, monthly_rates, all_on_peak, "2025-05"]
+      - file: rev_requirement/top-ups/monthly_rates/ct_eversource_tou_monthly_rates_2025.yaml
+        key: [add_to_srr, charges, supply_commodity_bundled, monthly_rates, all_on_peak, "2025-06"]
+  - name: "Eversource Rate 7 on-peak standard service supply, July to December 2025"
+    as_filed: ["0.12412", "-0.00130"]
+    document: >-
+      The Connecticut Light and Power Company dba Eversource Energy, Residential Time-of-Day Electric Service Rate 7, Rate 7.07-01-25, effective July 1, 2025 by Motion Ruling No. 7 dated May 20, 2025, Docket No. 25-01-01, Monthly Rate: GENERATION SERVICE PER KWH ON PEAK $0.12412 and FMCC GENERATION CHARGE CHARGE PER KWH -$0.00130. The platform holds the sum. The sheet was superseded on September 1, 2025 for the delivery charges only: Eversource's compliance filing of June 11, 2025 in Docket 25-01-01 sets the standard service generation service charge and bypassable FMCC rates for July 1 through December 31, 2025.
+    citekey: [clp_Rate7Residential_2025b, clp_Docket250101Informational_2025]
+    short_url: ['https://pub.switch.box/clp_Rate7Residential_2025b', 'https://pub.switch.box/clp_Docket250101Informational_2025']
+    taxes_inside: []
+    platform_value:
+      - file: rev_requirement/top-ups/monthly_rates/ct_eversource_tou_monthly_rates_2025.yaml
+        key: [add_to_srr, charges, supply_commodity_bundled, monthly_rates, all_on_peak, "2025-07"]
+      - file: rev_requirement/top-ups/monthly_rates/ct_eversource_tou_monthly_rates_2025.yaml
+        key: [add_to_srr, charges, supply_commodity_bundled, monthly_rates, all_on_peak, "2025-08"]
+      - file: rev_requirement/top-ups/monthly_rates/ct_eversource_tou_monthly_rates_2025.yaml
+        key: [add_to_srr, charges, supply_commodity_bundled, monthly_rates, all_on_peak, "2025-09"]
+      - file: rev_requirement/top-ups/monthly_rates/ct_eversource_tou_monthly_rates_2025.yaml
+        key: [add_to_srr, charges, supply_commodity_bundled, monthly_rates, all_on_peak, "2025-10"]
+      - file: rev_requirement/top-ups/monthly_rates/ct_eversource_tou_monthly_rates_2025.yaml
+        key: [add_to_srr, charges, supply_commodity_bundled, monthly_rates, all_on_peak, "2025-11"]
+      - file: rev_requirement/top-ups/monthly_rates/ct_eversource_tou_monthly_rates_2025.yaml
+        key: [add_to_srr, charges, supply_commodity_bundled, monthly_rates, all_on_peak, "2025-12"]
+  - name: "Eversource Rate 7 off-peak standard service supply, May and June 2025"
+    as_filed: ["0.10408", "-0.00100"]
+    document: >-
+      The Connecticut Light and Power Company dba Eversource Energy, Residential Time-of-Day Electric Service Rate 7, Rate 7.05-01-25, effective May 1, 2025 by Motion Ruling No. 10 dated April 28, 2025, Docket No. 25-01-03, Monthly Rate: GENERATION SERVICE PER KWH OFF PEAK $0.10408 (as per the Generation Services tariff) and FMCC GENERATION CHARGE CHARGE PER KWH -$0.00100 (not applicable to customers taking third-party service). The platform holds the sum.
+    citekey: clp_Rate7Residential_2025a
+    short_url: https://pub.switch.box/clp_Rate7Residential_2025a
+    taxes_inside: []
+    platform_value:
+      - file: rev_requirement/top-ups/monthly_rates/ct_eversource_tou_monthly_rates_2025.yaml
+        key: [add_to_srr, charges, supply_commodity_bundled, monthly_rates, all_off_peak, "2025-05"]
+      - file: rev_requirement/top-ups/monthly_rates/ct_eversource_tou_monthly_rates_2025.yaml
+        key: [add_to_srr, charges, supply_commodity_bundled, monthly_rates, all_off_peak, "2025-06"]
+  - name: "Eversource Rate 7 off-peak standard service supply, July to December 2025"
+    as_filed: ["0.08912", "-0.00130"]
+    document: >-
+      The Connecticut Light and Power Company dba Eversource Energy, Residential Time-of-Day Electric Service Rate 7, Rate 7.07-01-25, effective July 1, 2025 by Motion Ruling No. 7 dated May 20, 2025, Docket No. 25-01-01, Monthly Rate: GENERATION SERVICE PER KWH OFF PEAK $0.08912 and FMCC GENERATION CHARGE CHARGE PER KWH -$0.00130. The platform holds the sum. The sheet was superseded on September 1, 2025 for the delivery charges only: Eversource's compliance filing of June 11, 2025 in Docket 25-01-01 sets the standard service generation service charge and bypassable FMCC rates for July 1 through December 31, 2025.
+    citekey: [clp_Rate7Residential_2025b, clp_Docket250101Informational_2025]
+    short_url: ['https://pub.switch.box/clp_Rate7Residential_2025b', 'https://pub.switch.box/clp_Docket250101Informational_2025']
+    taxes_inside: []
+    platform_value:
+      - file: rev_requirement/top-ups/monthly_rates/ct_eversource_tou_monthly_rates_2025.yaml
+        key: [add_to_srr, charges, supply_commodity_bundled, monthly_rates, all_off_peak, "2025-07"]
+      - file: rev_requirement/top-ups/monthly_rates/ct_eversource_tou_monthly_rates_2025.yaml
+        key: [add_to_srr, charges, supply_commodity_bundled, monthly_rates, all_off_peak, "2025-08"]
+      - file: rev_requirement/top-ups/monthly_rates/ct_eversource_tou_monthly_rates_2025.yaml
+        key: [add_to_srr, charges, supply_commodity_bundled, monthly_rates, all_off_peak, "2025-09"]
+      - file: rev_requirement/top-ups/monthly_rates/ct_eversource_tou_monthly_rates_2025.yaml
+        key: [add_to_srr, charges, supply_commodity_bundled, monthly_rates, all_off_peak, "2025-10"]
+      - file: rev_requirement/top-ups/monthly_rates/ct_eversource_tou_monthly_rates_2025.yaml
+        key: [add_to_srr, charges, supply_commodity_bundled, monthly_rates, all_off_peak, "2025-11"]
+      - file: rev_requirement/top-ups/monthly_rates/ct_eversource_tou_monthly_rates_2025.yaml
+        key: [add_to_srr, charges, supply_commodity_bundled, monthly_rates, all_off_peak, "2025-12"]
+  - name: "Eversource Rate 5 standard service supply, July to December 2025"
+    as_filed: ["0.09878", "-0.00130"]
+    document: >-
+      The Connecticut Light and Power Company dba Eversource Energy, Residential Electric Heating Service Rate 5, Rate 5.07-01-25, effective July 1, 2025 by Motion Ruling No. 7 dated May 20, 2025, Docket No. 25-01-01, Monthly Rate: GENERATION SERVICE PER kWh $0.09878 (as per the Generation Services tariff) and FMCC GENERATION CHARGE CHARGE PER KWH -$0.00130. The platform holds the sum. Eversource's compliance filing of June 11, 2025 in Docket 25-01-01 sets the standard service generation service charge and bypassable FMCC rates for July 1 through December 31, 2025.
+    citekey: [clp_Rate5Residential_2025b, clp_Docket250101Informational_2025]
+    short_url: ['https://pub.switch.box/clp_Rate5Residential_2025b', 'https://pub.switch.box/clp_Docket250101Informational_2025']
+    taxes_inside: []
+    platform_value:
+      - file: rev_requirement/top-ups/monthly_rates/ct_eversource_elecheat_monthly_rates_2025.yaml
+        key: [add_to_srr, charges, supply_commodity_bundled, monthly_rates, "2025-07"]
+      - file: rev_requirement/top-ups/monthly_rates/ct_eversource_elecheat_monthly_rates_2025.yaml
+        key: [add_to_srr, charges, supply_commodity_bundled, monthly_rates, "2025-08"]
+      - file: rev_requirement/top-ups/monthly_rates/ct_eversource_elecheat_monthly_rates_2025.yaml
+        key: [add_to_srr, charges, supply_commodity_bundled, monthly_rates, "2025-09"]
+      - file: rev_requirement/top-ups/monthly_rates/ct_eversource_elecheat_monthly_rates_2025.yaml
+        key: [add_to_srr, charges, supply_commodity_bundled, monthly_rates, "2025-10"]
+      - file: rev_requirement/top-ups/monthly_rates/ct_eversource_elecheat_monthly_rates_2025.yaml
+        key: [add_to_srr, charges, supply_commodity_bundled, monthly_rates, "2025-11"]
+      - file: rev_requirement/top-ups/monthly_rates/ct_eversource_elecheat_monthly_rates_2025.yaml
+        key: [add_to_srr, charges, supply_commodity_bundled, monthly_rates, "2025-12"]
