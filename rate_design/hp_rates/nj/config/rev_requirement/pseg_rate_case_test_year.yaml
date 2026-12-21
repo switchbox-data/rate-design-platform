@@ -1,0 +1,55 @@
+# PSE&G (New Jersey) revenue requirement budgets sourced from rate case filings.
+#
+# Hand-seeded partial: the reported rate case values only. Top-ups and the ResStock scaling
+# block are not built yet. `UTILITY=pseg just s nj build-rate-case-test-year` cannot complete
+# this file until build_rate_case_test_year.py reads tiered rates (PSE&G's distribution and
+# supply charges are seasonal and tiered); see the decision record, "Open items".
+#
+# Source: NJ BPU Docket No. ER23120924 (PSE&G's 2023 base rate case), Stipulation of Settlement
+# filed 2024-10-02, Attachment E, "Settlement" electric proof of revenue. Page numbers below are
+# PDF pages of that filing. The Board adopted the stipulation in its entirety on 2024-10-09;
+# rates effective 2024-10-15.
+# https://pub.switch.box/pseg_DocketER23120924Stipulation_2024
+# Board order: https://pub.switch.box/njbpu_DocketER23120924Order_2024
+#
+# Test year: the 12 months ended May 31, 2024 (historic), weather-normalized and annualized,
+# priced at the settled rates (the "Proposed" columns). The proof prints units and revenue in
+# thousands; every figure below is the printed figure x 1,000.
+# Base distribution revenue only: the Service Charge and the Distribution Charges (proof lines
+# 1-5). Riders, the proof's Miscellaneous and Unbilled Delivery lines, and the Infrastructure
+# Advancement Program adder in force from 2025-05-01 are not included.
+# Taxes: before New Jersey Sales and Use Tax (6.625%, tax_inventory.md row 14), as filed. The proof
+# prices the bills at the tariff's rates without SUT (its rate table, PDF p. 114, prints both), so
+# nothing was taken out. Add it back as before tax x 1.06625 (with tax: $984,612,568.75).
+# Corporation Business Tax, income tax and the BPU and Rate Counsel assessments are costs of service
+# inside the rates and stay. Checked by config/taxes/source_values.yaml (just s nj validate-tax-removal).
+# The residential class is Rate Schedules RS, RHS and RLM. WH and WHS (water heating) are left
+# out: about $39,000 a year of distribution revenue.
+# Decision record: context/decisions/2026_nj_hp_rates/rev_requirement/pseg.md
+utility: pseg
+# --- Attachment E, pages 17, 19 and 21 of 66 (PDF pp. 77, 79, 81), column 6 "Proposed Revenue", lines 1-5 ---
+# https://www.documentcloud.org/documents/28990626-docket-er23120924-stipulation-of-settlement/#document/p77
+# The split:
+# service charge 136,271,000 (134,052,000 RS + 432,000 RHS + 1,787,000 RLM) and
+# distribution charges 787,164,000 (776,668,000 RS + 3,917,000 RHS + 6,579,000 RLM).
+# Check: the distribution charges divided by customers are the baseline revenue per customer in
+# the tariff's Conservation Incentive Program (Sheet No. 66C): $392.14 a year for RS and RHS,
+# $577.40 for RLM.
+delivery_revenue_requirement_from_rate_case: 923435000 # 910,720,000 (RS) + 4,349,000 (RHS) + 8,366,000 (RLM)
+test_year_residential_kwh: 13543671000 # test_year_residential_kwh_schedule_rs + _rhs + _rlm
+# --- Attachment E, pages 17, 19 and 21 of 66 (PDF pp. 77, 79, 81), column 4 "Proposed Units", lines 2-5 ---
+# Schedule RS: 3,482,175,000 (June-September, first 600 kWh) + 1,916,748,000 (June-September, over 600)
+# + 6,093,220,000 (October-May, first 600) + 1,785,385,000 (October-May, over 600)
+test_year_residential_kwh_schedule_rs: 13277528000
+# Schedule RHS: 12,462,000 + 5,914,000 (June-September) + 31,804,000 + 32,651,000 (October-May)
+test_year_residential_kwh_schedule_rhs: 82831000
+# Schedule RLM: 36,909,000 on-peak + 40,456,000 off-peak (June-September) + 45,084,000 on-peak + 60,863,000 off-peak (October-May)
+test_year_residential_kwh_schedule_rlm: 183312000
+# --- Attachment E, pages 17, 19 and 21 of 66 (PDF pp. 77, 79, 81), column 4, line 1 "Service Charge" (annual bills) ---
+test_year_customer_bills_schedule_rs: 23810250
+test_year_customer_bills_schedule_rhs: 76780
+test_year_customer_bills_schedule_rlm: 136730
+test_year_customer_count: 2001980.0 # (test_year_customer_bills_schedule_rs + _rhs + _rlm) / 12
+# --- Attachment E, page 54 of 66 (PDF p. 114): settled Schedule RS monthly service charge, without SUT ---
+# Schedule RS is 99% of residential bills. RHS is also $5.63; RLM is $13.07.
+test_year_fixed_charge_from_rate_case: 5.63 # $/month; $6.00 including SUT

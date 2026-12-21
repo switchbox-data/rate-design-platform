@@ -677,3 +677,41 @@ source_values:
         key: [add_to_drr, charges, non_utility_generation_charge, monthly_rates, "2026-11"]
       - file: rev_requirement/top-ups/monthly_rates/pseg_monthly_rates_2025-2026.yaml
         key: [add_to_drr, charges, non_utility_generation_charge, monthly_rates, "2026-12"]
+  - name: PSE&G residential base distribution revenue at settled rates, Rate Schedules RS, RHS and RLM
+    as_filed:
+      - "134052000"
+      - "268531000"
+      - "273007000"
+      - "155136000"
+      - "79994000"
+      - "432000"
+      - "1083000"
+      - "1414000"
+      - "543000"
+      - "877000"
+      - "1787000"
+      - "3870000"
+      - "749000"
+      - "834000"
+      - "1126000"
+    document: >-
+      NJ BPU Docket No. ER23120924, Stipulation of Settlement filed 2024-10-02, Attachment E, "Settlement" electric proof of revenue, column 6 (Proposed Revenue), lines 1-5 (Service Charge and Distribution Charges): Rate Schedule RS on page 17 of 66 (PDF p. 77), RHS on page 19 (PDF p. 79), RLM on page 21 (PDF p. 81). The proof prints revenue in thousands; each part here is the printed figure x 1,000, in the order printed (RS, then RHS, then RLM). The proof's rates are the tariff's rates without Sales and Use Tax.
+    citekey: pseg_DocketER23120924Stipulation_2024
+    short_url: https://pub.switch.box/pseg_DocketER23120924Stipulation_2024
+    taxes_inside: []
+    platform_value:
+      file: rev_requirement/pseg_rate_case_test_year.yaml
+      key: [delivery_revenue_requirement_from_rate_case]
+  - name: "PSE&G RS settled service charge, including Sales and Use Tax (2024 rate case)"
+    as_filed: "6.00"
+    document: >-
+      NJ BPU Docket No. ER23120924, Stipulation of Settlement filed 2024-10-02, Attachment E, page 54 of 66 (PDF p. 114), Electric Tariff Rates, Rate Schedule RS, Service Charge: Proposed Total Distribution Charge $5.63 without SUT and $6.00 with SUT. It shows the proof of revenue's rates, behind delivery_revenue_requirement_from_rate_case, are the ones without SUT.
+    citekey: pseg_DocketER23120924Stipulation_2024
+    short_url: https://pub.switch.box/pseg_DocketER23120924Stipulation_2024
+    taxes_inside:
+      - tax: New Jersey Sales and Use Tax, 6.625% (tax_inventory.md row 14)
+        how: sales
+        rate: 0.06625
+    platform_value:
+      file: rev_requirement/pseg_rate_case_test_year.yaml
+      key: [test_year_fixed_charge_from_rate_case]

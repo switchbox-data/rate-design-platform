@@ -394,9 +394,15 @@ def _build_output_yaml(
         "test_year_residential_kwh_schedule_r",
         "test_year_residential_kwh_schedule_rl",
         "test_year_residential_kwh_schedule_rtm",
+        "test_year_residential_kwh_schedule_rs",
+        "test_year_residential_kwh_schedule_rhs",
+        "test_year_residential_kwh_schedule_rlm",
         "test_year_customer_bills_schedule_r",
         "test_year_customer_bills_schedule_rl",
         "test_year_customer_bills_schedule_rtm",
+        "test_year_customer_bills_schedule_rs",
+        "test_year_customer_bills_schedule_rhs",
+        "test_year_customer_bills_schedule_rlm",
     ):
         if key in partial:
             out[key] = partial[key]
