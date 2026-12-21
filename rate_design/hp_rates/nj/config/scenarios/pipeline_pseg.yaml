@@ -2,12 +2,18 @@
 # residential tariff billed as is, before (upgrade 00) and after (upgrade 02) a
 # heat pump retrofit, delivery and supply. Issue #683.
 #
-# Dummy inputs, pending the real data:
-# - Revenue requirement: large number, so CAIRO runs in default mode. Real RR: #682.
-# - dist_and_sub_tx, bulk_tx: zero-filled 8760s. Real 8760s: PRI-545, PRI-544.
+# Outputs: bill change, and incremental cost of service (change in bill vs
+# change in marginal cost, economic_burden_*), both between the precalc
+# (upgrade 00) and calibrated (upgrade 02) segments. Neither uses the
+# revenue requirement. The residual-based BAT columns do, so they are never
+# meaningful for this scenario.
+#
+# Inputs:
+# - Revenue requirement: large number, so CAIRO runs in default mode. This
+#   stays; the real RR (#682) is for a calibrated scenario, not this one.
+# - dist_and_sub_tx, bulk_tx: zero-filled dummy 8760s, so the change in
+#   delivery marginal cost is zero until PRI-545 and PRI-544 replace them.
 # - supply_energy, supply_capacity: zero-filled 8760s (no NJ supply MC yet).
-# Bills do not depend on these inputs; BAT figures do, so they are not
-# meaningful until the real inputs replace the dummies.
 state: nj
 utility: pseg
 year: 2025
