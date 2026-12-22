@@ -6,17 +6,17 @@ What the 2026 New Jersey heat pump rates project uses for PSE&G's distribution a
 
 ## Decision
 
-| Choice      | Value                                                                                                                                                                                        |
-| ----------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Annual cost | `$68.98/kW-yr` in 2022 dollars: PSE&G's residential System Delivery revenue requirement divided by the residential coincident peak                                                           |
-| Cost type   | Embedded (average cost of existing plant), used as an upper bound on the marginal cost                                                                                                       |
-| Grid levels | Distribution substations and switching stations, 78.9% of the 26 kV sub-transmission circuits, 50% of the primary circuits                                                                   |
-| Dollar year | 2022 as filed. The allocator inflates it with CPI to the run year: `$75.90/kW-yr` for 2025 (factor 1.1002, CPI snapshot 20261009)                                                            |
-| Table       | `rate_design/hp_rates/nj/config/marginal_costs/nj_marginal_costs_2025.csv`, row `pseg,68.98,2022`, column `sub_tx_and_dist_mc_kw_yr`                                                         |
-| Allocation  | KDE probability of peak (`pop_kde`) on month × day-type × hour cells, fitted on 2021–2025 load, the same as bulk transmission                                                                |
-| Load curve  | PJM metered hourly load for transmission zone `PS` (PSEG), unscaled, local standard time, the same as bulk transmission                                                                      |
-| Output      | `s3://data.sb/switchbox/marginal_costs_v2/nj/dist_and_sub_tx/utility=pseg/year=2025/data.parquet`, column `mc_total_per_kwh`, timestamps zone-aware `EST`. Not uploaded yet (see Open items) |
-| Utility     | `pseg` only                                                                                                                                                                                  |
+| Choice      | Value                                                                                                                                                     |
+| ----------- | --------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Annual cost | `$68.98/kW-yr` in 2022 dollars: PSE&G's residential System Delivery revenue requirement divided by the residential coincident peak                        |
+| Cost type   | Embedded (average cost of existing plant), used as an upper bound on the marginal cost                                                                    |
+| Grid levels | Distribution substations and switching stations, 78.9% of the 26 kV sub-transmission circuits, 50% of the primary circuits                                |
+| Dollar year | 2022 as filed. The allocator inflates it with CPI to the run year: `$75.90/kW-yr` for 2025 (factor 1.1002, CPI snapshot 20261009)                         |
+| Table       | `rate_design/hp_rates/nj/config/marginal_costs/nj_marginal_costs_2025.csv`, row `pseg,68.98,2022`, column `sub_tx_and_dist_mc_kw_yr`                      |
+| Allocation  | KDE probability of peak (`pop_kde`) on month × day-type × hour cells, fitted on 2021–2025 load, the same as bulk transmission                             |
+| Load curve  | PJM metered hourly load for transmission zone `PS` (PSEG), unscaled, local standard time, the same as bulk transmission                                   |
+| Output      | `s3://data.sb/switchbox/marginal_costs_v2/nj/dist_and_sub_tx/utility=pseg/year=2025/data.parquet`, column `mc_total_per_kwh`, timestamps zone-aware `EST` |
+| Utility     | `pseg` only                                                                                                                                               |
 
 ## Where the number comes from
 
@@ -97,7 +97,7 @@ HTS-HV is 26 customers and 1.7% of delivered kWh (Schedule SS-E5, PDF p. 161). "
 
 The same method, load years and day types as bulk transmission ([bulk_transmission.md](bulk_transmission.md); formula in [probability_of_peak_kde.md](../../../methods/marginal_costs/probability_of_peak_kde.md)). The weights are therefore identical to bulk transmission's, and only the annual cost differs. PSE&G plans System Delivery on the summer coincident peak and recovers the residential System Delivery charge in summer on-peak hours only [1], which fits an allocation with no winter share.
 
-**Result (2025), from a local run on 2026-12-22, not uploaded.** Timestamps are hour-beginning `EST`.
+**Result (2025).** Checked against the S3 object on 2026-12-22. Timestamps are hour-beginning `EST`.
 
 | Measure                   | Value                                   |
 | ------------------------- | --------------------------------------- |
@@ -114,7 +114,8 @@ The same method, load years and day types as bulk transmission ([bulk_transmissi
 
 - Config: the `dist_and_sub_tx` block of `rate_design/hp_rates/nj/config/marginal_costs/allocation.yaml` (`method: pop_kde`, `from: mc_table`, `from: pjm_hive_load` with `history_years: [2021, 2022, 2023, 2024, 2025]`, `output_tz: standard`).
 - Recipe: `just -f rate_design/hp_rates/nj/Justfile create-mc-data dist_and_sub_tx pseg 2025 "" --upload`. `history_years` is fixed, so run it for 2025 only.
-- Manifest key `pop_kde_pjm_utility_hist2021to2025_cal2025_2025usd`, method `pop_kde`.
+- Manifest key `pop_kde_pjm_utility_hist2021to2025_cal2025_2025usd`, method `pop_kde`, uploaded from tag `mc/2753ce109580`.
+- Scenarios: `rate_design/hp_rates/nj/config/scenarios/pipeline_pseg.yaml` points `dist_and_sub_tx` at this file with that key. Supply is still a zero-filled placeholder there.
 
 ## Choices not taken
 
@@ -129,7 +130,6 @@ The same method, load years and day types as bulk transmission ([bulk_transmissi
 
 ## Open items
 
-- **Upload and wiring.** The 8760 has not been uploaded. The upload needs the commit that adds the `pop_kde` manifest key for `dist_and_sub_tx` to be pushed and tagged. After that, point `dist_and_sub_tx` in `rate_design/hp_rates/nj/config/scenarios/pipeline_pseg.yaml` at the file; it is still a zero-filled placeholder.
 - **A true marginal value.** PSE&G's own avoided distribution value may appear in its Triennium 3 energy efficiency filing; the BPU straw proposal lets utilities use "utility-specific distribution values." The utilities' Proactive System Upgrade Plans may give project costs and MW for a forward-looking calculation. Neither was checked.
 
 ## Sources
