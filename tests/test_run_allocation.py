@@ -394,6 +394,37 @@ def test_top_n_pop_variant_writes_zone_aware_v2(tmp_path: Path, capsys: pytest.C
     assert "pjm_nits_top150_pop_hist2023to2025_nits2025" in printed
 
 
+def test_pjm_nits_pop_kde_writes_zone_aware_v2(tmp_path: Path, capsys: pytest.CaptureFixture[str]) -> None:
+    """NJ's bulk_tx block: PSEG NITS on a pop_kde fit to five PJM history years."""
+    years = [2021, 2022, 2023, 2024, 2025]
+    for year in years:
+        _write_pjm_aware(tmp_path / "loads", "pseg", year)
+    block = {
+        "method": "pop_kde",
+        "manifest_method": "pjm_nits_pop_kde",
+        "output_column": "bulk_tx_cost_enduse",
+        "output_base": "s3://bucket/marginal_costs_v2/nj/bulk_tx/",
+        "output_tz": "standard",
+        "utilities": ["pseg"],
+        "inputs": {
+            "year": "{year}",
+            "calendar_year": "{year}",
+            "annual_cost_kw_year": {"from": "pjm_nits", "year": "{year}"},
+            "load": {"from": "pjm_hive_load", "path": str(tmp_path / "loads"), "history_years": years},
+        },
+    }
+    config = _write_config(tmp_path / "allocation.yaml", {"state": "nj", "bulk_tx": block})
+    out = tmp_path / "marginal_costs_v2" / "out"
+    result = run(config, "bulk_tx", "pseg", 2025, storage_options={}, path_local_base=str(out))
+
+    assert result.schema["timestamp"] == pl.Datetime("us", "EST")
+    assert result.height == 8760
+    assert result["bulk_tx_cost_enduse"].sum() == pytest.approx(176.71)
+    printed = capsys.readouterr().out
+    assert "NITS zone: PSEG" in printed
+    assert "pjm_nits_pop_kde_hist2021to2025_cal2025_nits2025" in printed
+
+
 def test_v2_output_base_requires_output_tz(tmp_path: Path) -> None:
     config = _write_config(
         tmp_path / "allocation.yaml",
