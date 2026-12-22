@@ -100,6 +100,8 @@ PJM_UTILITY_ZONES: dict[str, str] = {
     "pepco": "PEPCO",
     "dpl": "DPL",
     "poted": "APS",
+    # New Jersey
+    "pseg": "PSEG",
     # Cooperatives (mapped to host IOU zone)
     "smeco": "PEPCO",
     "choptank": "DPL",

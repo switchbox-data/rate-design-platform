@@ -48,6 +48,7 @@ import polars as pl
 #   PEPCO  51298
 #   DPL    51293
 #   APS    8394954
+#   PSEG   51301
 #
 # Source of truth for MD zone assignments:
 #   - PJM Energy Credits utility↔zone table (pjmenergycredits.com/About-PJM)
@@ -59,6 +60,9 @@ import polars as pl
 #
 # All MD utilities map entirely (1.0) to a single PJM zone — no split-zone
 # cases exist among MD electric utilities.
+#
+# New Jersey: only PSE&G so far. Its service territory is the PSEG
+# transmission zone; Rockland Electric (RECO) is a separate zone.
 # Slugs are the canonical std_names from utils/utility_codes.py (lowercase,
 # underscore-separated — never hyphens). Co-ops and municipals that sit inside
 # an IOU transmission zone share that IOU's zone codes and pnode_id.
@@ -92,6 +96,10 @@ _MAPPING_ROWS: list[tuple[str, str, str, str, str, float, int]] = [
     ("easton_muni", "md", "DPL", "DPL", "DPL", 1.0, 51293),
     # Town of Berlin Municipal Electric Plant — municipal within the DPL zone.
     ("berlin_muni", "md", "DPL", "DPL", "DPL", 1.0, 51293),
+    # ── New Jersey ────────────────────────────────────────────────────────────
+    # PSE&G — Public Service Electric & Gas; sole transmission owner of the
+    # PSEG zone, which lies entirely in New Jersey. Data Miner code PS.
+    ("pseg", "nj", "PS", "PSEG", "PSEG", 1.0, 51301),
 ]
 
 # Valid Data Miner legacy transmission-zone codes (hrl_load_metered vocabulary).

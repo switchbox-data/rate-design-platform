@@ -112,6 +112,7 @@ def test_get_utility_zone_mapping_single_zone_per_md_utility():
     assert util_map["pepco"] == ["PEP"]
     assert util_map["dpl"] == ["DPL"]
     assert util_map["poted"] == ["AP"]
+    assert util_map["pseg"] == ["PS"]
 
 
 def _four_hours():

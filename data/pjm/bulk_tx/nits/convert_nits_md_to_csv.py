@@ -38,7 +38,8 @@ from dataclasses import dataclass
 from pathlib import Path
 
 CSV_HEADER = """\
-# PJM NITS rates for MD-relevant transmission zones: BGE, DPL, PEPCO, APS.
+# PJM NITS rates for the transmission zones the platform uses: BGE, DPL, PEPCO,
+# APS (Maryland) and PSEG (New Jersey, 2025 only).
 # One row per (year, effective_date, zone).
 #
 # GENERATED FILE - do not edit by hand. Regenerate with:
@@ -50,7 +51,7 @@ CSV_HEADER = """\
 # Schema:
 #   year             – calendar year this rate applies to
 #   effective_date   – date this rate took effect (YYYY-MM-DD)
-#   zone             – PJM transmission zone label (BGE, DPL, PEPCO, APS)
+#   zone             – PJM transmission zone label (BGE, DPL, PEPCO, APS, PSEG)
 #   nits_rate_mw_yr  – Network Integration Transmission Service rate ($/MW-year)
 #   nits_rate_kw_yr  – same rate in $/kW-year (= nits_rate_mw_yr / 1000)
 #   source_url       – URL of the PJM NITS PDF this row was transcribed from
