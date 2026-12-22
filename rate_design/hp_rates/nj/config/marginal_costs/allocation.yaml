@@ -7,9 +7,40 @@
 # history_years is fixed, so run with --year 2025.
 # Decision: context/decisions/2026_nj_hp_rates/marginal_costs/bulk_transmission.md
 #
+# Distribution and sub-transmission: the annual cost is in
+# nj_marginal_costs_2025.csv (pseg, $68.98/kW-yr in 2022 dollars, CPI-adjusted
+# to the run year: $75.90 for 2025). It is PSE&G's embedded System Delivery
+# cost per residential coincident-peak kW, used as an upper bound on marginal
+# cost. Allocated like bulk transmission: KDE probability of peak on the same
+# five years of PJM zone PS load, written zone-aware (EST) under
+# marginal_costs_v2/. history_years is fixed, so run with --year 2025.
+# Decision: context/decisions/2026_nj_hp_rates/marginal_costs/dist_and_sub_tx.md
+#
 # Run from the repo root:
 #   just -f rate_design/hp_rates/nj/Justfile create-mc-data bulk_tx pseg 2025 "" --upload
+#   just -f rate_design/hp_rates/nj/Justfile create-mc-data dist_and_sub_tx pseg 2025 "" --upload
 state: nj
+dist_and_sub_tx:
+  method: pop_kde
+  output_column: mc_total_per_kwh
+  manifest_method: pop_kde
+  utilities: [pseg]
+  output_base: s3://data.sb/switchbox/marginal_costs_v2/nj/dist_and_sub_tx/
+  output_tz: standard
+  inputs:
+    year: "{year}"
+    calendar_year: "{year}"
+    annual_cost_kw_year:
+      from: mc_table
+      path: rate_design/hp_rates/nj/config/marginal_costs/nj_marginal_costs_2025.csv
+      column: sub_tx_and_dist_mc_kw_yr
+      dollar_year_column: dollar_year
+      target_dollar_year: "{year}"
+      cpi_s3_base: s3://data.sb/fred/cpi/
+    load:
+      from: pjm_hive_load
+      path: s3://data.sb/pjm/hourly_demand/utilities/
+      history_years: [2021, 2022, 2023, 2024, 2025]
 bulk_tx:
   method: pop_kde
   output_column: bulk_tx_cost_enduse

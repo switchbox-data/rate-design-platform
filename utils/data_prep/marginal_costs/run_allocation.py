@@ -290,6 +290,27 @@ def manifest_params(
         if load.get("load_tz") is not None:
             params["load_tz"] = load["load_tz"]
         return params
+    if (component, manifest_method) == ("dist_and_sub_tx", "pop_kde"):
+        params = {
+            "load_source": load.get("load_source", "load"),
+            "history_years": list(load.get("history_years", [load.get("load_year", load_year)])),
+            "load_tz": load.get("load_tz"),
+            "calendar_year": int(resolved["calendar_year"].value),
+            "timestamp_year": year,
+            "weighting": "pop_kde_per_day",
+            "kde_bandwidth": "scott",
+            "kde_truncation_sigmas": DEFAULT_TRUNCATION_SIGMAS,
+            "holiday_rule": "5 USC 6103, Sat->Fri, Sun->Mon, Juneteenth from 2021",
+            "mc_kw_yr_as_filed": annual["as_filed"],
+            "mc_dollar_year": annual["dollar_year"],
+            "target_dollar_year": annual["target_dollar_year"],
+            "cpi_factor": annual["cpi_factor"],
+            "mc_kw_yr_allocated": annual["allocated"],
+        }
+        if pop is not None:
+            params["delimiter"] = pop.delimiter
+            params["delimiter_share_of_peak"] = pop.delimiter_share_of_peak
+        return params
     if (component, manifest_method) == ("dist_and_sub_tx", "month_hour"):
         weekday = str(resolved["weekday"].meta.get("path", ""))
         weekend = str(resolved["weekend"].meta.get("path", ""))

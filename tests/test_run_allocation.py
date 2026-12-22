@@ -425,6 +425,38 @@ def test_pjm_nits_pop_kde_writes_zone_aware_v2(tmp_path: Path, capsys: pytest.Ca
     assert "pjm_nits_pop_kde_hist2021to2025_cal2025_nits2025" in printed
 
 
+def test_dist_pop_kde_writes_zone_aware_v2(tmp_path: Path, capsys: pytest.CaptureFixture[str]) -> None:
+    """NJ's dist_and_sub_tx block: an MC-table value on a pop_kde fit to five PJM history years."""
+    years = [2021, 2022, 2023, 2024, 2025]
+    for year in years:
+        _write_pjm_aware(tmp_path / "loads", "pseg", year)
+    table = tmp_path / "nj_marginal_costs_2025.csv"
+    table.write_text("utility,sub_tx_and_dist_mc_kw_yr\npseg,68.98\n")
+    block = {
+        "method": "pop_kde",
+        "manifest_method": "pop_kde",
+        "output_column": "mc_total_per_kwh",
+        "output_base": "s3://bucket/marginal_costs_v2/nj/dist_and_sub_tx/",
+        "output_tz": "standard",
+        "utilities": ["pseg"],
+        "inputs": {
+            "year": "{year}",
+            "calendar_year": "{year}",
+            "annual_cost_kw_year": {"from": "mc_table", "path": str(table), "column": "sub_tx_and_dist_mc_kw_yr"},
+            "load": {"from": "pjm_hive_load", "path": str(tmp_path / "loads"), "history_years": years},
+        },
+    }
+    config = _write_config(tmp_path / "allocation.yaml", {"state": "nj", "dist_and_sub_tx": block})
+    out = tmp_path / "marginal_costs_v2" / "out"
+    result = run(config, "dist_and_sub_tx", "pseg", 2025, storage_options={}, path_local_base=str(out))
+
+    assert result.schema["timestamp"] == pl.Datetime("us", "EST")
+    assert result.height == 8760
+    assert result["mc_total_per_kwh"].sum() == pytest.approx(68.98)
+    printed = capsys.readouterr().out
+    assert "pop_kde_pjm_utility_hist2021to2025_cal2025_2025usd" in printed
+
+
 def test_v2_output_base_requires_output_tz(tmp_path: Path) -> None:
     config = _write_config(
         tmp_path / "allocation.yaml",
