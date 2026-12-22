@@ -81,7 +81,7 @@ Every other month is zero. For comparison, Maryland's top-150 load-share on 2025
 - Config: the `bulk_tx` block of `rate_design/hp_rates/nj/config/marginal_costs/allocation.yaml` (`method: pop_kde`, `from: pjm_nits`, `from: pjm_hive_load` with `history_years: [2021, 2022, 2023, 2024, 2025]`, `output_tz: standard`).
 - Recipe: `just -f rate_design/hp_rates/nj/Justfile create-mc-data bulk_tx pseg 2025 "" --upload`. `history_years` is fixed, so run it for 2025 only.
 - Manifest key `pjm_nits_pop_kde_hist2021to2025_cal2025_nits2025`, method `pjm_nits_pop_kde`, uploaded from tag `mc/40acc2a91a67`.
-- Scenarios: `rate_design/hp_rates/nj/config/scenarios/pipeline_pseg.yaml` points `bulk_tx` at this file with that key; preflight writes it into `scenarios_pseg.yaml`. Distribution and supply are still zero-filled placeholders there.
+- Scenarios: `rate_design/hp_rates/nj/config/scenarios/pipeline_pseg.yaml` points `bulk_tx` at this file with that key; preflight writes it into `scenarios_pseg.yaml`. Distribution is wired the same way ([dist_and_sub_tx.md](dist_and_sub_tx.md)). Supply is still a zero-filled placeholder there.
 
 ## Choices not taken
 

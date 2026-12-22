@@ -73,6 +73,14 @@ def _key_dist_pop(p: Mapping[str, Any]) -> str:
     return f"pop_{p['load_source']}_{p['n_hours']}h_load{p['load_year']}_{p['target_dollar_year']}usd"
 
 
+def _key_dist_pop_kde(p: Mapping[str, Any]) -> str:
+    years = [int(y) for y in p["history_years"]]
+    return (
+        f"pop_kde_{p['load_source']}_hist{min(years)}to{max(years)}"
+        f"_cal{p['calendar_year']}_{p['target_dollar_year']}usd"
+    )
+
+
 def _key_dist_month_hour(p: Mapping[str, Any]) -> str:
     holidays = "holidays" if p["include_holidays"] else "noholidays"
     return f"month_hour_{p['table_source']}_{p['voltage']}_{holidays}_cal{p['calendar_year']}"
@@ -123,6 +131,7 @@ def _key_zero(_: Mapping[str, Any]) -> str:
 
 KEY_BUILDERS: dict[tuple[str, str], KeyBuilder] = {
     ("dist_and_sub_tx", "pop"): _key_dist_pop,
+    ("dist_and_sub_tx", "pop_kde"): _key_dist_pop_kde,
     ("dist_and_sub_tx", "month_hour"): _key_dist_month_hour,
     ("bulk_tx", "isone_aesc_ptf"): _key_bulk_isone,
     ("bulk_tx", "isone_aesc_ptf_pop_kde"): _key_bulk_isone_pop_kde,

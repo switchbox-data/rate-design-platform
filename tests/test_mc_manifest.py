@@ -61,6 +61,15 @@ class TestKeys:
     def test_pop(self) -> None:
         assert build_key("dist_and_sub_tx", "pop", _pop_params()) == "pop_occ863att3_100h_load2025_2026usd"
 
+    def test_dist_pop_kde(self) -> None:
+        params = {
+            "load_source": "pjm_utility",
+            "history_years": [2021, 2022, 2023, 2024, 2025],
+            "calendar_year": 2025,
+            "target_dollar_year": 2025,
+        }
+        assert build_key("dist_and_sub_tx", "pop_kde", params) == "pop_kde_pjm_utility_hist2021to2025_cal2025_2025usd"
+
     def test_month_hour(self) -> None:
         params = {
             "table_source": "occ863att2",
