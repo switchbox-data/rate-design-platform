@@ -1,29 +1,109 @@
-# Placeholder. These two runs hold only what
-# `just s nj create-electric-tariff-maps` reads to write the PSE&G electric
-# tariff maps, so they cannot be passed to a CAIRO run.
-#
-# The pipeline's preflight step writes scenarios_pseg.yaml from
-# pipeline_pseg.yaml, so this file is replaced the first time that pipeline runs.
 runs:
-  nj_pseg_default_precalc_delivery:
-    run_name: nj_pseg_default_precalc_delivery
+  nj_pseg_default_uncalibrated_precalc_delivery:
+    run_name: nj_pseg_default_uncalibrated_precalc_delivery
     state: NJ
     utility: pseg
+    run_type: default
     path_resstock_metadata: /ebs/data/nrel/resstock/res_2024_amy2018_2_sb/metadata/state=NJ/upgrade=00/metadata-sb.parquet
+    path_resstock_loads: /ebs/data/nrel/resstock/res_2024_amy2018_2_sb/load_curve_hourly/state=NJ/upgrade=00/
     path_utility_assignment: /ebs/data/nrel/resstock/res_2024_amy2018_2_sb/metadata_utility/state=NJ/utility_assignment.parquet
     path_tariff_maps_electric: tariff_maps/electric/pseg_default.csv
+    path_tariff_maps_gas: tariff_maps/gas/pseg_u00.csv
     path_tariffs_electric:
       all: tariffs/electric/pseg_default.json
+    path_tariffs_gas: tariffs/gas
+    path_outputs: /data.sb/switchbox/cairo/outputs/hp_rates/nj/pseg/nj_20261222_a/nj_pseg_default_uncalibrated_precalc_delivery
+    utility_revenue_requirement: rev_requirement/pseg_large_number_cy2025.yaml
     run_includes_supply: false
     run_includes_subclasses: false
-  nj_pseg_default_precalc_supply:
-    run_name: nj_pseg_default_precalc_supply
+    path_dist_and_sub_tx_mc: s3://data.sb/switchbox/marginal_costs_v2/nj/dist_and_sub_tx/utility=pseg/year=2025/data.parquet
+    path_bulk_tx_mc: s3://data.sb/switchbox/marginal_costs_v2/nj/bulk_tx/utility=pseg/year=2025/data.parquet
+    path_supply_energy_mc: s3://data.sb/switchbox/marginal_costs/nj/supply/energy/utility=pseg/year=2025/zero.parquet
+    path_supply_capacity_mc: s3://data.sb/switchbox/marginal_costs/nj/supply/capacity/utility=pseg/year=2025/zero.parquet
+    path_electric_utility_stats: s3://data.sb/eia/861/electric_utility_stats/year=2024/state=NJ/data.parquet
+    solar_pv_compensation: net_metering
+    year_run: 2025
+    year_dollar_conversion: 2025
+    process_workers: 8
+    elasticity: 0.0
+  nj_pseg_default_uncalibrated_precalc_supply:
+    run_name: nj_pseg_default_uncalibrated_precalc_supply
     state: NJ
     utility: pseg
+    run_type: default
     path_resstock_metadata: /ebs/data/nrel/resstock/res_2024_amy2018_2_sb/metadata/state=NJ/upgrade=00/metadata-sb.parquet
+    path_resstock_loads: /ebs/data/nrel/resstock/res_2024_amy2018_2_sb/load_curve_hourly/state=NJ/upgrade=00/
     path_utility_assignment: /ebs/data/nrel/resstock/res_2024_amy2018_2_sb/metadata_utility/state=NJ/utility_assignment.parquet
     path_tariff_maps_electric: tariff_maps/electric/pseg_default_supply.csv
+    path_tariff_maps_gas: tariff_maps/gas/pseg_u00.csv
     path_tariffs_electric:
       all: tariffs/electric/pseg_default_supply.json
+    path_tariffs_gas: tariffs/gas
+    path_outputs: /data.sb/switchbox/cairo/outputs/hp_rates/nj/pseg/nj_20261222_a/nj_pseg_default_uncalibrated_precalc_supply
+    utility_revenue_requirement: rev_requirement/pseg_large_number_cy2025.yaml
     run_includes_supply: true
     run_includes_subclasses: false
+    path_dist_and_sub_tx_mc: s3://data.sb/switchbox/marginal_costs_v2/nj/dist_and_sub_tx/utility=pseg/year=2025/data.parquet
+    path_bulk_tx_mc: s3://data.sb/switchbox/marginal_costs_v2/nj/bulk_tx/utility=pseg/year=2025/data.parquet
+    path_supply_energy_mc: s3://data.sb/switchbox/marginal_costs/nj/supply/energy/utility=pseg/year=2025/zero.parquet
+    path_supply_capacity_mc: s3://data.sb/switchbox/marginal_costs/nj/supply/capacity/utility=pseg/year=2025/zero.parquet
+    path_electric_utility_stats: s3://data.sb/eia/861/electric_utility_stats/year=2024/state=NJ/data.parquet
+    solar_pv_compensation: net_metering
+    year_run: 2025
+    year_dollar_conversion: 2025
+    process_workers: 8
+    elasticity: 0.0
+  nj_pseg_default_uncalibrated_calibrated_delivery:
+    run_name: nj_pseg_default_uncalibrated_calibrated_delivery
+    state: NJ
+    utility: pseg
+    run_type: default
+    path_resstock_metadata: /ebs/data/nrel/resstock/res_2024_amy2018_2_sb/metadata/state=NJ/upgrade=02/metadata-sb.parquet
+    path_resstock_loads: /ebs/data/nrel/resstock/res_2024_amy2018_2_sb/load_curve_hourly/state=NJ/upgrade=02/
+    path_utility_assignment: /ebs/data/nrel/resstock/res_2024_amy2018_2_sb/metadata_utility/state=NJ/utility_assignment.parquet
+    path_tariff_maps_electric: tariff_maps/electric/pseg_default.csv
+    path_tariff_maps_gas: tariff_maps/gas/pseg_u02.csv
+    path_tariffs_electric:
+      all: tariffs/electric/pseg_default.json
+    path_tariffs_gas: tariffs/gas
+    path_outputs: /data.sb/switchbox/cairo/outputs/hp_rates/nj/pseg/nj_20261222_a/nj_pseg_default_uncalibrated_calibrated_delivery
+    utility_revenue_requirement: rev_requirement/pseg_large_number_cy2025.yaml
+    run_includes_supply: false
+    run_includes_subclasses: false
+    path_dist_and_sub_tx_mc: s3://data.sb/switchbox/marginal_costs_v2/nj/dist_and_sub_tx/utility=pseg/year=2025/data.parquet
+    path_bulk_tx_mc: s3://data.sb/switchbox/marginal_costs_v2/nj/bulk_tx/utility=pseg/year=2025/data.parquet
+    path_supply_energy_mc: s3://data.sb/switchbox/marginal_costs/nj/supply/energy/utility=pseg/year=2025/zero.parquet
+    path_supply_capacity_mc: s3://data.sb/switchbox/marginal_costs/nj/supply/capacity/utility=pseg/year=2025/zero.parquet
+    path_electric_utility_stats: s3://data.sb/eia/861/electric_utility_stats/year=2024/state=NJ/data.parquet
+    solar_pv_compensation: net_metering
+    year_run: 2025
+    year_dollar_conversion: 2025
+    process_workers: 8
+    elasticity: 0.0
+  nj_pseg_default_uncalibrated_calibrated_supply:
+    run_name: nj_pseg_default_uncalibrated_calibrated_supply
+    state: NJ
+    utility: pseg
+    run_type: default
+    path_resstock_metadata: /ebs/data/nrel/resstock/res_2024_amy2018_2_sb/metadata/state=NJ/upgrade=02/metadata-sb.parquet
+    path_resstock_loads: /ebs/data/nrel/resstock/res_2024_amy2018_2_sb/load_curve_hourly/state=NJ/upgrade=02/
+    path_utility_assignment: /ebs/data/nrel/resstock/res_2024_amy2018_2_sb/metadata_utility/state=NJ/utility_assignment.parquet
+    path_tariff_maps_electric: tariff_maps/electric/pseg_default_supply.csv
+    path_tariff_maps_gas: tariff_maps/gas/pseg_u02.csv
+    path_tariffs_electric:
+      all: tariffs/electric/pseg_default_supply.json
+    path_tariffs_gas: tariffs/gas
+    path_outputs: /data.sb/switchbox/cairo/outputs/hp_rates/nj/pseg/nj_20261222_a/nj_pseg_default_uncalibrated_calibrated_supply
+    utility_revenue_requirement: rev_requirement/pseg_large_number_cy2025.yaml
+    run_includes_supply: true
+    run_includes_subclasses: false
+    path_dist_and_sub_tx_mc: s3://data.sb/switchbox/marginal_costs_v2/nj/dist_and_sub_tx/utility=pseg/year=2025/data.parquet
+    path_bulk_tx_mc: s3://data.sb/switchbox/marginal_costs_v2/nj/bulk_tx/utility=pseg/year=2025/data.parquet
+    path_supply_energy_mc: s3://data.sb/switchbox/marginal_costs/nj/supply/energy/utility=pseg/year=2025/zero.parquet
+    path_supply_capacity_mc: s3://data.sb/switchbox/marginal_costs/nj/supply/capacity/utility=pseg/year=2025/zero.parquet
+    path_electric_utility_stats: s3://data.sb/eia/861/electric_utility_stats/year=2024/state=NJ/data.parquet
+    solar_pv_compensation: net_metering
+    year_run: 2025
+    year_dollar_conversion: 2025
+    process_workers: 8
+    elasticity: 0.0
