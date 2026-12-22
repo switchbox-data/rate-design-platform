@@ -44,7 +44,7 @@ EXPECTED_TYPES = {
     "pnode_id": pl.Int64,
 }
 
-KNOWN_STATES = {"md"}
+KNOWN_STATES = {"md", "nj"}
 
 # Canonical zone label → Data Miner legacy transmission-zone code.
 # Same source of truth as the crosswalk table in data/pjm/README.md.

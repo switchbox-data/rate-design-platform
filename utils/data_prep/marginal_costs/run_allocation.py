@@ -376,6 +376,25 @@ def manifest_params(
             "weighting": "top_n_load_share_by_cell_equal_year",
             "holiday_rule": "5 USC 6103, Sat->Fri, Sun->Mon, Juneteenth from 2021",
         }
+    if manifest_method == "pjm_nits_pop_kde":
+        nits_year = resolved["annual_cost_kw_year"].meta.get("nits_dollar_year", year)
+        params = {
+            "nits_zone": resolved["annual_cost_kw_year"].meta.get("nits_zone"),
+            "nits_dollar_year": nits_year,
+            "mc_kw_yr_allocated": float(resolved["annual_cost_kw_year"].value),
+            "history_years": list(load.get("history_years", [load.get("load_year", load_year)])),
+            "load_tz": load.get("load_tz"),
+            "calendar_year": int(resolved["calendar_year"].value),
+            "timestamp_year": year,
+            "weighting": "pop_kde_per_day",
+            "kde_bandwidth": "scott",
+            "kde_truncation_sigmas": DEFAULT_TRUNCATION_SIGMAS,
+            "holiday_rule": "5 USC 6103, Sat->Fri, Sun->Mon, Juneteenth from 2021",
+        }
+        if pop is not None:
+            params["delimiter"] = pop.delimiter
+            params["delimiter_share_of_peak"] = pop.delimiter_share_of_peak
+        return params
     if manifest_method == "nyiso_scr":
         winter = [int(month) for month in resolved["winter_months"].value]
         components = resolved["components"]
@@ -395,6 +414,11 @@ def _default_source(component: str, manifest_method: str, params: dict[str, Any]
     if manifest_method == "pjm_nits_top_n_pop":
         return (
             "PJM NITS network service rates, blended by zone; top-N load shares averaged "
+            "over history years on month x day-type x hour cells"
+        )
+    if manifest_method == "pjm_nits_pop_kde":
+        return (
+            "PJM NITS network service rate, blended by zone; KDE probability of peak "
             "over history years on month x day-type x hour cells"
         )
     if manifest_method == "nyiso_scr":

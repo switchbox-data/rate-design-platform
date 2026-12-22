@@ -1,0 +1,30 @@
+# New Jersey marginal-cost allocation. Only PSE&G (pseg) is modeled.
+#
+# Bulk transmission: PJM's posted NITS rate for the PSEG zone, blended by days
+# in effect (2025: $176.709/kW-yr), allocated by KDE probability of peak fitted
+# on five years of PJM metered load for zone PS (2021-2025), converted to
+# local standard time. Written zone-aware (EST) under marginal_costs_v2/.
+# history_years is fixed, so run with --year 2025.
+# Decision: context/decisions/2026_nj_hp_rates/marginal_costs/bulk_transmission.md
+#
+# Run from the repo root:
+#   just -f rate_design/hp_rates/nj/Justfile create-mc-data bulk_tx pseg 2025 "" --upload
+state: nj
+bulk_tx:
+  method: pop_kde
+  output_column: bulk_tx_cost_enduse
+  manifest_method: pjm_nits_pop_kde
+  utilities: [pseg]
+  output_base: s3://data.sb/switchbox/marginal_costs_v2/nj/bulk_tx/
+  output_tz: standard
+  inputs:
+    year: "{year}"
+    calendar_year: "{year}"
+    annual_cost_kw_year:
+      from: pjm_nits
+      path: data/pjm/bulk_tx/nits/nits_rates.csv
+      year: "{year}"
+    load:
+      from: pjm_hive_load
+      path: s3://data.sb/pjm/hourly_demand/utilities/
+      history_years: [2021, 2022, 2023, 2024, 2025]

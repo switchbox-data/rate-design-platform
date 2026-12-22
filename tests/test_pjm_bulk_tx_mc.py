@@ -281,6 +281,7 @@ class TestUtilityZoneMapping:
             "hagerstown_muni",
             "easton_muni",
             "berlin_muni",
+            "pseg",
         }
         assert set(UTILITY_TO_NITS_ZONE.keys()) == expected
 
@@ -289,6 +290,7 @@ class TestUtilityZoneMapping:
         assert UTILITY_TO_NITS_ZONE["dpl"] == "DPL"
         assert UTILITY_TO_NITS_ZONE["pepco"] == "PEPCO"
         assert UTILITY_TO_NITS_ZONE["poted"] == "APS"
+        assert UTILITY_TO_NITS_ZONE["pseg"] == "PSEG"
 
     def test_coops_map_to_host_zone(self) -> None:
         assert UTILITY_TO_NITS_ZONE["smeco"] == "PEPCO"
@@ -301,7 +303,7 @@ class TestUtilityZoneMapping:
         assert UTILITY_TO_NITS_ZONE["berlin_muni"] == "DPL"
 
     def test_all_zones_are_known_pjm_zones(self) -> None:
-        known = {"BGE", "DPL", "PEPCO", "APS"}
+        known = {"BGE", "DPL", "PEPCO", "APS", "PSEG"}
         assert set(UTILITY_TO_NITS_ZONE.values()) == known
 
 
@@ -312,7 +314,7 @@ class TestLoadNitsRates:
     def test_loads_committed_csv(self) -> None:
         """The real committed nits_rates.csv must load without error."""
         df = load_nits_rates()
-        assert df.height == 48  # 4 zones × 2 periods × 6 years
+        assert df.height == 50  # 4 MD zones × 2 periods × 6 years, plus PSEG × 2 periods in 2025
         assert set(df.columns) == {
             "year",
             "effective_date",
@@ -322,9 +324,14 @@ class TestLoadNitsRates:
             "source_url",
         }
 
-    def test_all_four_zones_present(self) -> None:
+    def test_all_zones_present(self) -> None:
         df = load_nits_rates()
-        assert set(df["zone"].unique().to_list()) == {"BGE", "DPL", "PEPCO", "APS"}
+        assert set(df["zone"].unique().to_list()) == {"BGE", "DPL", "PEPCO", "APS", "PSEG"}
+
+    def test_pseg_2025_blend_is_posted_rate(self) -> None:
+        """PSEG's Jan and Jun 2025 posted rates are equal, so the blend is that rate."""
+        df = load_nits_rates()
+        assert compute_blended_nits_rate(df, "PSEG", 2025) == pytest.approx(176.709, abs=0.002)
 
     def test_six_years_present(self) -> None:
         df = load_nits_rates()

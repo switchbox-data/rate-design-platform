@@ -108,6 +108,11 @@ def _key_bulk_pjm_top_n_pop(p: Mapping[str, Any]) -> str:
     return f"pjm_nits_top{p['n_hours']}_pop_hist{min(years)}to{max(years)}_nits{p['nits_dollar_year']}"
 
 
+def _key_bulk_pjm_pop_kde(p: Mapping[str, Any]) -> str:
+    years = [int(y) for y in p["history_years"]]
+    return f"pjm_nits_pop_kde_hist{min(years)}to{max(years)}_cal{p['calendar_year']}_nits{p['nits_dollar_year']}"
+
+
 def _key_bulk_nyiso(p: Mapping[str, Any]) -> str:
     return f"nyiso_scr_{p['scr_hours_per_season']}h_load{p['load_year']}"
 
@@ -124,6 +129,7 @@ KEY_BUILDERS: dict[tuple[str, str], KeyBuilder] = {
     ("bulk_tx", "month_hour"): _key_bulk_month_hour,
     ("bulk_tx", "pjm_nits_pcaf"): _key_bulk_pjm,
     ("bulk_tx", "pjm_nits_top_n_pop"): _key_bulk_pjm_top_n_pop,
+    ("bulk_tx", "pjm_nits_pop_kde"): _key_bulk_pjm_pop_kde,
     ("bulk_tx", "nyiso_scr"): _key_bulk_nyiso,
     **{(mc_type, ZERO_METHOD): _key_zero for mc_type in MC_TYPES},
 }

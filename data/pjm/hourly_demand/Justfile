@@ -19,6 +19,7 @@
 #
 # Usage (from project root):
 #   just -f data/pjm/hourly_demand/Justfile fetch-zone-data 2025
+#   just -f data/pjm/hourly_demand/Justfile fetch-zone-data 2025 PS   # one zone (PSE&G)
 #   just -f data/pjm/hourly_demand/Justfile aggregate-all-utility-loads 2025
 #   just -f data/pjm/hourly_demand/Justfile aggregate-all-utility-loads-by-load-area 2025
 #   just -f data/pjm/hourly_demand/Justfile build-md-jurisdiction-loads
@@ -43,11 +44,13 @@ path_zone_mapping_csv := path_local_repo + "/data/pjm/zone_mapping/csv/pjm_utili
 path_load_area_mapping_csv := path_local_repo + "/data/pjm/zone_mapping/csv/pjm_utility_load_area_mapping.csv"
 
 # Fetch zonal (and per-load-area) metered load from Data Miner 2; write local Hive parquet.
-fetch-zone-data year:
+# zones: comma-separated Data Miner codes (e.g. PS); empty = the Maryland zones.
+fetch-zone-data year zones="":
     cd "{{ path_local_repo }}" && uv run python -m data.pjm.hourly_demand.fetch_pjm_zone_loads \
         --year {{ year }} \
         --path-local-zones "{{ path_local_zones }}" \
-        --path-local-load-areas "{{ path_local_load_areas }}"
+        --path-local-load-areas "{{ path_local_load_areas }}" \
+        {{ if zones != "" { "--zones " + zones } else { "" } }}
 
 # Aggregate zone loads to a single utility profile; read/write local parquet.
 aggregate-utility-loads year utility:
