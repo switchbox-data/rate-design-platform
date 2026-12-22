@@ -81,6 +81,7 @@ Every other month is zero. For comparison, Maryland's top-150 load-share on 2025
 - Config: the `bulk_tx` block of `rate_design/hp_rates/nj/config/marginal_costs/allocation.yaml` (`method: pop_kde`, `from: pjm_nits`, `from: pjm_hive_load` with `history_years: [2021, 2022, 2023, 2024, 2025]`, `output_tz: standard`).
 - Recipe: `just -f rate_design/hp_rates/nj/Justfile create-mc-data bulk_tx pseg 2025 "" --upload`. `history_years` is fixed, so run it for 2025 only.
 - Manifest key `pjm_nits_pop_kde_hist2021to2025_cal2025_nits2025`, method `pjm_nits_pop_kde`, uploaded from tag `mc/40acc2a91a67`.
+- Scenarios: `rate_design/hp_rates/nj/config/scenarios/pipeline_pseg.yaml` points `bulk_tx` at this file with that key; preflight writes it into `scenarios_pseg.yaml`. Distribution and supply are still zero-filled placeholders there.
 
 ## Choices not taken
 
@@ -98,7 +99,6 @@ Every other month is zero. For comparison, Maryland's top-150 load-share on 2025
 
 ## Open items
 
-- **Scenarios.** `pipeline_pseg.yaml` (and the `scenarios_pseg.yaml` generated from it) still point `bulk_tx` at the zero-filled `marginal_costs/nj/bulk_tx/utility=pseg/year=2025/zero.parquet`.
 - **2026 rate.** `sources/nits_2026.md` has no PSEG rows yet.
 - **A true marginal value.** PSE&G could be asked in discovery for its load-driven transmission projects and the MW they serve. Its 2023 energy efficiency filing reports avoided transmission costs but no `$/kW-yr` input was found [10]. BPU staff recommend studying transmission and distribution avoided costs before Triennium 4 (p. 10) [4].
 

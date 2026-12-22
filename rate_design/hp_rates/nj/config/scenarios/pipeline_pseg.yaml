@@ -11,8 +11,12 @@
 # Inputs:
 # - Revenue requirement: large number, so CAIRO runs in default mode. This
 #   stays; the real RR (#682) is for a calibrated scenario, not this one.
-# - dist_and_sub_tx, bulk_tx: zero-filled dummy 8760s, so the change in
-#   delivery marginal cost is zero until PRI-545 and PRI-544 replace them.
+# - bulk_tx: PJM's 2025 NITS rate for the PSEG zone ($176.71/kW-yr),
+#   allocated by KDE probability of peak on 2021-2025 zone load (#697;
+#   context/decisions/2026_nj_hp_rates/marginal_costs/bulk_transmission.md).
+#   Zone-aware EST, under marginal_costs_v2/.
+# - dist_and_sub_tx: zero-filled dummy 8760, so the distribution part of the
+#   change in delivery marginal cost is zero until PRI-545 replaces it.
 # - supply_energy, supply_capacity: zero-filled 8760s (no NJ supply MC yet).
 state: nj
 utility: pseg
@@ -38,8 +42,8 @@ marginal_costs:
     path: s3://data.sb/switchbox/marginal_costs/nj/dist_and_sub_tx/utility=pseg/year=2025/zero.parquet
     key: zero
   bulk_tx:
-    path: s3://data.sb/switchbox/marginal_costs/nj/bulk_tx/utility=pseg/year=2025/zero.parquet
-    key: zero
+    path: s3://data.sb/switchbox/marginal_costs_v2/nj/bulk_tx/utility=pseg/year=2025/data.parquet
+    key: pjm_nits_pop_kde_hist2021to2025_cal2025_nits2025
   supply_energy:
     path: s3://data.sb/switchbox/marginal_costs/nj/supply/energy/utility=pseg/year=2025/zero.parquet
     key: zero
