@@ -66,6 +66,18 @@ scenarios:
     # (CAIRO default mode + large-number RR).
     quartet: single_rate_uncalibrated
     tariff_base: default
+  icos_fair_seasonal_uncalibrated:
+    # Fair seasonal rate: June-September stays at the posted tariff, and every
+    # other month's delivery rate moves by one amount, set so the average
+    # fossil-heated home's delivery bill rises by its change in delivery
+    # marginal cost when it gets a heat pump.
+    quartet: single_rate_uncalibrated
+    tariff_base: icos_fair_seasonal
+    depends_on: default_uncalibrated
+    derive_method: icos
+    structure: seasonal
+    icos:
+      heating_types: [natgas, delivered_fuels]
 # The one stage every other run's bills are compared against, joined onto the
 # master tables as baseline_elec_* columns by post-processing.
 bill_change_baseline:
