@@ -38,6 +38,18 @@ $$\Rightarrow \overline{\text{overpayment}} = 0 \quad \square$$
 
 Winter months are read from the utility's `periods/{utility}.yaml`, not hardcoded.
 
+### Monthly rate steps and tiers
+
+The formula above is the case of one posted rate all year. The code handles a posted tariff whose rate changes from month to month, and one with tiers (a rate that steps up above a monthly kWh maximum, such as PSE&G's 600 kWh summer step). Summer months keep their posted rates and tiers. Every tier of every winter month moves by the same amount $\delta$:
+
+$$\delta = \frac{\overline{\text{bill}}_\text{before} + \overline{\Delta MC} - \overline{\text{bill}}_\text{after,posted}}{\overline{kWh}_\text{after,winter}}$$
+
+Both bills are volumetric bills at the posted tariff. With tiers, a bill depends on each building's own kWh in the month, not on the average building's, so the code bills each building's monthly kWh through that month's tiers and then takes the weighted average. Without tiers this equals $\sum_m r_m \cdot \overline{kWh}_m$.
+
+Moving every tier of a month by $\delta$ changes each building's bill by $\delta$ times its kWh that month, whichever tiers the kWh falls in. The average bill after therefore rises by $\delta \cdot \overline{kWh}_\text{after,winter}$, which gives $\overline{\text{overpayment}} = 0$ as in the proof above. Tier maximums stay as posted.
+
+A posted tariff whose rate varies by hour of day or between weekdays and weekends is rejected. The flat rate needs a posted delivery tariff with one untiered rate all year.
+
 ## Population
 
 The target population is configurable via `icos.heating_types` in the pipeline YAML. For CT Eversource, this is `[natgas, delivered_fuels]` — all fossil-fuel-heated homes. The formulas above use weighted averages over this population, with weights from CAIRO's `customer_metadata.csv`.
@@ -51,7 +63,7 @@ All inputs come from CAIRO output directories of the parent scenario's delivery 
 | `customer_metadata.csv`                                  | precalc (u00)        | `bldg_id`, `weight`, `postprocess_group.heating_type_v2` |
 | `cross_subsidization/cross_subsidization_BAT_values.csv` | precalc + calibrated | `bldg_id`, `customer_level_economic_burden`              |
 | `billing_kwh_annual.parquet`                             | precalc + calibrated | `bldg_id`, `annual_kwh_grid`                             |
-| `billing_kwh_8760.parquet`                               | calibrated only      | `bldg_id`, `timestamp`, `grid_cons_kwh` (seasonal only)  |
+| `billing_kwh_8760.parquet`                               | precalc + calibrated | `bldg_id`, `timestamp`, `grid_cons_kwh` (seasonal only)  |
 
 ## Supply tariff
 
@@ -62,6 +74,8 @@ $$\text{supply\_component} = \overline{r_\text{base,supply}} - \overline{r_\text
 where the averages are simple averages across all periods in the base tariff's `energyratestructure`. For a flat base tariff, this is just the difference between the two rates.
 
 For CT Eversource (Rate 1 Proposed delivery at $0.04531/kWh$, supply at $0.15000/kWh$), the supply component is $0.10469/kWh$.
+
+When the posted delivery rate changes from month to month or has tiers, the seasonal supply tariff is instead the posted supply tariff with $\delta$ added to every tier of every winter month, so the supply component stays as posted in each month and tier.
 
 ## Fixed charge
 

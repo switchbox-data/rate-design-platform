@@ -1,0 +1,3 @@
+# Winter is every month outside Rate Schedule RS's June-September summer, the
+# months whose rate steps up above 600 kWh.
+winter_months: [10, 11, 12, 1, 2, 3, 4, 5]

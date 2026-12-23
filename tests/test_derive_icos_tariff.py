@@ -12,9 +12,12 @@ import polars as pl
 import pytest
 
 from utils.mid.derive_icos_tariff import (
+    Tiers,
+    _avg_monthly_kwh,
+    _avg_volumetric_bill,
     _compute_icos_inputs,
-    _compute_monthly_kwh,
-    _monthly_rates,
+    _load_monthly_kwh,
+    _monthly_tiers,
     _weighted_avg,
     derive_icos_tariffs,
 )
@@ -195,7 +198,7 @@ class TestComputeMonthlyKwh:
             hourly_kwh={1: [1.0] * 8760, 2: [2.0] * 8760},
         )
         population = pl.DataFrame({"bldg_id": [1, 2], "weight": [3.0, 1.0]})
-        monthly = _compute_monthly_kwh(tmp_path, population)
+        monthly = _avg_monthly_kwh(_load_monthly_kwh(tmp_path, population))
         assert monthly[0] == pytest.approx(1.25 * 31 * 24)
         assert monthly[1] == pytest.approx(1.25 * 28 * 24)
 
@@ -211,7 +214,34 @@ class TestComputeMonthlyKwh:
         )
         population = pl.DataFrame({"bldg_id": [1, 2], "weight": [1.0, 1.0]})
         with pytest.raises(ValueError, match="missing"):
-            _compute_monthly_kwh(tmp_path, population)
+            _load_monthly_kwh(tmp_path, population)
+
+
+class TestAvgVolumetricBill:
+    def test_tiers_bill_each_building(self) -> None:
+        # Building 1 stays under the 600 kWh top in both months; building 2 is over it.
+        monthly_kwh = pl.DataFrame(
+            {
+                "bldg_id": [1, 1, 2, 2],
+                "month": [1, 7, 1, 7],
+                "grid_cons_kwh": [500.0, 400.0, 900.0, 1000.0],
+                "weight_share": [0.75, 0.75, 0.25, 0.25],
+            }
+        )
+        untiered: Tiers = ((0.10, None),)
+        tiered: Tiers = ((0.10, 600.0), (0.20, None))
+        monthly_tiers: list[Tiers] = [tiered if month == 7 else untiered for month in range(1, 13)]
+        bill_1 = 0.10 * 500 + 0.10 * 400
+        bill_2 = 0.10 * 900 + (0.10 * 600 + 0.20 * 400)
+        assert _avg_volumetric_bill(monthly_kwh, monthly_tiers) == pytest.approx(0.75 * bill_1 + 0.25 * bill_2)
+        # The average building (600 kWh in July) never reaches the second tier.
+        assert 0.75 * bill_1 + 0.25 * bill_2 > 0.10 * (0.75 * 900 + 0.25 * 1900)
+
+    def test_three_tiers(self) -> None:
+        monthly_kwh = pl.DataFrame({"bldg_id": [1], "month": [1], "grid_cons_kwh": [1500.0], "weight_share": [1.0]})
+        tiers: Tiers = ((0.10, 500.0), (0.15, 1000.0), (0.30, None))
+        expected = 0.10 * 500 + 0.15 * 500 + 0.30 * 500
+        assert _avg_volumetric_bill(monthly_kwh, [tiers] * 12) == pytest.approx(expected)
 
 
 # ---------------------------------------------------------------------------
@@ -398,16 +428,61 @@ DELIVERY = [0.07] * 5 + [0.08] * 7
 SUPPLY = [0.17] + [0.18] * 4 + [0.21] * 3 + [0.22] * 3 + [0.19]
 
 
-def _write_monthly_tariff(path: Path, monthly: list[float]) -> None:
-    rates = list(dict.fromkeys(monthly))
-    schedule = [[rates.index(r)] * 24 for r in monthly]
+# Tiered base, shaped like PSE&G's: every month has two tiers at 1,000 kWh, with
+# the same rate in both from October to May and a higher second tier in summer.
+TIER_TOP = 1000.0
+DELIVERY_TIERED: list[Tiers] = [
+    ((0.08, TIER_TOP), (0.10, None)) if month in (6, 7, 8, 9) else ((0.07, TIER_TOP), (0.07, None))
+    for month in range(1, 13)
+]
+SUPPLY_TIERED: list[Tiers] = [
+    ((0.20, TIER_TOP), (0.25, None)) if month in (6, 7, 8, 9) else ((0.17, TIER_TOP), (0.17, None))
+    for month in range(1, 13)
+]
+
+
+def _as_tiers(monthly: list[float] | list[Tiers]) -> list[Tiers]:
+    return [m if isinstance(m, tuple) else ((m, None),) for m in monthly]
+
+
+def _write_monthly_tariff(path: Path, monthly: list[float] | list[Tiers]) -> None:
+    """Write a tariff with one period per distinct month; a float is an untiered rate."""
+    monthly_tiers = _as_tiers(monthly)
+    periods = list(dict.fromkeys(monthly_tiers))
+    schedule = [[periods.index(tiers)] * 24 for tiers in monthly_tiers]
     item = {
         "energyweekdayschedule": schedule,
         "energyweekendschedule": schedule,
-        "energyratestructure": [[{"rate": r, "adj": 0.0}] for r in rates],
+        "energyratestructure": [
+            [{"rate": rate, "adj": 0.0} | ({} if top is None else {"max": top}) for rate, top in tiers]
+            for tiers in periods
+        ],
         "fixedchargefirstmeter": 10.0,
     }
     path.write_text(json.dumps({"items": [item]}), encoding="utf-8")
+
+
+def _tier_bill(kwh: float, tiers: Tiers) -> float:
+    """Bill *kwh* through *tiers* by filling each tier from the bottom."""
+    bill, bottom = 0.0, 0.0
+    for rate, top in tiers:
+        in_tier = kwh - bottom if top is None else min(kwh, top) - bottom
+        bill += rate * max(in_tier, 0.0)
+        bottom = top if top is not None else bottom
+    return bill
+
+
+def _avg_bill(monthly_tiers: list[Tiers], avg_kwh: list[float]) -> float:
+    """Weighted-average bill of the two synthetic buildings (weights 3 and 1).
+
+    Building 1 uses the profile and building 2 twice it, so the weighted-average
+    building uses 1.25x the profile.
+    """
+    bills = [
+        sum(_tier_bill(scale * k / 1.25, tiers) for k, tiers in zip(avg_kwh, monthly_tiers, strict=True))
+        for scale in (1.0, 2.0)
+    ]
+    return 0.75 * bills[0] + 0.25 * bills[1]
 
 
 def _read_monthly(path: Path) -> list[float]:
@@ -417,8 +492,8 @@ def _read_monthly(path: Path) -> list[float]:
 
 def _run_derivation(
     tmp_path: Path,
-    delivery: list[float],
-    supply: list[float],
+    delivery: list[float] | list[Tiers],
+    supply: list[float] | list[Tiers],
     *,
     structure: str = "seasonal",
     delta_mc: float = 20.0,
@@ -502,20 +577,84 @@ class TestSeasonalSteps:
 
     @pytest.mark.parametrize(
         ("kind", "match"),
-        [("tiers", "tiered"), ("hourly", "hour-of-day")],
+        [("open_tier", "tier maximums"), ("descending", "tier maximums"), ("hourly", "hour-of-day")],
     )
     def test_unsupported_base_raises(self, tmp_path: Path, kind: str, match: str) -> None:
         path = tmp_path / "t.json"
         _write_monthly_tariff(path, DELIVERY)
         tariff = json.loads(path.read_text())
         item = tariff["items"][0]
-        if kind == "tiers":
+        if kind == "open_tier":
+            # a second tier after a first tier with no maximum
             item["energyratestructure"][0].append({"rate": 0.2})
+        elif kind == "descending":
+            item["energyratestructure"][0] = [{"rate": 0.1, "max": 900}, {"rate": 0.2, "max": 600}, {"rate": 0.3}]
         else:
             item["energyweekdayschedule"][0][17] = 1
         path.write_text(json.dumps(tariff))
         with pytest.raises(ValueError, match=match):
-            _monthly_rates(path)
+            _monthly_tiers(path)
+
+
+class TestSeasonalTiers:
+    def test_reads_tiers_by_month(self, tmp_path: Path) -> None:
+        path = tmp_path / "t.json"
+        _write_monthly_tariff(path, DELIVERY_TIERED)
+        assert _monthly_tiers(path) == DELIVERY_TIERED
+
+    def test_summer_tiers_kept_and_overpayment_zeroed(self, tmp_path: Path) -> None:
+        paths, before, after = _run_derivation(tmp_path, DELIVERY_TIERED, SUPPLY_TIERED)
+        new_d, new_s = _monthly_tiers(paths[0]), _monthly_tiers(paths[1])
+
+        # In June the two synthetic buildings sit on either side of the tier top.
+        assert before[5] / 1.25 < TIER_TOP < 2 * before[5] / 1.25
+
+        # Average bill after = average bill before + delta MC, billing each building through the tiers.
+        bill_before = _avg_bill(DELIVERY_TIERED, before)
+        assert _avg_bill(new_d, after) == pytest.approx(bill_before + 20.0, abs=0.01)
+        # Pricing the average building's kWh would miss the summer second tier.
+        naive = sum(tiers[0][0] * k for tiers, k in zip(DELIVERY_TIERED, before, strict=True))
+        assert bill_before - naive > 1.0
+
+        delta = new_d[0][0][0] - DELIVERY_TIERED[0][0][0]
+        assert delta != pytest.approx(0.0, abs=1e-4)
+        for month in range(1, 13):
+            for new, base in ((new_d, DELIVERY_TIERED), (new_s, SUPPLY_TIERED)):
+                tiers, base_tiers = new[month - 1], base[month - 1]
+                if month in WINTER:
+                    # every tier moves by the same delta and keeps its top
+                    assert [top for _rate, top in tiers] == [top for _rate, top in base_tiers]
+                    for (rate, _top), (base_rate, _base_top) in zip(tiers, base_tiers, strict=True):
+                        assert rate == pytest.approx(base_rate + delta, abs=2e-6)
+                else:
+                    assert tiers == base_tiers
+
+    def test_period_spanning_both_seasons_is_split(self, tmp_path: Path) -> None:
+        # One tiered period all year: winter months need a period of their own.
+        delivery: list[Tiers] = [((0.07, TIER_TOP), (0.09, None))] * 12
+        supply: list[Tiers] = [((0.17, TIER_TOP), (0.21, None))] * 12
+        paths, before, after = _run_derivation(tmp_path, delivery, supply)
+        new_d = _monthly_tiers(paths[0])
+
+        item = json.loads(paths[0].read_text())["items"][0]
+        assert len(item["energyratestructure"]) == 2
+        assert {row[0] for row in item["energyweekdayschedule"]} == {0, 1}
+        for month in range(1, 13):
+            assert (new_d[month - 1] == delivery[month - 1]) == (month not in WINTER)
+        assert _avg_bill(new_d, after) == pytest.approx(_avg_bill(delivery, before) + 20.0, abs=0.01)
+
+    def test_flat_structure_refuses_tiers(self, tmp_path: Path) -> None:
+        delivery: list[Tiers] = [((0.07, TIER_TOP), (0.09, None))] * 12
+        with pytest.raises(ValueError, match="would average"):
+            _run_derivation(tmp_path, delivery, SUPPLY_TIERED, structure="flat")
+
+    def test_flat_delivery_refuses_tiered_supply(self, tmp_path: Path) -> None:
+        with pytest.raises(ValueError, match="average away the tiers"):
+            _run_derivation(tmp_path, [0.16] * 12, SUPPLY_TIERED)
+
+    def test_negative_tier_raises(self, tmp_path: Path) -> None:
+        with pytest.raises(ValueError, match="negative rates"):
+            _run_derivation(tmp_path, DELIVERY_TIERED, SUPPLY_TIERED, delta_mc=-5000.0)
 
 
 # ---------------------------------------------------------------------------
