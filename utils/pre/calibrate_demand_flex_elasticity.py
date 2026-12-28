@@ -360,7 +360,7 @@ def diagnose_season(
     season_name = season_spec.season.name
 
     time_level = pd.DatetimeIndex(loads_df.index.get_level_values("time"))
-    season_mask = cast(Any, time_level).month.isin(season_months).to_numpy()
+    season_mask = np.asarray(cast(Any, time_level).month.isin(season_months))
     season_df = loads_df.loc[season_mask, ["electricity_net"]].copy().reset_index()
 
     period_lookup = period_map.reset_index()

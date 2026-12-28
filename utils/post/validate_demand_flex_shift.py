@@ -205,7 +205,7 @@ def reproduce_shift(
         if season_eps == 0.0:
             continue
 
-        season_mask = cast(Any, time_level).month.isin(season_months).to_numpy()
+        season_mask = np.asarray(cast(Any, time_level).month.isin(season_months))
         season_df = loads_df.loc[season_mask].copy().reset_index()
 
         period_lookup = period_map.reset_index()
