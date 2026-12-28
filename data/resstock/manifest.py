@@ -485,6 +485,8 @@ _STEP_FILE_TYPES: dict[str, frozenset[str]] = {
     "approximate_non_hp_load": frozenset({"load_curve_hourly"}),
     "adjust_mf_electricity": frozenset({"load_curve_hourly"}),
     "adjust_gas_usage": frozenset({"load_curve_hourly"}),
+    "drop_emissions_columns": frozenset({"load_curve_hourly"}),
+    "repair_derived_columns": frozenset({"load_curve_hourly", "load_curve_monthly", "load_curve_annual"}),
     "add_monthly_loads": frozenset({"load_curve_monthly"}),
     "add_annual_loads": frozenset({"load_curve_annual"}),
     "add_aggregate_loads": frozenset({"load_curve_monthly", "load_curve_annual"}),

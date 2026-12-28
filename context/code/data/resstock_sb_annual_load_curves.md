@@ -36,7 +36,7 @@ I/O dominates, so each worker does **one** hourly read:
 For each `(state, upgrade)` building parquet under `_sb` `load_curve_hourly/`:
 
 1. Read hourly parquet once into memory.
-2. **Monthly** (when `add_monthly=True`): `group_by("month")` with the **full** bsf column-aggregation CSV (sum for energy / emissions / energy_delivered; mean for temperatures; first for `bldg_id`) → write one monthly parquet per building.
+2. **Monthly** (when `add_monthly=True`): `group_by("month")` with the bsf column-aggregation CSV, without the emissions columns (sum for energy / energy_delivered; mean for temperatures; first for `bldg_id`) → write one monthly parquet per building.
 3. **Annual** (when `add_annual=True`): apply the **same** bsf CSV but only the [annual metric subset](#columns-aggregated-from-hourly--sb-annual) → one in-memory row (`bldg_id` + energy `.kwh` + delivered).
 
 After all buildings for the upgrade:
@@ -151,7 +151,7 @@ These fields are independent of the hourly load edits, so copying them from raw 
 | `*.energy_consumption_intensity` (~50)                  | Annual has no intensity columns; intensities are rates, not annual totals                                                                           |
 | Zone / outdoor temperatures (`*.c`, ~13)                | Annual has no temps; hourly aggregation uses **mean** for these in bsf (correct for temperatures). Summing would be meaningless for our annual file |
 | Time keys (`timestamp`, `year`, `month`, `day`, `hour`) | Not annual attributes                                                                                                                               |
-| Hourly `out.total.lrmer_*` emissions (~20)              | We do not rebuild emissions for `_sb` annual (see below). Could be summed later if needed                                                           |
+| Hourly `out.total.lrmer_*` emissions (~20)              | Dropped from `_sb` hourly and monthly too: they describe the unadjusted loads (see below)                                                           |
 
 ### From raw annual: not copied into `_sb` annual
 

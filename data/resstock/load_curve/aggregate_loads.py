@@ -3,9 +3,9 @@
 Reads each per-building hourly parquet **once** in a ThreadPoolExecutor, then
 conditionally performs one or both of:
 
-- **Monthly**: group by month using the full bsf column-level rules (sum for
-  energy / emissions / energy_delivered, mean for temperatures); writes one
-  monthly parquet per building.
+- **Monthly**: group by month using the bsf column-level rules (sum for energy /
+  energy_delivered, mean for temperatures), without the emissions columns; writes
+  one monthly parquet per building.
 - **Annual**: sum only the ``*.energy_consumption`` (not intensity) and
   ``out.load.*.energy_delivered.kbtu`` columns into a single row per building;
   after all buildings finish, concatenate and join onto slim raw-NREL annual
@@ -46,6 +46,8 @@ from pathlib import Path
 
 import polars as pl
 from buildstock_fetch.constants import LOAD_CURVE_COLUMN_AGGREGATION
+
+from data.resstock.load_curve.derived_columns import is_emissions_column
 
 # ── Constants ────────────────────────────────────────────────────────────────
 
@@ -239,10 +241,15 @@ def write_consolidated_annual(
 
 
 def monthly_aggregation_exprs(rules: Mapping[str, str]) -> list[pl.Expr]:
-    """Build polars monthly aggregation expressions from a bsf rule map."""
+    """Build polars monthly aggregation expressions from a bsf rule map.
+
+    Leaves out the emissions columns. bsf's rules list them, but releases with load
+    adjustments drop them. Any other rule column missing from the hourly file still
+    raises when the expressions run.
+    """
     exprs: list[pl.Expr] = []
     for col, agg in rules.items():
-        if col == "timestamp":
+        if col == "timestamp" or is_emissions_column(col):
             continue
         match agg:
             case "sum":

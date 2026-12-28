@@ -3,8 +3,8 @@
 Reads metadata and the single annual parquet file, computes MF/SF ratios (mean kWh/sqft,
 non-zero only), adjusts multifamily rows in the annual file, then for each multifamily
 bldg_id adjusts the corresponding hourly parquet in the load_curve_hourly directory
-({bldg_id}-{upgrade}.parquet) by scaling non-HVAC columns and recomputing total. Writes
-back to the same paths (local or S3).
+({bldg_id}-{upgrade}.parquet) by scaling non-HVAC columns and recomputing total, net and
+site energy. Writes back to the same paths (local or S3).
 """
 
 from __future__ import annotations
@@ -16,6 +16,7 @@ from typing import cast
 import polars as pl
 from cloudpathlib import S3Path
 
+from data.resstock.load_curve.derived_columns import recompute_net_and_site_energy
 from utils import get_aws_region
 
 STORAGE_OPTIONS = {"aws_region": get_aws_region()}
@@ -34,6 +35,8 @@ MF_NON_HVAC_ELECTRICITY_ADJUSTED_COL = "mf_non_hvac_electricity_adjusted"
 BUILDING_TYPE_RECS_COL = "in.geometry_building_type_recs"
 FLOOR_AREA_COL = "in.geometry_floor_area"
 
+# PV is listed but never scaled: its annual values are negative, the ratio calculation
+# only uses positive values, and a column with no ratio gets 1.0.
 NON_HVAC_RELATED_ELECTRICITY_COLS = (
     "out.electricity.ceiling_fan.energy_consumption.kwh",
     "out.electricity.clothes_dryer.energy_consumption.kwh",
@@ -264,7 +267,7 @@ def adjust_mf_electricity_parquet(
     def _adjust_and_sink_one_bldg(bldg_id: int) -> int:
         path_hourly = load_curve_hourly_dir / f"{bldg_id}-{int(upgrade_id)}.parquet"
         lf = pl.scan_parquet(str(path_hourly), storage_options=opts)
-        adjusted = _adjust_mf_electricity_hourly_one_bldg(lf, ratios)
+        adjusted = recompute_net_and_site_energy(_adjust_mf_electricity_hourly_one_bldg(lf, ratios))
         # Collect before writing: source and sink are the same file, and
         # sink_parquet on an overlapping path triggers a Polars panic.
         adjusted.collect().write_parquet(str(path_hourly), storage_options=opts if opts else None)

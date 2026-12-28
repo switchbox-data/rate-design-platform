@@ -15,8 +15,9 @@ import polars as pl
 # ``grid_cons = max(total - abs(pv), 0)``.
 # We replicate that formula so platform kWh (seasonal-rate derivation, TOU
 # derivation, validation) agree with the kWh CAIRO bills against.
-# Do NOT use ``out.electricity.net``; it diverges from ``total`` even for
-# non-solar buildings and causes ~10% calibration drift.
+# Do not bill on ``out.electricity.net``: it is ``total + pv``, so it goes negative in
+# hours when PV output exceeds the load. In ``_sb`` releases built before RDP-308 it
+# also holds the raw ResStock value for adjusted buildings.
 ELECTRIC_LOAD_COL = "out.electricity.total.energy_consumption"
 ELECTRIC_PV_COL = "out.electricity.pv.energy_consumption"
 

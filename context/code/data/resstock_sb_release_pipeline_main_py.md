@@ -341,10 +341,26 @@ Logic is in `_adjust_mf_electricity()`. For each (state, upgrade) pair in the in
 
 1. Reads `metadata-sb.parquet` from `path_sb` and `load_curve_annual` from `path_raw`.
 2. Computes MF/SF non-HVAC electricity ratios (mean kWh/sqft) via `_get_non_hvac_mf_to_sf_ratios`.
-3. For each unadjusted multifamily building, scales hourly non-HVAC consumption and intensity columns by dividing by the MF/SF ratio, recomputes totals, and writes back.
+3. For each unadjusted multifamily building, scales hourly non-HVAC consumption and intensity columns by dividing by the MF/SF ratio, recomputes totals, net and site energy, and writes back.
 4. Marks adjusted buildings with `mf_non_hvac_electricity_adjusted = True` in `metadata-sb.parquet`.
 
 In sample mode, a warning is printed that ratios are derived from the sampled buildings only. If the sample has no MF buildings, the step is skipped; if fewer than 2 SF buildings, ratios default to 1.0.
+
+### Net and site-energy columns
+
+ResStock calculates three columns from others, and its hourly and annual files follow these formulas exactly (PV is negative, and `electricity.total` excludes it):
+
+- `electricity.net` = `electricity.total` + `electricity.pv`
+- `site_energy.total` = `electricity.total` + `natural_gas.total` + `fuel_oil.total` + `propane.total`
+- `site_energy.net` = `site_energy.total` + `electricity.pv`
+
+Every step that changes hourly loads (the non-HP approximation, the MF adjustment, the gas scaling and the ACH50 infiltration correction) calls `recompute_net_and_site_energy` from `data/resstock/load_curve/derived_columns.py` before it writes. A new step must do the same. It starts from the fuel totals, not the end uses, because hourly end uses miss the published total by up to about 31 kWh per year.
+
+`just -f data/resstock/Justfile check-derived-columns <RELEASE> <STATE> "<UPGRADE_IDS>"` checks the hourly, monthly and annual files of a release on EBS. `repair-derived-columns` fixes a release built before the steps did this. It rewrites those files in place: it recalculates the three columns and removes the emissions columns. It reads each new file back and keeps the old one if any other column differs, so fuel totals, PV and end uses stay exactly as they were. Upload the repaired directories afterwards.
+
+### Step 2c-iv: Drop emissions columns
+
+Runs when any load adjustment ran. `_drop_emissions_columns()` removes the 20 `out.total.lrmer_*.co2e_kg` columns from every hourly file of the requested upgrades, because they hold NREL's emissions for the original loads. It covers buildings no step changed, since files with different columns can't be read in one scan. The raw release keeps the columns.
 
 ### Step 2d: Aggregate load curves
 
@@ -499,6 +515,7 @@ When `--sample N` is passed (N > 0):
 | `data/resstock/utility_assignment/assign_utility_ny.py` | NY-specific thin wrapper: builds name map, passes excluded gas utilities to generic `create_hh_utilities` in `utils.py` |
 | `data/resstock/utility_assignment/assign_utility_ri.py` | Deterministic utility assignment for RI (single utility)                                                                |
 | `data/resstock/load_curve/aggregate_loads.py`           | Hourly-to-monthly/annual aggregation; called by `_add_aggregate_loads` (step 2d)                                        |
+| `data/resstock/load_curve/derived_columns.py`           | Net, site-energy and emissions columns of adjusted loads; check and repair CLI                                          |
 
 ---
 
