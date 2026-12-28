@@ -278,6 +278,24 @@ adjust-mf-electricity state input_release output_release upgrade_ids:
         --output_release "{{ output_release }}" \
         --upgrade_ids "{{ upgrade_ids }}"
 
+# Report buildings whose net and site-energy columns don't match their fuel totals,
+# and files that still have emissions columns, in the hourly, monthly and annual
+# files. Example release: res_2024_amy2018_2_sb
+check-derived-columns release state upgrade_ids:
+    uv run python -m data.resstock.load_curve.derived_columns check \
+        --path-release "{{ path_local_parquet }}/{{ release }}" \
+        --state "{{ state }}" \
+        --upgrade-ids "{{ upgrade_ids }}"
+
+# Recompute those columns and drop emissions, in place, in the hourly, monthly and
+# annual files of a release built before the steps above did it. No other column
+# changes. Upload the repaired directories afterwards.
+repair-derived-columns release state upgrade_ids:
+    uv run python -m data.resstock.load_curve.derived_columns repair \
+        --path-release "{{ path_local_parquet }}/{{ release }}" \
+        --state "{{ state }}" \
+        --upgrade-ids "{{ upgrade_ids }}"
+
 # ── 4b. ACH50 infiltration correction (optional) ─────────────────────────────
 #
 # Corrects per-building hourly heating/cooling loads for ACH50 infiltration

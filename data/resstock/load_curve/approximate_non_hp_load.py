@@ -7,6 +7,7 @@ import numpy as np
 import polars as pl
 from cloudpathlib import S3Path
 
+from data.resstock.load_curve.derived_columns import recompute_net_and_site_energy
 from utils import get_aws_region
 
 STORAGE_OPTIONS = {"aws_region": get_aws_region()}
@@ -780,7 +781,7 @@ def update_load_curve_hourly(
     max_workers: int = 128,
     neighbor_load_curve_hourly_dir: S3Path | Path | None = None,
 ) -> list[int]:
-    """Load original and neighbor parquets, replace hvac columns, sink back.
+    """Load original and neighbor parquets, replace hvac columns, recompute net and site energy, sink back.
 
     Returns list of bldg_ids that use natural gas after replacement.
 
@@ -817,6 +818,7 @@ def update_load_curve_hourly(
             for nid in neighbor_ids
         ]
         replaced, uses_natural_gas = replace_hvac_columns(original_lf, neighbors_lf)
+        replaced = recompute_net_and_site_energy(replaced)
         with usage_lock:
             if uses_natural_gas:
                 natural_gas_usage.append(bldg_id)

@@ -19,6 +19,7 @@ from data.eia.constants import (
     PUDL_EIA176_DISPOSITION_URL,
 )
 from data.eia.utils import load_eia176_residential_by_operator
+from data.resstock.load_curve.derived_columns import recompute_net_and_site_energy
 
 BLDG_ID_COL = "bldg_id"
 WEIGHT_COL = "weight"
@@ -96,7 +97,7 @@ def scale_gas_hourly(load_curve_hourly: pl.LazyFrame, factor: float) -> pl.LazyF
 
 
 def adjust_gas_usage_hourly_dir(load_curve_hourly_dir: Path, factor: float, max_workers: int = 128) -> int:
-    """Scale gas columns in every hourly parquet in the directory, in place.
+    """Scale gas columns and recompute site energy in every hourly parquet in the directory, in place.
 
     Returns the number of files rewritten.
     """
@@ -104,7 +105,8 @@ def adjust_gas_usage_hourly_dir(load_curve_hourly_dir: Path, factor: float, max_
 
     def _scale_one(path: Path) -> None:
         # Collect before writing: source and sink are the same file.
-        scale_gas_hourly(pl.scan_parquet(str(path)), factor).collect().write_parquet(str(path))
+        scaled = scale_gas_hourly(pl.scan_parquet(str(path)), factor)
+        recompute_net_and_site_energy(scaled).collect().write_parquet(str(path))
 
     n_files = len(paths)
     with ThreadPoolExecutor(max_workers=max_workers) as executor:

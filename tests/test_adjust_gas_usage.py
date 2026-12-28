@@ -17,6 +17,7 @@ from data.resstock.load_curve.adjust_gas_usage import (
     scale_gas_hourly,
 )
 from data.resstock.validations import validate_gas_usage_inputs
+from tests.resstock_frames import assert_derived_columns_consistent, with_derived_inputs
 from utils.units import KWH_PER_MMBTU
 
 ELEC_COL = "out.electricity.total.energy_consumption"
@@ -25,7 +26,7 @@ ELEC_COL = "out.electricity.total.energy_consumption"
 def _hourly_frame() -> pl.DataFrame:
     data: dict[str, list[float]] = {c: [1.0, 2.0] for c in HOURLY_GAS_COLS}
     data[ELEC_COL] = [5.0, 6.0]
-    return pl.DataFrame(data)
+    return with_derived_inputs(pl.DataFrame(data))
 
 
 def test_scale_gas_hourly_scales_all_gas_columns_only() -> None:
@@ -191,3 +192,4 @@ def test_adjust_gas_usage_hourly_dir_rewrites_every_file(tmp_path: Path) -> None
         out = pl.read_parquet(tmp_path / f"{bldg_id}-0.parquet")
         assert out["out.natural_gas.total.energy_consumption"].to_list() == [2.0, 4.0]
         assert out[ELEC_COL].to_list() == [5.0, 6.0]
+        assert_derived_columns_consistent(out)

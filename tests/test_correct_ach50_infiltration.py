@@ -19,6 +19,8 @@ from data.resstock.load_curve.correct_ach50_infiltration import (
     _report_yaml_name,
     run_correction,
 )
+from data.resstock.load_curve.derived_columns import ANNUAL_SUFFIXES
+from tests.resstock_frames import assert_derived_columns_consistent, with_derived_inputs
 
 HEATING_COL = "out.electricity.heating.energy_consumption.kwh"
 COOLING_COL = "out.electricity.cooling.energy_consumption.kwh"
@@ -253,13 +255,16 @@ def test_apply_corrections_to_annual_scales_and_recomputes_total() -> None:
     heating = "out.electricity.heating.energy_consumption.kwh"
     other = "out.electricity.lighting.energy_consumption.kwh"
     total = "out.electricity.total.energy_consumption.kwh"
-    annual = pl.DataFrame(
-        {
-            "bldg_id": [1],
-            heating: [400.0],
-            other: [100.0],
-            total: [500.0],
-        }
+    annual = with_derived_inputs(
+        pl.DataFrame(
+            {
+                "bldg_id": [1],
+                heating: [400.0],
+                other: [100.0],
+                total: [500.0],
+            }
+        ),
+        ANNUAL_SUFFIXES,
     )
     corrections = {
         1: [
@@ -284,6 +289,7 @@ def test_apply_corrections_to_annual_scales_and_recomputes_total() -> None:
     assert out[heating][0] == pytest.approx(300.0)
     assert out[other][0] == pytest.approx(100.0)
     assert out[total][0] == pytest.approx(400.0)
+    assert_derived_columns_consistent(out, ANNUAL_SUFFIXES)
 
 
 def test_production_ach_release_name() -> None:

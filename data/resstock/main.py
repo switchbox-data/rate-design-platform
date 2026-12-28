@@ -66,6 +66,7 @@ from data.resstock.load_curve.approximate_non_hp_load import (
 from data.resstock.load_curve.approximate_non_hp_load import (
     update_metadata as update_non_hp_metadata,
 )
+from data.resstock.load_curve.derived_columns import drop_emissions_hourly_dir
 from data.resstock.manifest import (
     fail_run,
     finish_run,
@@ -455,6 +456,26 @@ def _adjust_gas_usage(
         gc.collect()
 
     return factors
+
+
+def _drop_emissions_columns(*, states: list[str], path_sb: Path, upgrade_ids: list[str]) -> dict[str, int]:
+    """Drop the emissions columns from every _sb hourly file of the requested upgrades.
+
+    Call when any load adjustment ran. The columns hold NREL's emissions for the
+    original loads. Returns the number of files rewritten per state and upgrade.
+    """
+    rewritten: dict[str, int] = {}
+    for s in states:
+        for uid in (u.zfill(2) for u in upgrade_ids):
+            lc_hourly_dir = path_sb / "load_curve_hourly" / f"state={s}" / f"upgrade={uid}"
+            if not lc_hourly_dir.exists():
+                print(f"  WARNING: {lc_hourly_dir} not found, skipping state={s} upgrade={uid}.", flush=True)
+                continue
+            n_files = drop_emissions_hourly_dir(lc_hourly_dir)
+            print(f"  state={s} upgrade={uid}: {n_files:,} files", flush=True)
+            rewritten[f"state={s} upgrade={uid}"] = n_files
+        gc.collect()
+    return rewritten
 
 
 def _assign_utility(
@@ -1267,6 +1288,8 @@ def main(argv: list[str] | None = None) -> None:
 
         # ── 2c. Modify load curves ─────────────────────────────────────────────
 
+        loads_adjusted = False
+
         # ── 2c-i. Approximate non-HP load for configured upgrades ─────────────
         if (
             args.approximate_non_hp_load
@@ -1280,6 +1303,7 @@ def main(argv: list[str] | None = None) -> None:
                 upgrade_ids=args.upgrade_ids,
                 sample=args.sample,
             )
+            loads_adjusted |= bool(processed_approx)
             record_step(run, "approximate_non_hp_load", upgrades=processed_approx)
             upsert_run(path_sb, run)
             gc.collect()
@@ -1298,6 +1322,7 @@ def main(argv: list[str] | None = None) -> None:
                 upgrade_ids=args.upgrade_ids,
                 sample=args.sample,
             )
+            loads_adjusted |= bool(processed_upgrades)
             record_step(run, "adjust_mf_electricity", upgrades=processed_upgrades)
             upsert_run(path_sb, run)
             gc.collect()
@@ -1313,6 +1338,7 @@ def main(argv: list[str] | None = None) -> None:
                 eia_year=args.gas_usage_eia_year,
                 sample=args.sample,
             )
+            loads_adjusted |= bool(gas_factors)
             record_step(
                 run,
                 "adjust_gas_usage",
@@ -1320,6 +1346,14 @@ def main(argv: list[str] | None = None) -> None:
                 scale_factors=gas_factors,
                 upgrades=[u.zfill(2) for u in args.upgrade_ids],
             )
+            upsert_run(path_sb, run)
+            gc.collect()
+
+        # ── 2c-iv. Drop emissions columns, which describe the unadjusted loads ─
+        if loads_adjusted:
+            print("Dropping emissions columns from adjusted hourly loads...", flush=True)
+            rewritten = _drop_emissions_columns(states=args.state, path_sb=path_sb, upgrade_ids=args.upgrade_ids)
+            record_step(run, "drop_emissions_columns", files_rewritten=rewritten)
             upsert_run(path_sb, run)
             gc.collect()
 

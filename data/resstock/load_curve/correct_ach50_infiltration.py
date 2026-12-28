@@ -69,6 +69,7 @@ import polars as pl
 import yaml
 from cloudpathlib import S3Path
 
+from data.resstock.load_curve.derived_columns import ANNUAL_SUFFIXES, recompute_net_and_site_energy
 from utils import get_aws_region
 
 STORAGE_OPTIONS = {"aws_region": get_aws_region()}
@@ -677,7 +678,7 @@ def _annual_fuel_consumption_cols(schema: list[str], fuel_prefix: str) -> list[s
 
 
 def _recompute_annual_fuel_totals(df: pl.DataFrame) -> pl.DataFrame:
-    """Recompute annual fuel and site-energy totals from individual end-use kWh."""
+    """Recompute annual fuel totals from end-use kWh, then net and site energy from the totals."""
     schema_names = df.columns
     for fuel_prefix in _FUEL_PREFIXES:
         total_col = f"{fuel_prefix}total.energy_consumption.kwh"
@@ -686,13 +687,7 @@ def _recompute_annual_fuel_totals(df: pl.DataFrame) -> pl.DataFrame:
         if total_col in schema_names and present:
             df = df.with_columns(pl.sum_horizontal([pl.col(c) for c in present]).alias(total_col))
 
-    site_total_col = "out.site_energy.total.energy_consumption.kwh"
-    fuel_total_cols = [
-        f"{p}total.energy_consumption.kwh" for p in _FUEL_PREFIXES if f"{p}total.energy_consumption.kwh" in schema_names
-    ]
-    if site_total_col in schema_names and fuel_total_cols:
-        df = df.with_columns(pl.sum_horizontal([pl.col(c) for c in fuel_total_cols]).alias(site_total_col))
-    return df
+    return recompute_net_and_site_energy(df, ANNUAL_SUFFIXES)
 
 
 def _apply_corrections_to_annual(
@@ -790,7 +785,7 @@ def _build_col_to_frac(
 
 
 def _recompute_fuel_totals(df: pl.DataFrame, schema_names: list[str]) -> pl.DataFrame:
-    """Recompute total columns for all fuels and site_energy."""
+    """Recompute each fuel total from its end uses, then net and site energy from the totals."""
     for fuel_prefix in _FUEL_PREFIXES:
         total_col = f"{fuel_prefix}total.energy_consumption"
         total_intensity_col = f"{fuel_prefix}total.energy_consumption_intensity"
@@ -809,22 +804,7 @@ def _recompute_fuel_totals(df: pl.DataFrame, schema_names: list[str]) -> pl.Data
                     pl.sum_horizontal([pl.col(c) for c in individual_intensity]).alias(total_intensity_col)
                 )
 
-    # Recompute site_energy.total = sum of all fuel totals
-    site_total_col = "out.site_energy.total.energy_consumption"
-    site_total_intensity = "out.site_energy.total.energy_consumption_intensity"
-    fuel_total_cols = [f"{p}total.energy_consumption" for p in _FUEL_PREFIXES]
-    fuel_total_cols = [c for c in fuel_total_cols if c in schema_names]
-
-    if site_total_col in schema_names and fuel_total_cols:
-        df = df.with_columns(pl.sum_horizontal([pl.col(c) for c in fuel_total_cols]).alias(site_total_col))
-    fuel_total_intensity_cols = [f"{p}total.energy_consumption_intensity" for p in _FUEL_PREFIXES]
-    fuel_total_intensity_cols = [c for c in fuel_total_intensity_cols if c in schema_names]
-    if site_total_intensity in schema_names and fuel_total_intensity_cols:
-        df = df.with_columns(
-            pl.sum_horizontal([pl.col(c) for c in fuel_total_intensity_cols]).alias(site_total_intensity)
-        )
-
-    return df
+    return recompute_net_and_site_energy(df)
 
 
 def _process_one_building(
@@ -851,35 +831,6 @@ def _process_one_building(
     df = pl.read_parquet(str(input_path))
     schema_names = df.columns
 
-    # Snapshot fuel totals before scaling so we can shift *.net columns by the
-    # same delta.  This preserves whatever quirks exist in the original net
-    # (rather than assuming e.g. elec net = total + pv).
-    _NET_PAIRS: list[tuple[str, str]] = [
-        (
-            "out.electricity.net.energy_consumption",
-            "out.electricity.total.energy_consumption",
-        ),
-        (
-            "out.electricity.net.energy_consumption_intensity",
-            "out.electricity.total.energy_consumption_intensity",
-        ),
-        (
-            "out.site_energy.net.energy_consumption",
-            "out.site_energy.total.energy_consumption",
-        ),
-        (
-            "out.site_energy.net.energy_consumption_intensity",
-            "out.site_energy.total.energy_consumption_intensity",
-        ),
-    ]
-    snap_exprs: list[pl.Expr] = []
-    for net_col, total_col in _NET_PAIRS:
-        if net_col in schema_names and total_col in schema_names:
-            snap_col = f"__snap_{total_col.replace('.', '_')}"
-            snap_exprs.append(pl.col(total_col).alias(snap_col))
-    if snap_exprs:
-        df = df.with_columns(snap_exprs)
-
     # Scale end-use columns by (1 - frac) and their intensity counterparts
     scale_exprs: list[pl.Expr] = []
     for col, frac in col_to_frac.items():
@@ -899,18 +850,6 @@ def _process_one_building(
         df = df.with_columns(scale_exprs)
 
     df = _recompute_fuel_totals(df, schema_names)
-
-    # Shift *.net columns by the same delta applied to their *.total counterpart.
-    # CAIRO doesn't read net (computes grid_con = max(total - abs(pv), 0)),
-    # but the downstream monthly aggregation script references these via BSF rules.
-    for net_col, total_col in _NET_PAIRS:
-        snap_col = f"__snap_{total_col.replace('.', '_')}"
-        if snap_col in df.columns:
-            df = df.with_columns((pl.col(net_col) + (pl.col(total_col) - pl.col(snap_col))).alias(net_col))
-    # Drop temporary snapshot columns
-    drop_cols = [c for c in df.columns if c.startswith("__snap_")]
-    if drop_cols:
-        df = df.drop(drop_cols)
 
     df.write_parquet(str(output_path))
     return bldg_id

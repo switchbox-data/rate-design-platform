@@ -130,7 +130,7 @@ $$
 \sum_t (1 - \text{frac}) \cdot h_t = (1 - \text{frac}) \cdot \sum_t h_t
 $$
 
-After scaling end-use columns, fuel totals (`out.electricity.total`, `out.natural_gas.total`, `out.site_energy.total`) and net columns (`out.electricity.net`) are recomputed from their components.
+After scaling end-use columns, each fuel total (`out.electricity.total`, `out.natural_gas.total`) is recomputed from its end uses. `out.electricity.net`, `out.site_energy.total` and `out.site_energy.net` are then recalculated from the fuel totals and PV.
 
 ## What is not corrected
 
